@@ -1,0 +1,79 @@
+{
+  "id": "quiz-lesson-23",
+  "lessonId": "lesson-23",
+  "title": "Deploying Agents to Production",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple-choice",
+      "prompt": "Which reliability techniques should wrap an agent's external calls? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "Timeouts on every call" },
+        { "id": "b", "text": "Retries with exponential backoff on transient failures" },
+        { "id": "c", "text": "Idempotent actions so retries are safe" },
+        { "id": "d", "text": "Immediate infinite retries with no delay" }
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "Timeouts, backoff retries, and idempotency make an agent resilient. Immediate infinite retries hammer a failing service and can cause duplicate side effects."
+    },
+    {
+      "id": "q2",
+      "type": "single-choice",
+      "prompt": "Why pin a model snapshot in production?",
+      "options": [
+        { "id": "a", "text": "So behavior stays stable and doesn't shift when a new model version ships" },
+        { "id": "b", "text": "Because pinned models are free" },
+        { "id": "c", "text": "To disable the context window" },
+        { "id": "d", "text": "Pinning is required to send any request" }
+      ],
+      "answer": "a",
+      "explanation": "Pinning keeps behavior consistent; you then upgrade deliberately after re-running evals, rather than having behavior change under you."
+    },
+    {
+      "id": "q3",
+      "type": "single-choice",
+      "prompt": "What is the difference between self-hosted and managed agent deployment?",
+      "options": [
+        { "id": "a", "text": "Self-hosted: you run the loop and host tools; managed: a platform runs the loop and hosts a sandbox" },
+        { "id": "b", "text": "Managed agents cannot use tools" },
+        { "id": "c", "text": "Self-hosted agents can't be monitored" },
+        { "id": "d", "text": "They are identical" }
+      ],
+      "answer": "a",
+      "explanation": "Self-hosting gives full control but you own the harness and infra; managed platforms run the loop and host tool execution, billing tokens plus session runtime."
+    },
+    {
+      "id": "q4",
+      "type": "fill-blank",
+      "prompt": "Releasing a change to a small percentage of traffic first, then expanding, is called a ____ rollout.",
+      "answer": ["canary", "canary rollout", "gradual"],
+      "explanation": "A canary rollout limits the blast radius of a bad change by exposing it to a small subset while you watch metrics."
+    },
+    {
+      "id": "q5",
+      "type": "match-pair",
+      "prompt": "Match each production concept to its purpose.",
+      "pairs": [
+        { "left": "Exponential backoff", "right": "Increasing waits between retries" },
+        { "left": "Graceful degradation", "right": "A safe fallback when something fails" },
+        { "left": "Eval gate", "right": "CI check that blocks regressing deploys" },
+        { "left": "Kill switch", "right": "A way to stop a misbehaving agent fast" }
+      ],
+      "explanation": "Backoff spaces retries, degradation fails safe, eval gates block regressions, and a kill switch stops trouble quickly."
+    },
+    {
+      "id": "q6",
+      "type": "ordering",
+      "prompt": "Order a safe deployment of a new agent version.",
+      "items": [
+        { "id": "evals", "text": "Run the eval suite in CI (must pass)" },
+        { "id": "canary", "text": "Release to a small canary slice" },
+        { "id": "watch", "text": "Watch metrics for regressions" },
+        { "id": "expand", "text": "Expand to full traffic (or roll back)" }
+      ],
+      "answer": ["evals", "canary", "watch", "expand"],
+      "explanation": "Gate on evals, canary a small slice, monitor, then expand if healthy or roll back if not."
+    }
+  ]
+}

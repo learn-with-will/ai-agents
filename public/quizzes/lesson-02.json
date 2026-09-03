@@ -1,0 +1,80 @@
+{
+  "id": "quiz-lesson-02",
+  "lessonId": "lesson-02",
+  "title": "Setup and Your First API Call",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single-choice",
+      "prompt": "Where should your API key be stored?",
+      "options": [
+        { "id": "a", "text": "In an environment variable or secret manager" },
+        { "id": "b", "text": "Hard-coded as a string in your source file" },
+        { "id": "c", "text": "In a comment at the top of the file" },
+        { "id": "d", "text": "In the git commit message" }
+      ],
+      "answer": "a",
+      "explanation": "Keys belong in an environment variable (e.g. ANTHROPIC_API_KEY) or a secret manager. Hard-coding leaks them through version control and logs."
+    },
+    {
+      "id": "q2",
+      "type": "multiple-choice",
+      "prompt": "Which of these can you read from a Messages API response? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "The content blocks (e.g. the reply text)" },
+        { "id": "b", "text": "The stop_reason" },
+        { "id": "c", "text": "The token usage" },
+        { "id": "d", "text": "The full history of every past conversation on the server" }
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "A response carries content blocks, a stop_reason, and usage. It does not carry past conversations — the API is stateless and stores nothing between calls."
+    },
+    {
+      "id": "q3",
+      "type": "fill-blank",
+      "prompt": "Because the Messages API is ____, you must resend the whole conversation on every call to continue it.",
+      "answer": ["stateless", "state-less"],
+      "explanation": "The API keeps no memory between requests, so continuity comes from resending the full messages list yourself."
+    },
+    {
+      "id": "q4",
+      "type": "single-choice",
+      "prompt": "A response comes back with stop_reason \"max_tokens\". What happened?",
+      "options": [
+        { "id": "a", "text": "The reply was cut off because it hit the max_tokens cap" },
+        { "id": "b", "text": "The model finished its answer naturally" },
+        { "id": "c", "text": "The model wants to call a tool" },
+        { "id": "d", "text": "Your API key was rejected" }
+      ],
+      "answer": "a",
+      "explanation": "max_tokens caps the output; hitting it truncates the reply. end_turn means it finished naturally, and tool_use means it wants to call a tool."
+    },
+    {
+      "id": "q5",
+      "type": "match-pair",
+      "prompt": "Match each part of the response to what it tells you.",
+      "pairs": [
+        { "left": "content", "right": "The reply, as a list of blocks" },
+        { "left": "stop_reason", "right": "Why the model stopped" },
+        { "left": "usage", "right": "How many tokens were used" },
+        { "left": "role", "right": "Who authored the message (assistant)" }
+      ],
+      "explanation": "content holds the reply blocks, stop_reason explains why generation ended, usage reports token counts, and role marks the author."
+    },
+    {
+      "id": "q6",
+      "type": "ordering",
+      "prompt": "Order the steps to make your first API call.",
+      "items": [
+        { "id": "install", "text": "Install the SDK" },
+        { "id": "key", "text": "Set the API key as an environment variable" },
+        { "id": "client", "text": "Construct the client" },
+        { "id": "call", "text": "Call messages.create with a model and max_tokens" },
+        { "id": "read", "text": "Read content, stop_reason, and usage" }
+      ],
+      "answer": ["install", "key", "client", "call", "read"],
+      "explanation": "Install the SDK, set the key so the client can read it, construct the client, send the request, then read the structured response."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "quiz-lesson-22",
+  "lessonId": "lesson-22",
+  "title": "Cost and Performance at Scale",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single-choice",
+      "prompt": "How does prompt caching decide what it can reuse?",
+      "options": [
+        { "id": "a", "text": "By matching a prefix from the start; any earlier byte change invalidates everything after it" },
+        { "id": "b", "text": "By reusing any similar-looking text anywhere in the prompt" },
+        { "id": "c", "text": "By caching the model's output, not the input" },
+        { "id": "d", "text": "Randomly, to save cost" }
+      ],
+      "answer": "a",
+      "explanation": "Caching is prefix-based (tools, then system, then messages); stable content must come first and volatile content last, or the cache won't match."
+    },
+    {
+      "id": "q2",
+      "type": "single-choice",
+      "prompt": "Your cache_read_input_tokens is zero across repeated identical-looking requests. What's the likely cause?",
+      "options": [
+        { "id": "a", "text": "A volatile value (like a timestamp) sits inside the cached prefix, changing it every call" },
+        { "id": "b", "text": "Caching is disabled for all accounts" },
+        { "id": "c", "text": "The model is too capable to cache" },
+        { "id": "d", "text": "The output is too short" }
+      ],
+      "answer": "a",
+      "explanation": "A single changing byte in the prefix (a timestamp, per-request id, unsorted JSON) invalidates the cache, so hits stay at zero."
+    },
+    {
+      "id": "q3",
+      "type": "multiple-choice",
+      "prompt": "Which techniques cut cost or latency at scale? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "Caching stable prefixes" },
+        { "id": "b", "text": "Batching non-urgent work" },
+        { "id": "c", "text": "Running independent calls concurrently within rate limits" },
+        { "id": "d", "text": "Putting the user's changing question at the very start of the prompt" }
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "Caching, batching, and concurrency all help. Putting volatile content first defeats caching — the opposite of what you want."
+    },
+    {
+      "id": "q4",
+      "type": "fill-blank",
+      "prompt": "You should ____ before optimizing — measure where tokens and latency actually go — so you attack the biggest cost.",
+      "answer": ["profile", "measure", "profile it"],
+      "explanation": "Profiling first ensures you optimize the biggest real cost rather than the easiest thing to tweak."
+    },
+    {
+      "id": "q5",
+      "type": "match-pair",
+      "prompt": "Match each lever to its benefit.",
+      "pairs": [
+        { "left": "Prompt caching", "right": "Reuse a stable prefix at a fraction of input cost" },
+        { "left": "Batch API", "right": "Async bulk processing at ~50% off" },
+        { "left": "Cascade", "right": "Try a cheap model first, escalate when needed" },
+        { "left": "Concurrency", "right": "Cut wall-clock time on independent calls" }
+      ],
+      "explanation": "Caching reuses prefixes, batching discounts async work, cascades escalate by need, and concurrency parallelizes independent work."
+    },
+    {
+      "id": "q6",
+      "type": "ordering",
+      "prompt": "Order a sensible approach to reducing an agent's cost at scale.",
+      "items": [
+        { "id": "profile", "text": "Profile where tokens and latency go" },
+        { "id": "cache", "text": "Cache stable prefixes and verify hits" },
+        { "id": "route", "text": "Route or batch by difficulty and urgency" },
+        { "id": "measure", "text": "Measure cost per completed task before and after" }
+      ],
+      "answer": ["profile", "cache", "route", "measure"],
+      "explanation": "Profile first, apply the biggest free win (caching), then route/batch, and always confirm the change by measuring cost per completed task."
+    }
+  ]
+}

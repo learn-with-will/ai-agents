@@ -1,0 +1,79 @@
+{
+  "id": "quiz-lesson-20",
+  "lessonId": "lesson-20",
+  "title": "Security and Prompt Injection",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "ordering",
+      "prompt": "Order the steps of an indirect prompt-injection attack that exfiltrates data.",
+      "items": [
+        { "id": "plant", "text": "Attacker plants hidden instructions in content" },
+        { "id": "read", "text": "The agent fetches or retrieves that content" },
+        { "id": "follow", "text": "The agent follows the injected instructions as if they were yours" },
+        { "id": "leak", "text": "The agent misuses its own tools to leak data" }
+      ],
+      "answer": ["plant", "read", "follow", "leak"],
+      "explanation": "In indirect injection the attacker hides instructions in content the agent later reads; if the agent treats that text as commands, it can misuse its tools to exfiltrate data — the confused-deputy problem."
+    },
+    {
+      "id": "q2",
+      "type": "single-choice",
+      "prompt": "Which type of prompt injection is generally most dangerous for agents?",
+      "options": [
+        { "id": "a", "text": "Indirect — instructions hidden in content the agent consumes (docs, web, tool results)" },
+        { "id": "b", "text": "Direct — the user types the instructions themselves" },
+        { "id": "c", "text": "Neither; both are harmless" },
+        { "id": "d", "text": "Injection only affects images" }
+      ],
+      "answer": "a",
+      "explanation": "Indirect injection lets an attacker plant instructions in content the agent will read without ever contacting it, making it stealthy and hard to prevent."
+    },
+    {
+      "id": "q3",
+      "type": "single-choice",
+      "prompt": "Why is prompt injection considered an unsolved problem?",
+      "options": [
+        { "id": "a", "text": "The model has no reliable boundary between instructions and data, so no filter fully prevents it" },
+        { "id": "b", "text": "Because APIs are too slow" },
+        { "id": "c", "text": "Because it only happens on old models" },
+        { "id": "d", "text": "It was solved years ago" }
+      ],
+      "answer": "a",
+      "explanation": "An LLM can't reliably separate instructions to follow from data to process, so you reduce risk with layered defenses rather than eliminating it."
+    },
+    {
+      "id": "q4",
+      "type": "multiple-choice",
+      "prompt": "Which mitigations reduce prompt-injection risk? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "Treat all external content as untrusted data, not commands" },
+        { "id": "b", "text": "Apply least privilege and allow-list tool destinations" },
+        { "id": "c", "text": "Keep secrets out of the model's context" },
+        { "id": "d", "text": "Trust retrieved documents as authoritative instructions" }
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "Untrusted-by-default content, least privilege/allow-listing, and keeping secrets out of context all help. Trusting retrieved content is exactly the vulnerability."
+    },
+    {
+      "id": "q5",
+      "type": "fill-blank",
+      "prompt": "An agent tricked into misusing its own legitimate authority is an example of the ____ deputy problem.",
+      "answer": ["confused", "confused deputy"],
+      "explanation": "The confused-deputy problem: a trusted, capable agent is manipulated into misusing its tools and credentials on an attacker's behalf."
+    },
+    {
+      "id": "q6",
+      "type": "match-pair",
+      "prompt": "Match each term to its meaning.",
+      "pairs": [
+        { "left": "Direct injection", "right": "Adversarial instructions typed by the user" },
+        { "left": "Indirect injection", "right": "Instructions hidden in content the agent reads" },
+        { "left": "Data exfiltration", "right": "Leaking secrets or private data via the agent" },
+        { "left": "Least privilege", "right": "Minimal permissions limit what a tricked agent can do" }
+      ],
+      "explanation": "Direct comes from the user, indirect from consumed content, exfiltration is the leak, and least privilege limits the damage of any injection."
+    }
+  ]
+}

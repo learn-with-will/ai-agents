@@ -1,0 +1,79 @@
+{
+  "id": "quiz-lesson-01",
+  "lessonId": "lesson-01",
+  "title": "What Is an AI Agent?",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single-choice",
+      "prompt": "Which best describes an AI agent?",
+      "options": [
+        { "id": "a", "text": "An LLM running in a loop with tools, where the model decides its own next actions" },
+        { "id": "b", "text": "Any software product that mentions AI" },
+        { "id": "c", "text": "A single prompt that returns one answer" },
+        { "id": "d", "text": "A database of pre-written responses" }
+      ],
+      "answer": "a",
+      "explanation": "An agent wraps an LLM in a loop and gives it tools; the defining trait is that the model, not your code, directs the control flow. A single prompt is just a single call."
+    },
+    {
+      "id": "q2",
+      "type": "ordering",
+      "prompt": "Put the steps of the agent loop in order.",
+      "items": [
+        { "id": "perceive", "text": "Perceive the goal and context" },
+        { "id": "decide", "text": "Decide the next action" },
+        { "id": "act", "text": "Act — execute the tool call" },
+        { "id": "observe", "text": "Observe the result" }
+      ],
+      "answer": ["perceive", "decide", "act", "observe"],
+      "explanation": "The loop runs perceive → decide → act → observe, then repeats until the model produces a final answer or a limit stops it."
+    },
+    {
+      "id": "q3",
+      "type": "single-choice",
+      "prompt": "Per Anthropic's distinction, what separates a workflow from an agent?",
+      "options": [
+        { "id": "a", "text": "A workflow uses predefined code paths you write; an agent lets the LLM direct its own process and tool use" },
+        { "id": "b", "text": "A workflow uses AI and an agent does not" },
+        { "id": "c", "text": "A workflow is always slower than an agent" },
+        { "id": "d", "text": "There is no difference; the words are synonyms" }
+      ],
+      "answer": "a",
+      "explanation": "In a workflow the steps are fixed in code that you wrote; in an agent the model dynamically decides the steps and which tools to call."
+    },
+    {
+      "id": "q4",
+      "type": "multiple-choice",
+      "prompt": "Which tasks are GOOD fits for an agent (rather than a single call)? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "\"Investigate why this test fails and fix it,\" where tests confirm success" },
+        { "id": "b", "text": "Extracting one number from a PDF" },
+        { "id": "c", "text": "An open-ended research task whose steps aren't known in advance" },
+        { "id": "d", "text": "Classifying a message as spam or not" }
+      ],
+      "answer": ["a", "c"],
+      "explanation": "Agents fit open-ended, self-checking tasks. Extracting one field or classifying a message is a single call — cheaper and more reliable without a loop."
+    },
+    {
+      "id": "q5",
+      "type": "fill-blank",
+      "prompt": "The general rule when choosing a design is to use the ____ thing that works, adding autonomy only when the task needs it.",
+      "answer": ["simplest", "simple"],
+      "explanation": "Autonomy adds latency, cost, and unpredictability, so start with the simplest design (a single call or a workflow) and escalate to an agent only when necessary."
+    },
+    {
+      "id": "q6",
+      "type": "match-pair",
+      "prompt": "Match each design to what it is.",
+      "pairs": [
+        { "left": "Single call", "right": "One prompt in, one answer out" },
+        { "left": "Workflow", "right": "LLMs and tools run through code paths you fixed" },
+        { "left": "Agent", "right": "The LLM decides its own steps and tool calls in a loop" },
+        { "left": "Tool", "right": "A function the model can call to observe or act" }
+      ],
+      "explanation": "A single call answers in one shot; a workflow follows steps you coded; an agent lets the model choose steps; a tool is a function the model can invoke."
+    }
+  ]
+}

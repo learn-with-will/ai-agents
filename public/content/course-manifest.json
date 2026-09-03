@@ -1,0 +1,410 @@
+[
+  {
+    "id": "lesson-01",
+    "slug": "what-is-an-ai-agent",
+    "title": "What Is an AI Agent?",
+    "level": "beginner",
+    "order": 1,
+    "duration": 16,
+    "file": "beginner/what-is-an-ai-agent.md",
+    "summary": "What an AI agent actually is — a large language model that runs in a loop, deciding for itself which tools to call to reach a goal — how that differs from a single model call and from a fixed workflow, the perceive-decide-act-observe loop at its core, and an honest look at when you do and don't need one.",
+    "tags": [
+      "foundations",
+      "agents",
+      "workflows",
+      "autonomy",
+      "overview"
+    ]
+  },
+  {
+    "id": "lesson-02",
+    "slug": "setup-and-first-call",
+    "title": "Setup and Your First API Call",
+    "level": "beginner",
+    "order": 2,
+    "duration": 18,
+    "file": "beginner/setup-and-first-call.md",
+    "summary": "Getting a working setup and making your first call to an LLM — installing the Anthropic SDK, keeping your API key safe in an environment variable, sending a request to the Messages API in Python and TypeScript, and reading the response's content blocks, token usage, and stop reason.",
+    "tags": [
+      "setup",
+      "messages-api",
+      "sdk",
+      "api-keys",
+      "tokens"
+    ]
+  },
+  {
+    "id": "lesson-03",
+    "slug": "prompting-for-agents",
+    "title": "Prompting for Agents",
+    "level": "beginner",
+    "order": 3,
+    "duration": 20,
+    "file": "beginner/prompting-for-agents.md",
+    "summary": "How to write the instructions that steer an agent — the system prompt that sets its role, rules, and tool guidance; being explicit and specific; using few-shot examples; and steering how hard current models think with effort instead of the retired temperature and prefill knobs.",
+    "tags": [
+      "prompting",
+      "system-prompt",
+      "few-shot",
+      "instructions",
+      "effort"
+    ]
+  },
+  {
+    "id": "lesson-04",
+    "slug": "structured-output",
+    "title": "Structured Output",
+    "level": "beginner",
+    "order": 4,
+    "duration": 18,
+    "file": "beginner/structured-output.md",
+    "summary": "How to get reliable, typed data out of a model instead of free-form prose — why agents need it, the three ways to get it (ask-and-parse, the structured outputs format, and strict tools), the basics of JSON Schema, and the rule to always parse and validate rather than string-match.",
+    "tags": [
+      "structured-output",
+      "json-schema",
+      "parsing",
+      "validation",
+      "reliability"
+    ]
+  },
+  {
+    "id": "lesson-05",
+    "slug": "tool-use-basics",
+    "title": "Tool Use Basics (Function Calling)",
+    "level": "beginner",
+    "order": 5,
+    "duration": 20,
+    "file": "beginner/tool-use-basics.md",
+    "summary": "How a model calls the functions you give it — defining a tool with a name, description, and input schema; the round trip where the model returns a tool_use block, your code executes it, and you send back a tool_result; the crucial fact that the model never runs your tool itself; and the difference between client and server tools.",
+    "tags": [
+      "tool-use",
+      "function-calling",
+      "tool-result",
+      "schemas",
+      "client-vs-server"
+    ]
+  },
+  {
+    "id": "lesson-06",
+    "slug": "the-agent-loop",
+    "title": "The Agent Loop",
+    "level": "beginner",
+    "order": 6,
+    "duration": 20,
+    "file": "beginner/the-agent-loop.md",
+    "summary": "Turning the single tool-use round trip into a real agent — the while-loop that keeps calling the model until it stops requesting tools, how to handle several tool calls in one turn by returning all results together, why you must cap iterations and budget, and how the SDK's Tool Runner can drive the loop for you.",
+    "tags": [
+      "agent-loop",
+      "agentic",
+      "iterations",
+      "parallel-tools",
+      "safety-limits"
+    ]
+  },
+  {
+    "id": "lesson-07",
+    "slug": "context-and-memory",
+    "title": "Context and Memory",
+    "level": "beginner",
+    "order": 7,
+    "duration": 18,
+    "file": "beginner/context-and-memory.md",
+    "summary": "How an agent 'remembers' — the finite context window that everything shares, why a stateless model means the conversation history you resend is its only working memory, what happens to cost, latency, and quality as context grows, and the basic strategies (keep, summarize, or store externally) for managing it.",
+    "tags": [
+      "context-window",
+      "memory",
+      "history",
+      "tokens",
+      "summarization"
+    ]
+  },
+  {
+    "id": "lesson-08",
+    "slug": "cost-latency-and-streaming",
+    "title": "Cost, Latency, and Streaming",
+    "level": "beginner",
+    "order": 8,
+    "duration": 18,
+    "file": "beginner/cost-latency-and-streaming.md",
+    "summary": "Keeping agents fast and affordable — how token-based pricing turns tokens into money and time, how to estimate and reduce cost with model choice, prompt caching, batching, and trimming context, why you should stream long responses, and the habit of measuring cost per completed task rather than per request.",
+    "tags": [
+      "cost",
+      "latency",
+      "streaming",
+      "tokens",
+      "model-choice"
+    ]
+  },
+  {
+    "id": "lesson-09",
+    "slug": "designing-effective-tools",
+    "title": "Designing Effective Tools",
+    "level": "intermediate",
+    "order": 9,
+    "duration": 20,
+    "file": "intermediate/designing-effective-tools.md",
+    "summary": "What separates tools an agent uses well from ones it fumbles — descriptions written as the model's interface, schemas that constrain inputs, results that are concise and structured, actionable errors, narrow well-scoped tools over sprawling ones, and building in idempotency and least-privilege from the start.",
+    "tags": [
+      "tool-design",
+      "descriptions",
+      "schemas",
+      "error-handling",
+      "permissions"
+    ]
+  },
+  {
+    "id": "lesson-10",
+    "slug": "retrieval-augmented-generation",
+    "title": "Retrieval-Augmented Generation (RAG)",
+    "level": "intermediate",
+    "order": 10,
+    "duration": 22,
+    "file": "intermediate/retrieval-augmented-generation.md",
+    "summary": "Grounding an agent in knowledge it wasn't trained on — what retrieval-augmented generation is, the index-then-retrieve-then-generate pipeline, how chunking and top-k retrieval work, why you ground answers in retrieved text and cite sources, and the honest limit that RAG's answers are only as good as what it retrieves.",
+    "tags": [
+      "rag",
+      "retrieval",
+      "grounding",
+      "chunking",
+      "citations"
+    ]
+  },
+  {
+    "id": "lesson-11",
+    "slug": "embeddings-and-vector-search",
+    "title": "Embeddings and Vector Search",
+    "level": "intermediate",
+    "order": 11,
+    "duration": 20,
+    "file": "intermediate/embeddings-and-vector-search.md",
+    "summary": "The retrieval engine under RAG — how embeddings turn text into vectors whose closeness reflects meaning, how cosine similarity and nearest-neighbor search find related passages, what a vector database does, and the practical facts that Anthropic offers no first-party embedding model and recommends providers like Voyage AI.",
+    "tags": [
+      "embeddings",
+      "vector-search",
+      "cosine-similarity",
+      "vector-database",
+      "voyage"
+    ]
+  },
+  {
+    "id": "lesson-12",
+    "slug": "memory-systems",
+    "title": "Memory Systems for Agents",
+    "level": "intermediate",
+    "order": 12,
+    "duration": 20,
+    "file": "intermediate/memory-systems.md",
+    "summary": "Designing memory that outlives the context window — the difference between working, episodic, and semantic memory, the main strategies (running summaries, retrieval/vector memory, external stores, and the memory tool), deciding what is worth remembering, and the discipline of forgetting to avoid noise and privacy problems.",
+    "tags": [
+      "memory",
+      "long-term-memory",
+      "summarization",
+      "retrieval-memory",
+      "state"
+    ]
+  },
+  {
+    "id": "lesson-13",
+    "slug": "planning-and-task-decomposition",
+    "title": "Planning and Task Decomposition",
+    "level": "intermediate",
+    "order": 13,
+    "duration": 20,
+    "file": "intermediate/planning-and-task-decomposition.md",
+    "summary": "How agents tackle work too big for a single step — breaking a goal into sub-tasks, the choice between planning up front and interleaving reasoning with action, tracking a task list, replanning when steps fail, and the discipline of not over-planning simple work or trusting a plan blindly.",
+    "tags": [
+      "planning",
+      "decomposition",
+      "subtasks",
+      "replanning",
+      "reasoning"
+    ]
+  },
+  {
+    "id": "lesson-14",
+    "slug": "reasoning-and-reflection",
+    "title": "Reasoning and Reflection",
+    "level": "intermediate",
+    "order": 14,
+    "duration": 20,
+    "file": "intermediate/reasoning-and-reflection.md",
+    "summary": "How agents think harder and check themselves — using adaptive thinking and effort to reason before acting, the reflection and evaluator-optimizer patterns where an agent critiques and revises its own work, why self-critique must be grounded in real evidence, and when the extra thinking is worth its cost.",
+    "tags": [
+      "reasoning",
+      "reflection",
+      "self-critique",
+      "evaluator-optimizer",
+      "verification"
+    ]
+  },
+  {
+    "id": "lesson-15",
+    "slug": "the-model-context-protocol",
+    "title": "The Model Context Protocol (MCP)",
+    "level": "intermediate",
+    "order": 15,
+    "duration": 20,
+    "file": "intermediate/the-model-context-protocol.md",
+    "summary": "The open standard for plugging agents into tools and data — the N×M integration problem MCP solves, its client-server architecture where servers expose tools, resources, and prompts, how MCP relates to (and rides on) function calling, how to connect an agent to an MCP server, and why MCP servers are untrusted code you must treat carefully.",
+    "tags": [
+      "mcp",
+      "integrations",
+      "clients-servers",
+      "interoperability",
+      "tools"
+    ]
+  },
+  {
+    "id": "lesson-16",
+    "slug": "evaluating-agents",
+    "title": "Evaluating Agents",
+    "level": "intermediate",
+    "order": 16,
+    "duration": 22,
+    "file": "intermediate/evaluating-agents.md",
+    "summary": "How to know whether an agent actually works — building a representative eval set with expected outcomes, choosing metrics for task success and per-step behavior, the grading methods (programmatic, LLM-as-judge with its biases, and human), and running evals as regression tests so changes don't silently break things.",
+    "tags": [
+      "evaluation",
+      "evals",
+      "llm-as-judge",
+      "metrics",
+      "regression-testing"
+    ]
+  },
+  {
+    "id": "lesson-17",
+    "slug": "agent-architectures",
+    "title": "Agent Architectures and Workflow Patterns",
+    "level": "advanced",
+    "order": 17,
+    "duration": 22,
+    "file": "advanced/agent-architectures.md",
+    "summary": "The reusable building blocks for structuring agentic systems — prompt chaining, routing, parallelization, orchestrator-workers, and evaluator-optimizer — what each is good for, how they compose, and the guiding principle to start with the simplest workflow and add autonomy only when the task demands it.",
+    "tags": [
+      "architecture",
+      "workflows",
+      "routing",
+      "orchestrator-workers",
+      "patterns"
+    ]
+  },
+  {
+    "id": "lesson-18",
+    "slug": "multi-agent-systems",
+    "title": "Multi-Agent Systems",
+    "level": "advanced",
+    "order": 18,
+    "duration": 22,
+    "file": "advanced/multi-agent-systems.md",
+    "summary": "When and how to use more than one agent — the reasons multiple agents help (context isolation, specialization, parallel exploration), the lead-and-subagent coordination pattern, how agents communicate, the real costs and failure modes of coordination, and the discipline to reach for multi-agent designs only when a single agent genuinely can't cope.",
+    "tags": [
+      "multi-agent",
+      "orchestration",
+      "subagents",
+      "coordination",
+      "specialization"
+    ]
+  },
+  {
+    "id": "lesson-19",
+    "slug": "guardrails-and-safety",
+    "title": "Guardrails and Safety",
+    "level": "advanced",
+    "order": 19,
+    "duration": 22,
+    "file": "advanced/guardrails-and-safety.md",
+    "summary": "Keeping an autonomous agent from causing harm — validating inputs and outputs, scoping tools with least privilege, sandboxing side effects, requiring human approval for high-impact or irreversible actions, and layering these defenses so that no single failure lets the agent do real damage.",
+    "tags": [
+      "guardrails",
+      "safety",
+      "least-privilege",
+      "human-in-the-loop",
+      "sandboxing"
+    ]
+  },
+  {
+    "id": "lesson-20",
+    "slug": "security-and-prompt-injection",
+    "title": "Security and Prompt Injection",
+    "level": "advanced",
+    "order": 20,
+    "duration": 22,
+    "file": "advanced/security-and-prompt-injection.md",
+    "summary": "The signature security threat to agents — prompt injection, where untrusted text the model reads carries hidden instructions it follows — including direct versus indirect injection, why the data-versus-instructions confusion is unsolved, the real risks of data exfiltration and unauthorized actions, and the layered mitigations that reduce (never eliminate) it.",
+    "tags": [
+      "security",
+      "prompt-injection",
+      "data-vs-instructions",
+      "exfiltration",
+      "least-privilege"
+    ]
+  },
+  {
+    "id": "lesson-21",
+    "slug": "observability-and-debugging",
+    "title": "Observability and Debugging",
+    "level": "advanced",
+    "order": 21,
+    "duration": 20,
+    "file": "advanced/observability-and-debugging.md",
+    "summary": "Seeing inside an agent so you can fix it — why non-deterministic, multi-step agents are hard to debug, how tracing records every step (prompt, model output, tool call, result, tokens, latency), how to read a trace to find where a run went wrong, and how production monitoring and feedback loops catch problems in the wild.",
+    "tags": [
+      "observability",
+      "tracing",
+      "logging",
+      "debugging",
+      "monitoring"
+    ]
+  },
+  {
+    "id": "lesson-22",
+    "slug": "cost-and-performance-at-scale",
+    "title": "Cost and Performance at Scale",
+    "level": "advanced",
+    "order": 22,
+    "duration": 22,
+    "file": "advanced/cost-and-performance-at-scale.md",
+    "summary": "Making agents affordable and fast at production volume — prompt caching and the prefix-stability rules that make it work, batching for bulk jobs, model routing and cascades, concurrency within rate limits, tuning effort, and the discipline of profiling before optimizing and judging cost per completed task.",
+    "tags": [
+      "prompt-caching",
+      "batching",
+      "model-routing",
+      "rate-limits",
+      "optimization"
+    ]
+  },
+  {
+    "id": "lesson-23",
+    "slug": "deploying-to-production",
+    "title": "Deploying Agents to Production",
+    "level": "advanced",
+    "order": 23,
+    "duration": 22,
+    "file": "advanced/deploying-to-production.md",
+    "summary": "Taking an agent from prototype to a dependable service — reliability engineering with retries, timeouts, and idempotency, handling rate limits and model changes, pinning versions, choosing self-hosted versus managed hosting, and rolling out gradually behind eval gates and monitoring with humans in the loop.",
+    "tags": [
+      "production",
+      "reliability",
+      "deployment",
+      "managed-vs-self-hosted",
+      "rollout"
+    ]
+  },
+  {
+    "id": "lesson-24",
+    "slug": "capstone-research-agent",
+    "title": "Capstone: Building a Research Agent",
+    "level": "advanced",
+    "order": 24,
+    "duration": 24,
+    "file": "advanced/capstone-research-agent.md",
+    "summary": "Putting the whole course together by designing an end-to-end research agent — one that plans, searches and reads sources, grounds a cited answer, and does it safely and affordably — mapping every design decision back to the lessons on tools, the loop, RAG, planning, reflection, guardrails, injection defense, cost, evaluation, observability, and deployment.",
+    "tags": [
+      "capstone",
+      "research-agent",
+      "end-to-end",
+      "synthesis",
+      "project"
+    ]
+  }
+]

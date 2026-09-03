@@ -1,0 +1,79 @@
+{
+  "id": "quiz-lesson-08",
+  "lessonId": "lesson-08",
+  "title": "Cost, Latency, and Streaming",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single-choice",
+      "prompt": "Why should you measure cost per completed task rather than per request?",
+      "options": [
+        { "id": "a", "text": "Agents loop and retry, so a cheaper call that needs more steps can cost more overall" },
+        { "id": "b", "text": "Per-request cost is impossible to measure" },
+        { "id": "c", "text": "Tasks are always exactly one request" },
+        { "id": "d", "text": "The API only bills per task" }
+      ],
+      "answer": "a",
+      "explanation": "Because agents make many calls per task, a lower per-request cost can still raise the total if it triggers extra retries or loop steps."
+    },
+    {
+      "id": "q2",
+      "type": "multiple-choice",
+      "prompt": "Which are effective levers to reduce cost or latency? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "Route easy steps to a smaller, cheaper model" },
+        { "id": "b", "text": "Cache stable prompt prefixes" },
+        { "id": "c", "text": "Batch non-urgent bulk work" },
+        { "id": "d", "text": "Resend the entire history even when unnecessary" }
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "Model routing, prompt caching, and batching all cut cost. Resending unneeded history does the opposite by adding input tokens."
+    },
+    {
+      "id": "q3",
+      "type": "fill-blank",
+      "prompt": "____ delivers output tokens as they are generated, improving perceived speed and avoiding timeouts on long responses.",
+      "answer": ["streaming", "stream"],
+      "explanation": "Streaming shows tokens incrementally; it improves perceived speed and helps with long generations, though it doesn't reduce total time or cost."
+    },
+    {
+      "id": "q4",
+      "type": "single-choice",
+      "prompt": "Between input and output tokens, which are usually more expensive?",
+      "options": [
+        { "id": "a", "text": "Output tokens" },
+        { "id": "b", "text": "Input tokens" },
+        { "id": "c", "text": "They always cost exactly the same" },
+        { "id": "d", "text": "Neither; tokens are free" }
+      ],
+      "answer": "a",
+      "explanation": "Output tokens typically cost several times more than input tokens, which is one reason to ask for concise answers."
+    },
+    {
+      "id": "q5",
+      "type": "match-pair",
+      "prompt": "Match each lever to what it does.",
+      "pairs": [
+        { "left": "Model routing", "right": "Use a cheaper model for easy steps" },
+        { "left": "Prompt caching", "right": "Reuse a stable prefix cheaply" },
+        { "left": "Batch API", "right": "Async bulk work at a discount" },
+        { "left": "Trimming context", "right": "Send fewer input tokens per call" }
+      ],
+      "explanation": "Routing matches model to difficulty, caching reuses prefixes, batching discounts async work, and trimming cuts input tokens."
+    },
+    {
+      "id": "q6",
+      "type": "ordering",
+      "prompt": "Order the steps to estimate a task's cost.",
+      "items": [
+        { "id": "usage", "text": "Read input and output token usage per call" },
+        { "id": "rates", "text": "Look up the current per-token rates" },
+        { "id": "percall", "text": "Compute cost per call" },
+        { "id": "task", "text": "Sum across all calls in the task" }
+      ],
+      "answer": ["usage", "rates", "percall", "task"],
+      "explanation": "Read token usage, apply current rates, compute each call's cost, then sum across the whole task since agents loop."
+    }
+  ]
+}

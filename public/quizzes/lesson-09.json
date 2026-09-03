@@ -1,0 +1,80 @@
+{
+  "id": "quiz-lesson-09",
+  "lessonId": "lesson-09",
+  "title": "Designing Effective Tools",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single-choice",
+      "prompt": "What does the model rely on most to choose which tool to call and how to fill it?",
+      "options": [
+        { "id": "a", "text": "The tool's name and description" },
+        { "id": "b", "text": "The order the tools appear in your source code" },
+        { "id": "c", "text": "The tool's return value size" },
+        { "id": "d", "text": "The API key's permissions" }
+      ],
+      "answer": "a",
+      "explanation": "The model selects and fills tools almost entirely from their names and descriptions, so those should read like a precise spec."
+    },
+    {
+      "id": "q2",
+      "type": "multiple-choice",
+      "prompt": "Which are good tool-design practices? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "Scope tools to the minimum privilege they need" },
+        { "id": "b", "text": "Return concise, structured results" },
+        { "id": "c", "text": "Return actionable errors with is_error" },
+        { "id": "d", "text": "Expose one run_shell(cmd) tool for everything" }
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "Least privilege, tidy results, and actionable errors all help. A single arbitrary-command tool is the opposite of least privilege and is dangerous."
+    },
+    {
+      "id": "q3",
+      "type": "fill-blank",
+      "prompt": "Designing an action so that retrying it causes no extra effect (no double-charge) makes it ____.",
+      "answer": ["idempotent", "idempotent."],
+      "explanation": "Idempotent actions are safe to repeat, which matters because agents retry tool calls."
+    },
+    {
+      "id": "q4",
+      "type": "single-choice",
+      "prompt": "Why prefer a scoped get_orders(customer_id) over a general run_query(sql)?",
+      "options": [
+        { "id": "a", "text": "It encodes your schema and safety rules and can't be misused for arbitrary or destructive queries" },
+        { "id": "b", "text": "It is always faster to type" },
+        { "id": "c", "text": "SQL cannot be sent through tools" },
+        { "id": "d", "text": "Scoped tools never need descriptions" }
+      ],
+      "answer": "a",
+      "explanation": "A scoped tool builds in your schema knowledge and permissions, returning tidy data and preventing misuse — trading flexibility for reliability and safety."
+    },
+    {
+      "id": "q5",
+      "type": "match-pair",
+      "prompt": "Match each tool-design idea to its purpose.",
+      "pairs": [
+        { "left": "Clear description", "right": "Helps the model pick and fill the tool" },
+        { "left": "Least privilege", "right": "Limits the blast radius of mistakes" },
+        { "left": "Actionable error", "right": "Lets the model recover from failure" },
+        { "left": "Tool search", "right": "Surfaces relevant tools when there are many" }
+      ],
+      "explanation": "Descriptions guide selection, least privilege limits harm, actionable errors aid recovery, and tool search scales to many tools."
+    },
+    {
+      "id": "q6",
+      "type": "ordering",
+      "prompt": "Order these steps for designing a good tool.",
+      "items": [
+        { "id": "purpose", "text": "Define the tool's single clear purpose" },
+        { "id": "desc", "text": "Write a description that says what and when" },
+        { "id": "schema", "text": "Constrain inputs with a precise schema" },
+        { "id": "result", "text": "Decide concise results and actionable errors" },
+        { "id": "safety", "text": "Add least-privilege scope and confirmation for risky actions" }
+      ],
+      "answer": ["purpose", "desc", "schema", "result", "safety"],
+      "explanation": "Start from one clear purpose, describe it, constrain inputs, shape outputs and errors, then scope its power and guard risky actions."
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "quiz-lesson-05",
+  "lessonId": "lesson-05",
+  "title": "Tool Use Basics (Function Calling)",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single-choice",
+      "prompt": "For a client tool you define, who actually executes it?",
+      "options": [
+        { "id": "a", "text": "Your code — the model only returns a request to call it" },
+        { "id": "b", "text": "The model runs it internally" },
+        { "id": "c", "text": "The JSON Schema runs it" },
+        { "id": "d", "text": "Nobody; tools are only documentation" }
+      ],
+      "answer": "a",
+      "explanation": "For client tools the model emits a tool_use block and pauses; your code runs the function and returns the result. The model never executes client tools itself."
+    },
+    {
+      "id": "q2",
+      "type": "ordering",
+      "prompt": "Put the tool-use round trip in order.",
+      "items": [
+        { "id": "send", "text": "Send the user message plus the tools list" },
+        { "id": "tooluse", "text": "Model returns a tool_use block (stop_reason tool_use)" },
+        { "id": "execute", "text": "Your code executes the tool" },
+        { "id": "result", "text": "Send the output back as a tool_result" },
+        { "id": "answer", "text": "Model produces the final answer" }
+      ],
+      "answer": ["send", "tooluse", "execute", "result", "answer"],
+      "explanation": "The model requests a call, your code executes it, you return a tool_result keyed by tool_use_id, and the model answers using the result."
+    },
+    {
+      "id": "q3",
+      "type": "fill-blank",
+      "prompt": "You return a tool's output to the model inside a ____ block, keyed by the matching tool_use_id.",
+      "answer": ["tool_result", "tool result"],
+      "explanation": "The tool_result block carries the tool's output and references the tool_use_id so the model can match it to its request."
+    },
+    {
+      "id": "q4",
+      "type": "multiple-choice",
+      "prompt": "Which three things define a tool? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "A name" },
+        { "id": "b", "text": "A description of what it does and when to use it" },
+        { "id": "c", "text": "An input_schema for its arguments" },
+        { "id": "d", "text": "The model's API key" }
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "A tool is a name, a description that guides when the model calls it, and an input_schema (JSON Schema) for its arguments."
+    },
+    {
+      "id": "q5",
+      "type": "single-choice",
+      "prompt": "How should you report a tool that failed to run?",
+      "options": [
+        { "id": "a", "text": "Return a tool_result with is_error: true and a message" },
+        { "id": "b", "text": "Return nothing and hope the model notices" },
+        { "id": "c", "text": "Delete the conversation and start over" },
+        { "id": "d", "text": "Change the model" }
+      ],
+      "answer": "a",
+      "explanation": "Returning an is_error tool_result lets the model recover or ask the user, whereas dropping it leaves the model waiting with no information."
+    },
+    {
+      "id": "q6",
+      "type": "match-pair",
+      "prompt": "Match each term to its meaning.",
+      "pairs": [
+        { "left": "tool_use block", "right": "The model's structured request to call a tool" },
+        { "left": "Client tool", "right": "A tool your own code executes" },
+        { "left": "Server tool", "right": "A tool Anthropic executes for you" },
+        { "left": "tool_choice", "right": "Controls whether the model may/must call a tool" }
+      ],
+      "explanation": "A tool_use block requests a call; client tools run in your code, server tools on Anthropic's infrastructure; tool_choice governs whether calls happen."
+    }
+  ]
+}

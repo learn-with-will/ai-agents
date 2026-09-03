@@ -1,0 +1,79 @@
+{
+  "id": "quiz-lesson-12",
+  "lessonId": "lesson-12",
+  "title": "Memory Systems for Agents",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "match-pair",
+      "prompt": "Match each kind of memory to what it holds.",
+      "pairs": [
+        { "left": "Working memory", "right": "The current conversation in the context window" },
+        { "left": "Episodic memory", "right": "Records of past events and interactions" },
+        { "left": "Semantic memory", "right": "Durable facts like preferences and attributes" },
+        { "left": "Procedural memory", "right": "Learned how-to skills and playbooks" }
+      ],
+      "explanation": "Working memory is the in-context conversation; episodic stores events; semantic stores facts; procedural stores reusable know-how."
+    },
+    {
+      "id": "q2",
+      "type": "multiple-choice",
+      "prompt": "Which are strategies for memory beyond the context window? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "A running summary of old turns" },
+        { "id": "b", "text": "Retrieval (vector) memory over past content" },
+        { "id": "c", "text": "An external structured store keyed by user" },
+        { "id": "d", "text": "Relying on the server to remember previous calls" }
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "Summaries, retrieval memory, and structured stores all persist beyond the window. The stateless API never remembers previous calls on its own."
+    },
+    {
+      "id": "q3",
+      "type": "single-choice",
+      "prompt": "Why is 'store everything' a poor memory strategy?",
+      "options": [
+        { "id": "a", "text": "It creates noisy, contradictory, costly memory and privacy risk" },
+        { "id": "b", "text": "Storage is technically impossible" },
+        { "id": "c", "text": "It makes the model faster but less accurate" },
+        { "id": "d", "text": "It is the recommended default" }
+      ],
+      "answer": "a",
+      "explanation": "Hoarding everything fills memory with noise and personal data; good memory keeps only salient, durable items and prunes the rest."
+    },
+    {
+      "id": "q4",
+      "type": "fill-blank",
+      "prompt": "Setting an expiry so stale memories are dropped is called giving them a ____ (a common three-letter abbreviation).",
+      "answer": ["TTL", "time to live"],
+      "explanation": "A TTL (time to live) expires stale entries so memory doesn't grow unbounded or hold outdated facts."
+    },
+    {
+      "id": "q5",
+      "type": "single-choice",
+      "prompt": "When should an agent typically write to long-term memory?",
+      "options": [
+        { "id": "a", "text": "At natural checkpoints — end of session, after a decision, or when a preference is stated" },
+        { "id": "b", "text": "On every single token it generates" },
+        { "id": "c", "text": "Never; memory is read-only" },
+        { "id": "d", "text": "Only when the context window is completely empty" }
+      ],
+      "answer": "a",
+      "explanation": "Writing at meaningful moments captures salient, durable facts without flooding memory with ephemeral chatter."
+    },
+    {
+      "id": "q6",
+      "type": "ordering",
+      "prompt": "Order the flow of remembering a user preference across sessions.",
+      "items": [
+        { "id": "state", "text": "User states a durable preference" },
+        { "id": "write", "text": "Write it to the structured store" },
+        { "id": "later", "text": "A later session begins" },
+        { "id": "load", "text": "Load the profile and inject it into context" }
+      ],
+      "answer": ["state", "write", "later", "load"],
+      "explanation": "The preference is stated, written to durable memory, then retrieved and injected when a future session needs it."
+    }
+  ]
+}

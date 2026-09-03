@@ -1,0 +1,79 @@
+{
+  "id": "quiz-lesson-04",
+  "lessonId": "lesson-04",
+  "title": "Structured Output",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single-choice",
+      "prompt": "Why do agents need structured output?",
+      "options": [
+        { "id": "a", "text": "They act on fields — routing, calling functions, storing records — which needs data with a known shape" },
+        { "id": "b", "text": "Prose is impossible for a model to produce" },
+        { "id": "c", "text": "JSON always uses fewer tokens than text" },
+        { "id": "d", "text": "It disables the model's ability to make mistakes" }
+      ],
+      "answer": "a",
+      "explanation": "Agents branch on booleans, look up enums, and pass typed arguments — all of which require a predictable, typed shape rather than free-form prose."
+    },
+    {
+      "id": "q2",
+      "type": "multiple-choice",
+      "prompt": "Which are enforced ways to get schema-valid output? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "The structured outputs feature via output_config.format" },
+        { "id": "b", "text": "A strict tool (strict: true)" },
+        { "id": "c", "text": "Asking for JSON in prose and grabbing it with a regex" },
+        { "id": "d", "text": "Hoping the model happens to format it right" }
+      ],
+      "answer": ["a", "b"],
+      "explanation": "output_config.format and strict tools enforce the schema. Asking-and-regexing is the fragile approach that drifts and should be avoided."
+    },
+    {
+      "id": "q3",
+      "type": "fill-blank",
+      "prompt": "In a JSON Schema, setting additionalProperties to ____ forbids any field you did not declare.",
+      "answer": ["false", "False"],
+      "explanation": "additionalProperties: false pins the object to exactly the declared fields, preventing unexpected extra keys."
+    },
+    {
+      "id": "q4",
+      "type": "single-choice",
+      "prompt": "Why should you never extract values from model output with string matching?",
+      "options": [
+        { "id": "a", "text": "Models vary their surrounding prose and JSON escaping, so a brittle match grabs the wrong thing" },
+        { "id": "b", "text": "Regexes are not allowed by the API" },
+        { "id": "c", "text": "String matching is slower than a neural network" },
+        { "id": "d", "text": "The output is encrypted" }
+      ],
+      "answer": "a",
+      "explanation": "Escaping and wrapping text differ between models and calls; always parse with a real JSON parser and validate against your schema."
+    },
+    {
+      "id": "q5",
+      "type": "match-pair",
+      "prompt": "Match each JSON Schema keyword to its effect.",
+      "pairs": [
+        { "left": "enum", "right": "Restricts a field to a fixed set of values" },
+        { "left": "required", "right": "Lists the mandatory fields" },
+        { "left": "additionalProperties: false", "right": "Forbids undeclared fields" },
+        { "left": "type", "right": "Sets a field's data type" }
+      ],
+      "explanation": "enum pins allowed values, required marks mandatory fields, additionalProperties: false blocks extras, and type sets the data type."
+    },
+    {
+      "id": "q6",
+      "type": "ordering",
+      "prompt": "Order the steps of a robust structured-output flow.",
+      "items": [
+        { "id": "schema", "text": "Define the JSON schema" },
+        { "id": "constrain", "text": "Constrain the model with format or a strict tool" },
+        { "id": "parse", "text": "Parse the output with a JSON parser" },
+        { "id": "validate", "text": "Validate against the schema (retry or fall back on failure)" }
+      ],
+      "answer": ["schema", "constrain", "parse", "validate"],
+      "explanation": "Write the schema, enforce it, parse the result properly, and validate before using it — retrying or falling back if validation fails."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "quiz-lesson-07",
+  "lessonId": "lesson-07",
+  "title": "Context and Memory",
+  "passingScore": 60,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single-choice",
+      "prompt": "What is the context window?",
+      "options": [
+        { "id": "a", "text": "The maximum tokens the model can consider at once, shared by everything you send" },
+        { "id": "b", "text": "A pop-up window in the developer console" },
+        { "id": "c", "text": "The server's permanent memory of your conversations" },
+        { "id": "d", "text": "The maximum number of tools you can define" }
+      ],
+      "answer": "a",
+      "explanation": "The context window is one finite token budget shared by the system prompt, conversation history, tool results, and any documents."
+    },
+    {
+      "id": "q2",
+      "type": "multiple-choice",
+      "prompt": "Which happen as the context grows very large? Select all that apply.",
+      "options": [
+        { "id": "a", "text": "Cost per call rises" },
+        { "id": "b", "text": "Latency rises" },
+        { "id": "c", "text": "Quality can degrade as details get buried" },
+        { "id": "d", "text": "The model becomes stateful and remembers across calls" }
+      ],
+      "answer": ["a", "b", "c"],
+      "explanation": "Big context costs more, is slower, and can lose details in the middle. It never makes the stateless API remember between separate calls."
+    },
+    {
+      "id": "q3",
+      "type": "fill-blank",
+      "prompt": "Because the API is stateless, within a session the agent's working memory is the conversation ____ that you resend each call.",
+      "answer": ["history", "messages"],
+      "explanation": "The model keeps nothing between calls, so its working memory is whatever conversation history you include in the request."
+    },
+    {
+      "id": "q4",
+      "type": "match-pair",
+      "prompt": "Match each memory-management move to what it does.",
+      "pairs": [
+        { "left": "Keep", "right": "Send recent turns verbatim" },
+        { "left": "Summarize", "right": "Replace old turns with a short recap" },
+        { "left": "Store", "right": "Persist facts outside the window and retrieve them" },
+        { "left": "Compaction", "right": "Automatically condense old context to keep fitting" }
+      ],
+      "explanation": "Keeping preserves recent turns, summarizing compresses old ones, storing externalizes durable facts, and compaction condenses automatically."
+    },
+    {
+      "id": "q5",
+      "type": "single-choice",
+      "prompt": "Why is pasting a whole 200-page manual into every request usually a bad idea?",
+      "options": [
+        { "id": "a", "text": "It raises cost and latency and can lower quality; retrieving the relevant part is better" },
+        { "id": "b", "text": "The API rejects any document over one page" },
+        { "id": "c", "text": "It makes the model forget its system prompt" },
+        { "id": "d", "text": "Documents can never be included in context" }
+      ],
+      "answer": "a",
+      "explanation": "Stuffing everything in is expensive and slow and can bury the relevant paragraph; retrieving just the needed section (RAG) is cheaper and more accurate."
+    },
+    {
+      "id": "q6",
+      "type": "ordering",
+      "prompt": "Order these steps for compacting a long conversation.",
+      "items": [
+        { "id": "measure", "text": "Notice the history is getting large" },
+        { "id": "pick", "text": "Pick old turns to compress" },
+        { "id": "summarize", "text": "Summarize them into a compact note" },
+        { "id": "continue", "text": "Continue with summary plus recent turns" }
+      ],
+      "answer": ["measure", "pick", "summarize", "continue"],
+      "explanation": "Detect that context is large, choose the older turns, replace them with a summary, then keep going with the recent turns intact."
+    }
+  ]
+}
