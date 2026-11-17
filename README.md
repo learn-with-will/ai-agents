@@ -1,94 +1,58 @@
-# AI Agents Learning Portal
+# AI Agents Learn
 
-A **frontend-only** AI Agents course: read Markdown lessons, take quizzes, and track
-your progress — all in the browser. No sign-up, no backend.
+The content of the AI Agents course at <https://learn-with-will.github.io/ai-agents/>: 96 short lessons ("bites") in 12 topics, each teaching one idea in 3–5 minutes, plus a bank of 144 quiz questions.
 
-Live at **<https://learn-with-will.github.io/ai-agents/>**.
+It covers:
+- **Foundations:** what makes an agent, the autonomy spectrum, agency vs workflows, architecture choices.
+- **Prompting & Structure:** system prompt engineering, persona grounding, few-shot examples, JSON schema validation, Pydantic repair loops.
+- **Tools & Loop:** function calling schemas, tool execution dispatch, the core agent loop, multi-tool orchestration, error recovery.
+- **Context & Memory:** context window mechanics, memory architectures, conversation compaction, session persistence.
+- **Tool Engineering & MCP:** tool description craft, parameter design, the Model Context Protocol (MCP), client-server architecture, local and remote transports.
+- **RAG & Vectors:** retrieval pipelines, embedding models, vector search, chunking strategies, hybrid search, grounding, reranking.
+- **Planning & Reasoning:** hierarchical task decomposition, dynamic replanning, the ReAct pattern, Tree of Thoughts, self-reflection, mitigating over-reasoning.
+- **Workflows & Multi-Agent:** workflow patterns, orchestrator-workers, evaluator-optimizer, subagent delegation, inter-agent communication, blackboard architectures.
+- **Safety & Security:** prompt injection mechanics, indirect injection, least-privilege tooling, human-in-the-loop gates, covert data exfiltration risks.
+- **Evals & Observability:** agent evaluation challenges, benchmark suites, trajectory metrics, LLM-as-a-judge rubrics, execution tracing, production telemetry.
+- **Cost & Scale:** agent unit economics, prompt caching mechanics, token streaming, cost per completed task, batch API processing, model cascades, rate limits.
+- **Production & Capstone:** resilience, state persistence, worker daemons, canary rollouts, and the end-to-end Capstone Research Agent (multi-query search, grounding, citation enforcement, and hardening).
 
-## What this is
+This repository holds **content only**. The site itself (lesson reader, quizzes, progress, optional sign-in) is the shared [course shell](https://github.com/learn-with-will/course-shell), which every course uses.
 
-The portal shell is built with React 19, Vite, TypeScript, React Router, Tailwind CSS v4,
-`marked`, and PrismJS. It renders a **24-lesson curriculum** that takes you from "what is an AI
-agent?" through your first API call, prompting, structured output, tool / function calling and the
-agent loop, on to retrieval-augmented generation (RAG), embeddings, memory, planning, reasoning, the
-Model Context Protocol, and evaluation, and finally to production topics — architecture and
-multi-agent systems, guardrails and prompt-injection defense, observability, cost at scale, and
-deployment — ending in an end-to-end **capstone research agent**. Runnable examples use the official
-Anthropic SDK in Python and TypeScript and default to the latest, most capable Claude models. Every
-lesson is written in plain, welcoming English and verified against primary provider docs (see
-**Sources** below).
-
-Progress, bookmarks, and quiz scores live in `localStorage` under `ai-agents-learning-*` keys, so
-nothing leaves your machine.
-
-## Run it locally
-
-```bash
-npm install
-npm run dev        # start the dev server
-npm run build      # type-check + production build into dist/
-npm run preview    # serve the production build
-npm run manifest   # regenerate the course manifest from lesson front-matter
-npm run validate   # check lessons, quizzes, manifest, sections, and schemas
+```text
+course.json              name, brand colours, home page copy, code languages
+content/topics.json      the 12 topics
+content/lessons/*.md     one bite per file (96 bites)
+content/legacy.json      old long-lesson URLs → the bites that replaced them
+quiz/questions.json      the question bank (144 questions)
+prompts/                 authoring prompt and anti-hallucination contract
 ```
 
-## How the content works
+## Working on the course
 
-The app is **data-driven** — adding a lesson needs no code changes:
+Clone the shell next to this folder, then run its commands with this folder as the argument:
 
-1. Write the lesson Markdown in `public/content/<level>/<slug>.md` with YAML front-matter
-   (including a `summary`).
-2. Add a quiz at `public/quizzes/lesson-NN.json`.
-3. Run `npm run manifest` to regenerate `public/content/course-manifest.json` from the front-matter
-   (the manifest is generated, so it can't drift), then `npm run validate`.
+```bash
+git clone https://github.com/learn-with-will/course-shell.git ../course-shell
+cd ../course-shell
+npm ci
+npm run dev -- ../ai-agents                 # live preview at http://localhost:4200
+npm run validate -- ../ai-agents --strict   # the check the deploy runs
+```
 
-> **Code fences** must declare one of the highlighted languages: `python` and `typescript` (the
-> primary languages — the Anthropic Python and TypeScript SDKs), `json` (API request/response
-> bodies, tool schemas, config), `bash` (SDK install and environment setup), or `text` (console
-> output, diagrams, transcripts); see `src/core/prism.ts`.
+Node 22.18 or later is required.
 
-## Curriculum
+## Adding a lesson
 
-**Beginner — what an agent is & your first one:** what is an AI agent? · setup & your first API
-call · prompting for agents · structured output · tool use basics (function calling) · the agent
-loop · context & memory · cost, latency & streaming.
+1. Create `content/lessons/<slug>.md` with front-matter (`slug`, `title`, `topic`, `kind`, `summary`, `tags`, `related`) and the standard sections.
+2. Add questions for it to `quiz/questions.json` with `"topic"` and `"lesson"`.
+3. Run `npm run validate -- ../ai-agents --strict` from the shell folder.
 
-**Intermediate — capable, grounded agents:** designing effective tools · retrieval-augmented
-generation (RAG) · embeddings & vector search · memory systems · planning & task decomposition ·
-reasoning & reflection · the Model Context Protocol (MCP) · evaluating agents.
+The rules (length limits, which visual fits which kind of information, the diagram syntax) are in the shell's [CONTENT_GUIDE.md](https://github.com/learn-with-will/course-shell/blob/main/CONTENT_GUIDE.md).
 
-**Advanced — agents in production:** agent architectures & workflow patterns · multi-agent systems ·
-guardrails & safety · security & prompt injection · observability & debugging · cost & performance
-at scale · deploying to production · capstone: a research agent.
+## Accuracy: zero hallucination
 
-## Accuracy: no hallucination
+Every definition, default, and code example is verified against primary sources (Anthropic documentation, Anthropic Engineering best practices, Model Context Protocol specifications, and academic literature including Yao et al. and Wei et al.). Runnable examples use the official Anthropic SDK in Python and TypeScript with pinned model snapshots. The full authoring contract lives in `prompts/ai-agents-authoring-prompt.md`.
 
-Every definition, default, and claim is verified against primary sources, with volatile facts
-(model IDs, context windows, pricing) qualified "as of writing." The per-lesson authoring contract —
-including the anti-hallucination checklist for this topic — lives in
-`prompts/ai-agents-authoring-prompt.md`.
+## Deployment
 
-**Sources:**
-
-- **Anthropic / Claude docs** — <https://docs.claude.com/> — the primary reference (Messages API,
-  tool use, thinking, prompt caching, MCP, models & pricing).
-- **Building effective agents** (Anthropic engineering) —
-  <https://www.anthropic.com/engineering/building-effective-agents> — the workflow/agent patterns.
-- **Model Context Protocol** — <https://modelcontextprotocol.io/> — the open standard for
-  connecting agents to tools and data.
-- **Anthropic Cookbook** — <https://github.com/anthropics/anthropic-cookbook> — runnable recipes.
-- **OpenAI** — <https://platform.openai.com/docs/guides/function-calling> — for cross-provider
-  contrast · **Voyage AI** — <https://docs.voyageai.com/> — embeddings.
-- **OWASP Top 10 for LLM Applications** —
-  <https://owasp.org/www-project-top-10-for-large-language-model-applications/> — security &
-  prompt injection.
-
-## Deploying
-
-Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds with
-`BASE_PATH=/<repo>/` and publishes `dist/` to GitHub Pages.
-
----
-
-React 19 · Vite · TypeScript · React Router · Tailwind CSS v4 · marked · PrismJS ·
-localStorage.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which calls the shell's reusable workflow: it validates this course in strict mode, builds it with the latest shell and publishes it to GitHub Pages. To pick up a shell change without a content change, run the workflow by hand from the Actions tab.

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "foundations",
+    "title": "Foundations & The Messages API",
+    "blurb": "Understand what an AI agent is, the perceive-decide-act loop, and how to make your first API call.",
+    "order": 1
+  },
+  {
+    "id": "prompting-and-structure",
+    "title": "Prompting, Steering & Structured Outputs",
+    "blurb": "Craft system prompts, steer thinking effort, and guarantee schema-valid structured outputs.",
+    "order": 2
+  },
+  {
+    "id": "tools-and-loop",
+    "title": "Function Calling & The Agent Loop",
+    "blurb": "Define function-calling tools, run the agent execution loop, and handle multi-tool turns.",
+    "order": 3
+  },
+  {
+    "id": "context-and-memory",
+    "title": "Context Windows & Memory Systems",
+    "blurb": "Manage finite context windows, stateless transcripts, and episodic and semantic memory.",
+    "order": 4
+  },
+  {
+    "id": "tool-engineering-mcp",
+    "title": "Tool Engineering & Model Context Protocol",
+    "blurb": "Design clean tool interfaces, write actionable errors, and integrate Model Context Protocol servers.",
+    "order": 5
+  },
+  {
+    "id": "rag-and-vectors",
+    "title": "Retrieval-Augmented Generation & Vectors",
+    "blurb": "Ground agents with semantic search, embeddings, vector indexing, and chunking strategies.",
+    "order": 6
+  },
+  {
+    "id": "planning-and-reasoning",
+    "title": "Planning, Decomposition & Reflection",
+    "blurb": "Decompose complex tasks with Plan-and-Solve, ReAct, self-correction, and reflection loops.",
+    "order": 7
+  },
+  {
+    "id": "workflows-and-multi-agent",
+    "title": "Architectural Patterns & Multi-Agent Systems",
+    "blurb": "Compose prompt chains, orchestrator-worker swarms, and specialized multi-agent systems.",
+    "order": 8
+  },
+  {
+    "id": "safety-and-security",
+    "title": "Guardrails, Sandboxing & Security",
+    "blurb": "Implement defensive guardrails, human-in-the-loop approvals, and prompt injection mitigations.",
+    "order": 9
+  },
+  {
+    "id": "evals-and-observability",
+    "title": "Evaluation, Tracing & Debugging",
+    "blurb": "Benchmark agent performance with synthetic test sets, LLM judges, and execution tracing.",
+    "order": 10
+  },
+  {
+    "id": "cost-and-scale",
+    "title": "Cost Optimization, Streaming & Scale",
+    "blurb": "Scale with prompt caching, batch processing, response streaming, and rate limit handling.",
+    "order": 11
+  },
+  {
+    "id": "production-and-capstone",
+    "title": "Production Deployment & Capstone Agent",
+    "blurb": "Harden production infrastructure, manage sessions, and build an end-to-end research agent.",
+    "order": 12
+  }
+]

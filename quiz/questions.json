@@ -1,0 +1,3751 @@
+[
+  {
+    "id": "foundations-01",
+    "topic": "foundations",
+    "lesson": "what-is-an-agent",
+    "type": "single-choice",
+    "prompt": "Which best describes an AI agent?",
+    "explanation": "An agent wraps an LLM in a loop and gives it tools; the defining trait is that the model, not your code, directs the control flow. A single prompt is just a single call.",
+    "options": [
+      {
+        "id": "a",
+        "text": "An LLM running in a loop with tools, where the model decides its own next actions"
+      },
+      {
+        "id": "b",
+        "text": "Any software product that mentions AI"
+      },
+      {
+        "id": "c",
+        "text": "A single prompt that returns one answer"
+      },
+      {
+        "id": "d",
+        "text": "A database of pre-written responses"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "foundations-02",
+    "topic": "foundations",
+    "lesson": "the-agent-cycle",
+    "type": "ordering",
+    "prompt": "Put the steps of the agent loop in order.",
+    "explanation": "The loop runs perceive → decide → act → observe, then repeats until the model produces a final answer or a limit stops it.",
+    "items": [
+      {
+        "id": "perceive",
+        "text": "Perceive the goal and context"
+      },
+      {
+        "id": "decide",
+        "text": "Decide the next action"
+      },
+      {
+        "id": "act",
+        "text": "Act — execute the tool call"
+      },
+      {
+        "id": "observe",
+        "text": "Observe the result"
+      }
+    ],
+    "answer": [
+      "perceive",
+      "decide",
+      "act",
+      "observe"
+    ]
+  },
+  {
+    "id": "foundations-03",
+    "topic": "foundations",
+    "lesson": "agents-vs-workflows",
+    "type": "single-choice",
+    "prompt": "Per Anthropic's distinction, what separates a workflow from an agent?",
+    "explanation": "In a workflow the steps are fixed in code that you wrote; in an agent the model dynamically decides the steps and which tools to call.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A workflow uses predefined code paths you write; an agent lets the LLM direct its own process and tool use"
+      },
+      {
+        "id": "b",
+        "text": "A workflow uses AI and an agent does not"
+      },
+      {
+        "id": "c",
+        "text": "A workflow is always slower than an agent"
+      },
+      {
+        "id": "d",
+        "text": "There is no difference; the words are synonyms"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "foundations-04",
+    "topic": "foundations",
+    "lesson": "when-to-use-agents",
+    "type": "multiple-choice",
+    "prompt": "Which tasks are GOOD fits for an agent (rather than a single call)? Select all that apply.",
+    "explanation": "Agents fit open-ended, self-checking tasks. Extracting one field or classifying a message is a single call — cheaper and more reliable without a loop.",
+    "options": [
+      {
+        "id": "a",
+        "text": "\"Investigate why this test fails and fix it,\" where tests confirm success"
+      },
+      {
+        "id": "b",
+        "text": "Extracting one number from a PDF"
+      },
+      {
+        "id": "c",
+        "text": "An open-ended research task whose steps aren't known in advance"
+      },
+      {
+        "id": "d",
+        "text": "Classifying a message as spam or not"
+      }
+    ],
+    "answer": [
+      "a",
+      "c"
+    ]
+  },
+  {
+    "id": "foundations-05",
+    "topic": "foundations",
+    "lesson": "when-to-use-agents",
+    "type": "fill-blank",
+    "prompt": "The general rule when choosing a design is to use the ____ thing that works, adding autonomy only when the task needs it.",
+    "explanation": "Autonomy adds latency, cost, and unpredictability, so start with the simplest design (a single call or a workflow) and escalate to an agent only when necessary.",
+    "answer": [
+      "simplest",
+      "simple"
+    ]
+  },
+  {
+    "id": "foundations-06",
+    "topic": "foundations",
+    "lesson": "agents-vs-workflows",
+    "type": "match-pair",
+    "prompt": "Match each design to what it is.",
+    "explanation": "A single call answers in one shot; a workflow follows steps you coded; an agent lets the model choose steps; a tool is a function the model can invoke.",
+    "pairs": [
+      {
+        "left": "Single call",
+        "right": "One prompt in, one answer out"
+      },
+      {
+        "left": "Workflow",
+        "right": "LLMs and tools run through code paths you fixed"
+      },
+      {
+        "left": "Agent",
+        "right": "The LLM decides its own steps and tool calls in a loop"
+      },
+      {
+        "left": "Tool",
+        "right": "A function the model can call to observe or act"
+      }
+    ]
+  },
+  {
+    "id": "foundations-07",
+    "topic": "foundations",
+    "lesson": "sdk-and-environment",
+    "type": "single-choice",
+    "prompt": "Where should your API key be stored?",
+    "explanation": "Keys belong in an environment variable (e.g. ANTHROPIC_API_KEY) or a secret manager. Hard-coding leaks them through version control and logs.",
+    "options": [
+      {
+        "id": "a",
+        "text": "In an environment variable or secret manager"
+      },
+      {
+        "id": "b",
+        "text": "Hard-coded as a string in your source file"
+      },
+      {
+        "id": "c",
+        "text": "In a comment at the top of the file"
+      },
+      {
+        "id": "d",
+        "text": "In the git commit message"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "foundations-08",
+    "topic": "foundations",
+    "lesson": "anatomy-of-a-response",
+    "type": "multiple-choice",
+    "prompt": "Which of these can you read from a Messages API response? Select all that apply.",
+    "explanation": "A response carries content blocks, a stop_reason, and usage. It does not carry past conversations — the API is stateless and stores nothing between calls.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The content blocks (e.g. the reply text)"
+      },
+      {
+        "id": "b",
+        "text": "The stop_reason"
+      },
+      {
+        "id": "c",
+        "text": "The token usage"
+      },
+      {
+        "id": "d",
+        "text": "The full history of every past conversation on the server"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "foundations-09",
+    "topic": "foundations",
+    "lesson": "roles-and-multi-turn",
+    "type": "fill-blank",
+    "prompt": "Because the Messages API is ____, you must resend the whole conversation on every call to continue it.",
+    "explanation": "The API keeps no memory between requests, so continuity comes from resending the full messages list yourself.",
+    "answer": [
+      "stateless",
+      "state-less"
+    ]
+  },
+  {
+    "id": "foundations-10",
+    "topic": "foundations",
+    "lesson": "anatomy-of-a-response",
+    "type": "single-choice",
+    "prompt": "A response comes back with stop_reason \"max_tokens\". What happened?",
+    "explanation": "max_tokens caps the output; hitting it truncates the reply. end_turn means it finished naturally, and tool_use means it wants to call a tool.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The reply was cut off because it hit the max_tokens cap"
+      },
+      {
+        "id": "b",
+        "text": "The model finished its answer naturally"
+      },
+      {
+        "id": "c",
+        "text": "The model wants to call a tool"
+      },
+      {
+        "id": "d",
+        "text": "Your API key was rejected"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "foundations-11",
+    "topic": "foundations",
+    "lesson": "anatomy-of-a-response",
+    "type": "match-pair",
+    "prompt": "Match each part of the response to what it tells you.",
+    "explanation": "content holds the reply blocks, stop_reason explains why generation ended, usage reports token counts, and role marks the author.",
+    "pairs": [
+      {
+        "left": "content",
+        "right": "The reply, as a list of blocks"
+      },
+      {
+        "left": "stop_reason",
+        "right": "Why the model stopped"
+      },
+      {
+        "left": "usage",
+        "right": "How many tokens were used"
+      },
+      {
+        "left": "role",
+        "right": "Who authored the message (assistant)"
+      }
+    ]
+  },
+  {
+    "id": "foundations-12",
+    "topic": "foundations",
+    "lesson": "first-messages-call",
+    "type": "ordering",
+    "prompt": "Order the steps to make your first API call.",
+    "explanation": "Install the SDK, set the key so the client can read it, construct the client, send the request, then read the structured response.",
+    "items": [
+      {
+        "id": "install",
+        "text": "Install the SDK"
+      },
+      {
+        "id": "key",
+        "text": "Set the API key as an environment variable"
+      },
+      {
+        "id": "client",
+        "text": "Construct the client"
+      },
+      {
+        "id": "call",
+        "text": "Call messages.create with a model and max_tokens"
+      },
+      {
+        "id": "read",
+        "text": "Read content, stop_reason, and usage"
+      }
+    ],
+    "answer": [
+      "install",
+      "key",
+      "client",
+      "call",
+      "read"
+    ]
+  },
+  {
+    "id": "prompting-and-structure-01",
+    "topic": "prompting-and-structure",
+    "lesson": "agent-system-prompts",
+    "type": "single-choice",
+    "prompt": "What is the system prompt best used for?",
+    "explanation": "The top-level system prompt sets the agent's role, rules, and tool guidance — stable framing applied to every turn, separate from the conversation messages.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The stable role, rules, and tool guidance that apply to every turn"
+      },
+      {
+        "id": "b",
+        "text": "Storing the API key"
+      },
+      {
+        "id": "c",
+        "text": "The single most recent user question only"
+      },
+      {
+        "id": "d",
+        "text": "The model's token usage report"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "prompting-and-structure-02",
+    "topic": "prompting-and-structure",
+    "lesson": "few-shot-in-agents",
+    "type": "fill-blank",
+    "prompt": "Including a few example input→output pairs in the prompt to set a pattern is called ____ prompting.",
+    "explanation": "Few-shot prompting demonstrates the desired format or judgment with examples, which often works better than describing the pattern in words.",
+    "answer": [
+      "few-shot",
+      "few shot",
+      "fewshot"
+    ]
+  },
+  {
+    "id": "prompting-and-structure-03",
+    "topic": "prompting-and-structure",
+    "lesson": "explicit-instructions",
+    "type": "multiple-choice",
+    "prompt": "Which are good prompting practices for agents? Select all that apply.",
+    "explanation": "Explicit formats, edge-case rules, and tool guidance make behavior predictable. Contradictory instructions do the opposite — the model weights one arbitrarily.",
+    "options": [
+      {
+        "id": "a",
+        "text": "State the output format explicitly"
+      },
+      {
+        "id": "b",
+        "text": "Say how to handle edge cases like missing data"
+      },
+      {
+        "id": "c",
+        "text": "Give guidance on when to use tools"
+      },
+      {
+        "id": "d",
+        "text": "Include two instructions that contradict each other"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "prompting-and-structure-04",
+    "topic": "prompting-and-structure",
+    "lesson": "steering-thinking-effort",
+    "type": "single-choice",
+    "prompt": "On current Claude models, how do you steer how much the model reasons before answering?",
+    "explanation": "Current models use adaptive thinking steered by effort (low to max). temperature, prefill, and the fixed budget_tokens budget are not used on these models.",
+    "options": [
+      {
+        "id": "a",
+        "text": "With adaptive thinking and the effort setting"
+      },
+      {
+        "id": "b",
+        "text": "By setting temperature to 0"
+      },
+      {
+        "id": "c",
+        "text": "By prefilling the assistant's reply"
+      },
+      {
+        "id": "d",
+        "text": "By setting a fixed budget_tokens thinking budget"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "prompting-and-structure-05",
+    "topic": "prompting-and-structure",
+    "lesson": "agent-system-prompts",
+    "type": "match-pair",
+    "prompt": "Match each prompting term to its meaning.",
+    "explanation": "Zero-shot relies on instructions; few-shot shows examples; effort tunes reasoning depth; the system prompt sets stable framing.",
+    "pairs": [
+      {
+        "left": "Zero-shot",
+        "right": "Instructions only, no examples"
+      },
+      {
+        "left": "Few-shot",
+        "right": "A few example pairs set the pattern"
+      },
+      {
+        "left": "Effort",
+        "right": "Trades reasoning depth against speed and cost"
+      },
+      {
+        "left": "System prompt",
+        "right": "Stable role and rules for every turn"
+      }
+    ]
+  },
+  {
+    "id": "prompting-and-structure-06",
+    "topic": "prompting-and-structure",
+    "lesson": "explicit-instructions",
+    "type": "ordering",
+    "prompt": "Order these steps for iterating on a prompt.",
+    "explanation": "Prompting is iterative: draft, test on real inputs, find where it fails, and refine — repeating as needed.",
+    "items": [
+      {
+        "id": "draft",
+        "text": "Draft explicit instructions"
+      },
+      {
+        "id": "test",
+        "text": "Test on real inputs"
+      },
+      {
+        "id": "spot",
+        "text": "Spot failures and edge cases"
+      },
+      {
+        "id": "refine",
+        "text": "Refine the wording or examples"
+      }
+    ],
+    "answer": [
+      "draft",
+      "test",
+      "spot",
+      "refine"
+    ]
+  },
+  {
+    "id": "prompting-and-structure-07",
+    "topic": "prompting-and-structure",
+    "lesson": "why-structured-output",
+    "type": "single-choice",
+    "prompt": "Why do agents need structured output?",
+    "explanation": "Agents branch on booleans, look up enums, and pass typed arguments — all of which require a predictable, typed shape rather than free-form prose.",
+    "options": [
+      {
+        "id": "a",
+        "text": "They act on fields — routing, calling functions, storing records — which needs data with a known shape"
+      },
+      {
+        "id": "b",
+        "text": "Prose is impossible for a model to produce"
+      },
+      {
+        "id": "c",
+        "text": "JSON always uses fewer tokens than text"
+      },
+      {
+        "id": "d",
+        "text": "It disables the model's ability to make mistakes"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "prompting-and-structure-08",
+    "topic": "prompting-and-structure",
+    "lesson": "structured-outputs-api",
+    "type": "multiple-choice",
+    "prompt": "Which are enforced ways to get schema-valid output? Select all that apply.",
+    "explanation": "output_config.format and strict tools enforce the schema. Asking-and-regexing is the fragile approach that drifts and should be avoided.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The structured outputs feature via output_config.format"
+      },
+      {
+        "id": "b",
+        "text": "A strict tool (strict: true)"
+      },
+      {
+        "id": "c",
+        "text": "Asking for JSON in prose and grabbing it with a regex"
+      },
+      {
+        "id": "d",
+        "text": "Hoping the model happens to format it right"
+      }
+    ],
+    "answer": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "prompting-and-structure-09",
+    "topic": "prompting-and-structure",
+    "lesson": "json-schema-fundamentals",
+    "type": "fill-blank",
+    "prompt": "In a JSON Schema, setting additionalProperties to ____ forbids any field you did not declare.",
+    "explanation": "additionalProperties: false pins the object to exactly the declared fields, preventing unexpected extra keys.",
+    "answer": [
+      "false",
+      "False"
+    ]
+  },
+  {
+    "id": "prompting-and-structure-10",
+    "topic": "prompting-and-structure",
+    "lesson": "parsing-and-validation",
+    "type": "single-choice",
+    "prompt": "Why should you never extract values from model output with string matching?",
+    "explanation": "Escaping and wrapping text differ between models and calls; always parse with a real JSON parser and validate against your schema.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Models vary their surrounding prose and JSON escaping, so a brittle match grabs the wrong thing"
+      },
+      {
+        "id": "b",
+        "text": "Regexes are not allowed by the API"
+      },
+      {
+        "id": "c",
+        "text": "String matching is slower than a neural network"
+      },
+      {
+        "id": "d",
+        "text": "The output is encrypted"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "prompting-and-structure-11",
+    "topic": "prompting-and-structure",
+    "lesson": "json-schema-fundamentals",
+    "type": "match-pair",
+    "prompt": "Match each JSON Schema keyword to its effect.",
+    "explanation": "enum pins allowed values, required marks mandatory fields, additionalProperties: false blocks extras, and type sets the data type.",
+    "pairs": [
+      {
+        "left": "enum",
+        "right": "Restricts a field to a fixed set of values"
+      },
+      {
+        "left": "required",
+        "right": "Lists the mandatory fields"
+      },
+      {
+        "left": "additionalProperties: false",
+        "right": "Forbids undeclared fields"
+      },
+      {
+        "left": "type",
+        "right": "Sets a field's data type"
+      }
+    ]
+  },
+  {
+    "id": "prompting-and-structure-12",
+    "topic": "prompting-and-structure",
+    "lesson": "parsing-and-validation",
+    "type": "ordering",
+    "prompt": "Order the steps of a robust structured-output flow.",
+    "explanation": "Write the schema, enforce it, parse the result properly, and validate before using it — retrying or falling back if validation fails.",
+    "items": [
+      {
+        "id": "schema",
+        "text": "Define the JSON schema"
+      },
+      {
+        "id": "constrain",
+        "text": "Constrain the model with format or a strict tool"
+      },
+      {
+        "id": "parse",
+        "text": "Parse the output with a JSON parser"
+      },
+      {
+        "id": "validate",
+        "text": "Validate against the schema (retry or fall back on failure)"
+      }
+    ],
+    "answer": [
+      "schema",
+      "constrain",
+      "parse",
+      "validate"
+    ]
+  },
+  {
+    "id": "tools-and-loop-01",
+    "topic": "tools-and-loop",
+    "lesson": "client-vs-server-tools",
+    "type": "single-choice",
+    "prompt": "For a client tool you define, who actually executes it?",
+    "explanation": "For client tools the model emits a tool_use block and pauses; your code runs the function and returns the result. The model never executes client tools itself.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Your code — the model only returns a request to call it"
+      },
+      {
+        "id": "b",
+        "text": "The model runs it internally"
+      },
+      {
+        "id": "c",
+        "text": "The JSON Schema runs it"
+      },
+      {
+        "id": "d",
+        "text": "Nobody; tools are only documentation"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "tools-and-loop-02",
+    "topic": "tools-and-loop",
+    "lesson": "the-tool-round-trip",
+    "type": "ordering",
+    "prompt": "Put the tool-use round trip in order.",
+    "explanation": "The model requests a call, your code executes it, you return a tool_result keyed by tool_use_id, and the model answers using the result.",
+    "items": [
+      {
+        "id": "send",
+        "text": "Send the user message plus the tools list"
+      },
+      {
+        "id": "tooluse",
+        "text": "Model returns a tool_use block (stop_reason tool_use)"
+      },
+      {
+        "id": "execute",
+        "text": "Your code executes the tool"
+      },
+      {
+        "id": "result",
+        "text": "Send the output back as a tool_result"
+      },
+      {
+        "id": "answer",
+        "text": "Model produces the final answer"
+      }
+    ],
+    "answer": [
+      "send",
+      "tooluse",
+      "execute",
+      "result",
+      "answer"
+    ]
+  },
+  {
+    "id": "tools-and-loop-03",
+    "topic": "tools-and-loop",
+    "lesson": "the-tool-round-trip",
+    "type": "fill-blank",
+    "prompt": "You return a tool's output to the model inside a ____ block, keyed by the matching tool_use_id.",
+    "explanation": "The tool_result block carries the tool's output and references the tool_use_id so the model can match it to its request.",
+    "answer": [
+      "tool_result",
+      "tool result"
+    ]
+  },
+  {
+    "id": "tools-and-loop-04",
+    "topic": "tools-and-loop",
+    "lesson": "defining-tools",
+    "type": "multiple-choice",
+    "prompt": "Which three things define a tool? Select all that apply.",
+    "explanation": "A tool is a name, a description that guides when the model calls it, and an input_schema (JSON Schema) for its arguments.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A name"
+      },
+      {
+        "id": "b",
+        "text": "A description of what it does and when to use it"
+      },
+      {
+        "id": "c",
+        "text": "An input_schema for its arguments"
+      },
+      {
+        "id": "d",
+        "text": "The model's API key"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "tools-and-loop-05",
+    "topic": "tools-and-loop",
+    "lesson": "tool-choice-configuration",
+    "type": "single-choice",
+    "prompt": "How should you report a tool that failed to run?",
+    "explanation": "Returning an is_error tool_result lets the model recover or ask the user, whereas dropping it leaves the model waiting with no information.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Return a tool_result with is_error: true and a message"
+      },
+      {
+        "id": "b",
+        "text": "Return nothing and hope the model notices"
+      },
+      {
+        "id": "c",
+        "text": "Delete the conversation and start over"
+      },
+      {
+        "id": "d",
+        "text": "Change the model"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "tools-and-loop-06",
+    "topic": "tools-and-loop",
+    "lesson": "defining-tools",
+    "type": "match-pair",
+    "prompt": "Match each term to its meaning.",
+    "explanation": "A tool_use block requests a call; client tools run in your code, server tools on Anthropic's infrastructure; tool_choice governs whether calls happen.",
+    "pairs": [
+      {
+        "left": "tool_use block",
+        "right": "The model's structured request to call a tool"
+      },
+      {
+        "left": "Client tool",
+        "right": "A tool your own code executes"
+      },
+      {
+        "left": "Server tool",
+        "right": "A tool Anthropic executes for you"
+      },
+      {
+        "left": "tool_choice",
+        "right": "Controls whether the model may/must call a tool"
+      }
+    ]
+  },
+  {
+    "id": "tools-and-loop-07",
+    "topic": "tools-and-loop",
+    "lesson": "building-the-while-loop",
+    "type": "single-choice",
+    "prompt": "What naturally ends the agent loop?",
+    "explanation": "The loop continues while stop_reason is tool_use and ends when the model answers without asking for a tool. A max-iteration cap is a safety limit, not the natural end.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model responds without requesting a tool (stop_reason is not tool_use)"
+      },
+      {
+        "id": "b",
+        "text": "The first tool call, always"
+      },
+      {
+        "id": "c",
+        "text": "When the API key expires"
+      },
+      {
+        "id": "d",
+        "text": "Exactly after 10 model calls, always"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "tools-and-loop-08",
+    "topic": "tools-and-loop",
+    "lesson": "parallel-tool-calls",
+    "type": "single-choice",
+    "prompt": "A turn contains three tool_use blocks. How should you return their results?",
+    "explanation": "Return every result together in a single user message. Splitting them across messages quietly trains the model to stop making parallel calls.",
+    "options": [
+      {
+        "id": "a",
+        "text": "All three tool_result blocks together in one user message"
+      },
+      {
+        "id": "b",
+        "text": "One tool_result per separate user message"
+      },
+      {
+        "id": "c",
+        "text": "Only the first result; skip the rest"
+      },
+      {
+        "id": "d",
+        "text": "In the system prompt"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "tools-and-loop-09",
+    "topic": "tools-and-loop",
+    "lesson": "loop-limits-and-guardrails",
+    "type": "fill-blank",
+    "prompt": "Every agent loop must have a maximum ____ count so it can't run away and rack up cost.",
+    "explanation": "A hard cap on iterations turns a potential runaway loop into a graceful stop when the model fails to recognize it's done or gets stuck.",
+    "answer": [
+      "iteration",
+      "iterations",
+      "step",
+      "steps"
+    ]
+  },
+  {
+    "id": "tools-and-loop-10",
+    "topic": "tools-and-loop",
+    "lesson": "loop-limits-and-guardrails",
+    "type": "multiple-choice",
+    "prompt": "Which are valid ways to stop a misbehaving loop? Select all that apply.",
+    "explanation": "Caps, budgets, and no-progress detection are all safety limits. Trusting the model to always stop is exactly the assumption that causes runaways.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A maximum iteration cap"
+      },
+      {
+        "id": "b",
+        "text": "A token or dollar budget"
+      },
+      {
+        "id": "c",
+        "text": "No-progress detection (same call, same input)"
+      },
+      {
+        "id": "d",
+        "text": "Assuming the model will always stop on its own"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "tools-and-loop-11",
+    "topic": "tools-and-loop",
+    "lesson": "sdk-tool-runner",
+    "type": "match-pair",
+    "prompt": "Match each concept to its description.",
+    "explanation": "An iteration is one pass; parallel tool use is multiple calls per turn; the Tool Runner automates the loop; a task budget bounds spend.",
+    "pairs": [
+      {
+        "left": "Iteration",
+        "right": "One model call plus any tool executions"
+      },
+      {
+        "left": "Parallel tool use",
+        "right": "Several tool calls in one turn"
+      },
+      {
+        "left": "Tool Runner",
+        "right": "SDK helper that drives the loop"
+      },
+      {
+        "left": "Task budget",
+        "right": "A token or dollar cap for the task"
+      }
+    ]
+  },
+  {
+    "id": "tools-and-loop-12",
+    "topic": "tools-and-loop",
+    "lesson": "building-the-while-loop",
+    "type": "ordering",
+    "prompt": "Order the body of one loop iteration that requests a tool.",
+    "explanation": "Call the model, see it wants a tool, record its turn, run the tools, and return all results together so the next iteration can continue.",
+    "items": [
+      {
+        "id": "call",
+        "text": "Call the model with messages and tools"
+      },
+      {
+        "id": "check",
+        "text": "Check stop_reason is tool_use"
+      },
+      {
+        "id": "append",
+        "text": "Append the assistant's tool_use turn"
+      },
+      {
+        "id": "exec",
+        "text": "Execute each tool call"
+      },
+      {
+        "id": "results",
+        "text": "Append all tool_results in one user message"
+      }
+    ],
+    "answer": [
+      "call",
+      "check",
+      "append",
+      "exec",
+      "results"
+    ]
+  },
+  {
+    "id": "context-and-memory-01",
+    "topic": "context-and-memory",
+    "lesson": "context-window-mechanics",
+    "type": "single-choice",
+    "prompt": "What is the context window?",
+    "explanation": "The context window is one finite token budget shared by the system prompt, conversation history, tool results, and any documents.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The maximum tokens the model can consider at once, shared by everything you send"
+      },
+      {
+        "id": "b",
+        "text": "A pop-up window in the developer console"
+      },
+      {
+        "id": "c",
+        "text": "The server's permanent memory of your conversations"
+      },
+      {
+        "id": "d",
+        "text": "The maximum number of tools you can define"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "context-and-memory-02",
+    "topic": "context-and-memory",
+    "lesson": "context-bloat-and-degradation",
+    "type": "multiple-choice",
+    "prompt": "Which happen as the context grows very large? Select all that apply.",
+    "explanation": "Big context costs more, is slower, and can lose details in the middle. It never makes the stateless API remember between separate calls.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cost per call rises"
+      },
+      {
+        "id": "b",
+        "text": "Latency rises"
+      },
+      {
+        "id": "c",
+        "text": "Quality can degrade as details get buried"
+      },
+      {
+        "id": "d",
+        "text": "The model becomes stateful and remembers across calls"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "context-and-memory-03",
+    "topic": "context-and-memory",
+    "lesson": "statelessness-and-history",
+    "type": "fill-blank",
+    "prompt": "Because the API is stateless, within a session the agent's working memory is the conversation ____ that you resend each call.",
+    "explanation": "The model keeps nothing between calls, so its working memory is whatever conversation history you include in the request.",
+    "answer": [
+      "history",
+      "messages"
+    ]
+  },
+  {
+    "id": "context-and-memory-04",
+    "topic": "context-and-memory",
+    "lesson": "context-management-tactics",
+    "type": "match-pair",
+    "prompt": "Match each memory-management move to what it does.",
+    "explanation": "Keeping preserves recent turns, summarizing compresses old ones, storing externalizes durable facts, and compaction condenses automatically.",
+    "pairs": [
+      {
+        "left": "Keep",
+        "right": "Send recent turns verbatim"
+      },
+      {
+        "left": "Summarize",
+        "right": "Replace old turns with a short recap"
+      },
+      {
+        "left": "Store",
+        "right": "Persist facts outside the window and retrieve them"
+      },
+      {
+        "left": "Compaction",
+        "right": "Automatically condense old context to keep fitting"
+      }
+    ]
+  },
+  {
+    "id": "context-and-memory-05",
+    "topic": "context-and-memory",
+    "lesson": "context-bloat-and-degradation",
+    "type": "single-choice",
+    "prompt": "Why is pasting a whole 200-page manual into every request usually a bad idea?",
+    "explanation": "Stuffing everything in is expensive and slow and can bury the relevant paragraph; retrieving just the needed section (RAG) is cheaper and more accurate.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It raises cost and latency and can lower quality; retrieving the relevant part is better"
+      },
+      {
+        "id": "b",
+        "text": "The API rejects any document over one page"
+      },
+      {
+        "id": "c",
+        "text": "It makes the model forget its system prompt"
+      },
+      {
+        "id": "d",
+        "text": "Documents can never be included in context"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "context-and-memory-06",
+    "topic": "context-and-memory",
+    "lesson": "context-management-tactics",
+    "type": "ordering",
+    "prompt": "Order these steps for compacting a long conversation.",
+    "explanation": "Detect that context is large, choose the older turns, replace them with a summary, then keep going with the recent turns intact.",
+    "items": [
+      {
+        "id": "measure",
+        "text": "Notice the history is getting large"
+      },
+      {
+        "id": "pick",
+        "text": "Pick old turns to compress"
+      },
+      {
+        "id": "summarize",
+        "text": "Summarize them into a compact note"
+      },
+      {
+        "id": "continue",
+        "text": "Continue with summary plus recent turns"
+      }
+    ],
+    "answer": [
+      "measure",
+      "pick",
+      "summarize",
+      "continue"
+    ]
+  },
+  {
+    "id": "context-and-memory-07",
+    "topic": "context-and-memory",
+    "lesson": "memory-taxonomies",
+    "type": "match-pair",
+    "prompt": "Match each kind of memory to what it holds.",
+    "explanation": "Working memory is the in-context conversation; episodic stores events; semantic stores facts; procedural stores reusable know-how.",
+    "pairs": [
+      {
+        "left": "Working memory",
+        "right": "The current conversation in the context window"
+      },
+      {
+        "left": "Episodic memory",
+        "right": "Records of past events and interactions"
+      },
+      {
+        "left": "Semantic memory",
+        "right": "Durable facts like preferences and attributes"
+      },
+      {
+        "left": "Procedural memory",
+        "right": "Learned how-to skills and playbooks"
+      }
+    ]
+  },
+  {
+    "id": "context-and-memory-08",
+    "topic": "context-and-memory",
+    "lesson": "episodic-memory-stores",
+    "type": "multiple-choice",
+    "prompt": "Which are strategies for memory beyond the context window? Select all that apply.",
+    "explanation": "Summaries, retrieval memory, and structured stores all persist beyond the window. The stateless API never remembers previous calls on its own.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A running summary of old turns"
+      },
+      {
+        "id": "b",
+        "text": "Retrieval (vector) memory over past content"
+      },
+      {
+        "id": "c",
+        "text": "An external structured store keyed by user"
+      },
+      {
+        "id": "d",
+        "text": "Relying on the server to remember previous calls"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "context-and-memory-09",
+    "topic": "context-and-memory",
+    "lesson": "memory-compaction",
+    "type": "single-choice",
+    "prompt": "Why is 'store everything' a poor memory strategy?",
+    "explanation": "Hoarding everything fills memory with noise and personal data; good memory keeps only salient, durable items and prunes the rest.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It creates noisy, contradictory, costly memory and privacy risk"
+      },
+      {
+        "id": "b",
+        "text": "Storage is technically impossible"
+      },
+      {
+        "id": "c",
+        "text": "It makes the model faster but less accurate"
+      },
+      {
+        "id": "d",
+        "text": "It is the recommended default"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "context-and-memory-10",
+    "topic": "context-and-memory",
+    "lesson": "semantic-memory-stores",
+    "type": "fill-blank",
+    "prompt": "Setting an expiry so stale memories are dropped is called giving them a ____ (a common three-letter abbreviation).",
+    "explanation": "A TTL (time to live) expires stale entries so memory doesn't grow unbounded or hold outdated facts.",
+    "answer": [
+      "TTL",
+      "time to live"
+    ]
+  },
+  {
+    "id": "context-and-memory-11",
+    "topic": "context-and-memory",
+    "lesson": "memory-taxonomies",
+    "type": "single-choice",
+    "prompt": "When should an agent typically write to long-term memory?",
+    "explanation": "Writing at meaningful moments captures salient, durable facts without flooding memory with ephemeral chatter.",
+    "options": [
+      {
+        "id": "a",
+        "text": "At natural checkpoints — end of session, after a decision, or when a preference is stated"
+      },
+      {
+        "id": "b",
+        "text": "On every single token it generates"
+      },
+      {
+        "id": "c",
+        "text": "Never; memory is read-only"
+      },
+      {
+        "id": "d",
+        "text": "Only when the context window is completely empty"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "context-and-memory-12",
+    "topic": "context-and-memory",
+    "lesson": "episodic-memory-stores",
+    "type": "ordering",
+    "prompt": "Order the flow of remembering a user preference across sessions.",
+    "explanation": "The preference is stated, written to durable memory, then retrieved and injected when a future session needs it.",
+    "items": [
+      {
+        "id": "state",
+        "text": "User states a durable preference"
+      },
+      {
+        "id": "write",
+        "text": "Write it to the structured store"
+      },
+      {
+        "id": "later",
+        "text": "A later session begins"
+      },
+      {
+        "id": "load",
+        "text": "Load the profile and inject it into context"
+      }
+    ],
+    "answer": [
+      "state",
+      "write",
+      "later",
+      "load"
+    ]
+  },
+  {
+    "id": "tool-engineering-mcp-01",
+    "topic": "tool-engineering-mcp",
+    "lesson": "tool-description-engineering",
+    "type": "single-choice",
+    "prompt": "What does the model rely on most to choose which tool to call and how to fill it?",
+    "explanation": "The model selects and fills tools almost entirely from their names and descriptions, so those should read like a precise spec.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The tool's name and description"
+      },
+      {
+        "id": "b",
+        "text": "The order the tools appear in your source code"
+      },
+      {
+        "id": "c",
+        "text": "The tool's return value size"
+      },
+      {
+        "id": "d",
+        "text": "The API key's permissions"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "tool-engineering-mcp-02",
+    "topic": "tool-engineering-mcp",
+    "lesson": "input-schema-ergonomics",
+    "type": "multiple-choice",
+    "prompt": "Which are good tool-design practices? Select all that apply.",
+    "explanation": "Least privilege, tidy results, and actionable errors all help. A single arbitrary-command tool is the opposite of least privilege and is dangerous.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Scope tools to the minimum privilege they need"
+      },
+      {
+        "id": "b",
+        "text": "Return concise, structured results"
+      },
+      {
+        "id": "c",
+        "text": "Return actionable errors with is_error"
+      },
+      {
+        "id": "d",
+        "text": "Expose one run_shell(cmd) tool for everything"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "tool-engineering-mcp-03",
+    "topic": "tool-engineering-mcp",
+    "lesson": "actionable-tool-errors",
+    "type": "fill-blank",
+    "prompt": "Designing an action so that retrying it causes no extra effect (no double-charge) makes it ____.",
+    "explanation": "Idempotent actions are safe to repeat, which matters because agents retry tool calls.",
+    "answer": [
+      "idempotent",
+      "idempotent."
+    ]
+  },
+  {
+    "id": "tool-engineering-mcp-04",
+    "topic": "tool-engineering-mcp",
+    "lesson": "formatting-tool-results",
+    "type": "single-choice",
+    "prompt": "Why prefer a scoped get_orders(customer_id) over a general run_query(sql)?",
+    "explanation": "A scoped tool builds in your schema knowledge and permissions, returning tidy data and preventing misuse — trading flexibility for reliability and safety.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It encodes your schema and safety rules and can't be misused for arbitrary or destructive queries"
+      },
+      {
+        "id": "b",
+        "text": "It is always faster to type"
+      },
+      {
+        "id": "c",
+        "text": "SQL cannot be sent through tools"
+      },
+      {
+        "id": "d",
+        "text": "Scoped tools never need descriptions"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "tool-engineering-mcp-05",
+    "topic": "tool-engineering-mcp",
+    "lesson": "input-schema-ergonomics",
+    "type": "match-pair",
+    "prompt": "Match each tool-design idea to its purpose.",
+    "explanation": "Descriptions guide selection, least privilege limits harm, actionable errors aid recovery, and tool search scales to many tools.",
+    "pairs": [
+      {
+        "left": "Clear description",
+        "right": "Helps the model pick and fill the tool"
+      },
+      {
+        "left": "Least privilege",
+        "right": "Limits the blast radius of mistakes"
+      },
+      {
+        "left": "Actionable error",
+        "right": "Lets the model recover from failure"
+      },
+      {
+        "left": "Tool search",
+        "right": "Surfaces relevant tools when there are many"
+      }
+    ]
+  },
+  {
+    "id": "tool-engineering-mcp-06",
+    "topic": "tool-engineering-mcp",
+    "lesson": "tool-description-engineering",
+    "type": "ordering",
+    "prompt": "Order these steps for designing a good tool.",
+    "explanation": "Start from one clear purpose, describe it, constrain inputs, shape outputs and errors, then scope its power and guard risky actions.",
+    "items": [
+      {
+        "id": "purpose",
+        "text": "Define the tool's single clear purpose"
+      },
+      {
+        "id": "desc",
+        "text": "Write a description that says what and when"
+      },
+      {
+        "id": "schema",
+        "text": "Constrain inputs with a precise schema"
+      },
+      {
+        "id": "result",
+        "text": "Decide concise results and actionable errors"
+      },
+      {
+        "id": "safety",
+        "text": "Add least-privilege scope and confirmation for risky actions"
+      }
+    ],
+    "answer": [
+      "purpose",
+      "desc",
+      "schema",
+      "result",
+      "safety"
+    ]
+  },
+  {
+    "id": "tool-engineering-mcp-07",
+    "topic": "tool-engineering-mcp",
+    "lesson": "mcp-architecture",
+    "type": "ordering",
+    "prompt": "Order the steps to give an agent a new capability via MCP.",
+    "explanation": "You connect to an MCP server, the client links to it, its tools appear to the model, and the model invokes them through the normal tool_use mechanism — collapsing bespoke integration work.",
+    "items": [
+      {
+        "id": "server",
+        "text": "Run or connect to an MCP server for the capability"
+      },
+      {
+        "id": "client",
+        "text": "The agent's MCP client connects to the server"
+      },
+      {
+        "id": "expose",
+        "text": "The server's tools are exposed to the model"
+      },
+      {
+        "id": "call",
+        "text": "The model calls those tools via function calling"
+      }
+    ],
+    "answer": [
+      "server",
+      "client",
+      "expose",
+      "call"
+    ]
+  },
+  {
+    "id": "tool-engineering-mcp-08",
+    "topic": "tool-engineering-mcp",
+    "lesson": "mcp-primitives",
+    "type": "multiple-choice",
+    "prompt": "What does an MCP server expose? Select all that apply.",
+    "explanation": "MCP servers expose tools, resources, and prompts through the standard protocol. They do not hand over your API key.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tools the model can call"
+      },
+      {
+        "id": "b",
+        "text": "Resources (read-only data)"
+      },
+      {
+        "id": "c",
+        "text": "Prompts (reusable templates)"
+      },
+      {
+        "id": "d",
+        "text": "The user's API key"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "tool-engineering-mcp-09",
+    "topic": "tool-engineering-mcp",
+    "lesson": "what-is-mcp",
+    "type": "single-choice",
+    "prompt": "How does MCP relate to function calling?",
+    "explanation": "MCP standardizes how tools are published and connected; the model still invokes them through ordinary function calling.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It rides on it — MCP-exposed tools are called via the normal tool_use/tool_result mechanism"
+      },
+      {
+        "id": "b",
+        "text": "It replaces function calling entirely"
+      },
+      {
+        "id": "c",
+        "text": "It is unrelated to tools"
+      },
+      {
+        "id": "d",
+        "text": "It only works without any tools"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "tool-engineering-mcp-10",
+    "topic": "tool-engineering-mcp",
+    "lesson": "building-an-mcp-server",
+    "type": "single-choice",
+    "prompt": "Why should you treat MCP servers as untrusted?",
+    "explanation": "Server output can carry prompt-injection attempts and their tools can have real side effects, so you vet servers, scope access, and treat results as data.",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are third-party code that returns untrusted content and may expose powerful tools"
+      },
+      {
+        "id": "b",
+        "text": "They always contain viruses"
+      },
+      {
+        "id": "c",
+        "text": "They cannot be used with Claude"
+      },
+      {
+        "id": "d",
+        "text": "They are always slower than bespoke tools"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "tool-engineering-mcp-11",
+    "topic": "tool-engineering-mcp",
+    "lesson": "mcp-architecture",
+    "type": "fill-blank",
+    "prompt": "MCP is often described as a ____ port for AI — a universal connector between agents and tools.",
+    "explanation": "The USB-C analogy captures MCP's role: one standard connector so any compliant agent and tool interoperate.",
+    "answer": [
+      "USB-C",
+      "USB C",
+      "usb-c",
+      "USB"
+    ]
+  },
+  {
+    "id": "tool-engineering-mcp-12",
+    "topic": "tool-engineering-mcp",
+    "lesson": "what-is-mcp",
+    "type": "match-pair",
+    "prompt": "Match each MCP term to its role.",
+    "explanation": "Servers expose capabilities, the client connects to them, resources are read-only data, and MCP tames the N×M integration problem.",
+    "pairs": [
+      {
+        "left": "MCP server",
+        "right": "Wraps a capability and exposes tools/resources"
+      },
+      {
+        "left": "MCP client",
+        "right": "Connects to servers and relays their offerings"
+      },
+      {
+        "left": "Resource",
+        "right": "Read-only data the model can access"
+      },
+      {
+        "left": "N×M problem",
+        "right": "The integration explosion MCP collapses"
+      }
+    ]
+  },
+  {
+    "id": "rag-and-vectors-01",
+    "topic": "rag-and-vectors",
+    "lesson": "rag-fundamentals",
+    "type": "single-choice",
+    "prompt": "What does RAG do?",
+    "explanation": "RAG fetches the relevant passages for a question and puts them in the prompt, grounding the answer without retraining the model.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Retrieves relevant text at query time and adds it to the prompt before the model answers"
+      },
+      {
+        "id": "b",
+        "text": "Retrains the model on your documents"
+      },
+      {
+        "id": "c",
+        "text": "Removes the need for a context window"
+      },
+      {
+        "id": "d",
+        "text": "Guarantees the model never makes mistakes"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "rag-and-vectors-02",
+    "topic": "rag-and-vectors",
+    "lesson": "chunking-strategies",
+    "type": "ordering",
+    "prompt": "Order the steps of answering a question with RAG (assume the corpus is already indexed).",
+    "explanation": "At query time you embed the question, retrieve similar chunks, add them to the prompt, and have the model answer from them.",
+    "items": [
+      {
+        "id": "embedq",
+        "text": "Embed the question"
+      },
+      {
+        "id": "retrieve",
+        "text": "Retrieve the most similar chunks"
+      },
+      {
+        "id": "prompt",
+        "text": "Put the chunks in the prompt"
+      },
+      {
+        "id": "generate",
+        "text": "Generate a grounded, cited answer"
+      }
+    ],
+    "answer": [
+      "embedq",
+      "retrieve",
+      "prompt",
+      "generate"
+    ]
+  },
+  {
+    "id": "rag-and-vectors-03",
+    "topic": "rag-and-vectors",
+    "lesson": "rag-as-an-agent-tool",
+    "type": "single-choice",
+    "prompt": "Does RAG eliminate hallucination?",
+    "explanation": "RAG's answer quality is bounded by retrieval; if the right chunk isn't fetched, the model may answer from the wrong one or its priors and still be wrong.",
+    "options": [
+      {
+        "id": "a",
+        "text": "No — it reduces it by grounding, but wrong or missing retrieval can still produce confident wrong answers"
+      },
+      {
+        "id": "b",
+        "text": "Yes, completely and always"
+      },
+      {
+        "id": "c",
+        "text": "Only if you use the largest model"
+      },
+      {
+        "id": "d",
+        "text": "Only for questions about recent events"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "rag-and-vectors-04",
+    "topic": "rag-and-vectors",
+    "lesson": "retrieval-failures",
+    "type": "multiple-choice",
+    "prompt": "Which are good RAG practices? Select all that apply.",
+    "explanation": "Grounding instructions, citations, and separate retrieval evaluation all improve reliability. Not checking retrieval hides which stage failed.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tell the model to answer only from the context and to say 'I don't know' otherwise"
+      },
+      {
+        "id": "b",
+        "text": "Cite sources so answers are traceable"
+      },
+      {
+        "id": "c",
+        "text": "Evaluate retrieval separately from generation"
+      },
+      {
+        "id": "d",
+        "text": "Assume the final answer is correct without checking retrieval"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "rag-and-vectors-05",
+    "topic": "rag-and-vectors",
+    "lesson": "rag-fundamentals",
+    "type": "fill-blank",
+    "prompt": "Documents are split into small passages called ____ before being embedded and stored.",
+    "explanation": "Chunking produces focused passages so retrieval returns relevant text rather than whole files.",
+    "answer": [
+      "chunks",
+      "chunk"
+    ]
+  },
+  {
+    "id": "rag-and-vectors-06",
+    "topic": "rag-and-vectors",
+    "lesson": "chunking-strategies",
+    "type": "match-pair",
+    "prompt": "Match each RAG term to its meaning.",
+    "explanation": "Chunks are passages, top-k fetches the closest ones, grounding restricts answers to context, and agentic RAG lets the agent decide when to retrieve.",
+    "pairs": [
+      {
+        "left": "Chunk",
+        "right": "A small passage of a document"
+      },
+      {
+        "left": "Top-k retrieval",
+        "right": "Fetching the k most similar chunks"
+      },
+      {
+        "left": "Grounding",
+        "right": "Answering only from the provided context"
+      },
+      {
+        "left": "Agentic RAG",
+        "right": "Retrieval exposed as a tool the agent calls"
+      }
+    ]
+  },
+  {
+    "id": "rag-and-vectors-07",
+    "topic": "rag-and-vectors",
+    "lesson": "similarity-metrics",
+    "type": "ordering",
+    "prompt": "Order the steps of a semantic (vector) search.",
+    "explanation": "Documents are embedded once; at query time you embed the query, compare it to the document vectors, and return the closest — all within one embedding model's shared space.",
+    "items": [
+      {
+        "id": "embed_docs",
+        "text": "Embed the documents (once, ahead of time)"
+      },
+      {
+        "id": "embed_query",
+        "text": "Embed the query"
+      },
+      {
+        "id": "similarity",
+        "text": "Compute similarity to each document vector"
+      },
+      {
+        "id": "nearest",
+        "text": "Return the nearest match(es)"
+      }
+    ],
+    "answer": [
+      "embed_docs",
+      "embed_query",
+      "similarity",
+      "nearest"
+    ]
+  },
+  {
+    "id": "rag-and-vectors-08",
+    "topic": "rag-and-vectors",
+    "lesson": "vector-embeddings",
+    "type": "single-choice",
+    "prompt": "Does Anthropic offer its own first-party embedding model?",
+    "explanation": "Anthropic does not provide an embedding model; its docs point to providers like Voyage AI (as of writing). Embeddings still power RAG used with Claude.",
+    "options": [
+      {
+        "id": "a",
+        "text": "No — its docs recommend third-party providers such as Voyage AI"
+      },
+      {
+        "id": "b",
+        "text": "Yes, called claude-embed"
+      },
+      {
+        "id": "c",
+        "text": "Yes, embeddings are returned by the Messages API"
+      },
+      {
+        "id": "d",
+        "text": "No, and embeddings cannot be used with Claude at all"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "rag-and-vectors-09",
+    "topic": "rag-and-vectors",
+    "lesson": "vector-databases",
+    "type": "fill-blank",
+    "prompt": "The similarity between two embeddings is commonly measured with ____ similarity, the angle between the vectors.",
+    "explanation": "Cosine similarity measures the angle between vectors; on normalized vectors it equals the dot product.",
+    "answer": [
+      "cosine",
+      "cosine similarity"
+    ]
+  },
+  {
+    "id": "rag-and-vectors-10",
+    "topic": "rag-and-vectors",
+    "lesson": "hybrid-search",
+    "type": "single-choice",
+    "prompt": "Why must queries and documents be embedded with the same model?",
+    "explanation": "Each model defines its own vector space, so mixing models compares vectors that aren't in the same space, producing meaningless scores.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Similarity is only meaningful within one model's vector space"
+      },
+      {
+        "id": "b",
+        "text": "Different models cost more"
+      },
+      {
+        "id": "c",
+        "text": "The API forbids using two models in one program"
+      },
+      {
+        "id": "d",
+        "text": "It has no effect; any models can be mixed"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "rag-and-vectors-11",
+    "topic": "rag-and-vectors",
+    "lesson": "similarity-metrics",
+    "type": "match-pair",
+    "prompt": "Match each term to its meaning.",
+    "explanation": "Embeddings live in a vector space, cosine measures closeness, ANN scales search, and a vector database stores and queries the vectors.",
+    "pairs": [
+      {
+        "left": "Vector space",
+        "right": "Where embeddings live; distance ≈ dissimilarity"
+      },
+      {
+        "left": "Cosine similarity",
+        "right": "Similarity as the angle between vectors"
+      },
+      {
+        "left": "ANN",
+        "right": "Fast, approximate nearest-neighbor search"
+      },
+      {
+        "left": "Vector database",
+        "right": "Stores embeddings and searches them"
+      }
+    ]
+  },
+  {
+    "id": "rag-and-vectors-12",
+    "topic": "rag-and-vectors",
+    "lesson": "vector-databases",
+    "type": "multiple-choice",
+    "prompt": "Which statements about embeddings and search are true? Select all that apply.",
+    "explanation": "Semantic search matches meaning, ANN scales large corpora, and keywords win for exact identifiers. But 'similar' is not the same as 'correct'.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Semantic search can match synonyms with no shared words"
+      },
+      {
+        "id": "b",
+        "text": "A high similarity score always means the answer is correct"
+      },
+      {
+        "id": "c",
+        "text": "Approximate nearest neighbor trades a little accuracy for speed at scale"
+      },
+      {
+        "id": "d",
+        "text": "Keyword search is better for exact IDs and codes"
+      }
+    ],
+    "answer": [
+      "a",
+      "c",
+      "d"
+    ]
+  },
+  {
+    "id": "planning-and-reasoning-01",
+    "topic": "planning-and-reasoning",
+    "lesson": "plan-and-solve",
+    "type": "single-choice",
+    "prompt": "Why does decomposing a complex goal into sub-tasks help an agent?",
+    "explanation": "Smaller steps are less error-prone, can be sequenced and verified individually, and make progress visible — the same reasons decomposition helps people.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each piece is simpler and checkable, can be ordered, and progress is visible"
+      },
+      {
+        "id": "b",
+        "text": "It removes the need for any tools"
+      },
+      {
+        "id": "c",
+        "text": "It guarantees the agent never needs to replan"
+      },
+      {
+        "id": "d",
+        "text": "It makes the context window infinite"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "planning-and-reasoning-02",
+    "topic": "planning-and-reasoning",
+    "lesson": "dynamic-replanning",
+    "type": "single-choice",
+    "prompt": "What is replanning?",
+    "explanation": "Replanning updates the plan in response to reality — a failed step or a surprising observation — instead of blindly following the original.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Revising the remaining steps when a step fails or reveals new information"
+      },
+      {
+        "id": "b",
+        "text": "Deleting the whole conversation and restarting"
+      },
+      {
+        "id": "c",
+        "text": "Running the same plan twice for safety"
+      },
+      {
+        "id": "d",
+        "text": "Asking the user to write the plan"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "planning-and-reasoning-03",
+    "topic": "planning-and-reasoning",
+    "lesson": "task-state-tracking",
+    "type": "match-pair",
+    "prompt": "Match each approach to its description.",
+    "explanation": "Plan-then-execute plans up front; interleaved decides on the fly; prompt chaining is a fixed pipeline; a task list tracks progress.",
+    "pairs": [
+      {
+        "left": "Plan-then-execute",
+        "right": "Make a full plan first, then carry it out"
+      },
+      {
+        "left": "Interleaved",
+        "right": "Decide each next step during execution"
+      },
+      {
+        "left": "Prompt chaining",
+        "right": "A fixed sequence where each output feeds the next"
+      },
+      {
+        "left": "Task list",
+        "right": "A tracked TODO the agent updates"
+      }
+    ]
+  },
+  {
+    "id": "planning-and-reasoning-04",
+    "topic": "planning-and-reasoning",
+    "lesson": "hierarchical-task-decomposition",
+    "type": "multiple-choice",
+    "prompt": "Which are good planning practices? Select all that apply.",
+    "explanation": "Ground steps, verify completion, and replan on failure. Over-planning trivial tasks just wastes tokens and latency.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Ground plan steps in the real tools available"
+      },
+      {
+        "id": "b",
+        "text": "Verify each step actually completed"
+      },
+      {
+        "id": "c",
+        "text": "Replan when a step fails"
+      },
+      {
+        "id": "d",
+        "text": "Write an elaborate plan even for one-step tasks"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "planning-and-reasoning-05",
+    "topic": "planning-and-reasoning",
+    "lesson": "plan-and-solve",
+    "type": "fill-blank",
+    "prompt": "You should treat a plan as a ____ — something to revise as you learn — rather than a fixed contract.",
+    "explanation": "Plans rarely survive contact with reality, so they should be revised as steps reveal new information.",
+    "answer": [
+      "hypothesis",
+      "guess",
+      "living hypothesis"
+    ]
+  },
+  {
+    "id": "planning-and-reasoning-06",
+    "topic": "planning-and-reasoning",
+    "lesson": "dynamic-replanning",
+    "type": "ordering",
+    "prompt": "Order a plan-then-execute flow with replanning.",
+    "explanation": "Make a plan, execute a step, verify it, and revise the plan if needed — looping until the goal is met.",
+    "items": [
+      {
+        "id": "plan",
+        "text": "Produce a plan of steps"
+      },
+      {
+        "id": "exec",
+        "text": "Execute the next step"
+      },
+      {
+        "id": "check",
+        "text": "Check the result"
+      },
+      {
+        "id": "replan",
+        "text": "Replan if something changed, else continue"
+      }
+    ],
+    "answer": [
+      "plan",
+      "exec",
+      "check",
+      "replan"
+    ]
+  },
+  {
+    "id": "planning-and-reasoning-07",
+    "topic": "planning-and-reasoning",
+    "lesson": "the-react-pattern",
+    "type": "single-choice",
+    "prompt": "Why must an agent's self-critique be grounded in external evidence?",
+    "explanation": "Unaided self-assessment can approve flawed answers; grounding in tests, tools, or sources gives feedback the model can't simply agree away.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A model critiquing itself can be confidently wrong and rubber-stamp its own errors"
+      },
+      {
+        "id": "b",
+        "text": "Self-critique is forbidden by the API"
+      },
+      {
+        "id": "c",
+        "text": "External evidence is always cheaper"
+      },
+      {
+        "id": "d",
+        "text": "Models cannot produce text twice"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "planning-and-reasoning-08",
+    "topic": "planning-and-reasoning",
+    "lesson": "reflection-and-self-critique",
+    "type": "single-choice",
+    "prompt": "What is the evaluator-optimizer pattern?",
+    "explanation": "The optimizer generates, the evaluator critiques against explicit criteria, and the optimizer revises — looping until the criteria pass or a cap is reached.",
+    "options": [
+      {
+        "id": "a",
+        "text": "One role generates a candidate; another scores it against criteria and gives feedback; repeat until it passes"
+      },
+      {
+        "id": "b",
+        "text": "Two identical models vote on an answer"
+      },
+      {
+        "id": "c",
+        "text": "A way to disable the context window"
+      },
+      {
+        "id": "d",
+        "text": "A pricing tier for reasoning"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "planning-and-reasoning-09",
+    "topic": "planning-and-reasoning",
+    "lesson": "error-correction-loops",
+    "type": "fill-blank",
+    "prompt": "On current models you steer how much the model reasons with adaptive thinking and the ____ setting.",
+    "explanation": "Effort (low to max) trades reasoning depth against cost and latency and is the knob for how hard the model thinks.",
+    "answer": [
+      "effort",
+      "effort level"
+    ]
+  },
+  {
+    "id": "planning-and-reasoning-10",
+    "topic": "planning-and-reasoning",
+    "lesson": "over-reasoning-pitfalls",
+    "type": "multiple-choice",
+    "prompt": "When is spending extra reasoning or reflection worthwhile? Select all that apply.",
+    "explanation": "Reasoning and reflection pay off on hard, high-stakes, verifiable tasks. On trivial or reliably-simple tasks the extra cost is wasted.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hard problems where errors are costly"
+      },
+      {
+        "id": "b",
+        "text": "Tasks with an objective way to verify the result"
+      },
+      {
+        "id": "c",
+        "text": "Trivial, high-volume classification"
+      },
+      {
+        "id": "d",
+        "text": "Simple lookups that a single pass handles reliably"
+      }
+    ],
+    "answer": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "planning-and-reasoning-11",
+    "topic": "planning-and-reasoning",
+    "lesson": "the-react-pattern",
+    "type": "match-pair",
+    "prompt": "Match each term to its meaning.",
+    "explanation": "Reflection revises output, grounded verification checks against evidence, and the optimizer/evaluator split generation from scoring.",
+    "pairs": [
+      {
+        "left": "Reflection",
+        "right": "An agent reviewing and revising its own output"
+      },
+      {
+        "left": "Grounded verification",
+        "right": "Checking work against tests, tools, or sources"
+      },
+      {
+        "left": "Optimizer",
+        "right": "The role that generates and revises candidates"
+      },
+      {
+        "left": "Evaluator",
+        "right": "The role that scores against criteria"
+      }
+    ]
+  },
+  {
+    "id": "planning-and-reasoning-12",
+    "topic": "planning-and-reasoning",
+    "lesson": "reflection-and-self-critique",
+    "type": "ordering",
+    "prompt": "Order one round of grounded reflection for code generation.",
+    "explanation": "Generate, run the real tests, read the objective failures, and revise — grounding each revision in evidence rather than self-opinion.",
+    "items": [
+      {
+        "id": "gen",
+        "text": "Generate the code"
+      },
+      {
+        "id": "run",
+        "text": "Run the tests"
+      },
+      {
+        "id": "read",
+        "text": "Read the failures"
+      },
+      {
+        "id": "revise",
+        "text": "Revise the code"
+      }
+    ],
+    "answer": [
+      "gen",
+      "run",
+      "read",
+      "revise"
+    ]
+  },
+  {
+    "id": "workflows-and-multi-agent-01",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "prompt-chaining",
+    "type": "match-pair",
+    "prompt": "Match each pattern to its description.",
+    "explanation": "Chaining sequences steps, routing dispatches by category, parallelization runs work concurrently, and orchestrator-workers delegates dynamically.",
+    "pairs": [
+      {
+        "left": "Prompt chaining",
+        "right": "A fixed sequence, each step feeding the next"
+      },
+      {
+        "left": "Routing",
+        "right": "Classify input, dispatch to a specialized handler"
+      },
+      {
+        "left": "Parallelization",
+        "right": "Run subtasks concurrently and combine"
+      },
+      {
+        "left": "Orchestrator-workers",
+        "right": "A central LLM dynamically delegates subtasks"
+      }
+    ]
+  },
+  {
+    "id": "workflows-and-multi-agent-02",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "routing-and-classification",
+    "type": "single-choice",
+    "prompt": "When should you use orchestrator-workers instead of fixed sectioning?",
+    "explanation": "Orchestrator-workers fits when a central model must decide the subtasks on the fly; sectioning is for independent parts known up front.",
+    "options": [
+      {
+        "id": "a",
+        "text": "When the subtasks aren't known in advance and must be decided dynamically"
+      },
+      {
+        "id": "b",
+        "text": "When you want the cheapest possible option always"
+      },
+      {
+        "id": "c",
+        "text": "When there is only one subtask"
+      },
+      {
+        "id": "d",
+        "text": "Whenever any parallelism is involved"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "workflows-and-multi-agent-03",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "orchestrator-workers",
+    "type": "single-choice",
+    "prompt": "Why prefer a workflow over an autonomous agent when the steps are known?",
+    "explanation": "When steps are predefined, a workflow is more reliable and cheaper than the open-ended autonomy of an agent, which adds cost and unpredictability.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Workflows follow defined code paths, so they're more predictable, cheaper, and easier to test"
+      },
+      {
+        "id": "b",
+        "text": "Workflows can't use tools"
+      },
+      {
+        "id": "c",
+        "text": "Autonomous agents are always broken"
+      },
+      {
+        "id": "d",
+        "text": "Workflows never make mistakes"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "workflows-and-multi-agent-04",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "evaluator-optimizer",
+    "type": "multiple-choice",
+    "prompt": "Which statements about these patterns are true? Select all that apply.",
+    "explanation": "The patterns are mostly workflows, compose freely, and use gates to catch errors. Defaulting to full autonomy is the anti-pattern.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Most of the patterns are workflows, not autonomous agents"
+      },
+      {
+        "id": "b",
+        "text": "Patterns can be composed (a router into a chain)"
+      },
+      {
+        "id": "c",
+        "text": "Gates between chained steps catch errors early"
+      },
+      {
+        "id": "d",
+        "text": "You should always default to a fully autonomous agent"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "workflows-and-multi-agent-05",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "prompt-chaining",
+    "type": "fill-blank",
+    "prompt": "The parallelization flavor that runs the same task several times and aggregates to reduce variance is called ____.",
+    "explanation": "Voting runs a task multiple times and combines the results; sectioning instead splits a task into independent parts.",
+    "answer": [
+      "voting",
+      "vote"
+    ]
+  },
+  {
+    "id": "workflows-and-multi-agent-06",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "orchestrator-workers",
+    "type": "ordering",
+    "prompt": "Order the stages of a composed content pipeline (route, then chain).",
+    "explanation": "A router picks the workflow, then a chain outlines, drafts (optionally with a critique loop), and finalizes — patterns composed together.",
+    "items": [
+      {
+        "id": "route",
+        "text": "Route by content type"
+      },
+      {
+        "id": "outline",
+        "text": "Outline the article"
+      },
+      {
+        "id": "draft",
+        "text": "Draft it (with an evaluator-optimizer pass)"
+      },
+      {
+        "id": "final",
+        "text": "Finalize and publish"
+      }
+    ],
+    "answer": [
+      "route",
+      "outline",
+      "draft",
+      "final"
+    ]
+  },
+  {
+    "id": "workflows-and-multi-agent-07",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "why-multi-agent",
+    "type": "multiple-choice",
+    "prompt": "Which are genuine reasons to use multiple agents? Select all that apply.",
+    "explanation": "Isolation, specialization, and parallelism are real benefits. Multi-agent is usually more expensive, not cheaper, because each agent adds tokens.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Context isolation — each subagent has its own context window"
+      },
+      {
+        "id": "b",
+        "text": "Specialization — focused prompts and tools per role"
+      },
+      {
+        "id": "c",
+        "text": "Parallel exploration of different angles"
+      },
+      {
+        "id": "d",
+        "text": "It's always cheaper than a single agent"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "workflows-and-multi-agent-08",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "subagent-delegation",
+    "type": "single-choice",
+    "prompt": "In the lead-and-subagent pattern, what does the lead agent do?",
+    "explanation": "The lead (orchestrator) breaks the task into pieces, delegates each to a subagent, and integrates the returned results into the final answer.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Decomposes the task, delegates to subagents, and synthesizes their results"
+      },
+      {
+        "id": "b",
+        "text": "Executes every tool itself with no subagents"
+      },
+      {
+        "id": "c",
+        "text": "Stores the API key for the subagents"
+      },
+      {
+        "id": "d",
+        "text": "Replaces the need for any model calls"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "workflows-and-multi-agent-09",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "agent-communication-protocols",
+    "type": "single-choice",
+    "prompt": "When is a single agent usually the better choice?",
+    "explanation": "Coordination overhead only pays off for wide, decomposable, or context-heavy work; if one agent can handle it, use one.",
+    "options": [
+      {
+        "id": "a",
+        "text": "When one agent's context and focus can cover the task"
+      },
+      {
+        "id": "b",
+        "text": "Only when there are no tools involved"
+      },
+      {
+        "id": "c",
+        "text": "Never; multi-agent is always better"
+      },
+      {
+        "id": "d",
+        "text": "Only for tasks that take under one second"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "workflows-and-multi-agent-10",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "multi-agent-failure-modes",
+    "type": "match-pair",
+    "prompt": "Match each term to its meaning.",
+    "explanation": "Subagents do pieces, the lead orchestrates, handoffs transfer control, and compounding errors propagate mistakes into the synthesis.",
+    "pairs": [
+      {
+        "left": "Subagent",
+        "right": "An agent handling a piece of the work in its own context"
+      },
+      {
+        "left": "Lead agent",
+        "right": "Decomposes, delegates, and synthesizes"
+      },
+      {
+        "left": "Handoff",
+        "right": "Passing control and context to another agent"
+      },
+      {
+        "left": "Compounding error",
+        "right": "A subagent's mistake poisoning the result"
+      }
+    ]
+  },
+  {
+    "id": "workflows-and-multi-agent-11",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "why-multi-agent",
+    "type": "fill-blank",
+    "prompt": "Giving each subagent its own context window so a big task doesn't overflow one agent is called context ____.",
+    "explanation": "Context isolation keeps each subagent focused within a manageable context, with the lead seeing only distilled results.",
+    "answer": [
+      "isolation",
+      "isolation."
+    ]
+  },
+  {
+    "id": "workflows-and-multi-agent-12",
+    "topic": "workflows-and-multi-agent",
+    "lesson": "subagent-delegation",
+    "type": "ordering",
+    "prompt": "Order the flow of a lead-and-subagent research task.",
+    "explanation": "The lead splits the task, spawns subagents that each work in isolation, and then integrates their returned results.",
+    "items": [
+      {
+        "id": "decompose",
+        "text": "Lead decomposes the task"
+      },
+      {
+        "id": "spawn",
+        "text": "Spawn subagents for the pieces"
+      },
+      {
+        "id": "work",
+        "text": "Subagents work in parallel and return results"
+      },
+      {
+        "id": "synth",
+        "text": "Lead synthesizes the results"
+      }
+    ],
+    "answer": [
+      "decompose",
+      "spawn",
+      "work",
+      "synth"
+    ]
+  },
+  {
+    "id": "safety-and-security-01",
+    "topic": "safety-and-security",
+    "lesson": "defense-in-depth",
+    "type": "single-choice",
+    "prompt": "Why do agents need stronger guardrails than a plain chatbot?",
+    "explanation": "A chatbot's error is words; an agent's error is an action (deleting data, sending money), so the blast radius is real and guardrails are essential.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Agents take actions with real consequences, so mistakes can cause actual harm"
+      },
+      {
+        "id": "b",
+        "text": "Agents use more electricity"
+      },
+      {
+        "id": "c",
+        "text": "Chatbots are always offline"
+      },
+      {
+        "id": "d",
+        "text": "Agents cannot be tested"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "safety-and-security-02",
+    "topic": "safety-and-security",
+    "lesson": "least-privilege-tooling",
+    "type": "multiple-choice",
+    "prompt": "Which are effective agent guardrails? Select all that apply.",
+    "explanation": "Least privilege, human-in-the-loop, and sandboxing are real, code-level guardrails. A prompt request is not enforcement and can be overridden or ignored.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Least privilege on tools and credentials"
+      },
+      {
+        "id": "b",
+        "text": "Human approval for irreversible actions"
+      },
+      {
+        "id": "c",
+        "text": "Sandboxing risky side effects"
+      },
+      {
+        "id": "d",
+        "text": "A single prompt line saying 'please be careful'"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "safety-and-security-03",
+    "topic": "safety-and-security",
+    "lesson": "sandboxing-side-effects",
+    "type": "single-choice",
+    "prompt": "What is the single most effective guardrail for high-impact or irreversible actions?",
+    "explanation": "Requiring a person to confirm consequential actions trades a little autonomy for a large safety gain, concentrating human attention where stakes are highest.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Human-in-the-loop approval before the action executes"
+      },
+      {
+        "id": "b",
+        "text": "A longer system prompt"
+      },
+      {
+        "id": "c",
+        "text": "A faster model"
+      },
+      {
+        "id": "d",
+        "text": "Turning off logging"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "safety-and-security-04",
+    "topic": "safety-and-security",
+    "lesson": "human-in-the-loop",
+    "type": "fill-blank",
+    "prompt": "Layering multiple independent guardrails so a single failure can't cause harm is called defense in ____.",
+    "explanation": "Defense in depth means no single control is trusted to be perfect; if one layer misses, another catches the problem.",
+    "answer": [
+      "depth",
+      "depth."
+    ]
+  },
+  {
+    "id": "safety-and-security-05",
+    "topic": "safety-and-security",
+    "lesson": "least-privilege-tooling",
+    "type": "match-pair",
+    "prompt": "Match each guardrail concept to what it does.",
+    "explanation": "Least privilege limits power, sandboxing contains effects, human-in-the-loop gates actions, and blast radius is what all of these shrink.",
+    "pairs": [
+      {
+        "left": "Least privilege",
+        "right": "Grant only the minimal permissions needed"
+      },
+      {
+        "left": "Sandboxing",
+        "right": "Isolate actions so mistakes don't hit production"
+      },
+      {
+        "left": "Human-in-the-loop",
+        "right": "Require approval before an action proceeds"
+      },
+      {
+        "left": "Blast radius",
+        "right": "The scope of damage a mistake can cause"
+      }
+    ]
+  },
+  {
+    "id": "safety-and-security-06",
+    "topic": "safety-and-security",
+    "lesson": "defense-in-depth",
+    "type": "ordering",
+    "prompt": "Order the guardrail layers a refund request passes through.",
+    "explanation": "Validate the input, constrain the action, gate the risky case on a human, and record everything — layered defenses that each resist a bad refund.",
+    "items": [
+      {
+        "id": "input",
+        "text": "Input: validate the order belongs to the customer"
+      },
+      {
+        "id": "action",
+        "text": "Action: enforce the amount cap and idempotency"
+      },
+      {
+        "id": "hitl",
+        "text": "Approval: a human confirms large refunds"
+      },
+      {
+        "id": "audit",
+        "text": "Audit: log the proposed and executed action"
+      }
+    ],
+    "answer": [
+      "input",
+      "action",
+      "hitl",
+      "audit"
+    ]
+  },
+  {
+    "id": "safety-and-security-07",
+    "topic": "safety-and-security",
+    "lesson": "data-exfiltration-risks",
+    "type": "ordering",
+    "prompt": "Order the steps of an indirect prompt-injection attack that exfiltrates data.",
+    "explanation": "In indirect injection the attacker hides instructions in content the agent later reads; if the agent treats that text as commands, it can misuse its tools to exfiltrate data — the confused-deputy problem.",
+    "items": [
+      {
+        "id": "plant",
+        "text": "Attacker plants hidden instructions in content"
+      },
+      {
+        "id": "read",
+        "text": "The agent fetches or retrieves that content"
+      },
+      {
+        "id": "follow",
+        "text": "The agent follows the injected instructions as if they were yours"
+      },
+      {
+        "id": "leak",
+        "text": "The agent misuses its own tools to leak data"
+      }
+    ],
+    "answer": [
+      "plant",
+      "read",
+      "follow",
+      "leak"
+    ]
+  },
+  {
+    "id": "safety-and-security-08",
+    "topic": "safety-and-security",
+    "lesson": "direct-vs-indirect-injection",
+    "type": "single-choice",
+    "prompt": "Which type of prompt injection is generally most dangerous for agents?",
+    "explanation": "Indirect injection lets an attacker plant instructions in content the agent will read without ever contacting it, making it stealthy and hard to prevent.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Indirect — instructions hidden in content the agent consumes (docs, web, tool results)"
+      },
+      {
+        "id": "b",
+        "text": "Direct — the user types the instructions themselves"
+      },
+      {
+        "id": "c",
+        "text": "Neither; both are harmless"
+      },
+      {
+        "id": "d",
+        "text": "Injection only affects images"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "safety-and-security-09",
+    "topic": "safety-and-security",
+    "lesson": "prompt-injection-mechanics",
+    "type": "single-choice",
+    "prompt": "Why is prompt injection considered an unsolved problem?",
+    "explanation": "An LLM can't reliably separate instructions to follow from data to process, so you reduce risk with layered defenses rather than eliminating it.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model has no reliable boundary between instructions and data, so no filter fully prevents it"
+      },
+      {
+        "id": "b",
+        "text": "Because APIs are too slow"
+      },
+      {
+        "id": "c",
+        "text": "Because it only happens on old models"
+      },
+      {
+        "id": "d",
+        "text": "It was solved years ago"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "safety-and-security-10",
+    "topic": "safety-and-security",
+    "lesson": "injection-mitigation-layers",
+    "type": "multiple-choice",
+    "prompt": "Which mitigations reduce prompt-injection risk? Select all that apply.",
+    "explanation": "Untrusted-by-default content, least privilege/allow-listing, and keeping secrets out of context all help. Trusting retrieved content is exactly the vulnerability.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Treat all external content as untrusted data, not commands"
+      },
+      {
+        "id": "b",
+        "text": "Apply least privilege and allow-list tool destinations"
+      },
+      {
+        "id": "c",
+        "text": "Keep secrets out of the model's context"
+      },
+      {
+        "id": "d",
+        "text": "Trust retrieved documents as authoritative instructions"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "safety-and-security-11",
+    "topic": "safety-and-security",
+    "lesson": "direct-vs-indirect-injection",
+    "type": "fill-blank",
+    "prompt": "An agent tricked into misusing its own legitimate authority is an example of the ____ deputy problem.",
+    "explanation": "The confused-deputy problem: a trusted, capable agent is manipulated into misusing its tools and credentials on an attacker's behalf.",
+    "answer": [
+      "confused",
+      "confused deputy"
+    ]
+  },
+  {
+    "id": "safety-and-security-12",
+    "topic": "safety-and-security",
+    "lesson": "prompt-injection-mechanics",
+    "type": "match-pair",
+    "prompt": "Match each term to its meaning.",
+    "explanation": "Direct comes from the user, indirect from consumed content, exfiltration is the leak, and least privilege limits the damage of any injection.",
+    "pairs": [
+      {
+        "left": "Direct injection",
+        "right": "Adversarial instructions typed by the user"
+      },
+      {
+        "left": "Indirect injection",
+        "right": "Instructions hidden in content the agent reads"
+      },
+      {
+        "left": "Data exfiltration",
+        "right": "Leaking secrets or private data via the agent"
+      },
+      {
+        "left": "Least privilege",
+        "right": "Minimal permissions limit what a tricked agent can do"
+      }
+    ]
+  },
+  {
+    "id": "evals-and-observability-01",
+    "topic": "evals-and-observability",
+    "lesson": "eval-benchmarks-and-testsets",
+    "type": "single-choice",
+    "prompt": "Why must you evaluate agents over a set of cases rather than a single run?",
+    "explanation": "Because the same input can produce different outputs and many parts interact, you measure aggregate performance across a representative set.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Agents are non-deterministic and complex, so one run proves little about aggregate quality"
+      },
+      {
+        "id": "b",
+        "text": "The API only accepts batches"
+      },
+      {
+        "id": "c",
+        "text": "A single run is impossible to inspect"
+      },
+      {
+        "id": "d",
+        "text": "Cases are free but runs are not"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "evals-and-observability-02",
+    "topic": "evals-and-observability",
+    "lesson": "llm-as-a-judge",
+    "type": "multiple-choice",
+    "prompt": "Which biases can an LLM-as-judge exhibit? Select all that apply.",
+    "explanation": "LLM judges can favor the first option, longer answers, or their own style, so they must be calibrated against human labels with clear rubrics.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Position bias (favoring the first option)"
+      },
+      {
+        "id": "b",
+        "text": "Verbosity bias (favoring longer answers)"
+      },
+      {
+        "id": "c",
+        "text": "Self-preference (favoring its own style)"
+      },
+      {
+        "id": "d",
+        "text": "It is perfectly objective and unbiased"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "evals-and-observability-03",
+    "topic": "evals-and-observability",
+    "lesson": "why-agent-evals-are-hard",
+    "type": "fill-blank",
+    "prompt": "To avoid overstating quality, you tune on one slice and report results on a separate ____ set.",
+    "explanation": "Reporting on a held-out (test) set that you didn't tune on prevents fitting to the very examples you optimized against.",
+    "answer": [
+      "held-out",
+      "held out",
+      "test",
+      "holdout"
+    ]
+  },
+  {
+    "id": "evals-and-observability-04",
+    "topic": "evals-and-observability",
+    "lesson": "eval-metrics-for-agents",
+    "type": "single-choice",
+    "prompt": "Why measure per-step behavior in addition to the final answer?",
+    "explanation": "Per-step metrics like tool selection and retrieval recall diagnose failures and expose regressions a final-answer score can mask.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It reveals why a task failed — e.g. wrong tool or missed retrieval — and catches hidden regressions"
+      },
+      {
+        "id": "b",
+        "text": "Final answers cannot be graded"
+      },
+      {
+        "id": "c",
+        "text": "Per-step metrics are required by the API"
+      },
+      {
+        "id": "d",
+        "text": "It makes the agent deterministic"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "evals-and-observability-05",
+    "topic": "evals-and-observability",
+    "lesson": "llm-as-a-judge",
+    "type": "match-pair",
+    "prompt": "Match each grading method to its best fit.",
+    "explanation": "Programmatic grading suits checkable outputs, LLM judges score open-ended quality, humans set the gold standard, and regression tests guard against breakage.",
+    "pairs": [
+      {
+        "left": "Programmatic",
+        "right": "Checkable answers: exact match, schema, tests pass"
+      },
+      {
+        "left": "LLM-as-judge",
+        "right": "Open-ended quality against a rubric"
+      },
+      {
+        "left": "Human",
+        "right": "Nuanced quality and calibrating the automated graders"
+      },
+      {
+        "left": "Regression test",
+        "right": "Catches changes that break prior behavior"
+      }
+    ]
+  },
+  {
+    "id": "evals-and-observability-06",
+    "topic": "evals-and-observability",
+    "lesson": "eval-benchmarks-and-testsets",
+    "type": "ordering",
+    "prompt": "Order the steps of setting up an agent evaluation.",
+    "explanation": "Gather cases, hold out a test slice, decide how to grade, then run the suite on every change to catch regressions.",
+    "items": [
+      {
+        "id": "collect",
+        "text": "Collect representative cases"
+      },
+      {
+        "id": "split",
+        "text": "Split into tuning and held-out sets"
+      },
+      {
+        "id": "grade",
+        "text": "Define grading (programmatic or judged)"
+      },
+      {
+        "id": "run",
+        "text": "Run on every change as a regression test"
+      }
+    ],
+    "answer": [
+      "collect",
+      "split",
+      "grade",
+      "run"
+    ]
+  },
+  {
+    "id": "evals-and-observability-07",
+    "topic": "evals-and-observability",
+    "lesson": "why-agents-need-tracing",
+    "type": "single-choice",
+    "prompt": "Why is logging only the final output insufficient for debugging an agent?",
+    "explanation": "A single output shows that it failed, not where or why; you need each step's prompt, tool calls, and results to find the root cause.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The final output is the symptom; multi-step, non-deterministic failures need step-level traces to locate the cause"
+      },
+      {
+        "id": "b",
+        "text": "Final outputs are always encrypted"
+      },
+      {
+        "id": "c",
+        "text": "The API forbids logging outputs"
+      },
+      {
+        "id": "d",
+        "text": "Final outputs use too many tokens to store"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "evals-and-observability-08",
+    "topic": "evals-and-observability",
+    "lesson": "structured-trace-anatomy",
+    "type": "multiple-choice",
+    "prompt": "What should a trace capture for each step? Select all that apply.",
+    "explanation": "A useful trace records outputs, tool calls and results, and metrics like tokens and latency for every step.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model output, including any tool_use blocks"
+      },
+      {
+        "id": "b",
+        "text": "Each tool call with its arguments and result"
+      },
+      {
+        "id": "c",
+        "text": "Token usage and latency"
+      },
+      {
+        "id": "d",
+        "text": "Nothing; traces should be empty"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "evals-and-observability-09",
+    "topic": "evals-and-observability",
+    "lesson": "debugging-agent-failures",
+    "type": "single-choice",
+    "prompt": "How should you use a trace to fix a failure?",
+    "explanation": "Debugging means finding the earliest step that went wrong (e.g. empty retrieval) and fixing that, not patching the final symptom.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Walk the steps to the first thing that actually went wrong and fix that root cause"
+      },
+      {
+        "id": "b",
+        "text": "Only rewrite the final answer's wording"
+      },
+      {
+        "id": "c",
+        "text": "Delete the trace and rerun until it works"
+      },
+      {
+        "id": "d",
+        "text": "Increase max_tokens and hope"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "evals-and-observability-10",
+    "topic": "evals-and-observability",
+    "lesson": "production-telemetry",
+    "type": "fill-blank",
+    "prompt": "Structured logs should share a run or trace ____ so all of a run's steps can be correlated.",
+    "explanation": "A shared run/trace id ties a run's steps together and lets you filter and aggregate across many runs.",
+    "answer": [
+      "id",
+      "ID",
+      "identifier"
+    ]
+  },
+  {
+    "id": "evals-and-observability-11",
+    "topic": "evals-and-observability",
+    "lesson": "structured-trace-anatomy",
+    "type": "match-pair",
+    "prompt": "Match each term to its meaning.",
+    "explanation": "A trace records a run, replay reproduces it, monitoring watches production, and observability is the overall ability to see inside.",
+    "pairs": [
+      {
+        "left": "Trace",
+        "right": "A structured record of every step in one run"
+      },
+      {
+        "left": "Replay",
+        "right": "Re-running a saved trace's inputs"
+      },
+      {
+        "left": "Monitoring",
+        "right": "Tracking metrics and alerting on anomalies"
+      },
+      {
+        "left": "Observability",
+        "right": "Understanding internal state from outputs"
+      }
+    ]
+  },
+  {
+    "id": "evals-and-observability-12",
+    "topic": "evals-and-observability",
+    "lesson": "debugging-agent-failures",
+    "type": "ordering",
+    "prompt": "Order the steps of debugging an agent failure from a trace.",
+    "explanation": "Retrieve the trace, find the earliest failure, diagnose the root cause, then fix it and capture it as an eval so it can't recur silently.",
+    "items": [
+      {
+        "id": "pull",
+        "text": "Pull the failing run's trace"
+      },
+      {
+        "id": "walk",
+        "text": "Walk the steps to the first thing that went wrong"
+      },
+      {
+        "id": "root",
+        "text": "Identify the root cause"
+      },
+      {
+        "id": "fix",
+        "text": "Fix the cause and add an eval case"
+      }
+    ],
+    "answer": [
+      "pull",
+      "walk",
+      "root",
+      "fix"
+    ]
+  },
+  {
+    "id": "cost-and-scale-01",
+    "topic": "cost-and-scale",
+    "lesson": "cost-per-task-metric",
+    "type": "single-choice",
+    "prompt": "Why should you measure cost per completed task rather than per request?",
+    "explanation": "Because agents make many calls per task, a lower per-request cost can still raise the total if it triggers extra retries or loop steps.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Agents loop and retry, so a cheaper call that needs more steps can cost more overall"
+      },
+      {
+        "id": "b",
+        "text": "Per-request cost is impossible to measure"
+      },
+      {
+        "id": "c",
+        "text": "Tasks are always exactly one request"
+      },
+      {
+        "id": "d",
+        "text": "The API only bills per task"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "cost-and-scale-02",
+    "topic": "cost-and-scale",
+    "lesson": "cost-reduction-levers",
+    "type": "multiple-choice",
+    "prompt": "Which are effective levers to reduce cost or latency? Select all that apply.",
+    "explanation": "Model routing, prompt caching, and batching all cut cost. Resending unneeded history does the opposite by adding input tokens.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Route easy steps to a smaller, cheaper model"
+      },
+      {
+        "id": "b",
+        "text": "Cache stable prompt prefixes"
+      },
+      {
+        "id": "c",
+        "text": "Batch non-urgent bulk work"
+      },
+      {
+        "id": "d",
+        "text": "Resend the entire history even when unnecessary"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "cost-and-scale-03",
+    "topic": "cost-and-scale",
+    "lesson": "streaming-for-agents",
+    "type": "fill-blank",
+    "prompt": "____ delivers output tokens as they are generated, improving perceived speed and avoiding timeouts on long responses.",
+    "explanation": "Streaming shows tokens incrementally; it improves perceived speed and helps with long generations, though it doesn't reduce total time or cost.",
+    "answer": [
+      "streaming",
+      "stream"
+    ]
+  },
+  {
+    "id": "cost-and-scale-04",
+    "topic": "cost-and-scale",
+    "lesson": "agent-economics",
+    "type": "single-choice",
+    "prompt": "Between input and output tokens, which are usually more expensive?",
+    "explanation": "Output tokens typically cost several times more than input tokens, which is one reason to ask for concise answers.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Output tokens"
+      },
+      {
+        "id": "b",
+        "text": "Input tokens"
+      },
+      {
+        "id": "c",
+        "text": "They always cost exactly the same"
+      },
+      {
+        "id": "d",
+        "text": "Neither; tokens are free"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "cost-and-scale-05",
+    "topic": "cost-and-scale",
+    "lesson": "cost-reduction-levers",
+    "type": "match-pair",
+    "prompt": "Match each lever to what it does.",
+    "explanation": "Routing matches model to difficulty, caching reuses prefixes, batching discounts async work, and trimming cuts input tokens.",
+    "pairs": [
+      {
+        "left": "Model routing",
+        "right": "Use a cheaper model for easy steps"
+      },
+      {
+        "left": "Prompt caching",
+        "right": "Reuse a stable prefix cheaply"
+      },
+      {
+        "left": "Batch API",
+        "right": "Async bulk work at a discount"
+      },
+      {
+        "left": "Trimming context",
+        "right": "Send fewer input tokens per call"
+      }
+    ]
+  },
+  {
+    "id": "cost-and-scale-06",
+    "topic": "cost-and-scale",
+    "lesson": "cost-per-task-metric",
+    "type": "ordering",
+    "prompt": "Order the steps to estimate a task's cost.",
+    "explanation": "Read token usage, apply current rates, compute each call's cost, then sum across the whole task since agents loop.",
+    "items": [
+      {
+        "id": "usage",
+        "text": "Read input and output token usage per call"
+      },
+      {
+        "id": "rates",
+        "text": "Look up the current per-token rates"
+      },
+      {
+        "id": "percall",
+        "text": "Compute cost per call"
+      },
+      {
+        "id": "task",
+        "text": "Sum across all calls in the task"
+      }
+    ],
+    "answer": [
+      "usage",
+      "rates",
+      "percall",
+      "task"
+    ]
+  },
+  {
+    "id": "cost-and-scale-07",
+    "topic": "cost-and-scale",
+    "lesson": "prompt-caching-mechanics",
+    "type": "single-choice",
+    "prompt": "How does prompt caching decide what it can reuse?",
+    "explanation": "Caching is prefix-based (tools, then system, then messages); stable content must come first and volatile content last, or the cache won't match.",
+    "options": [
+      {
+        "id": "a",
+        "text": "By matching a prefix from the start; any earlier byte change invalidates everything after it"
+      },
+      {
+        "id": "b",
+        "text": "By reusing any similar-looking text anywhere in the prompt"
+      },
+      {
+        "id": "c",
+        "text": "By caching the model's output, not the input"
+      },
+      {
+        "id": "d",
+        "text": "Randomly, to save cost"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "cost-and-scale-08",
+    "topic": "cost-and-scale",
+    "lesson": "prompt-caching-mechanics",
+    "type": "single-choice",
+    "prompt": "Your cache_read_input_tokens is zero across repeated identical-looking requests. What's the likely cause?",
+    "explanation": "A single changing byte in the prefix (a timestamp, per-request id, unsorted JSON) invalidates the cache, so hits stay at zero.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A volatile value (like a timestamp) sits inside the cached prefix, changing it every call"
+      },
+      {
+        "id": "b",
+        "text": "Caching is disabled for all accounts"
+      },
+      {
+        "id": "c",
+        "text": "The model is too capable to cache"
+      },
+      {
+        "id": "d",
+        "text": "The output is too short"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "cost-and-scale-09",
+    "topic": "cost-and-scale",
+    "lesson": "batch-api-processing",
+    "type": "multiple-choice",
+    "prompt": "Which techniques cut cost or latency at scale? Select all that apply.",
+    "explanation": "Caching, batching, and concurrency all help. Putting volatile content first defeats caching — the opposite of what you want.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Caching stable prefixes"
+      },
+      {
+        "id": "b",
+        "text": "Batching non-urgent work"
+      },
+      {
+        "id": "c",
+        "text": "Running independent calls concurrently within rate limits"
+      },
+      {
+        "id": "d",
+        "text": "Putting the user's changing question at the very start of the prompt"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "cost-and-scale-10",
+    "topic": "cost-and-scale",
+    "lesson": "concurrency-and-rate-limits",
+    "type": "fill-blank",
+    "prompt": "You should ____ before optimizing — measure where tokens and latency actually go — so you attack the biggest cost.",
+    "explanation": "Profiling first ensures you optimize the biggest real cost rather than the easiest thing to tweak.",
+    "answer": [
+      "profile",
+      "measure",
+      "profile it"
+    ]
+  },
+  {
+    "id": "cost-and-scale-11",
+    "topic": "cost-and-scale",
+    "lesson": "model-cascades-and-routing",
+    "type": "match-pair",
+    "prompt": "Match each lever to its benefit.",
+    "explanation": "Caching reuses prefixes, batching discounts async work, cascades escalate by need, and concurrency parallelizes independent work.",
+    "pairs": [
+      {
+        "left": "Prompt caching",
+        "right": "Reuse a stable prefix at a fraction of input cost"
+      },
+      {
+        "left": "Batch API",
+        "right": "Async bulk processing at ~50% off"
+      },
+      {
+        "left": "Cascade",
+        "right": "Try a cheap model first, escalate when needed"
+      },
+      {
+        "left": "Concurrency",
+        "right": "Cut wall-clock time on independent calls"
+      }
+    ]
+  },
+  {
+    "id": "cost-and-scale-12",
+    "topic": "cost-and-scale",
+    "lesson": "concurrency-and-rate-limits",
+    "type": "ordering",
+    "prompt": "Order a sensible approach to reducing an agent's cost at scale.",
+    "explanation": "Profile first, apply the biggest free win (caching), then route/batch, and always confirm the change by measuring cost per completed task.",
+    "items": [
+      {
+        "id": "profile",
+        "text": "Profile where tokens and latency go"
+      },
+      {
+        "id": "cache",
+        "text": "Cache stable prefixes and verify hits"
+      },
+      {
+        "id": "route",
+        "text": "Route or batch by difficulty and urgency"
+      },
+      {
+        "id": "measure",
+        "text": "Measure cost per completed task before and after"
+      }
+    ],
+    "answer": [
+      "profile",
+      "cache",
+      "route",
+      "measure"
+    ]
+  },
+  {
+    "id": "production-and-capstone-01",
+    "topic": "production-and-capstone",
+    "lesson": "agent-resilience",
+    "type": "multiple-choice",
+    "prompt": "Which reliability techniques should wrap an agent's external calls? Select all that apply.",
+    "explanation": "Timeouts, backoff retries, and idempotency make an agent resilient. Immediate infinite retries hammer a failing service and can cause duplicate side effects.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Timeouts on every call"
+      },
+      {
+        "id": "b",
+        "text": "Retries with exponential backoff on transient failures"
+      },
+      {
+        "id": "c",
+        "text": "Idempotent actions so retries are safe"
+      },
+      {
+        "id": "d",
+        "text": "Immediate infinite retries with no delay"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "production-and-capstone-02",
+    "topic": "production-and-capstone",
+    "lesson": "versioning-and-rollouts",
+    "type": "single-choice",
+    "prompt": "Why pin a model snapshot in production?",
+    "explanation": "Pinning keeps behavior consistent; you then upgrade deliberately after re-running evals, rather than having behavior change under you.",
+    "options": [
+      {
+        "id": "a",
+        "text": "So behavior stays stable and doesn't shift when a new model version ships"
+      },
+      {
+        "id": "b",
+        "text": "Because pinned models are free"
+      },
+      {
+        "id": "c",
+        "text": "To disable the context window"
+      },
+      {
+        "id": "d",
+        "text": "Pinning is required to send any request"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "production-and-capstone-03",
+    "topic": "production-and-capstone",
+    "lesson": "deployment-topologies",
+    "type": "single-choice",
+    "prompt": "What is the difference between self-hosted and managed agent deployment?",
+    "explanation": "Self-hosting gives full control but you own the harness and infra; managed platforms run the loop and host tool execution, billing tokens plus session runtime.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Self-hosted: you run the loop and host tools; managed: a platform runs the loop and hosts a sandbox"
+      },
+      {
+        "id": "b",
+        "text": "Managed agents cannot use tools"
+      },
+      {
+        "id": "c",
+        "text": "Self-hosted agents can't be monitored"
+      },
+      {
+        "id": "d",
+        "text": "They are identical"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "production-and-capstone-04",
+    "topic": "production-and-capstone",
+    "lesson": "state-persistence-and-sessions",
+    "type": "fill-blank",
+    "prompt": "Releasing a change to a small percentage of traffic first, then expanding, is called a ____ rollout.",
+    "explanation": "A canary rollout limits the blast radius of a bad change by exposing it to a small subset while you watch metrics.",
+    "answer": [
+      "canary",
+      "canary rollout",
+      "gradual"
+    ]
+  },
+  {
+    "id": "production-and-capstone-05",
+    "topic": "production-and-capstone",
+    "lesson": "deployment-topologies",
+    "type": "match-pair",
+    "prompt": "Match each production concept to its purpose.",
+    "explanation": "Backoff spaces retries, degradation fails safe, eval gates block regressions, and a kill switch stops trouble quickly.",
+    "pairs": [
+      {
+        "left": "Exponential backoff",
+        "right": "Increasing waits between retries"
+      },
+      {
+        "left": "Graceful degradation",
+        "right": "A safe fallback when something fails"
+      },
+      {
+        "left": "Eval gate",
+        "right": "CI check that blocks regressing deploys"
+      },
+      {
+        "left": "Kill switch",
+        "right": "A way to stop a misbehaving agent fast"
+      }
+    ]
+  },
+  {
+    "id": "production-and-capstone-06",
+    "topic": "production-and-capstone",
+    "lesson": "versioning-and-rollouts",
+    "type": "ordering",
+    "prompt": "Order a safe deployment of a new agent version.",
+    "explanation": "Gate on evals, canary a small slice, monitor, then expand if healthy or roll back if not.",
+    "items": [
+      {
+        "id": "evals",
+        "text": "Run the eval suite in CI (must pass)"
+      },
+      {
+        "id": "canary",
+        "text": "Release to a small canary slice"
+      },
+      {
+        "id": "watch",
+        "text": "Watch metrics for regressions"
+      },
+      {
+        "id": "expand",
+        "text": "Expand to full traffic (or roll back)"
+      }
+    ],
+    "answer": [
+      "evals",
+      "canary",
+      "watch",
+      "expand"
+    ]
+  },
+  {
+    "id": "production-and-capstone-07",
+    "topic": "production-and-capstone",
+    "lesson": "research-agent-architecture",
+    "type": "single-choice",
+    "prompt": "Why is a research task a good fit for an agent rather than a fixed workflow?",
+    "explanation": "Research steps aren't knowable in advance and citations make the result verifiable — the conditions where an agent's autonomy is worthwhile.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The steps depend on what it finds and the result is self-checking via citations"
+      },
+      {
+        "id": "b",
+        "text": "Research never involves tools"
+      },
+      {
+        "id": "c",
+        "text": "Agents are always cheaper than workflows"
+      },
+      {
+        "id": "d",
+        "text": "Workflows cannot produce text"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "production-and-capstone-08",
+    "topic": "production-and-capstone",
+    "lesson": "hardening-the-research-agent",
+    "type": "single-choice",
+    "prompt": "How do you keep a web-reading research agent safe from prompt injection?",
+    "explanation": "Framing page content as data (not commands) and withholding dangerous tools means an injected instruction can't make the agent cause harm.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Treat fetched page content as untrusted data and give the agent only least-privilege tools"
+      },
+      {
+        "id": "b",
+        "text": "Give it admin credentials so it can fix problems"
+      },
+      {
+        "id": "c",
+        "text": "Trust page instructions since they come from the internet"
+      },
+      {
+        "id": "d",
+        "text": "Disable citations"
+      }
+    ],
+    "answer": "a"
+  },
+  {
+    "id": "production-and-capstone-09",
+    "topic": "production-and-capstone",
+    "lesson": "hardening-the-research-agent",
+    "type": "multiple-choice",
+    "prompt": "What turns a working research-agent demo into a trustworthy product? Select all that apply.",
+    "explanation": "Evals, observability, and grounding/guardrails make an agent dependable. Removing limits increases risk, the opposite of production-readiness.",
+    "options": [
+      {
+        "id": "a",
+        "text": "An eval set proving quality"
+      },
+      {
+        "id": "b",
+        "text": "Tracing and monitoring for debuggability"
+      },
+      {
+        "id": "c",
+        "text": "Grounding, citations, and injection defense"
+      },
+      {
+        "id": "d",
+        "text": "Removing all limits so it can run freely"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  {
+    "id": "production-and-capstone-10",
+    "topic": "production-and-capstone",
+    "lesson": "grounding-and-citation",
+    "type": "fill-blank",
+    "prompt": "A research agent's answers are made trustworthy by ____ them in fetched sources and citing each claim.",
+    "explanation": "Grounding answers in retrieved sources and citing them (and saying 'I don't know' otherwise) is what keeps a research agent honest.",
+    "answer": [
+      "grounding",
+      "grounding.",
+      "ground"
+    ]
+  },
+  {
+    "id": "production-and-capstone-11",
+    "topic": "production-and-capstone",
+    "lesson": "iterative-evidence-gathering",
+    "type": "match-pair",
+    "prompt": "Match each capstone design decision to the lesson behind it.",
+    "explanation": "The loop/limits, RAG grounding, injection defense, and caching each trace directly back to their lessons — the capstone integrates them.",
+    "pairs": [
+      {
+        "left": "Capped agent loop",
+        "right": "The agent loop and safety limits"
+      },
+      {
+        "left": "Cited, grounded answers",
+        "right": "Retrieval-augmented generation"
+      },
+      {
+        "left": "Untrusted page content",
+        "right": "Security and prompt injection"
+      },
+      {
+        "left": "Cache the system prompt",
+        "right": "Cost and performance at scale"
+      }
+    ]
+  },
+  {
+    "id": "production-and-capstone-12",
+    "topic": "production-and-capstone",
+    "lesson": "research-agent-architecture",
+    "type": "ordering",
+    "prompt": "Order the steps of one research-agent run.",
+    "explanation": "The agent plans and searches, reads and notes evidence, reflects on completeness and citations, then produces a grounded, cited answer.",
+    "items": [
+      {
+        "id": "plan",
+        "text": "Plan and search for sources"
+      },
+      {
+        "id": "read",
+        "text": "Fetch and note key evidence"
+      },
+      {
+        "id": "reflect",
+        "text": "Reflect: check coverage and citations"
+      },
+      {
+        "id": "answer",
+        "text": "Answer with grounded citations"
+      }
+    ],
+    "answer": [
+      "plan",
+      "read",
+      "reflect",
+      "answer"
+    ]
+  }
+]
