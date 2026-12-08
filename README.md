@@ -1,58 +1,70 @@
 # AI Agents Learn
 
-The content of the AI Agents course at <https://learn-with-will.github.io/ai-agents/>: 96 short lessons ("bites") in 12 topics, each teaching one idea in 3–5 minutes, plus a bank of 144 quiz questions.
+A self-paced, content-only course on building AI agents, built on the shared
+[course-shell](https://github.com/learn-with-will/course-shell) in its **guided** format: three
+tracks, 21 chapters and 81 lessons in a fixed order, from "what is an agent?" to a research agent
+with citations, approvals, link checks, tracing and evals. One running example, Corner Café's
+assistant, grows through the course. The code is Python with the official SDKs, checked against
+**anthropic 2.18.0**, **mcp 2.3.0** and **claude-agent-sdk 0.2.190**.
 
-It covers:
-- **Foundations:** what makes an agent, the autonomy spectrum, agency vs workflows, architecture choices.
-- **Prompting & Structure:** system prompt engineering, persona grounding, few-shot examples, JSON schema validation, Pydantic repair loops.
-- **Tools & Loop:** function calling schemas, tool execution dispatch, the core agent loop, multi-tool orchestration, error recovery.
-- **Context & Memory:** context window mechanics, memory architectures, conversation compaction, session persistence.
-- **Tool Engineering & MCP:** tool description craft, parameter design, the Model Context Protocol (MCP), client-server architecture, local and remote transports.
-- **RAG & Vectors:** retrieval pipelines, embedding models, vector search, chunking strategies, hybrid search, grounding, reranking.
-- **Planning & Reasoning:** hierarchical task decomposition, dynamic replanning, the ReAct pattern, Tree of Thoughts, self-reflection, mitigating over-reasoning.
-- **Workflows & Multi-Agent:** workflow patterns, orchestrator-workers, evaluator-optimizer, subagent delegation, inter-agent communication, blackboard architectures.
-- **Safety & Security:** prompt injection mechanics, indirect injection, least-privilege tooling, human-in-the-loop gates, covert data exfiltration risks.
-- **Evals & Observability:** agent evaluation challenges, benchmark suites, trajectory metrics, LLM-as-a-judge rubrics, execution tracing, production telemetry.
-- **Cost & Scale:** agent unit economics, prompt caching mechanics, token streaming, cost per completed task, batch API processing, model cascades, rate limits.
-- **Production & Capstone:** resilience, state persistence, worker daemons, canary rollouts, and the end-to-end Capstone Research Agent (multi-query search, grounding, citation enforcement, and hardening).
+**Live:** <https://learn-with-will.github.io/ai-agents/>
 
-This repository holds **content only**. The site itself (lesson reader, quizzes, progress, optional sign-in) is the shared [course shell](https://github.com/learn-with-will/course-shell), which every course uses.
+## Tracks
+
+| Track | Chapters | Lessons |
+|---|---|---|
+| Agent foundations (beginner) | 1–5: AI agents, the Claude API, prompts, tools, the agent loop | 19 |
+| Building capable agents (intermediate) | 6–14: tool design, structured outputs, context, memory, retrieval, MCP, planning, workflows, multi-agent systems | 33 |
+| Agents in production (advanced) | 15–21: prompt injection, guardrails, evals, observability, cost and speed, deployment, research agents | 29 |
+
+Each track ends with a project: the café's order assistant in the terminal (5.5), a catering agent
+that plans, reads the café's documents and returns a validated quote (14.5), and a supplier research
+agent with citations and an approval gate (21.3). Project 17.5 builds an eval suite for the order
+assistant.
+
+## Course layout
 
 ```text
-course.json              name, brand colours, home page copy, code languages
-content/topics.json      the 12 topics
-content/lessons/*.md     one bite per file (96 bites)
-content/legacy.json      old long-lesson URLs → the bites that replaced them
-quiz/questions.json      the question bank (144 questions)
-prompts/                 authoring prompt and anti-hallucination contract
+course.json                    course metadata, tracks, lesson kinds, brand, home page copy
+content/topics.json            the 21 chapters, in order, with their lessons (generated)
+content/lessons/*.md           one lesson per file
+content/legacy.json            old lesson URLs (the 24-lesson React app) → the new lessons (generated)
+content/glossary.json          terms and where each is defined (generated)
+quiz/questions.json            practice questions (generated)
+revamp/                        outline.json, build.py, quiz and glossary sources, the revamp plan
+revamp/code/                   the café's code from the lessons, the stand-in model and the runners
+prompts/                       the authoring contract for this course
 ```
 
-## Working on the course
+The 96 short lessons ("bites") of the previous version are listed as `aliases` in the new lessons,
+so their URLs and learners' progress carry over.
 
-Clone the shell next to this folder, then run its commands with this folder as the argument:
+## Working on the course
 
 ```bash
 git clone https://github.com/learn-with-will/course-shell.git ../course-shell
 cd ../course-shell
 npm ci
-npm run dev -- ../ai-agents                 # live preview at http://localhost:4200
-npm run validate -- ../ai-agents --strict   # the check the deploy runs
+npm run dev -- ../ai-agents                  # live preview
+npm run validate -- ../ai-agents --strict    # the check the deploy runs
 ```
 
-Node 22.18 or later is required.
+After editing `revamp/outline.json`, `revamp/quiz/*.json` or `revamp/glossary/*.json`, run
+`python revamp/build.py` in this folder to regenerate the generated files.
 
-## Adding a lesson
+## How the code is checked
 
-1. Create `content/lessons/<slug>.md` with front-matter (`slug`, `title`, `topic`, `kind`, `summary`, `tags`, `related`) and the standard sections.
-2. Add questions for it to `quiz/questions.json` with `"topic"` and `"lesson"`.
-3. Run `npm run validate -- ../ai-agents --strict` from the shell folder.
+No request in this course's checks went to the Claude API, so checking it cost nothing:
 
-The rules (length limits, which visual fits which kind of information, the diagram syntax) are in the shell's [CONTENT_GUIDE.md](https://github.com/learn-with-will/course-shell/blob/main/CONTENT_GUIDE.md).
-
-## Accuracy: zero hallucination
-
-Every definition, default, and code example is verified against primary sources (Anthropic documentation, Anthropic Engineering best practices, Model Context Protocol specifications, and academic literature including Yao et al. and Wei et al.). Runnable examples use the official Anthropic SDK in Python and TypeScript with pinned model snapshots. The full authoring contract lives in `prompts/ai-agents-authoring-prompt.md`.
-
-## Deployment
-
-Pushing to `main` runs `.github/workflows/deploy.yml`, which calls the shell's reusable workflow: it validates this course in strict mode, builds it with the latest shell and publishes it to GitHub Pages. To pick up a shell change without a content change, run the workflow by hand from the Actions tab.
+- Every Python file in `revamp/code/` type-checks with pyright (target Python 3.10) against the
+  installed SDKs.
+- Every lesson's code runs against a **stand-in model**: the real `anthropic` SDK with its HTTP
+  answered by a script, which also checks each request against the documented tool-use rules. The
+  café's tools, limits, error paths, retrieval (a local open-source embedding model), MCP server,
+  traces, evals and guardrails produce real output. Claude's own words in the lessons are labelled
+  as scripted or as one possible reply.
+- Code that would bill an account (Claude Agent SDK, Managed Agents) is type-checked only, and the
+  lessons say so.
+- Facts come from platform.claude.com, code.claude.com, modelcontextprotocol.io, Anthropic's
+  engineering posts, OWASP and the papers themselves; prices appear only in chapter 19, with their
+  date. See `prompts/ai-agents-authoring-prompt.md`.

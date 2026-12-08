@@ -86,22 +86,22 @@
   ],
   "searchExamples": [
    "Tool use",
-   "Agent loop",
+   "Prompt injection",
    "MCP"
   ],
   "featuredLesson": "the-agent-loop",
   "featuredCode": {
    "lang": "python",
-   "code": "response = client.messages.create(\n    model=\"claude-opus-5\",\n    max_tokens=1024,\n    tools=tools,\n    messages=messages,\n)\nif response.stop_reason == \"tool_use\":\n    execute_and_reply(response)"
+   "code": "while limits.exceeded() is None:\n    response = client.messages.create(model=\"claude-opus-5-5\", max_tokens=16000,\n                                      system=SYSTEM, tools=TOOLS, messages=messages)\n    messages.append({\"role\": \"assistant\", \"content\": response.content})\n    if response.stop_reason != \"tool_use\":\n        break\n    calls = [b for b in response.content if b.type == \"tool_use\"]\n    messages.append({\"role\": \"user\", \"content\": run_tools(calls)})"
   },
   "quizPreview": {
    "topic": "AI agents",
-   "prompt": "What fundamentally separates an AI agent from a standard workflow?",
+   "prompt": "Website messages go to one model call that labels them (order, complaint, question), and code sends each label to its own prompt. What is this?",
    "options": [
-    "An agent runs through fixed, predefined code paths written by engineers",
-    "An agent lets the model dynamically decide its own steps and tool calls in a loop",
-    "An agent does not use any language model API calls",
-    "An agent can only run locally on edge hardware"
+    "An agent",
+    "A workflow",
+    "A single model call",
+    "A tool"
    ],
    "selected": 1
   }

@@ -24,14 +24,6 @@
     "definedIn": "agent-platforms"
   },
   {
-    "term": "Permission mode",
-    "aliases": [
-      "permission_mode"
-    ],
-    "definition": "In the Claude Agent SDK, the rule for tool calls not already approved or denied, for example dontAsk (deny) or acceptEdits.",
-    "definedIn": "claude-agent-sdk"
-  },
-  {
     "term": "Hook",
     "aliases": [
       "hooks"

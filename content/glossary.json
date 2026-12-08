@@ -722,14 +722,6 @@
   {
     "term": "Permission mode",
     "aliases": [
-      "permission_mode"
-    ],
-    "definition": "In the Claude Agent SDK, the rule for tool calls not already approved or denied, for example dontAsk (deny) or acceptEdits.",
-    "definedIn": "claude-agent-sdk"
-  },
-  {
-    "term": "Permission mode",
-    "aliases": [
       "permission modes"
     ],
     "definition": "In the Claude Agent SDK, the default way tool calls are approved, such as default, dontAsk, acceptEdits or bypassPermissions.",
@@ -1124,9 +1116,7 @@
   },
   {
     "term": "Tool Runner",
-    "aliases": [
-      "tool runner"
-    ],
+    "aliases": [],
     "definition": "A beta helper in Anthropic's SDKs that runs the agent loop for tools you write as functions.",
     "definedIn": "tool-runner"
   },

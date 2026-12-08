@@ -31,9 +31,7 @@
   },
   {
     "term": "Tool Runner",
-    "aliases": [
-      "tool runner"
-    ],
+    "aliases": [],
     "definition": "A beta helper in Anthropic's SDKs that runs the agent loop for tools you write as functions.",
     "definedIn": "tool-runner"
   },
