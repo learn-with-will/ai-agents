@@ -1,0 +1,99 @@
+[
+  {
+    "term": "Retrieval-augmented generation",
+    "aliases": [
+      "RAG"
+    ],
+    "definition": "Finding the passages of a knowledge base that match a question and adding them to the prompt, so the model answers from them.",
+    "definedIn": "retrieval-augmented-generation"
+  },
+  {
+    "term": "Knowledge base",
+    "aliases": [],
+    "definition": "The collection of documents an assistant may answer from, such as the café's FAQ, allergen sheet and catering notes.",
+    "definedIn": "retrieval-augmented-generation"
+  },
+  {
+    "term": "Embedding",
+    "aliases": [
+      "embeddings"
+    ],
+    "definition": "A list of numbers that a model produces for a text, arranged so that texts with similar meanings get similar lists.",
+    "definedIn": "retrieval-augmented-generation"
+  },
+  {
+    "term": "Embedding model",
+    "aliases": [],
+    "definition": "A model trained to turn text into embeddings. Anthropic doesn't offer one; the course uses the free local bge-small-en-v1.5.",
+    "definedIn": "embeddings"
+  },
+  {
+    "term": "Cosine similarity",
+    "aliases": [],
+    "definition": "A measure of how closely two vectors point the same way: 1 for the same direction, smaller as they point apart.",
+    "definedIn": "embeddings"
+  },
+  {
+    "term": "Dot product",
+    "aliases": [],
+    "definition": "Multiply two vectors number by number and add up the products; for length-1 vectors it equals cosine similarity.",
+    "definedIn": "embeddings"
+  },
+  {
+    "term": "Chunk",
+    "aliases": [
+      "chunks",
+      "chunking"
+    ],
+    "definition": "A small piece of a document that is embedded and retrieved on its own.",
+    "definedIn": "retrieval-augmented-generation"
+  },
+  {
+    "term": "Vector database",
+    "aliases": [],
+    "definition": "A database that stores embeddings and finds the ones nearest to a query, such as PostgreSQL with pgvector.",
+    "definedIn": "chunks-and-indexes"
+  },
+  {
+    "term": "Approximate nearest neighbour search",
+    "aliases": [
+      "approximate search"
+    ],
+    "definition": "Vector search that uses an index such as HNSW to answer much faster, at the cost of occasionally missing a close match.",
+    "definedIn": "chunks-and-indexes"
+  },
+  {
+    "term": "BM25",
+    "aliases": [],
+    "definition": "The classic keyword-search ranking formula: chunks score higher for rare shared words, repeats (with diminishing returns) and short length.",
+    "definedIn": "hybrid-search"
+  },
+  {
+    "term": "Hybrid search",
+    "aliases": [],
+    "definition": "Running keyword search and meaning search on the same question and merging their rankings.",
+    "definedIn": "hybrid-search"
+  },
+  {
+    "term": "Reciprocal rank fusion",
+    "aliases": [
+      "RRF"
+    ],
+    "definition": "A way to merge ranked lists by position: each list adds 1 / (k + rank) to an item's score, with k = 60 in the original paper.",
+    "definedIn": "hybrid-search"
+  },
+  {
+    "term": "Reranker",
+    "aliases": [
+      "reranking"
+    ],
+    "definition": "A model that reads each candidate passage together with the question and reorders the candidates by how well they answer it.",
+    "definedIn": "hybrid-search"
+  },
+  {
+    "term": "Agentic retrieval",
+    "aliases": [],
+    "definition": "Retrieval offered to an agent as a tool, so the model decides when to search, writes its own queries and can search again.",
+    "definedIn": "agentic-retrieval"
+  }
+]
