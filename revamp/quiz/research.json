@@ -1,0 +1,345 @@
+[
+ {
+  "id": "rs-01",
+  "topic": "research",
+  "lesson": "research-agents",
+  "type": "ordering",
+  "prompt": "Put the research loop in order.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "Read the most promising pages"
+   },
+   {
+    "id": "s1",
+    "text": "Plan what to look for"
+   },
+   {
+    "id": "s5",
+    "text": "Write up with sources"
+   },
+   {
+    "id": "s2",
+    "text": "Search with short queries"
+   },
+   {
+    "id": "s4",
+    "text": "Find the gaps and search again"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "explanation": "Plan, search, read, find what's missing and search again, then write up with a source for each fact."
+ },
+ {
+  "id": "rs-02",
+  "topic": "research",
+  "lesson": "research-agents",
+  "type": "match-pair",
+  "prompt": "Match each server tool to what it does.",
+  "pairs": [
+   {
+    "left": "Web search",
+    "right": "Runs a search and returns results with sources"
+   },
+   {
+    "left": "Web fetch",
+    "right": "Reads the full text of one page"
+   }
+  ],
+  "explanation": "Anthropic runs both; your code turns them on and sets limits like max_uses."
+ },
+ {
+  "id": "rs-03",
+  "topic": "research",
+  "lesson": "research-agents",
+  "type": "single-choice",
+  "prompt": "A research request comes back with stop_reason \"pause_turn\". What should your code do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Show the partial answer to the user"
+   },
+   {
+    "id": "b",
+    "text": "Send the paused reply back unchanged in a new request to continue"
+   },
+   {
+    "id": "c",
+    "text": "Remove the search results and retry"
+   },
+   {
+    "id": "d",
+    "text": "Raise max_tokens and start over"
+   }
+  ],
+  "answer": "b",
+  "explanation": "A paused turn isn't finished. Re-send the assistant content as it is; modified or missing encrypted_content is a 400 error."
+ },
+ {
+  "id": "rs-04",
+  "topic": "research",
+  "lesson": "research-agents",
+  "type": "multiple-choice",
+  "prompt": "Which of these help a research agent stop at the right time? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A goal it can check, spelled out in the prompt"
+   },
+   {
+    "id": "b",
+    "text": "max_uses on each search tool"
+   },
+   {
+    "id": "c",
+    "text": "An instruction to say what it couldn't find"
+   },
+   {
+    "id": "d",
+    "text": "Removing all limits so it can be thorough"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Research has no natural end: combine a checkable goal, hard limits and an honest exit."
+ },
+ {
+  "id": "rs-05",
+  "topic": "research",
+  "lesson": "research-agents",
+  "type": "single-choice",
+  "prompt": "Which URLs can the web fetch tool read?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Any URL Claude writes in its own reply"
+   },
+   {
+    "id": "b",
+    "text": "Only URLs that already appeared in the conversation, such as in user messages or earlier results"
+   },
+   {
+    "id": "c",
+    "text": "Only URLs on Anthropic's domains"
+   },
+   {
+    "id": "d",
+    "text": "None; it only reads PDFs you upload"
+   }
+  ],
+  "answer": "b",
+  "explanation": "To limit exfiltration, Claude cannot fetch URLs that appear only in its own output."
+ },
+ {
+  "id": "rs-06",
+  "topic": "research",
+  "lesson": "research-agents",
+  "type": "fill-blank",
+  "prompt": "The tool setting that caps how many searches one turn may run is `____`.",
+  "answer": [
+   "max_uses"
+  ],
+  "explanation": "max_uses limits uses of a server tool in a single turn."
+ },
+ {
+  "id": "rs-07",
+  "topic": "research",
+  "lesson": "citations",
+  "type": "single-choice",
+  "prompt": "How can the café's own search tool make its results citable?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Return them as search_result blocks with a source, a title and citations enabled"
+   },
+   {
+    "id": "b",
+    "text": "Ask Claude in the prompt to add footnotes"
+   },
+   {
+    "id": "c",
+    "text": "Return them as JSON text"
+   },
+   {
+    "id": "d",
+    "text": "Use web fetch on the café's files"
+   }
+  ],
+  "answer": "a",
+  "explanation": "search_result blocks let Claude cite your content the same way it cites web search results."
+ },
+ {
+  "id": "rs-08",
+  "topic": "research",
+  "lesson": "citations",
+  "type": "multiple-choice",
+  "prompt": "Which fields does a search_result_location citation carry? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "source"
+   },
+   {
+    "id": "b",
+    "text": "title"
+   },
+   {
+    "id": "c",
+    "text": "cited_text"
+   },
+   {
+    "id": "d",
+    "text": "the customer's name"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Each citation names the source and title you gave and quotes the cited text."
+ },
+ {
+  "id": "rs-09",
+  "topic": "research",
+  "lesson": "citations",
+  "type": "single-choice",
+  "prompt": "check_citations finds every quote in its source. What has it NOT checked?",
+  "options": [
+   {
+    "id": "a",
+    "text": "That the source name exists"
+   },
+   {
+    "id": "b",
+    "text": "That each quote actually supports the sentence it's attached to"
+   },
+   {
+    "id": "c",
+    "text": "That the quote is word for word in the passage"
+   },
+   {
+    "id": "d",
+    "text": "That the reply has text blocks"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Code can check that a quote exists; whether it supports the claim needs a person or a judge model."
+ },
+ {
+  "id": "rs-10",
+  "topic": "research",
+  "lesson": "citations",
+  "type": "single-choice",
+  "prompt": "What happens if a request enables citations on search_result blocks and also sets output_config.format?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Citations are added to the JSON"
+   },
+   {
+    "id": "b",
+    "text": "The API returns a 400 error"
+   },
+   {
+    "id": "c",
+    "text": "The format is ignored"
+   },
+   {
+    "id": "d",
+    "text": "Citations are silently dropped"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Citations and structured outputs are incompatible; split the work into two requests."
+ },
+ {
+  "id": "rs-11",
+  "topic": "research",
+  "lesson": "citations",
+  "type": "match-pair",
+  "prompt": "Match each source to how its citations are turned on.",
+  "pairs": [
+   {
+    "left": "Web search results",
+    "right": "Always on"
+   },
+   {
+    "left": "Your own search results",
+    "right": "search_result blocks with citations enabled"
+   },
+   {
+    "left": "A whole document",
+    "right": "A document block with citations enabled"
+   }
+  ],
+  "explanation": "Web search is always cited; your own content needs citations turned on in its block."
+ },
+ {
+  "id": "rs-12",
+  "topic": "research",
+  "lesson": "project-supplier-research-agent",
+  "type": "single-choice",
+  "prompt": "The final report contains a link to a site that none of the citations came from. What does the supplier research agent do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Keeps it, because the model wrote it"
+   },
+   {
+    "id": "b",
+    "text": "Replaces it with \"[link removed: not a cited source]\""
+   },
+   {
+    "id": "c",
+    "text": "Fetches the page to check it"
+   },
+   {
+    "id": "d",
+    "text": "Cancels the whole report"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Only links to cited websites survive; a link an injected page talked the model into writing has no citation behind it."
+ },
+ {
+  "id": "rs-13",
+  "topic": "research",
+  "lesson": "project-supplier-research-agent",
+  "type": "multiple-choice",
+  "prompt": "Which guardrails does the supplier research agent use? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A person approves every trial order"
+   },
+   {
+    "id": "b",
+    "text": "Approved orders go to an outbox for staff, not straight to the supplier"
+   },
+   {
+    "id": "c",
+    "text": "A cap of 8 web searches per turn"
+   },
+   {
+    "id": "d",
+    "text": "It deletes web pages it doesn't trust"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "The approval gate, the outbox and max_uses limit what a mistake can do; nobody can delete other people's web pages."
+ }
+]
