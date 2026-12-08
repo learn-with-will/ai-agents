@@ -1,0 +1,122 @@
+[
+  {
+    "term": "Claude Console",
+    "aliases": [
+      "Console"
+    ],
+    "definition": "Anthropic's website for developers (platform.claude.com) where you manage API billing, keys, workspaces and limits.",
+    "definedIn": "api-access"
+  },
+  {
+    "term": "API key",
+    "aliases": [
+      "API keys"
+    ],
+    "definition": "A secret string (starting with sk-ant-) that lets code call the Claude API in your name; anyone who has it can spend your credits.",
+    "definedIn": "api-access"
+  },
+  {
+    "term": "SDK",
+    "aliases": [
+      "software development kit"
+    ],
+    "definition": "A library that wraps an API so you call functions instead of building web requests; Anthropic's Python SDK is the anthropic package.",
+    "definedIn": "api-access"
+  },
+  {
+    "term": "Spend limit",
+    "aliases": [
+      "spend limits",
+      "monthly spend limit"
+    ],
+    "definition": "A monthly cap on API spending set in the Console; past it, requests fail instead of costing more.",
+    "definedIn": "api-access"
+  },
+  {
+    "term": "Messages API",
+    "aliases": [],
+    "definition": "The Claude API's main endpoint (POST /v1/messages): you send a conversation and get Claude's next message.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Token",
+    "aliases": [
+      "tokens"
+    ],
+    "definition": "A small piece of text, often part of a word, that models read and write; the API counts and bills in tokens.",
+    "definedIn": "agent-trade-offs"
+  },
+  {
+    "term": "max_tokens",
+    "aliases": [],
+    "definition": "The request field that caps how many tokens the reply may use, thinking included; a ceiling, not a target length.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Content block",
+    "aliases": [
+      "content blocks"
+    ],
+    "definition": "One piece of a message, with a type such as text, thinking, tool_use or tool_result.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Stop reason",
+    "aliases": [
+      "stop_reason"
+    ],
+    "definition": "The reply field saying why Claude stopped writing, such as end_turn, max_tokens, tool_use or refusal.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Stateless",
+    "aliases": [],
+    "definition": "Keeping nothing between requests: by default the Messages API doesn't remember earlier turns, so your code sends the full history each time.",
+    "definedIn": "conversations"
+  },
+  {
+    "term": "Model ID",
+    "aliases": [
+      "model IDs"
+    ],
+    "definition": "The exact name of a model version that you send in the model field, such as claude-opus-5-5; each ID is a pinned snapshot.",
+    "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Adaptive thinking",
+    "aliases": [],
+    "definition": "The mode where Claude decides when and how much to reason before answering, steered by the effort setting.",
+    "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Thinking block",
+    "aliases": [
+      "thinking blocks"
+    ],
+    "definition": "A content block holding Claude's reasoning before its answer; it must be sent back unchanged in later requests.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Effort",
+    "aliases": [
+      "effort level",
+      "output_config.effort"
+    ],
+    "definition": "A request setting (low, medium, high, xhigh or max) that trades thoroughness for token use.",
+    "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Prefill",
+    "aliases": [],
+    "definition": "A half-written assistant message at the end of messages for Claude to continue; rejected with a 400 error on models after Claude 4.5.",
+    "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Rate limit",
+    "aliases": [
+      "rate limits"
+    ],
+    "definition": "A cap on how many requests or tokens your organization may send per minute; going over returns a 429 error.",
+    "definedIn": "a-request-that-fails"
+  }
+]

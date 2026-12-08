@@ -33,18 +33,40 @@ def _check(body: dict) -> None:
     assert "temperature" not in body and "top_p" not in body
 
 
-def install(script: list[list[dict]], stop: list[str] | None = None) -> None:
+# Models that reject forced tool use (implement-tool-use and API errors pages, 2026-12-08).
+NO_FORCED_TOOLS = {"claude-fable-5-2", "claude-mythos-5-2", "claude-opus-5-5",
+                   "claude-sonnet-5-5", "claude-fable-5-1", "claude-mythos-5-1"}
+FORCED_ERROR = 'tool_choice: type "tool" and "any" are not supported for this model.'
+
+
+def install(script: list, stop: list[str] | None = None) -> None:
+    """script: one entry per request: a content list, {"content": [...], "stop_reason": ...},
+    or {"error": (status, error_type, message)} for an error response."""
     replies = iter(script)
 
     def handler(request: httpx2.Request) -> httpx2.Response:
         body = json.loads(request.content)
         LOG.append(body)
         _check(body)
-        content = next(replies)
+        if (body.get("tool_choice", {}).get("type") in ("any", "tool")
+                and body["model"] in NO_FORCED_TOOLS):
+            # The API's answer, as given on the API errors page (2026-12-08).
+            return httpx2.Response(400, json={"type": "error", "error": {
+                "type": "invalid_request_error", "message": FORCED_ERROR},
+                "request_id": f"req_stand_in_{len(LOG):02d}"})
+        entry = next(replies)
+        if isinstance(entry, dict) and "error" in entry:
+            status, etype, message = entry["error"]
+            return httpx2.Response(status, json={
+                "type": "error", "error": {"type": etype, "message": message},
+                "request_id": f"req_stand_in_{len(LOG):02d}"})
+        content = entry["content"] if isinstance(entry, dict) else entry
         for c in content:
             if c["type"] == "tool_use":
                 c.setdefault("id", f"toolu_stand_in_{next(_ids):02d}")
         reason = "tool_use" if any(c["type"] == "tool_use" for c in content) else "end_turn"
+        if isinstance(entry, dict):
+            reason = entry.get("stop_reason", reason)
         return httpx2.Response(200, json={
             "id": f"msg_stand_in_{len(LOG):02d}", "type": "message", "role": "assistant",
             "model": body["model"], "content": content, "stop_reason": reason,
@@ -71,3 +93,7 @@ def tool(name: str, **args) -> dict:
 
 def text(s: str) -> dict:
     return {"type": "text", "text": s}
+
+
+def error(status: int, error_type: str, message: str) -> dict:
+    return {"error": (status, error_type, message)}
