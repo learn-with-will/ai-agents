@@ -131,7 +131,17 @@ branch `revamp/topics`; the live course and the local `ai-agents/` checkout are 
     share a request (400). The stand-in caught a real bug while writing 21.3: after `pause_turn` the
     continuation was appended as a second assistant message; it now joins the paused message (the
     API reference says consecutive same-role turns are combined, so both shapes are valid).
-- **Next: step 6** (home copy, README, authoring prompt, forward-mention notes), then **step 7 ⏸**.
+- **Step 6 done** (`e594088`): home copy (8-line featured snippet from the course's own loop, quiz
+  preview from question ag-06, new search examples), README (tracks, layout, how the code is checked,
+  no unsourced accuracy claim), guided authoring prompt with a "where volatile facts live" table
+  (the bite-era `new-course-prompt.md` removed), glossary: a duplicate "Permission mode" and a
+  self-alias removed (169 terms). `validate --strict` passes: 81 lessons, 286 questions.
+- **Step 7 done, waiting for your go-ahead to publish.** All 81 lessons and the home page pass the
+  375 px check in light and dark. Legacy checker (`lab/check-legacy.mjs`): 88 alias URLs, 24 old
+  React URLs and their 24 `/quiz` URLs, 136 checks, 0 bad (the 8 lessons that keep a bite's slug open
+  directly); progress carry-over OK (40 bite slugs and 5 old React ids imported, nothing lost, no old
+  slugs left). Remaining validator notes are terms mentioned before the lesson that defines them,
+  mostly in "Next, lesson …" lines; they are advisory.
 
 ---
 
