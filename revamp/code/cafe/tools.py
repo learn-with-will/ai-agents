@@ -3,16 +3,24 @@ import json
 from anthropic.types import ToolParam
 from cafe import shop
 
+ITEM = {"type": "string", "description": "A menu item, for example 'latte'."}
+
 TOOLS: list[ToolParam] = [
-    {"name": "get_menu", "description": "List every item on today's menu with its price in euros.",
-     "input_schema": {"type": "object", "properties": {}}},
-    {"name": "check_stock", "description": "How many portions of one menu item are left today.",
-     "input_schema": {"type": "object", "properties": {"item": {"type": "string"}},
-                      "required": ["item"]}},
-    {"name": "place_order", "description": "Order a quantity of one menu item. Check stock first.",
+    {"name": "get_menu", "strict": True,
+     "description": "List every item on today's menu with its price in euros.",
+     "input_schema": {"type": "object", "properties": {},
+                      "additionalProperties": False}},
+    {"name": "check_stock", "strict": True,
+     "description": "How many portions of one menu item are left today.",
+     "input_schema": {"type": "object", "properties": {"item": ITEM},
+                      "required": ["item"], "additionalProperties": False}},
+    {"name": "place_order", "strict": True,
+     "description": "Order a quantity of one menu item. Check stock first.",
      "input_schema": {"type": "object",
-                      "properties": {"item": {"type": "string"}, "quantity": {"type": "integer"}},
-                      "required": ["item", "quantity"]}},
+                      "properties": {"item": ITEM, "quantity": {
+                          "type": "integer", "description": "How many, 1 or more."}},
+                      "required": ["item", "quantity"],
+                      "additionalProperties": False}},
 ]
 
 
@@ -25,6 +33,8 @@ def run_tool(name: str, args: dict) -> str:
     if name == "check_stock":
         return f"{shop.STOCK[item]} {item} left."
     if name == "place_order":
+        if args["quantity"] < 1:
+            return "The quantity must be 1 or more."
         if args["quantity"] > shop.STOCK[item]:
             return f"Only {shop.STOCK[item]} {item} left."
         return json.dumps(shop.place(item, args["quantity"]))

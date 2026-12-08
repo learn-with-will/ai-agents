@@ -1,0 +1,92 @@
+[
+  {
+    "term": "Tool definition",
+    "aliases": [
+      "tool definitions"
+    ],
+    "definition": "The description of one tool sent in a request's tools list: its name, what it does, and the inputs it takes.",
+    "definedIn": "tool-use"
+  },
+  {
+    "term": "tool_use block",
+    "aliases": [
+      "tool_use blocks"
+    ],
+    "definition": "A block in Claude's reply that asks your code to run one tool, with an id, the tool's name and its input.",
+    "definedIn": "tool-use"
+  },
+  {
+    "term": "tool_result block",
+    "aliases": [
+      "tool_result blocks"
+    ],
+    "definition": "A block in the next user message that answers one tool_use, linked to it by tool_use_id, with the tool's output as content.",
+    "definedIn": "tool-use"
+  },
+  {
+    "term": "JSON Schema",
+    "aliases": [],
+    "definition": "A standard format, written in JSON, that describes what JSON data must look like: its type, its fields and which are required.",
+    "definedIn": "tool-schemas"
+  },
+  {
+    "term": "Input schema",
+    "aliases": [
+      "input_schema"
+    ],
+    "definition": "The JSON Schema object in a tool definition (its input_schema field) that describes the tool's inputs.",
+    "definedIn": "tool-use"
+  },
+  {
+    "term": "Strict tool use",
+    "aliases": [
+      "strict mode"
+    ],
+    "definition": "Setting strict: true on a tool definition so that every call's input follows its input schema exactly.",
+    "definedIn": "tool-schemas"
+  },
+  {
+    "term": "Tool choice",
+    "aliases": [
+      "tool_choice"
+    ],
+    "definition": "The request parameter that sets whether Claude may, must or must not call tools in its reply.",
+    "definedIn": "tool-choice"
+  },
+  {
+    "term": "Forced tool use",
+    "aliases": [],
+    "definition": "tool_choice any or tool, which make the reply start with a tool call; the newest Claude models reject it with a 400 error.",
+    "definedIn": "tool-choice"
+  },
+  {
+    "term": "Client tool",
+    "aliases": [
+      "client tools"
+    ],
+    "definition": "A tool whose calls your application runs and answers with a tool_result; your own tools and Anthropic-schema tools are client tools.",
+    "definedIn": "server-tools"
+  },
+  {
+    "term": "Server tool",
+    "aliases": [
+      "server tools"
+    ],
+    "definition": "A tool Anthropic runs on its own infrastructure, such as web search; its result arrives in Claude's reply with no tool_result from you.",
+    "definedIn": "server-tools"
+  },
+  {
+    "term": "Anthropic-schema tool",
+    "aliases": [
+      "Anthropic-schema tools"
+    ],
+    "definition": "A tool whose definition Anthropic publishes, declared by a dated type, but which your application runs, such as bash or memory.",
+    "definedIn": "server-tools"
+  },
+  {
+    "term": "pause_turn",
+    "aliases": [],
+    "definition": "A stop reason meaning a server-side tool loop paused before finishing; send the reply back unchanged, with the same tools, to continue.",
+    "definedIn": "server-tools"
+  }
+]
