@@ -8,10 +8,24 @@
     "definedIn": "tool-runner"
   },
   {
+    "term": "Actionable error",
+    "aliases": [
+      "actionable errors"
+    ],
+    "definition": "A tool error that says what went wrong and what to try instead, rather than an error code or a traceback.",
+    "definedIn": "tool-results"
+  },
+  {
     "term": "Adaptive thinking",
     "aliases": [],
     "definition": "The mode where Claude decides when and how much to reason before answering, steered by the effort setting.",
     "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Agent Card",
+    "aliases": [],
+    "definition": "In A2A, a JSON document describing an agent's skills, address and required sign-in, like a business card.",
+    "definedIn": "agent-communication"
   },
   {
     "term": "Agent loop",
@@ -20,6 +34,20 @@
     ],
     "definition": "The repeated cycle of an agent: send the conversation, run the tools the model asked for, send the results back, until the model gives its final answer.",
     "definedIn": "ai-agents"
+  },
+  {
+    "term": "Agent2Agent protocol",
+    "aliases": [
+      "A2A"
+    ],
+    "definition": "An open standard, governed by the Linux Foundation, for AI agents from different vendors to discover and talk to each other.",
+    "definedIn": "agent-communication"
+  },
+  {
+    "term": "Agentic retrieval",
+    "aliases": [],
+    "definition": "Retrieval offered to an agent as a tool, so the model decides when to search, writes its own queries and can search again.",
+    "definedIn": "agentic-retrieval"
   },
   {
     "term": "Agentic system",
@@ -56,10 +84,39 @@
     "definedIn": "api-access"
   },
   {
+    "term": "Approximate nearest neighbour search",
+    "aliases": [
+      "approximate search"
+    ],
+    "definition": "Vector search that uses an index such as HNSW to answer much faster, at the cost of occasionally missing a close match.",
+    "definedIn": "chunks-and-indexes"
+  },
+  {
+    "term": "Attention budget",
+    "aliases": [],
+    "definition": "Anthropic's picture of a model's limited attention, which every new token in the context draws on.",
+    "definedIn": "long-contexts"
+  },
+  {
     "term": "Augmented LLM",
     "aliases": [],
     "definition": "Anthropic's name for the basic building block of agentic systems: a model call enhanced with retrieval, tools and memory.",
     "definedIn": "workflows-and-agents"
+  },
+  {
+    "term": "BM25",
+    "aliases": [],
+    "definition": "The classic keyword-search ranking formula: chunks score higher for rare shared words, repeats (with diminishing returns) and short length.",
+    "definedIn": "hybrid-search"
+  },
+  {
+    "term": "Chunk",
+    "aliases": [
+      "chunks",
+      "chunking"
+    ],
+    "definition": "A small piece of a document that is embedded and retrieved on its own.",
+    "definedIn": "retrieval-augmented-generation"
   },
   {
     "term": "Claude Console",
@@ -78,10 +135,22 @@
     "definedIn": "server-tools"
   },
   {
+    "term": "Compaction",
+    "aliases": [],
+    "definition": "Replacing the older turns of a conversation with a summary, so a long conversation stays small; offered by the API in beta.",
+    "definedIn": "context-management"
+  },
+  {
     "term": "Compounding errors",
     "aliases": [],
     "definition": "Mistakes that carry forward: a wrong step early in an agent's run affects every step that builds on it.",
     "definedIn": "workflows-and-agents"
+  },
+  {
+    "term": "Constrained decoding",
+    "aliases": [],
+    "definition": "Producing text while allowing only what keeps the output valid against a schema; how structured outputs and strict tools work.",
+    "definedIn": "structured-outputs"
   },
   {
     "term": "Content block",
@@ -92,6 +161,52 @@
     "definedIn": "messages-api"
   },
   {
+    "term": "Context editing",
+    "aliases": [
+      "tool result clearing"
+    ],
+    "definition": "A beta API feature that removes old tool results (or thinking) from a conversation by rules you set, before Claude reads it.",
+    "definedIn": "context-management"
+  },
+  {
+    "term": "Context engineering",
+    "aliases": [],
+    "definition": "Deciding what goes into a model's context at each step, aiming for the smallest set of tokens that gives the best result.",
+    "definedIn": "long-contexts"
+  },
+  {
+    "term": "Context rot",
+    "aliases": [],
+    "definition": "The drop in a model's accuracy and recall of what's in its context as the number of tokens grows.",
+    "definedIn": "long-contexts"
+  },
+  {
+    "term": "Context window",
+    "aliases": [
+      "context windows"
+    ],
+    "definition": "Everything a model can read while it writes one reply, including the reply itself, measured in tokens: the model's working memory for a request.",
+    "definedIn": "conversations"
+  },
+  {
+    "term": "Cosine similarity",
+    "aliases": [],
+    "definition": "A measure of how closely two vectors point the same way: 1 for the same direction, smaller as they point apart.",
+    "definedIn": "embeddings"
+  },
+  {
+    "term": "defer_loading",
+    "aliases": [],
+    "definition": "A tool-definition field that keeps a tool out of the context until Claude finds it with the tool search tool.",
+    "definedIn": "tool-descriptions"
+  },
+  {
+    "term": "Dot product",
+    "aliases": [],
+    "definition": "Multiply two vectors number by number and add up the products; for length-1 vectors it equals cosine similarity.",
+    "definedIn": "embeddings"
+  },
+  {
     "term": "Effort",
     "aliases": [
       "effort level",
@@ -99,6 +214,32 @@
     ],
     "definition": "A request setting (low, medium, high, xhigh or max) that trades thoroughness for token use.",
     "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Embedding",
+    "aliases": [
+      "embeddings"
+    ],
+    "definition": "A list of numbers that a model produces for a text, arranged so that texts with similar meanings get similar lists.",
+    "definedIn": "retrieval-augmented-generation"
+  },
+  {
+    "term": "Embedding model",
+    "aliases": [],
+    "definition": "A model trained to turn text into embeddings. Anthropic doesn't offer one; the course uses the free local bge-small-en-v1.5.",
+    "definedIn": "embeddings"
+  },
+  {
+    "term": "Episodic memory",
+    "aliases": [],
+    "definition": "Long-term memory of past events, such as what went wrong in last Friday's rush.",
+    "definedIn": "agent-memory"
+  },
+  {
+    "term": "Evaluator-optimizer",
+    "aliases": [],
+    "definition": "A workflow where one call writes and another checks the result against criteria and gives feedback, in a loop with a round limit.",
+    "definedIn": "evaluator-optimizer"
   },
   {
     "term": "Few-shot example",
@@ -117,12 +258,38 @@
     "definedIn": "tool-choice"
   },
   {
+    "term": "Gate",
+    "aliases": [],
+    "definition": "A check in code between steps of a workflow that decides whether it may continue.",
+    "definedIn": "prompt-chaining"
+  },
+  {
+    "term": "Handoff",
+    "aliases": [
+      "handoffs"
+    ],
+    "definition": "Passing the rest of a conversation to another agent, which then answers the user directly.",
+    "definedIn": "agent-communication"
+  },
+  {
+    "term": "Hybrid search",
+    "aliases": [],
+    "definition": "Running keyword search and meaning search on the same question and merging their rankings.",
+    "definedIn": "hybrid-search"
+  },
+  {
     "term": "Input schema",
     "aliases": [
       "input_schema"
     ],
     "definition": "The JSON Schema object in a tool definition (its input_schema field) that describes the tool's inputs.",
     "definedIn": "tool-use"
+  },
+  {
+    "term": "Intrinsic self-correction",
+    "aliases": [],
+    "definition": "A model correcting its own answer using only its own abilities, without outside feedback; research finds it often doesn't help.",
+    "definedIn": "self-correction"
   },
   {
     "term": "is_error",
@@ -137,6 +304,26 @@
     "definedIn": "tool-schemas"
   },
   {
+    "term": "JSON-RPC",
+    "aliases": [],
+    "definition": "A small standard for sending method calls as JSON messages; MCP's messages use JSON-RPC 2.0.",
+    "definedIn": "the-model-context-protocol"
+  },
+  {
+    "term": "Just-in-time context",
+    "aliases": [
+      "just in time context"
+    ],
+    "definition": "Keeping a reference (a tool, a path, a query) and loading the data into the context only when the task needs it.",
+    "definedIn": "long-contexts"
+  },
+  {
+    "term": "Knowledge base",
+    "aliases": [],
+    "definition": "The collection of documents an assistant may answer from, such as the café's FAQ, allergen sheet and catering notes.",
+    "definedIn": "retrieval-augmented-generation"
+  },
+  {
     "term": "Large language model",
     "aliases": [
       "LLM",
@@ -147,10 +334,86 @@
     "definedIn": "ai-agents"
   },
   {
+    "term": "Lead agent",
+    "aliases": [],
+    "definition": "The agent in a multi-agent system that splits the job, hands parts to subagents and puts their results together.",
+    "definedIn": "multi-agent-systems"
+  },
+  {
+    "term": "Long-term memory",
+    "aliases": [],
+    "definition": "Information an agent stores outside the context window, in a file or a database, and loads back into the context when a later task needs it.",
+    "definedIn": "agent-memory"
+  },
+  {
     "term": "max_tokens",
     "aliases": [],
     "definition": "The request field that caps how many tokens the reply may use, thinking included; a ceiling, not a target length.",
     "definedIn": "messages-api"
+  },
+  {
+    "term": "MCP",
+    "aliases": [
+      "Model Context Protocol"
+    ],
+    "definition": "An open standard that defines how an AI application discovers and uses tools and data offered by separate programs called MCP servers.",
+    "definedIn": "the-model-context-protocol"
+  },
+  {
+    "term": "MCP client",
+    "aliases": [],
+    "definition": "The part of a host that keeps a dedicated connection to one MCP server.",
+    "definedIn": "the-model-context-protocol"
+  },
+  {
+    "term": "MCP connector",
+    "aliases": [
+      "mcp_servers"
+    ],
+    "definition": "A beta Claude API feature that connects the Messages API itself to a public HTTP MCP server and calls its tools.",
+    "definedIn": "mcp-clients"
+  },
+  {
+    "term": "MCP host",
+    "aliases": [],
+    "definition": "The AI application (such as Claude Code or your own agent) that connects to MCP servers, running one MCP client per server.",
+    "definedIn": "the-model-context-protocol"
+  },
+  {
+    "term": "MCP prompt",
+    "aliases": [],
+    "definition": "A ready-made instruction an MCP server offers, meant for a person to pick in their app.",
+    "definedIn": "the-model-context-protocol"
+  },
+  {
+    "term": "MCP resource",
+    "aliases": [],
+    "definition": "Read-only data an MCP server offers at an address (such as cafe://menu); the application decides when to read it.",
+    "definedIn": "the-model-context-protocol"
+  },
+  {
+    "term": "MCP server",
+    "aliases": [
+      "MCP servers"
+    ],
+    "definition": "A program that offers tools, resources and prompts to AI applications through MCP.",
+    "definedIn": "the-model-context-protocol"
+  },
+  {
+    "term": "MCPServer",
+    "aliases": [
+      "FastMCP"
+    ],
+    "definition": "The class in the MCP Python SDK (version 2) for building a server; version 1 called it FastMCP.",
+    "definedIn": "mcp-servers"
+  },
+  {
+    "term": "Memory tool",
+    "aliases": [
+      "memory_20250818"
+    ],
+    "definition": "An Anthropic-defined client tool that lets Claude view, create, edit and delete notes under /memories; your code runs each command against storage you control.",
+    "definedIn": "agent-memory"
   },
   {
     "term": "Messages API",
@@ -167,6 +430,20 @@
     "definedIn": "models-and-effort"
   },
   {
+    "term": "Multi-agent system",
+    "aliases": [
+      "multi-agent systems"
+    ],
+    "definition": "Several agents working on one job, usually a lead agent that splits the work and subagents that each do a part in their own context.",
+    "definedIn": "multi-agent-systems"
+  },
+  {
+    "term": "Orchestrator-workers",
+    "aliases": [],
+    "definition": "A workflow where one call splits a job into sub-tasks per request, worker calls do them, and a final call combines the results.",
+    "definedIn": "orchestrator-workers"
+  },
+  {
     "term": "Parallel tool calls",
     "aliases": [
       "parallel tool use"
@@ -175,16 +452,60 @@
     "definedIn": "parallel-tool-calls"
   },
   {
+    "term": "Parallelization",
+    "aliases": [],
+    "definition": "A workflow that runs independent model calls at the same time and combines their results in code.",
+    "definedIn": "parallelization"
+  },
+  {
+    "term": "parsed_output",
+    "aliases": [],
+    "definition": "The attribute of a messages.parse() response that holds the validated object.",
+    "definedIn": "structured-outputs"
+  },
+  {
     "term": "pause_turn",
     "aliases": [],
     "definition": "A stop reason meaning a server-side tool loop paused before finishing; send the reply back unchanged, with the same tools, to continue.",
     "definedIn": "server-tools"
   },
   {
+    "term": "Plan tool",
+    "aliases": [
+      "update_plan"
+    ],
+    "definition": "A tool the agent calls to write down its whole plan as steps, and again to tick steps off or change the plan.",
+    "definedIn": "planning"
+  },
+  {
+    "term": "Plan-and-Solve",
+    "aliases": [],
+    "definition": "A prompting method (Wang et al., 2023): first divide the task into subtasks, then carry them out according to the plan.",
+    "definedIn": "planning"
+  },
+  {
     "term": "Prefill",
     "aliases": [],
     "definition": "A half-written assistant message at the end of messages for Claude to continue; rejected with a 400 error on models after Claude 4.5.",
     "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Procedural memory",
+    "aliases": [],
+    "definition": "Knowledge of how to act; for a Claude agent, mostly its system prompt, tool descriptions and code.",
+    "definedIn": "agent-memory"
+  },
+  {
+    "term": "Prompt chaining",
+    "aliases": [],
+    "definition": "A workflow that runs fixed steps in order, each model call working on the previous one's output.",
+    "definedIn": "prompt-chaining"
+  },
+  {
+    "term": "Pydantic",
+    "aliases": [],
+    "definition": "A Python library that describes data as classes and checks values against them; the SDK builds JSON schemas from Pydantic models.",
+    "definedIn": "structured-outputs"
   },
   {
     "term": "Rate limit",
@@ -195,12 +516,80 @@
     "definedIn": "a-request-that-fails"
   },
   {
+    "term": "ReAct",
+    "aliases": [],
+    "definition": "A method (Yao et al., 2022) in which a model interleaves reasoning (thoughts), actions and observations in one trace.",
+    "definedIn": "the-react-pattern"
+  },
+  {
+    "term": "Reciprocal rank fusion",
+    "aliases": [
+      "RRF"
+    ],
+    "definition": "A way to merge ranked lists by position: each list adds 1 / (k + rank) to an item's score, with k = 60 in the original paper.",
+    "definedIn": "hybrid-search"
+  },
+  {
+    "term": "Repeat guard",
+    "aliases": [
+      "guard_repeats"
+    ],
+    "definition": "Code that counts identical tool calls and, past a limit, answers for the tool instead of running it again.",
+    "definedIn": "agent-that-goes-in-circles"
+  },
+  {
+    "term": "Replanning",
+    "aliases": [],
+    "definition": "Changing a plan when a result breaks one of its assumptions, such as a shortage, a failure or new information.",
+    "definedIn": "task-decomposition"
+  },
+  {
+    "term": "Reranker",
+    "aliases": [
+      "reranking"
+    ],
+    "definition": "A model that reads each candidate passage together with the question and reorders the candidates by how well they answer it.",
+    "definedIn": "hybrid-search"
+  },
+  {
+    "term": "Retrieval-augmented generation",
+    "aliases": [
+      "RAG"
+    ],
+    "definition": "Finding the passages of a knowledge base that match a question and adding them to the prompt, so the model answers from them.",
+    "definedIn": "retrieval-augmented-generation"
+  },
+  {
+    "term": "Routing",
+    "aliases": [],
+    "definition": "A workflow that classifies an input and sends it to a handler built for that kind of input.",
+    "definedIn": "routing"
+  },
+  {
     "term": "SDK",
     "aliases": [
       "software development kit"
     ],
     "definition": "A library that wraps an API so you call functions instead of building web requests; Anthropic's Python SDK is the anthropic package.",
     "definedIn": "api-access"
+  },
+  {
+    "term": "Sectioning",
+    "aliases": [],
+    "definition": "Parallelization that splits a job into independent subtasks, each with its own call.",
+    "definedIn": "parallelization"
+  },
+  {
+    "term": "Semantic memory",
+    "aliases": [],
+    "definition": "Long-term memory of facts, such as a regular's usual order.",
+    "definedIn": "agent-memory"
+  },
+  {
+    "term": "Semantic validation",
+    "aliases": [],
+    "definition": "Checking that valid data also makes sense, against sources such as the menu and stock; something a schema can't do.",
+    "definedIn": "output-validation"
   },
   {
     "term": "Server tool",
@@ -226,6 +615,12 @@
     "definedIn": "conversations"
   },
   {
+    "term": "stdio transport",
+    "aliases": [],
+    "definition": "The MCP transport where the client starts the server as a subprocess and they talk over its standard input and output.",
+    "definedIn": "the-model-context-protocol"
+  },
+  {
     "term": "Step limit",
     "aliases": [
       "max_iterations"
@@ -242,12 +637,34 @@
     "definedIn": "messages-api"
   },
   {
+    "term": "Streamable HTTP",
+    "aliases": [],
+    "definition": "The MCP transport for servers on a network: each message is an HTTP POST to one endpoint. It replaced the older HTTP+SSE transport.",
+    "definedIn": "the-model-context-protocol"
+  },
+  {
     "term": "Strict tool use",
     "aliases": [
       "strict mode"
     ],
     "definition": "Setting strict: true on a tool definition so that every call's input follows its input schema exactly.",
     "definedIn": "tool-schemas"
+  },
+  {
+    "term": "Structured outputs",
+    "aliases": [
+      "JSON outputs"
+    ],
+    "definition": "A Messages API feature that constrains Claude's reply to a JSON schema sent in output_config.format.",
+    "definedIn": "structured-outputs"
+  },
+  {
+    "term": "Subagent",
+    "aliases": [
+      "subagents"
+    ],
+    "definition": "An agent started by another agent to do one part of a job in its own context, returning a short result.",
+    "definedIn": "multi-agent-systems"
   },
   {
     "term": "System prompt",
@@ -266,6 +683,12 @@
     "definedIn": "loop-limits"
   },
   {
+    "term": "Task decomposition",
+    "aliases": [],
+    "definition": "Breaking a goal into sub-goals and steps small enough to finish and check one at a time.",
+    "definedIn": "task-decomposition"
+  },
+  {
     "term": "Thinking block",
     "aliases": [
       "thinking blocks"
@@ -282,6 +705,14 @@
     "definedIn": "agent-trade-offs"
   },
   {
+    "term": "Token counting",
+    "aliases": [
+      "count_tokens"
+    ],
+    "definition": "A free, rate-limited API call that estimates how many input tokens a request would use before you send it.",
+    "definedIn": "context-window"
+  },
+  {
     "term": "Tool",
     "aliases": [
       "tools"
@@ -290,12 +721,26 @@
     "definedIn": "ai-agents"
   },
   {
+    "term": "Tool annotations",
+    "aliases": [
+      "read_only_hint"
+    ],
+    "definition": "Hints an MCP server attaches to a tool, such as whether it only reads; clients must treat them as untrusted unless the server is trusted.",
+    "definedIn": "mcp-servers"
+  },
+  {
     "term": "Tool choice",
     "aliases": [
       "tool_choice"
     ],
     "definition": "The request parameter that sets whether Claude may, must or must not call tools in its reply.",
     "definedIn": "tool-choice"
+  },
+  {
+    "term": "Tool consolidation",
+    "aliases": [],
+    "definition": "Merging tools that are always used together into one tool with a clear purpose, so Claude has fewer, better tools to choose from.",
+    "definedIn": "tool-descriptions"
   },
   {
     "term": "Tool definition",
@@ -314,6 +759,14 @@
     "definedIn": "tool-runner"
   },
   {
+    "term": "Tool search tool",
+    "aliases": [
+      "tool search"
+    ],
+    "definition": "An Anthropic server tool that lets Claude search a large tool catalog and load only the tools it needs; the others are marked defer_loading.",
+    "definedIn": "tool-descriptions"
+  },
+  {
     "term": "tool_result block",
     "aliases": [
       "tool_result blocks"
@@ -328,6 +781,24 @@
     ],
     "definition": "A block in Claude's reply that asks your code to run one tool, with an id, the tool's name and its input.",
     "definedIn": "tool-use"
+  },
+  {
+    "term": "Truncation",
+    "aliases": [],
+    "definition": "Cutting a long tool result to a limit, with a note saying it was cut and how to get the rest.",
+    "definedIn": "tool-results"
+  },
+  {
+    "term": "Vector database",
+    "aliases": [],
+    "definition": "A database that stores embeddings and finds the ones nearest to a query, such as PostgreSQL with pgvector.",
+    "definedIn": "chunks-and-indexes"
+  },
+  {
+    "term": "Voting",
+    "aliases": [],
+    "definition": "Parallelization that runs the same task several times, ideally phrased differently, and combines the answers.",
+    "definedIn": "parallelization"
   },
   {
     "term": "Workflow",

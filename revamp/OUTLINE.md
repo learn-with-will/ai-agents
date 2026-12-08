@@ -71,8 +71,8 @@ _Tools a model can use well: clear descriptions, few inputs, compact results and
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 6.1 | **Tool descriptions** | `tool-descriptions` | How-to | A description written like docs for a new colleague (what it does, when to use it, when not); fewer, clearer parameters (one `search_menu` instead of three tools); names and IDs the model can use; many tools at once and tool search. | `tool-description-engineering`, `input-schema-ergonomics` | L9 | ⬜ |
-| 6.2 | **Tool results** | `tool-results` | How-to | Return what the model needs, not the whole database row: short, labelled, paged; errors that say what went wrong and what to try next ("no 'flat white'; similar: ...") with `is_error`. | `formatting-tool-results`, `actionable-tool-errors` | L9 | ⬜ |
+| 6.1 | **Tool descriptions** | `tool-descriptions` | How-to | A description written like docs for a new colleague (what it does, when to use it, when not); fewer, clearer parameters (one `search_menu` instead of three tools); names and IDs the model can use; many tools at once and tool search. | `tool-description-engineering`, `input-schema-ergonomics` | L9 | ✅ |
+| 6.2 | **Tool results** | `tool-results` | How-to | Return what the model needs, not the whole database row: short, labelled, paged; errors that say what went wrong and what to try next ("no 'flat white'; similar: ...") with `is_error`. | `formatting-tool-results`, `actionable-tool-errors` | L9 | ✅ |
 
 ### 7. Structured outputs
 
@@ -80,8 +80,8 @@ _Data your code can trust: schemas, parsing, and the checks a schema can't make.
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 7.1 | **Structured outputs** | `structured-outputs` | How-to | Why the till needs data it can trust; `output_config.format` with a JSON schema; `messages.parse` with a Pydantic model; strict tools vs. structured outputs; what schemas can't express. | `why-structured-output`, `structured-outputs-api` | L4 | ⬜ |
-| 7.2 | **Output validation** | `output-validation` | How-to | Valid JSON can still be wrong: checks a schema can't make (items on the menu, sensible quantities); one retry with the error message; then a person. | `parsing-and-validation` | L4 | ⬜ |
+| 7.1 | **Structured outputs** | `structured-outputs` | How-to | Why the till needs data it can trust; `output_config.format` with a JSON schema; `messages.parse` with a Pydantic model; strict tools vs. structured outputs; what schemas can't express. | `why-structured-output`, `structured-outputs-api` | L4 | ✅ |
+| 7.2 | **Output validation** | `output-validation` | How-to | Valid JSON can still be wrong: checks a schema can't make (items on the menu, sensible quantities); one retry with the error message; then a person. | `parsing-and-validation` | L4 | ✅ |
 
 ### 8. Context
 
@@ -89,9 +89,9 @@ _What fits in the model's context window, what happens as it fills, and how to m
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 8.1 | **The context window** | `context-window` | Concept | Tokens; everything the model sees counts (system prompt, tool definitions, history, tool results); how fast an agent fills it; counting tokens before sending. | `context-window-mechanics` | L7 | ⬜ |
-| 8.2 | **Long contexts** | `long-contexts` | Concept | More context isn't always better: old tool results crowd out what matters and answers get worse; the order assistant after a long shift; keep only what helps. | `context-bloat-and-degradation` | L7 | ⬜ |
-| 8.3 | **Context management** | `context-management` | How-to | Trimming and summarizing history yourself; the API's context editing (clearing old tool results) and compaction (beta as of December 2026); what to keep and what to drop. | `context-management-tactics`, `memory-compaction` | L7, L12 | ⬜ |
+| 8.1 | **The context window** | `context-window` | Concept | Tokens; everything the model sees counts (system prompt, tool definitions, history, tool results); how fast an agent fills it; counting tokens before sending. | `context-window-mechanics` | L7 | ✅ |
+| 8.2 | **Long contexts** | `long-contexts` | Concept | More context isn't always better: old tool results crowd out what matters and answers get worse; the order assistant after a long shift; keep only what helps. | `context-bloat-and-degradation` | L7 | ✅ |
+| 8.3 | **Context management** | `context-management` | How-to | Trimming and summarizing history yourself; the API's context editing (clearing old tool results) and compaction (beta as of December 2026); what to keep and what to drop. | `context-management-tactics`, `memory-compaction` | L7, L12 | ✅ |
 
 ### 9. Memory
 
@@ -99,8 +99,8 @@ _What an agent remembers between conversations, and what it should forget._
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 9.1 | **Agent memory** | `agent-memory` | Concept | Short-term (the context) vs. long-term (stored outside it); facts, past events and how-to knowledge; what the café may remember about a regular and what it shouldn't. | `memory-taxonomies` | L12 | ⬜ |
-| 9.2 | **Long-term memory** | `long-term-memory` | How-to | A regular's usual order, saved with consent and loaded at the start of a chat; the memory tool (a folder the agent manages); stale and wrong memories, deleting on request; never trusting memory for allergies. | `episodic-memory-stores`, `semantic-memory-stores` | L12 | ⬜ |
+| 9.1 | **Agent memory** | `agent-memory` | Concept | Short-term (the context) vs. long-term (stored outside it); facts, past events and how-to knowledge; what the café may remember about a regular and what it shouldn't. | `memory-taxonomies` | L12 | ✅ |
+| 9.2 | **Long-term memory** | `long-term-memory` | How-to | A regular's usual order, saved with consent and loaded at the start of a chat; the memory tool (a folder the agent manages); stale and wrong memories, deleting on request; never trusting memory for allergies. | `episodic-memory-stores`, `semantic-memory-stores` | L12 | ✅ |
 
 ### 10. Retrieval
 
@@ -108,12 +108,12 @@ _Answers from the café's own documents: embeddings, chunks, search, and what go
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 10.1 | **Retrieval-augmented generation** | `retrieval-augmented-generation` | Concept | The model doesn't know the café's allergen sheet or opening hours: find the right passages and put them in the prompt; index once, retrieve per question, answer from the passages; what retrieval doesn't fix. | `rag-fundamentals` | L10 | ⬜ |
-| 10.2 | **Embeddings** | `embeddings` | How-to | Text turned into numbers so that similar meanings sit close together; cosine similarity; the café's FAQ embedded with a real model (decision 4); queries and documents need the same model. | `vector-embeddings`, `similarity-metrics` | L11 | ⬜ |
-| 10.3 | **Chunks and indexes** | `chunks-and-indexes` | How-to | Splitting documents (by size, by section, with overlap); storing vectors (a NumPy array first, then a vector database such as pgvector); approximate search in brief. | `chunking-strategies`, `vector-databases` | L10, L11 | ⬜ |
-| 10.4 | **Hybrid search** | `hybrid-search` | How-to | Embeddings miss exact words ("oat milk", an item code): keyword search (BM25) plus vectors, merged by rank; reranking. | `hybrid-search` | L11 | ⬜ |
-| 10.5 | **Agentic retrieval** | `agentic-retrieval` | How-to | Search as a tool (`search_cafe_docs`): the agent decides when and what to search, rewrites the query, searches again. | `rag-as-an-agent-tool` | L10 | ⬜ |
-| 10.6 | **Wrong answers from retrieval** | `wrong-answers-from-retrieval` | Fix it | A customer is given wrong allergen information: nothing found, the wrong chunk, an old document; checking retrieval and the answer separately; "I don't know, please ask the staff". | `retrieval-failures` | L10 | ⬜ |
+| 10.1 | **Retrieval-augmented generation** | `retrieval-augmented-generation` | Concept | The model doesn't know the café's allergen sheet or opening hours: find the right passages and put them in the prompt; index once, retrieve per question, answer from the passages; what retrieval doesn't fix. | `rag-fundamentals` | L10 | ✅ |
+| 10.2 | **Embeddings** | `embeddings` | How-to | Text turned into numbers so that similar meanings sit close together; cosine similarity; the café's FAQ embedded with a real model (decision 4); queries and documents need the same model. | `vector-embeddings`, `similarity-metrics` | L11 | ✅ |
+| 10.3 | **Chunks and indexes** | `chunks-and-indexes` | How-to | Splitting documents (by size, by section, with overlap); storing vectors (a NumPy array first, then a vector database such as pgvector); approximate search in brief. | `chunking-strategies`, `vector-databases` | L10, L11 | ✅ |
+| 10.4 | **Hybrid search** | `hybrid-search` | How-to | Embeddings miss exact words ("oat milk", an item code): keyword search (BM25) plus vectors, merged by rank; reranking. | `hybrid-search` | L11 | ✅ |
+| 10.5 | **Agentic retrieval** | `agentic-retrieval` | How-to | Search as a tool (`search_cafe_docs`): the agent decides when and what to search, rewrites the query, searches again. | `rag-as-an-agent-tool` | L10 | ✅ |
+| 10.6 | **Wrong answers from retrieval** | `wrong-answers-from-retrieval` | Fix it | A customer is given wrong allergen information: nothing found, the wrong chunk, an old document; checking retrieval and the answer separately; "I don't know, please ask the staff". | `retrieval-failures` | L10 | ✅ |
 
 ### 11. MCP
 
@@ -121,9 +121,9 @@ _The Model Context Protocol: one standard way to connect agents to tools and dat
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 11.1 | **The Model Context Protocol** | `the-model-context-protocol` | Concept | One standard instead of one integration per app and tool; hosts, clients and servers; tools, resources and prompts; transports: stdio for local servers, Streamable HTTP for remote ones (SSE is the old one). | `what-is-mcp`, `mcp-architecture` | L15 | ⬜ |
-| 11.2 | **MCP servers** | `mcp-servers` | How-to | The café's inventory server with the official Python SDK: a tool (`check_stock`), a resource (today's menu), a prompt; testing it with MCP Inspector; adding it to Claude Code; stdout belongs to the protocol. | `mcp-primitives`, `building-an-mcp-server` | L15 | ⬜ |
-| 11.3 | **MCP clients** | `mcp-clients` | How-to | Using MCP servers from your own agent: the Python SDK's client lists and calls tools; the API's MCP connector for remote servers; what a server can see and do, and which ones to trust. | *(new)* |  | ⬜ |
+| 11.1 | **The Model Context Protocol** | `the-model-context-protocol` | Concept | One standard instead of one integration per app and tool; hosts, clients and servers; tools, resources and prompts; transports: stdio for local servers, Streamable HTTP for remote ones (SSE is the old one). | `what-is-mcp`, `mcp-architecture` | L15 | ✅ |
+| 11.2 | **MCP servers** | `mcp-servers` | How-to | The café's inventory server with the official Python SDK: a tool (`check_stock`), a resource (today's menu), a prompt; testing it with MCP Inspector; adding it to Claude Code; stdout belongs to the protocol. | `mcp-primitives`, `building-an-mcp-server` | L15 | ✅ |
+| 11.3 | **MCP clients** | `mcp-clients` | How-to | Using MCP servers from your own agent: the Python SDK's client lists and calls tools; the API's MCP connector for remote servers; what a server can see and do, and which ones to trust. | *(new)* |  | ✅ |
 
 ### 12. Planning
 
@@ -131,11 +131,11 @@ _Plans, sub-tasks, reasoning between steps, and checking the agent's own work._
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 12.1 | **Planning** | `planning` | How-to | Plan first, then act: the agent writes a to-do list for a 40-person catering order and ticks it off; keeping the plan where it won't get lost (the context or a file). | `plan-and-solve`, `task-state-tracking` | L13 | ⬜ |
-| 12.2 | **Task decomposition** | `task-decomposition` | Concept | Breaking a goal into sub-tasks small enough for one tool call or one subagent; replanning when a step fails or new facts arrive. | `hierarchical-task-decomposition`, `dynamic-replanning` | L13 | ⬜ |
-| 12.3 | **ReAct** | `the-react-pattern` | Concept | Reason, act, observe (Yao et al.) as the idea behind agent loops; how tool use with thinking between tool calls does it today; what the paper measured. | `the-react-pattern` | L14 | ⬜ |
-| 12.4 | **Self-correction** | `self-correction` | How-to | Checking work against something real (a tool, a test, a total that must add up) beats asking "are you sure?"; a critique step; a limit on retries. | `reflection-and-self-critique`, `error-correction-loops` | L14 | ⬜ |
-| 12.5 | **An agent that goes in circles** | `agent-that-goes-in-circles` | Fix it | The same tool call again and again, a plan that never finishes, long thinking on a simple order: unhelpful tool results, no stop condition, effort set too high; and the fixes. | `over-reasoning-pitfalls` | L14 | ⬜ |
+| 12.1 | **Planning** | `planning` | How-to | Plan first, then act: the agent writes a to-do list for a 40-person catering order and ticks it off; keeping the plan where it won't get lost (the context or a file). | `plan-and-solve`, `task-state-tracking` | L13 | ✅ |
+| 12.2 | **Task decomposition** | `task-decomposition` | Concept | Breaking a goal into sub-tasks small enough for one tool call or one subagent; replanning when a step fails or new facts arrive. | `hierarchical-task-decomposition`, `dynamic-replanning` | L13 | ✅ |
+| 12.3 | **ReAct** | `the-react-pattern` | Concept | Reason, act, observe (Yao et al.) as the idea behind agent loops; how tool use with thinking between tool calls does it today; what the paper measured. | `the-react-pattern` | L14 | ✅ |
+| 12.4 | **Self-correction** | `self-correction` | How-to | Checking work against something real (a tool, a test, a total that must add up) beats asking "are you sure?"; a critique step; a limit on retries. | `reflection-and-self-critique`, `error-correction-loops` | L14 | ✅ |
+| 12.5 | **An agent that goes in circles** | `agent-that-goes-in-circles` | Fix it | The same tool call again and again, a plan that never finishes, long thinking on a simple order: unhelpful tool results, no stop condition, effort set too high; and the fixes. | `over-reasoning-pitfalls` | L14 | ✅ |
 
 ### 13. Workflows
 
@@ -143,11 +143,11 @@ _Five patterns where your code sets the steps and model calls fill them in._
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 13.1 | **Prompt chaining** | `prompt-chaining` | How-to | Fixed steps, each a model call, with a check between them (the café's weekly newsletter: outline, check, draft). | `prompt-chaining` | L17 | ⬜ |
-| 13.2 | **Routing** | `routing` | How-to | Sort each customer message (order, complaint, question) with a small, fast model and send it to the prompt or agent made for it. | `routing-and-classification` | L17 | ⬜ |
-| 13.3 | **Parallelization** | `parallelization` | How-to | Independent calls at the same time: sectioning (one review checked for several things at once) and voting (several answers, take the majority); `asyncio` with the SDK. | *(new)* |  | ⬜ |
-| 13.4 | **Orchestrator-workers** | `orchestrator-workers` | How-to | One model splits a job it couldn't plan in advance and hands the pieces to workers; the café's catering quote as the example. | `orchestrator-workers` | L17 | ⬜ |
-| 13.5 | **Evaluator-optimizer** | `evaluator-optimizer` | How-to | One call writes, another checks against criteria, repeat until it passes or a limit is hit (replies to bad reviews). | `evaluator-optimizer` | L17 | ⬜ |
+| 13.1 | **Prompt chaining** | `prompt-chaining` | How-to | Fixed steps, each a model call, with a check between them (the café's weekly newsletter: outline, check, draft). | `prompt-chaining` | L17 | ✅ |
+| 13.2 | **Routing** | `routing` | How-to | Sort each customer message (order, complaint, question) with a small, fast model and send it to the prompt or agent made for it. | `routing-and-classification` | L17 | ✅ |
+| 13.3 | **Parallelization** | `parallelization` | How-to | Independent calls at the same time: sectioning (one review checked for several things at once) and voting (several answers, take the majority); `asyncio` with the SDK. | *(new)* |  | ✅ |
+| 13.4 | **Orchestrator-workers** | `orchestrator-workers` | How-to | One model splits a job it couldn't plan in advance and hands the pieces to workers; the café's catering quote as the example. | `orchestrator-workers` | L17 | ✅ |
+| 13.5 | **Evaluator-optimizer** | `evaluator-optimizer` | How-to | One call writes, another checks against criteria, repeat until it passes or a limit is hit (replies to bad reviews). | `evaluator-optimizer` | L17 | ✅ |
 
 ### 14. Multi-agent systems
 
@@ -155,11 +155,11 @@ _Several agents, each with its own context: when it helps, how they talk, how it
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 14.1 | **Multi-agent systems** | `multi-agent-systems` | Concept | Several agents, each with its own context: when it helps (wide research, parallel work, separate duties), what it costs (many more tokens, figures from Anthropic's own research system), when one agent is better. | `why-multi-agent` | L18 | ⬜ |
-| 14.2 | **Subagents** | `subagents` | How-to | A lead agent hands a task to a subagent with a clear brief and gets a short summary back; context isolation; a subagent as a tool in your own loop. | `subagent-delegation` | L18 | ⬜ |
-| 14.3 | **Agent communication** | `agent-communication` | Concept | Handoffs, shared state (a shared file or store), messages between agents in a fixed structure; agent-to-agent protocols in brief. | `agent-communication-protocols` | L18 | ⬜ |
-| 14.4 | **Agents that trip over each other** | `agents-that-trip-over-each-other` | Fix it | Duplicated work, contradicting results, details lost in a handoff, runaway cost: clearer briefs, one owner per task, one place for state. | `multi-agent-failure-modes` | L18 | ⬜ |
-| 14.5 | **Project: the café's catering agent** | `project-catering-agent` | Project | "Lunch for 40 on Friday, 10 vegan": a plan, recipes from the café's documents (retrieval), stock from the inventory MCP server, quantities checked by code, a validated quote (structured output) and a supplier order draft that nobody sends without approval. | *(new)* |  | ⬜ |
+| 14.1 | **Multi-agent systems** | `multi-agent-systems` | Concept | Several agents, each with its own context: when it helps (wide research, parallel work, separate duties), what it costs (many more tokens, figures from Anthropic's own research system), when one agent is better. | `why-multi-agent` | L18 | ✅ |
+| 14.2 | **Subagents** | `subagents` | How-to | A lead agent hands a task to a subagent with a clear brief and gets a short summary back; context isolation; a subagent as a tool in your own loop. | `subagent-delegation` | L18 | ✅ |
+| 14.3 | **Agent communication** | `agent-communication` | Concept | Handoffs, shared state (a shared file or store), messages between agents in a fixed structure; agent-to-agent protocols in brief. | `agent-communication-protocols` | L18 | ✅ |
+| 14.4 | **Agents that trip over each other** | `agents-that-trip-over-each-other` | Fix it | Duplicated work, contradicting results, details lost in a handoff, runaway cost: clearer briefs, one owner per task, one place for state. | `multi-agent-failure-modes` | L18 | ✅ |
+| 14.5 | **Project: the café's catering agent** | `project-catering-agent` | Project | "Lunch for 40 on Friday, 10 vegan": a plan, recipes from the café's documents (retrieval), stock from the inventory MCP server, quantities checked by code, a validated quote (structured output) and a supplier order draft that nobody sends without approval. | *(new)* |  | ✅ |
 
 ## Track: Agents in production (advanced)
 
@@ -272,4 +272,4 @@ _Agents that search, read and cite their sources: the course's final project._
 | L23 | `deploying-to-production` | resilience, sessions-and-state, agent-platforms, versions-and-rollouts |
 | L24 | `capstone-research-agent` | research-agents, citations, project-supplier-research-agent |
 
-**21 chapters, 81 lessons**, 19 written.
+**21 chapters, 81 lessons**, 52 written.

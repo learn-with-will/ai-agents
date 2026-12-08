@@ -119,7 +119,7 @@ The API reference lists these values:
 | `refusal` | it declined the request |
 | `pause_turn` | a long server-side turn was paused (lesson 4.4) |
 
-Two more exist. One says the conversation no longer fits the model's context window
+Two more exist. One says the conversation no longer fits in what the model can read at once
 (chapter 8):
 
 ```text

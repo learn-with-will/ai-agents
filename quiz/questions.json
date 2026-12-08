@@ -1864,5 +1864,2956 @@
       "c"
     ],
     "explanation": "Judge the agent by what it did: the tool calls and the shop's orders. Wording differs from run to run."
+  },
+  {
+    "id": "td-01",
+    "topic": "tool-design",
+    "lesson": "tool-descriptions",
+    "type": "single-choice",
+    "prompt": "According to Anthropic's tool docs, what is \"by far the most important factor in tool performance\"?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The length of the tool's name"
+      },
+      {
+        "id": "b",
+        "text": "Detailed descriptions"
+      },
+      {
+        "id": "c",
+        "text": "The number of parameters"
+      },
+      {
+        "id": "d",
+        "text": "Using the Tool Runner"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The define-tools page says to provide extremely detailed descriptions: by far the most important factor."
+  },
+  {
+    "id": "td-02",
+    "topic": "tool-design",
+    "lesson": "tool-descriptions",
+    "type": "multiple-choice",
+    "prompt": "Which belong in a tool description, per the docs? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "What the tool does"
+      },
+      {
+        "id": "b",
+        "text": "When to use it, and when not to"
+      },
+      {
+        "id": "c",
+        "text": "What each parameter means"
+      },
+      {
+        "id": "d",
+        "text": "The Python code that runs it"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Claude never sees your code. The description covers what, when (and when not), parameters and caveats."
+  },
+  {
+    "id": "td-03",
+    "topic": "tool-design",
+    "lesson": "tool-descriptions",
+    "type": "fill-blank",
+    "prompt": "The docs suggest at least ____ to 4 sentences for each tool description.",
+    "answer": [
+      "3",
+      "three"
+    ],
+    "explanation": "\"Aim for at least 3–4 sentences for each tool description, more if the tool is complex.\""
+  },
+  {
+    "id": "td-04",
+    "topic": "tool-design",
+    "lesson": "tool-descriptions",
+    "type": "single-choice",
+    "prompt": "The café's assistant almost always calls get_menu and check_stock together. What does lesson 6.1 do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add a third tool that calls both"
+      },
+      {
+        "id": "b",
+        "text": "Merge them into one search_menu tool"
+      },
+      {
+        "id": "c",
+        "text": "Remove check_stock"
+      },
+      {
+        "id": "d",
+        "text": "Tell Claude to call get_menu first"
+      }
+    ],
+    "answer": "b",
+    "explanation": "\"Consolidate related operations into fewer tools.\" One search_menu returns name, price and stock in one call."
+  },
+  {
+    "id": "td-05",
+    "topic": "tool-design",
+    "lesson": "tool-descriptions",
+    "type": "single-choice",
+    "prompt": "Which input name follows the engineering post's advice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "user"
+      },
+      {
+        "id": "b",
+        "text": "data"
+      },
+      {
+        "id": "c",
+        "text": "user_id"
+      },
+      {
+        "id": "d",
+        "text": "x"
+      }
+    ],
+    "answer": "c",
+    "explanation": "\"Instead of a parameter named user, try a parameter named user_id.\" Unambiguous names leave less to guess."
+  },
+  {
+    "id": "td-06",
+    "topic": "tool-design",
+    "lesson": "tool-descriptions",
+    "type": "single-choice",
+    "prompt": "An agent has 200 tools. What does the tool search tool with defer_loading do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Deletes unused tools"
+      },
+      {
+        "id": "b",
+        "text": "Loads only the tools Claude finds when it searches"
+      },
+      {
+        "id": "c",
+        "text": "Runs all tools at once"
+      },
+      {
+        "id": "d",
+        "text": "Splits the agent into 200 agents"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Deferred tools load only when Claude discovers them through search; at least one tool, usually the search tool, stays loaded."
+  },
+  {
+    "id": "td-07",
+    "topic": "tool-design",
+    "lesson": "tool-results",
+    "type": "match-pair",
+    "prompt": "Match each tool result to how lesson 6.2 judges it.",
+    "pairs": [
+      {
+        "left": "A full database row with internal IDs",
+        "right": "Too much: wastes context"
+      },
+      {
+        "left": "TypeError: '>' not supported",
+        "right": "Not actionable"
+      },
+      {
+        "left": "Only 12 croissant left. Ask the customer whether 12 will do.",
+        "right": "Actionable error"
+      },
+      {
+        "left": "croissant: €2.60, 12 left",
+        "right": "Short and labelled"
+      }
+    ],
+    "explanation": "Return high-signal information, and errors that say what went wrong and what to try."
+  },
+  {
+    "id": "td-08",
+    "topic": "tool-design",
+    "lesson": "tool-results",
+    "type": "single-choice",
+    "prompt": "A search matches 40 items but the tool returns 5. What should the result also contain?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing; Claude will guess"
+      },
+      {
+        "id": "b",
+        "text": "A note that it was cut and how to see more"
+      },
+      {
+        "id": "c",
+        "text": "An is_error flag"
+      },
+      {
+        "id": "d",
+        "text": "The other items' internal IDs"
+      }
+    ],
+    "answer": "b",
+    "explanation": "If you truncate, \"steer agents with helpful instructions\": say it was cut and how to narrow the search."
+  },
+  {
+    "id": "td-09",
+    "topic": "tool-design",
+    "lesson": "tool-results",
+    "type": "single-choice",
+    "prompt": "place_order fails because of a bug in the café's code. What does run_tools_v2 send to Claude?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The full stack trace"
+      },
+      {
+        "id": "b",
+        "text": "A plain instruction not to retry and to hand over to staff, with is_error"
+      },
+      {
+        "id": "c",
+        "text": "Nothing"
+      },
+      {
+        "id": "d",
+        "text": "A made-up order number"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Problems Claude can fix get a specific message; bugs and outages get a plain instruction, and the details stay in your logs."
+  },
+  {
+    "id": "td-10",
+    "topic": "tool-design",
+    "lesson": "tool-results",
+    "type": "single-choice",
+    "prompt": "search_menu finds nothing for 'mocha'. Should the result be marked is_error?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes, always"
+      },
+      {
+        "id": "b",
+        "text": "No: finding nothing is a valid answer; give a hint instead"
+      },
+      {
+        "id": "c",
+        "text": "Only if the menu is long"
+      },
+      {
+        "id": "d",
+        "text": "Only if Claude asks"
+      }
+    ],
+    "answer": "b",
+    "explanation": "An empty search is an answer, not a failure. The café's result says no item matches and how to list the menu."
+  },
+  {
+    "id": "td-11",
+    "topic": "tool-design",
+    "lesson": "tool-results",
+    "type": "ordering",
+    "prompt": "Order the café's place_order checks as the code runs them.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "Is there enough stock?"
+      },
+      {
+        "id": "s4",
+        "text": "Place the order and return the total"
+      },
+      {
+        "id": "s1",
+        "text": "Is the item on the menu?"
+      },
+      {
+        "id": "s2",
+        "text": "Is the quantity a whole number of 1 or more?"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Each failed check raises a ToolError saying what to fix; only an order that passes all three is placed."
+  },
+  {
+    "id": "so-01",
+    "topic": "structured-data",
+    "lesson": "structured-outputs",
+    "type": "single-choice",
+    "prompt": "How do structured outputs make Claude's reply match your schema?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A stronger instruction in the system prompt"
+      },
+      {
+        "id": "b",
+        "text": "Constrained decoding: Claude can only write JSON that fits"
+      },
+      {
+        "id": "c",
+        "text": "Your code fixes the JSON afterwards"
+      },
+      {
+        "id": "d",
+        "text": "Claude retries until it fits"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The docs describe constrained decoding: \"Always valid: No JSON parsing errors\"."
+  },
+  {
+    "id": "so-02",
+    "topic": "structured-data",
+    "lesson": "structured-outputs",
+    "type": "match-pair",
+    "prompt": "Match each feature to what it controls.",
+    "pairs": [
+      {
+        "left": "Structured outputs",
+        "right": "Claude's reply"
+      },
+      {
+        "left": "Strict tool use",
+        "right": "Tool inputs"
+      }
+    ],
+    "explanation": "The docs: JSON outputs control what Claude says; strict tool use validates how Claude calls your functions."
+  },
+  {
+    "id": "so-03",
+    "topic": "structured-data",
+    "lesson": "structured-outputs",
+    "type": "fill-blank",
+    "prompt": "With messages.parse, the validated object is in the response's `____` attribute.",
+    "answer": [
+      "parsed_output"
+    ],
+    "explanation": "parse() sends the schema, validates the reply and returns the model in parsed_output."
+  },
+  {
+    "id": "so-04",
+    "topic": "structured-data",
+    "lesson": "structured-outputs",
+    "type": "single-choice",
+    "prompt": "The Order model uses Field(ge=1) for quantity. What did the SDK send to the API?",
+    "options": [
+      {
+        "id": "a",
+        "text": "minimum: 1 in the schema"
+      },
+      {
+        "id": "b",
+        "text": "{minimum: 1} added to the field's description"
+      },
+      {
+        "id": "c",
+        "text": "Nothing about the limit"
+      },
+      {
+        "id": "d",
+        "text": "A 400 error"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The API doesn't support number limits, so the SDK moves them into descriptions and checks them itself on the way back."
+  },
+  {
+    "id": "so-05",
+    "topic": "structured-data",
+    "lesson": "structured-outputs",
+    "type": "multiple-choice",
+    "prompt": "In SDK 2.18, which of these made messages.parse raise a Pydantic ValidationError in the course's runs? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A reply cut off at max_tokens"
+      },
+      {
+        "id": "b",
+        "text": "A refusal"
+      },
+      {
+        "id": "c",
+        "text": "A quantity of 0 against ge=1"
+      },
+      {
+        "id": "d",
+        "text": "A valid order"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Cut-off replies and refusals don't parse, and broken limits fail the SDK's own check. read_order catches ValidationError."
+  },
+  {
+    "id": "so-06",
+    "topic": "structured-data",
+    "lesson": "structured-outputs",
+    "type": "multiple-choice",
+    "prompt": "Which are NOT supported in structured-output schemas as of December 2026? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "minimum and maximum"
+      },
+      {
+        "id": "b",
+        "text": "minLength and maxLength"
+      },
+      {
+        "id": "c",
+        "text": "required"
+      },
+      {
+        "id": "d",
+        "text": "oneOf"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "The docs list numerical and string constraints, oneOf, not and recursive schemas as unsupported; required is supported."
+  },
+  {
+    "id": "so-07",
+    "topic": "structured-data",
+    "lesson": "structured-outputs",
+    "type": "single-choice",
+    "prompt": "Why is every Order field required, with `str | None` for the optional ones?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To save tokens"
+      },
+      {
+        "id": "b",
+        "text": "So Claude says null instead of leaving a field out or inventing a value"
+      },
+      {
+        "id": "c",
+        "text": "Because Pydantic can't handle optional fields"
+      },
+      {
+        "id": "d",
+        "text": "To make the request faster"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Required fields that allow null force an explicit \"not given\" rather than a missing field or a guess."
+  },
+  {
+    "id": "so-08",
+    "topic": "structured-data",
+    "lesson": "output-validation",
+    "type": "single-choice",
+    "prompt": "Which of these does a schema check catch?",
+    "options": [
+      {
+        "id": "a",
+        "text": "'croisant' instead of 'croissant'"
+      },
+      {
+        "id": "b",
+        "text": "400 croissants instead of 40"
+      },
+      {
+        "id": "c",
+        "text": "A quantity written as text"
+      },
+      {
+        "id": "d",
+        "text": "40 croissants when 12 are left"
+      }
+    ],
+    "answer": "c",
+    "explanation": "A schema checks types and fields. Menu items, sensible amounts and stock need checks in your own code."
+  },
+  {
+    "id": "so-09",
+    "topic": "structured-data",
+    "lesson": "output-validation",
+    "type": "ordering",
+    "prompt": "Order what read_checked_order does.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "Send the problems back and ask once more"
+      },
+      {
+        "id": "s4",
+        "text": "Hand the order to a person if it is still wrong"
+      },
+      {
+        "id": "s1",
+        "text": "Ask Claude for an Order"
+      },
+      {
+        "id": "s2",
+        "text": "Check it against the menu and stock"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "One try, checks, one retry with the problems spelled out, then a person."
+  },
+  {
+    "id": "so-10",
+    "topic": "structured-data",
+    "lesson": "output-validation",
+    "type": "single-choice",
+    "prompt": "Only 12 croissants are left and the customer asked for 40. What should the retry do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Let Claude change the quantity to 12"
+      },
+      {
+        "id": "b",
+        "text": "Nothing a retry can fix: hand over to a person with the reason"
+      },
+      {
+        "id": "c",
+        "text": "Retry until it passes"
+      },
+      {
+        "id": "d",
+        "text": "Place 40 anyway"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Not enough stock is a business decision, not a reading mistake. A person offers the customer 12."
+  },
+  {
+    "id": "so-11",
+    "topic": "structured-data",
+    "lesson": "output-validation",
+    "type": "single-choice",
+    "prompt": "Why does the retry message list the menu items?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To advertise"
+      },
+      {
+        "id": "b",
+        "text": "So Claude can see what a valid item looks like and correct 'croisant'"
+      },
+      {
+        "id": "c",
+        "text": "Because the API requires it"
+      },
+      {
+        "id": "d",
+        "text": "To make the request longer"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Feedback should say what's wrong and what's allowed, like actionable tool errors."
+  },
+  {
+    "id": "cx-01",
+    "topic": "context",
+    "lesson": "context-window",
+    "type": "multiple-choice",
+    "prompt": "Which of these count toward the context window of a request? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The system prompt"
+      },
+      {
+        "id": "b",
+        "text": "Tool definitions"
+      },
+      {
+        "id": "c",
+        "text": "Tool results in the messages"
+      },
+      {
+        "id": "d",
+        "text": "The text Claude learned during training"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Everything in the request counts: system prompt, messages (including tool results) and tool definitions, plus the output. Training data is not part of the window."
+  },
+  {
+    "id": "cx-02",
+    "topic": "context",
+    "lesson": "context-window",
+    "type": "single-choice",
+    "prompt": "Why did the order assistant's tenth request carry 19 messages after only five customer messages?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The SDK duplicates messages"
+      },
+      {
+        "id": "b",
+        "text": "Each tool step adds a tool call and its result, and every request resends the whole history"
+      },
+      {
+        "id": "c",
+        "text": "Claude asked for the history twice"
+      },
+      {
+        "id": "d",
+        "text": "The system prompt is counted as messages"
+      }
+    ],
+    "answer": "b",
+    "explanation": "An agent's requests grow with every step, not just every customer message, because each request resends everything before it."
+  },
+  {
+    "id": "cx-03",
+    "topic": "context",
+    "lesson": "context-window",
+    "type": "match-pair",
+    "prompt": "Match each situation to what the API does (Claude 4.5 models and newer).",
+    "pairs": [
+      {
+        "left": "The input alone is bigger than the window",
+        "right": "400 invalid_request_error: prompt is too long"
+      },
+      {
+        "left": "The reply reaches the window's limit",
+        "right": "Stops with model_context_window_exceeded"
+      },
+      {
+        "left": "You call count_tokens first",
+        "right": "Returns an estimate of the input tokens"
+      }
+    ],
+    "explanation": "Oversized input is rejected; a reply that runs out of room stops with its own stop reason; token counting estimates the size for free."
+  },
+  {
+    "id": "cx-04",
+    "topic": "context",
+    "lesson": "context-window",
+    "type": "fill-blank",
+    "prompt": "The SDK method that estimates a request's input tokens before you send it is `client.messages.____`.",
+    "answer": [
+      "count_tokens"
+    ],
+    "explanation": "count_tokens takes the same inputs as a request and returns input_tokens. The docs say it is free but rate-limited, and an estimate."
+  },
+  {
+    "id": "cx-05",
+    "topic": "context",
+    "lesson": "long-contexts",
+    "type": "single-choice",
+    "prompt": "What is context rot?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Old messages being deleted by the API"
+      },
+      {
+        "id": "b",
+        "text": "The model's accuracy and recall degrading as the token count grows"
+      },
+      {
+        "id": "c",
+        "text": "A cached prompt expiring"
+      },
+      {
+        "id": "d",
+        "text": "Tool results going out of date"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Anthropic's docs: \"As token count grows, accuracy and recall degrade, a phenomenon known as context rot.\""
+  },
+  {
+    "id": "cx-06",
+    "topic": "context",
+    "lesson": "long-contexts",
+    "type": "single-choice",
+    "prompt": "According to Anthropic's context engineering article, which models show context rot?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only small models"
+      },
+      {
+        "id": "b",
+        "text": "Only models with a 200k window"
+      },
+      {
+        "id": "c",
+        "text": "All models, some more gently than others"
+      },
+      {
+        "id": "d",
+        "text": "None of the current models"
+      }
+    ],
+    "answer": "c",
+    "explanation": "\"While some models exhibit more gentle degradation than others, this characteristic emerges across all models.\""
+  },
+  {
+    "id": "cx-07",
+    "topic": "context",
+    "lesson": "long-contexts",
+    "type": "fill-blank",
+    "prompt": "Anthropic's rule: find the smallest possible set of ____-signal tokens that maximize the likelihood of the outcome you want.",
+    "answer": [
+      "high"
+    ],
+    "explanation": "Good context engineering keeps the fewest tokens that help with the task."
+  },
+  {
+    "id": "cx-08",
+    "topic": "context",
+    "lesson": "long-contexts",
+    "type": "multiple-choice",
+    "prompt": "Which of these usually crowd the order assistant's context without helping? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stock checks from orders placed hours ago"
+      },
+      {
+        "id": "b",
+        "text": "Definitions of tools the agent never uses"
+      },
+      {
+        "id": "c",
+        "text": "The current customer's message"
+      },
+      {
+        "id": "d",
+        "text": "A menu result from the morning"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "Old tool results and unused tools are leftovers; old stock and menu results are also out of date. The current message is what the agent needs."
+  },
+  {
+    "id": "cx-09",
+    "topic": "context",
+    "lesson": "context-management",
+    "type": "single-choice",
+    "prompt": "Where is it safe for `trim()` to cut the café's conversation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Anywhere, as long as the list stays short"
+      },
+      {
+        "id": "b",
+        "text": "At a customer's own message, never inside a tool round trip"
+      },
+      {
+        "id": "c",
+        "text": "Right after a tool_use block"
+      },
+      {
+        "id": "d",
+        "text": "Before the last tool_result"
+      }
+    ],
+    "answer": "b",
+    "explanation": "A tool_result must directly follow its tool_use, and the conversation must start with a user message. Cutting at customer messages keeps both rules."
+  },
+  {
+    "id": "cx-10",
+    "topic": "context",
+    "lesson": "context-management",
+    "type": "match-pair",
+    "prompt": "Match each context-editing setting to what it does.",
+    "pairs": [
+      {
+        "left": "trigger",
+        "right": "When clearing starts"
+      },
+      {
+        "left": "keep",
+        "right": "How many recent tool uses stay"
+      },
+      {
+        "left": "exclude_tools",
+        "right": "Tools whose results are never cleared"
+      }
+    ],
+    "explanation": "The café clears from 30,000 input tokens, keeps the last 3 tool uses, and never clears place_order results."
+  },
+  {
+    "id": "cx-11",
+    "topic": "context",
+    "lesson": "context-management",
+    "type": "ordering",
+    "prompt": "Order these ways of shrinking context from the one that keeps the MOST of the old turns to the one that keeps the LEAST.",
+    "items": [
+      {
+        "id": "s2",
+        "text": "Compaction: old turns become a summary"
+      },
+      {
+        "id": "s3",
+        "text": "Trimming: old turns are dropped"
+      },
+      {
+        "id": "s1",
+        "text": "Clearing: only old tool results are removed"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "explanation": "Clearing keeps every turn but removes old tool results; compaction keeps a summary of old turns; trimming drops them entirely."
+  },
+  {
+    "id": "cx-12",
+    "topic": "context",
+    "lesson": "context-management",
+    "type": "single-choice",
+    "prompt": "Why does the context-editing page suggest `clear_at_least`?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Clearing invalidates cached prompt prefixes, so each clear should be worth it"
+      },
+      {
+        "id": "b",
+        "text": "Without it, nothing is ever cleared"
+      },
+      {
+        "id": "c",
+        "text": "It makes clearing free"
+      },
+      {
+        "id": "d",
+        "text": "It's required by the beta header"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Tool result clearing invalidates the prompt cache; clear_at_least makes sure enough tokens are cleared to justify that."
+  },
+  {
+    "id": "mem-01",
+    "topic": "memory",
+    "lesson": "agent-memory",
+    "type": "single-choice",
+    "prompt": "Sam orders the same thing every day, but the café's assistant greets them like a stranger each morning. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The model forgets Sam on purpose"
+      },
+      {
+        "id": "b",
+        "text": "Each chat starts a new messages list and Claude keeps nothing between requests"
+      },
+      {
+        "id": "c",
+        "text": "The context window is too small"
+      },
+      {
+        "id": "d",
+        "text": "The system prompt forbids remembering"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The context is short-term memory that ends with the conversation. Remembering across chats takes long-term memory that your program stores and loads."
+  },
+  {
+    "id": "mem-02",
+    "topic": "memory",
+    "lesson": "agent-memory",
+    "type": "match-pair",
+    "prompt": "Match each café memory to its kind.",
+    "pairs": [
+      {
+        "left": "Sam's usual order is two oat lattes",
+        "right": "Semantic"
+      },
+      {
+        "left": "Last Friday the 8 a.m. rush ran out of croissants",
+        "right": "Episodic"
+      },
+      {
+        "left": "How to take an order, in the system prompt",
+        "right": "Procedural"
+      }
+    ],
+    "explanation": "Semantic memory holds facts, episodic memory holds past events, procedural memory holds how to act."
+  },
+  {
+    "id": "mem-03",
+    "topic": "memory",
+    "lesson": "agent-memory",
+    "type": "multiple-choice",
+    "prompt": "Which facts should the café's assistant never keep in long-term memory? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A customer's allergies"
+      },
+      {
+        "id": "b",
+        "text": "Payment details"
+      },
+      {
+        "id": "c",
+        "text": "Supplier delivery days"
+      },
+      {
+        "id": "d",
+        "text": "Anything a customer asked it to forget"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "Allergies must be confirmed every time, payment details are too sensitive, and deleted data stays deleted. Supplier days are the café's own data."
+  },
+  {
+    "id": "mem-04",
+    "topic": "memory",
+    "lesson": "agent-memory",
+    "type": "single-choice",
+    "prompt": "Which way of bringing memory back fits a regular's usual order best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Your code loads it at the start of the chat"
+      },
+      {
+        "id": "b",
+        "text": "The model guesses it from the conversation"
+      },
+      {
+        "id": "c",
+        "text": "Fine-tuning the model on past orders"
+      },
+      {
+        "id": "d",
+        "text": "Putting all customers' orders in every prompt"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Something always needed for this customer is simplest to load with code. Agent-fetched memory suits notes that are only sometimes useful."
+  },
+  {
+    "id": "mem-05",
+    "topic": "memory",
+    "lesson": "agent-memory",
+    "type": "fill-blank",
+    "prompt": "Information an agent stores outside the context window and loads back later is called ____-term memory.",
+    "answer": [
+      "long"
+    ],
+    "explanation": "Long-term memory is ordinary data in a file or database; the model only sees it when it's put back into a request."
+  },
+  {
+    "id": "mem-06",
+    "topic": "memory",
+    "lesson": "long-term-memory",
+    "type": "single-choice",
+    "prompt": "What does `remember_usual()` do when the customer hasn't agreed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Saves it anyway and tells them later"
+      },
+      {
+        "id": "b",
+        "text": "Saves nothing and says so"
+      },
+      {
+        "id": "c",
+        "text": "Saves it for 24 hours"
+      },
+      {
+        "id": "d",
+        "text": "Asks Claude to decide"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Without consent it returns \"Not saved: the customer didn't agree.\" and writes nothing."
+  },
+  {
+    "id": "mem-07",
+    "topic": "memory",
+    "lesson": "long-term-memory",
+    "type": "single-choice",
+    "prompt": "Why does the system prompt line added by `system_prompt_for()` say \"confirm before ordering\"?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The memory may be out of date"
+      },
+      {
+        "id": "b",
+        "text": "Claude can't read the system prompt"
+      },
+      {
+        "id": "c",
+        "text": "Orders need two tool calls"
+      },
+      {
+        "id": "d",
+        "text": "It makes the reply shorter"
+      }
+    ],
+    "answer": "a",
+    "explanation": "A saved usual order can be stale (Sam switched to tea). Telling Claude to offer it and confirm keeps a wrong memory from becoming a wrong order."
+  },
+  {
+    "id": "mem-08",
+    "topic": "memory",
+    "lesson": "long-term-memory",
+    "type": "fill-blank",
+    "prompt": "The memory tool is added to a request with `{\"type\": \"____\", \"name\": \"memory\"}`.",
+    "answer": [
+      "memory_20250818"
+    ],
+    "explanation": "It's an Anthropic-defined client tool: you add it to tools without a schema, and your code runs each command."
+  },
+  {
+    "id": "mem-09",
+    "topic": "memory",
+    "lesson": "long-term-memory",
+    "type": "single-choice",
+    "prompt": "Claude asks the memory tool to create `/memories/../secrets.txt`. What should a correct backend do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create the file, since Claude asked"
+      },
+      {
+        "id": "b",
+        "text": "Refuse it, because the path escapes the memory folder"
+      },
+      {
+        "id": "c",
+        "text": "Create it in the current folder instead"
+      },
+      {
+        "id": "d",
+        "text": "Ignore the call and send no result"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Every path must stay inside /memories. The SDK's file-based backend refused this one with an error result; a backend you write must check paths itself."
+  },
+  {
+    "id": "mem-10",
+    "topic": "memory",
+    "lesson": "long-term-memory",
+    "type": "ordering",
+    "prompt": "Put a memory's life at the café in a sensible order.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "Load it into the next chat and confirm it"
+      },
+      {
+        "id": "s1",
+        "text": "Ask the customer whether to remember their usual"
+      },
+      {
+        "id": "s4",
+        "text": "Delete it when the customer asks"
+      },
+      {
+        "id": "s2",
+        "text": "Save it with remember_usual()"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Consent first, then save, then use with a confirmation, and delete on request."
+  },
+  {
+    "id": "rag-01",
+    "topic": "retrieval",
+    "lesson": "retrieval-augmented-generation",
+    "type": "single-choice",
+    "prompt": "The café's FAQ, allergen sheet and catering notes are about 400 words in all. What does Anthropic's contextual retrieval post suggest for a knowledge base this small?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Build a vector database first"
+      },
+      {
+        "id": "b",
+        "text": "Put the whole knowledge base in the prompt"
+      },
+      {
+        "id": "c",
+        "text": "Fine-tune a model on it"
+      },
+      {
+        "id": "d",
+        "text": "Use a reranker"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The post says a knowledge base smaller than 200,000 tokens can simply go in the prompt, with no need for RAG; prompt caching makes that faster and cheaper."
+  },
+  {
+    "id": "rag-02",
+    "topic": "retrieval",
+    "lesson": "retrieval-augmented-generation",
+    "type": "ordering",
+    "prompt": "Put the steps of classic retrieval-augmented generation in order.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "Embed the customer's question"
+      },
+      {
+        "id": "s1",
+        "text": "Split the documents into chunks"
+      },
+      {
+        "id": "s4",
+        "text": "Add the closest chunks to the prompt and let Claude answer"
+      },
+      {
+        "id": "s2",
+        "text": "Embed each chunk and store it in an index"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Indexing happens once (chunk, embed, store); retrieval happens for each question (embed it, find the closest chunks, answer with them)."
+  },
+  {
+    "id": "rag-03",
+    "topic": "retrieval",
+    "lesson": "retrieval-augmented-generation",
+    "type": "single-choice",
+    "prompt": "Why isn't RAG a guarantee against wrong answers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude ignores retrieved passages"
+      },
+      {
+        "id": "b",
+        "text": "The model answers from whatever passages it gets, and those can be missing, wrong or out of date"
+      },
+      {
+        "id": "c",
+        "text": "Embeddings are random"
+      },
+      {
+        "id": "d",
+        "text": "RAG only works in English"
+      }
+    ],
+    "answer": "b",
+    "explanation": "In lesson 10.6, an index holding an old allergen sheet ranked it first, and an answer from that passage was confidently wrong."
+  },
+  {
+    "id": "rag-04",
+    "topic": "retrieval",
+    "lesson": "embeddings",
+    "type": "fill-blank",
+    "prompt": "According to Claude's documentation, Anthropic does not offer its own ____ model.",
+    "answer": [
+      "embedding",
+      "embeddings"
+    ],
+    "explanation": "Claude's docs say Anthropic doesn't offer an embedding model and name Voyage AI as one provider; the course uses a free local model instead."
+  },
+  {
+    "id": "rag-05",
+    "topic": "retrieval",
+    "lesson": "embeddings",
+    "type": "single-choice",
+    "prompt": "An unrelated FAQ sentence scored 0.380 against \"Can I get my coffee with oat milk?\". What does that tell you?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is 38% relevant"
+      },
+      {
+        "id": "b",
+        "text": "Little on its own; scores only rank texts against each other for one model"
+      },
+      {
+        "id": "c",
+        "text": "The model is broken"
+      },
+      {
+        "id": "d",
+        "text": "It should be the first result"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Similarity scores aren't percentages. Unrelated sentences still scored around 0.4; what matters is the order, for the same model."
+  },
+  {
+    "id": "rag-06",
+    "topic": "retrieval",
+    "lesson": "embeddings",
+    "type": "multiple-choice",
+    "prompt": "Which statements are true? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A question and the documents must be embedded with the same model"
+      },
+      {
+        "id": "b",
+        "text": "For vectors of length 1, the dot product equals the cosine similarity"
+      },
+      {
+        "id": "c",
+        "text": "Switching embedding models means re-embedding the documents"
+      },
+      {
+        "id": "d",
+        "text": "Vectors from two different models can be compared directly"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Each model arranges meanings its own way, so vectors from different models can't be compared, and a model change means re-embedding everything."
+  },
+  {
+    "id": "rag-07",
+    "topic": "retrieval",
+    "lesson": "chunks-and-indexes",
+    "type": "match-pair",
+    "prompt": "Match each way of splitting documents to its description.",
+    "pairs": [
+      {
+        "left": "By size",
+        "right": "Every N characters, wherever the count runs out"
+      },
+      {
+        "left": "By structure",
+        "right": "One chunk per heading or section"
+      },
+      {
+        "left": "Overlap",
+        "right": "Each chunk repeats the end of the previous one"
+      }
+    ],
+    "explanation": "The café splits by section, so headings stay with their text; overlap softens the cuts of size-based splitting."
+  },
+  {
+    "id": "rag-08",
+    "topic": "retrieval",
+    "lesson": "chunks-and-indexes",
+    "type": "single-choice",
+    "prompt": "pgvector's README says adding an HNSW index switches to approximate search. What is the trade-off?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Some recall for speed"
+      },
+      {
+        "id": "b",
+        "text": "Speed for more recall"
+      },
+      {
+        "id": "c",
+        "text": "Accuracy for a smaller download"
+      },
+      {
+        "id": "d",
+        "text": "There is none"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Exact search (the default) provides perfect recall; an approximate index \"trades some recall for speed\"."
+  },
+  {
+    "id": "rag-09",
+    "topic": "retrieval",
+    "lesson": "chunks-and-indexes",
+    "type": "single-choice",
+    "prompt": "Why is each café chunk embedded with its title in front (\"Croissant\\n…\")?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To make it shorter"
+      },
+      {
+        "id": "b",
+        "text": "So the item name is part of the chunk's meaning when it's searched"
+      },
+      {
+        "id": "c",
+        "text": "The model requires a title"
+      },
+      {
+        "id": "d",
+        "text": "To sort chunks alphabetically"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The heading carries what the section is about; embedding it with the text helps a question about the croissant find the croissant section."
+  },
+  {
+    "id": "rag-10",
+    "topic": "retrieval",
+    "lesson": "hybrid-search",
+    "type": "single-choice",
+    "prompt": "A customer types just \"soy\". Meaning search ranks the Scone section first. What fixes it in the café's code?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A bigger embedding model"
+      },
+      {
+        "id": "b",
+        "text": "Adding BM25 keyword search and merging the rankings"
+      },
+      {
+        "id": "c",
+        "text": "Raising the number of results"
+      },
+      {
+        "id": "d",
+        "text": "Removing the scone section"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Keyword search found the one section that contains \"soy\"; hybrid search put it first."
+  },
+  {
+    "id": "rag-11",
+    "topic": "retrieval",
+    "lesson": "hybrid-search",
+    "type": "fill-blank",
+    "prompt": "In reciprocal rank fusion, each list adds 1 / (k + rank) to a chunk's score, with k = ____ as fixed in Cormack et al.'s paper.",
+    "answer": [
+      "60"
+    ],
+    "explanation": "The paper says k = 60 \"was fixed during a pilot investigation and not altered during subsequent validation\"."
+  },
+  {
+    "id": "rag-12",
+    "topic": "retrieval",
+    "lesson": "hybrid-search",
+    "type": "multiple-choice",
+    "prompt": "What makes a chunk score higher in BM25? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It contains the question's rare words"
+      },
+      {
+        "id": "b",
+        "text": "It contains them more often, with diminishing returns"
+      },
+      {
+        "id": "c",
+        "text": "It is shorter than average"
+      },
+      {
+        "id": "d",
+        "text": "Its meaning is similar even with no shared words"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "BM25 is a keyword method: rarity, repeats (saturated) and length. Meaning without shared words is what embeddings catch."
+  },
+  {
+    "id": "rag-13",
+    "topic": "retrieval",
+    "lesson": "agentic-retrieval",
+    "type": "match-pair",
+    "prompt": "Match each retrieval style to how it searches.",
+    "pairs": [
+      {
+        "left": "Classic pipeline",
+        "right": "Before every question, with the customer's words"
+      },
+      {
+        "left": "Search as a tool",
+        "right": "When Claude decides, with a query it writes"
+      }
+    ],
+    "explanation": "In an agent, Claude can skip search for \"two lattes\", write short queries, and search again when the first results don't answer."
+  },
+  {
+    "id": "rag-14",
+    "topic": "retrieval",
+    "lesson": "agentic-retrieval",
+    "type": "single-choice",
+    "prompt": "Why does the search tool's description say the passages \"may not answer the question\"?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To make Claude search less"
+      },
+      {
+        "id": "b",
+        "text": "A search always returns its closest passages, even when none is relevant"
+      },
+      {
+        "id": "c",
+        "text": "The documents are often wrong"
+      },
+      {
+        "id": "d",
+        "text": "Strict tools require it"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The dog question returned the Wi-Fi, Tea and Scone sections. Claude should treat results as candidates and say \"I don't know\" when none answers."
+  },
+  {
+    "id": "rag-15",
+    "topic": "retrieval",
+    "lesson": "wrong-answers-from-retrieval",
+    "type": "ordering",
+    "prompt": "A customer got a wrong allergen answer. Put the investigation in a sensible order.",
+    "items": [
+      {
+        "id": "s2",
+        "text": "Check whether the right, current passage was retrieved"
+      },
+      {
+        "id": "s1",
+        "text": "Look at the passages in the tool_result blocks"
+      },
+      {
+        "id": "s3",
+        "text": "If it was, fix the prompt; if not, fix the documents or the chunking"
+      },
+      {
+        "id": "s4",
+        "text": "Add the question to your retrieval test list"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Most wrong answers start with the wrong passage. Look at what was retrieved before changing the prompt, then keep the case as a test."
+  },
+  {
+    "id": "rag-16",
+    "topic": "retrieval",
+    "lesson": "wrong-answers-from-retrieval",
+    "type": "single-choice",
+    "prompt": "Why doesn't the café rely on a similarity threshold to detect \"no answer\"?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Thresholds are slow"
+      },
+      {
+        "id": "b",
+        "text": "\"Do you deliver?\" (answered) and \"gluten-free bread?\" (not answered) had almost the same best score"
+      },
+      {
+        "id": "c",
+        "text": "Claude can't read scores"
+      },
+      {
+        "id": "d",
+        "text": "BM25 has no scores"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Their best scores were 0.619 and 0.614, so any cut-off between them loses a good answer or keeps a bad one. The prompt's \"I don't know\" rule does the main work."
+  },
+  {
+    "id": "rag-17",
+    "topic": "retrieval",
+    "lesson": "wrong-answers-from-retrieval",
+    "type": "multiple-choice",
+    "prompt": "Which fixes address the old-sheet problem? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Move old versions out of the indexed folder"
+      },
+      {
+        "id": "b",
+        "text": "Rebuild the index when a document changes"
+      },
+      {
+        "id": "c",
+        "text": "Put a version or date line in documents that change"
+      },
+      {
+        "id": "d",
+        "text": "Lower the step limit"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Retrieval can't tell which version is current, so keep one current version indexed, re-index on change, and date the documents."
+  },
+  {
+    "id": "mcp-01",
+    "topic": "mcp",
+    "lesson": "the-model-context-protocol",
+    "type": "single-choice",
+    "prompt": "Three café apps all need the stock tools. What does MCP change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each app still needs its own copy of the tools"
+      },
+      {
+        "id": "b",
+        "text": "The tools are written once as a server, and every app that speaks MCP can use them"
+      },
+      {
+        "id": "c",
+        "text": "Claude learns the stock by heart"
+      },
+      {
+        "id": "d",
+        "text": "The apps no longer need a model"
+      }
+    ],
+    "answer": "b",
+    "explanation": "MCP is an open standard for connecting AI apps to external systems: one server works in every host that speaks the protocol."
+  },
+  {
+    "id": "mcp-02",
+    "topic": "mcp",
+    "lesson": "the-model-context-protocol",
+    "type": "match-pair",
+    "prompt": "Match each MCP role to the café example.",
+    "pairs": [
+      {
+        "left": "Host",
+        "right": "Claude Code or the café's own agent"
+      },
+      {
+        "left": "Client",
+        "right": "The host's connection to one server"
+      },
+      {
+        "left": "Server",
+        "right": "The café's inventory program"
+      }
+    ],
+    "explanation": "Hosts are the AI applications, clients are connectors inside a host (one per server), and servers provide the context and capabilities."
+  },
+  {
+    "id": "mcp-03",
+    "topic": "mcp",
+    "lesson": "the-model-context-protocol",
+    "type": "match-pair",
+    "prompt": "Match each server feature to who decides when it's used.",
+    "pairs": [
+      {
+        "left": "Tools",
+        "right": "The model"
+      },
+      {
+        "left": "Resources",
+        "right": "The application"
+      },
+      {
+        "left": "Prompts",
+        "right": "The user"
+      }
+    ],
+    "explanation": "The spec calls tools model-controlled, resources application-driven, and prompts user-controlled."
+  },
+  {
+    "id": "mcp-04",
+    "topic": "mcp",
+    "lesson": "the-model-context-protocol",
+    "type": "single-choice",
+    "prompt": "To Claude, how does a tool from an MCP server look?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Like any other tool: a name, a description and an input schema"
+      },
+      {
+        "id": "b",
+        "text": "Like a special MCP message Claude must parse"
+      },
+      {
+        "id": "c",
+        "text": "Like a resource it reads"
+      },
+      {
+        "id": "d",
+        "text": "Like part of the system prompt"
+      }
+    ],
+    "answer": "a",
+    "explanation": "MCP changes how the host finds and runs tools, not how the model uses them: Claude still calls them with tool_use and gets tool_result back."
+  },
+  {
+    "id": "mcp-05",
+    "topic": "mcp",
+    "lesson": "the-model-context-protocol",
+    "type": "multiple-choice",
+    "prompt": "Which transports should a new MCP server use (as of December 2026)? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "stdio, for a server on the user's own computer"
+      },
+      {
+        "id": "b",
+        "text": "Streamable HTTP, for a server on a network"
+      },
+      {
+        "id": "c",
+        "text": "HTTP+SSE, the 2024-11-05 transport"
+      },
+      {
+        "id": "d",
+        "text": "Email"
+      }
+    ],
+    "answer": [
+      "a",
+      "b"
+    ],
+    "explanation": "The spec defines stdio and Streamable HTTP. Streamable HTTP replaced the HTTP+SSE transport, which Claude Code's docs call deprecated."
+  },
+  {
+    "id": "mcp-06",
+    "topic": "mcp",
+    "lesson": "mcp-servers",
+    "type": "single-choice",
+    "prompt": "An old tutorial imports FastMCP, and mcp 2.x raises ModuleNotFoundError. What's the fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Install an older Python"
+      },
+      {
+        "id": "b",
+        "text": "Use MCPServer, the version 2 name for FastMCP"
+      },
+      {
+        "id": "c",
+        "text": "Write the JSON-RPC messages by hand"
+      },
+      {
+        "id": "d",
+        "text": "Switch to the SSE transport"
+      }
+    ],
+    "answer": "b",
+    "explanation": "In mcp 2.x, FastMCP was renamed MCPServer; the SDK's own error message says so."
+  },
+  {
+    "id": "mcp-07",
+    "topic": "mcp",
+    "lesson": "mcp-servers",
+    "type": "single-choice",
+    "prompt": "A stdio server's tool calls print(\"checking stock\"). Why is that a problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It's too slow"
+      },
+      {
+        "id": "b",
+        "text": "Over stdio, stdout carries the protocol messages; the server must not write anything else there"
+      },
+      {
+        "id": "c",
+        "text": "Claude can't read English"
+      },
+      {
+        "id": "d",
+        "text": "print() is not allowed in Python 3.10"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The spec says the server MUST NOT write anything to stdout that isn't a valid MCP message. Log to stderr instead."
+  },
+  {
+    "id": "mcp-08",
+    "topic": "mcp",
+    "lesson": "mcp-servers",
+    "type": "fill-blank",
+    "prompt": "In an MCP server, logs go to standard ____, never to standard output.",
+    "answer": [
+      "error",
+      "stderr"
+    ],
+    "explanation": "The spec lets the server write UTF-8 strings to stderr for logging; stdout is reserved for protocol messages."
+  },
+  {
+    "id": "mcp-09",
+    "topic": "mcp",
+    "lesson": "mcp-servers",
+    "type": "single-choice",
+    "prompt": "A server marks a tool with read_only_hint=True. What may a client conclude?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The tool is guaranteed never to change anything"
+      },
+      {
+        "id": "b",
+        "text": "It's a hint from the server, untrusted unless the server is trusted"
+      },
+      {
+        "id": "c",
+        "text": "The tool needs no input"
+      },
+      {
+        "id": "d",
+        "text": "The tool can only be called once"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The spec says clients MUST consider tool annotations untrusted unless they come from trusted servers."
+  },
+  {
+    "id": "mcp-10",
+    "topic": "mcp",
+    "lesson": "mcp-servers",
+    "type": "ordering",
+    "prompt": "Put the steps of building and using the café's inventory server in order.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "Test it with the SDK's Client or MCP Inspector"
+      },
+      {
+        "id": "s1",
+        "text": "Create an MCPServer"
+      },
+      {
+        "id": "s4",
+        "text": "Add it to Claude Code with claude mcp add"
+      },
+      {
+        "id": "s2",
+        "text": "Decorate functions with @mcp.tool(), @mcp.resource() and @mcp.prompt()"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Build the server, give it features, test it on its own, then connect it to a host."
+  },
+  {
+    "id": "mcp-11",
+    "topic": "mcp",
+    "lesson": "mcp-clients",
+    "type": "single-choice",
+    "prompt": "The inventory server offers check_stock and record_delivery. Why does the stock-question agent pass only check_stock to Claude?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude can only handle one tool"
+      },
+      {
+        "id": "b",
+        "text": "Least privilege: an agent gets only the tools its job needs"
+      },
+      {
+        "id": "c",
+        "text": "record_delivery doesn't work over stdio"
+      },
+      {
+        "id": "d",
+        "text": "The MCP spec allows one tool per client"
+      }
+    ],
+    "answer": "b",
+    "explanation": "A stock-question agent has no reason to change stock. Filtering the server's tools is the simplest guardrail."
+  },
+  {
+    "id": "mcp-12",
+    "topic": "mcp",
+    "lesson": "mcp-clients",
+    "type": "multiple-choice",
+    "prompt": "Which statements about the API's MCP connector are true (as of December 2026)? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is in beta"
+      },
+      {
+        "id": "b",
+        "text": "It supports tool calls only"
+      },
+      {
+        "id": "c",
+        "text": "The server must be publicly exposed through HTTP"
+      },
+      {
+        "id": "d",
+        "text": "It can launch a local stdio server"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "The connector page lists it as beta, supports only tool calls, and needs a public HTTP server; local stdio servers can't be connected."
+  },
+  {
+    "id": "mcp-13",
+    "topic": "mcp",
+    "lesson": "mcp-clients",
+    "type": "fill-blank",
+    "prompt": "The Anthropic SDK helper that turns an MCP tool into a Tool Runner tool is `____`.",
+    "answer": [
+      "async_mcp_tool"
+    ],
+    "explanation": "async_mcp_tool, from anthropic.lib.tools.mcp (installed with anthropic[mcp]), forwards Claude's calls to the MCP server."
+  },
+  {
+    "id": "mcp-14",
+    "topic": "mcp",
+    "lesson": "mcp-clients",
+    "type": "single-choice",
+    "prompt": "Which is a real risk of connecting an MCP server that fetches web pages?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Its results can carry instructions that end up in Claude's context (prompt injection)"
+      },
+      {
+        "id": "b",
+        "text": "It makes Claude forget its system prompt"
+      },
+      {
+        "id": "c",
+        "text": "It disables the step limit"
+      },
+      {
+        "id": "d",
+        "text": "It doubles the price of every token"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Claude Code's docs warn that servers fetching external content can expose you to prompt injection risk. Chapter 15 covers it."
+  },
+  {
+    "id": "pl-01",
+    "topic": "planning-and-reasoning",
+    "lesson": "planning",
+    "type": "single-choice",
+    "prompt": "Plan-and-Solve prompting was proposed to fix which kind of error?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Calculation errors only"
+      },
+      {
+        "id": "b",
+        "text": "Missing-step errors"
+      },
+      {
+        "id": "c",
+        "text": "Network errors"
+      },
+      {
+        "id": "d",
+        "text": "Spelling errors"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The paper names missing-step errors and fixes them by first dividing the task into subtasks, then carrying them out according to the plan."
+  },
+  {
+    "id": "pl-02",
+    "topic": "planning-and-reasoning",
+    "lesson": "planning",
+    "type": "single-choice",
+    "prompt": "Why does the café's update_plan tool take the whole plan each time, not just one change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It's cheaper"
+      },
+      {
+        "id": "b",
+        "text": "The latest call is always the full, current plan, and the tool stays simple"
+      },
+      {
+        "id": "c",
+        "text": "The API requires it"
+      },
+      {
+        "id": "d",
+        "text": "Claude can't send small changes"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Sending the whole plan means one call tells you everything, and the tool needs no merge logic."
+  },
+  {
+    "id": "pl-03",
+    "topic": "planning-and-reasoning",
+    "lesson": "planning",
+    "type": "match-pair",
+    "prompt": "Match each copy of the plan to what it's useful for.",
+    "pairs": [
+      {
+        "left": "The plan in the context",
+        "right": "The model's next decision"
+      },
+      {
+        "left": "The plan in a file",
+        "right": "Staff, a crash, the next day"
+      }
+    ],
+    "explanation": "The tool result keeps the plan in front of the model; the file is for people and for recovery."
+  },
+  {
+    "id": "pl-04",
+    "topic": "planning-and-reasoning",
+    "lesson": "task-decomposition",
+    "type": "single-choice",
+    "prompt": "Which of these is a good plan step for the catering agent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Make the customer happy"
+      },
+      {
+        "id": "b",
+        "text": "Check Friday stock of vegan wraps"
+      },
+      {
+        "id": "c",
+        "text": "Think about vegans"
+      },
+      {
+        "id": "d",
+        "text": "Do the order"
+      }
+    ],
+    "answer": "b",
+    "explanation": "A good step ends in one result you can check; a stock check ends in a number."
+  },
+  {
+    "id": "pl-05",
+    "topic": "planning-and-reasoning",
+    "lesson": "task-decomposition",
+    "type": "multiple-choice",
+    "prompt": "Which kinds of result should make an agent replan? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A shortage, like too few vegan wraps"
+      },
+      {
+        "id": "b",
+        "text": "A tool error"
+      },
+      {
+        "id": "c",
+        "text": "New information from the customer"
+      },
+      {
+        "id": "d",
+        "text": "A step that worked as expected"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Shortages, failures and new information break the plan's assumptions; an expected result doesn't."
+  },
+  {
+    "id": "pl-06",
+    "topic": "planning-and-reasoning",
+    "lesson": "the-react-pattern",
+    "type": "single-choice",
+    "prompt": "In ReAct, what is a thought?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An action that changes the environment"
+      },
+      {
+        "id": "b",
+        "text": "Reasoning in language that doesn't affect the environment and gets no observation"
+      },
+      {
+        "id": "c",
+        "text": "A tool result"
+      },
+      {
+        "id": "d",
+        "text": "A system prompt"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The paper: a thought does not affect the external environment, so there is no observation; it composes useful information from the context."
+  },
+  {
+    "id": "pl-07",
+    "topic": "planning-and-reasoning",
+    "lesson": "the-react-pattern",
+    "type": "match-pair",
+    "prompt": "Match each ReAct part to where it lives in the Messages API today.",
+    "pairs": [
+      {
+        "left": "Thought",
+        "right": "Thinking blocks"
+      },
+      {
+        "left": "Act",
+        "right": "A tool_use block"
+      },
+      {
+        "left": "Observation",
+        "right": "A tool_result block"
+      }
+    ],
+    "explanation": "Native tool use gives actions and observations a structured place; thinking can appear between tool calls."
+  },
+  {
+    "id": "pl-08",
+    "topic": "planning-and-reasoning",
+    "lesson": "the-react-pattern",
+    "type": "ordering",
+    "prompt": "Put one ReAct step in order.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "The observation"
+      },
+      {
+        "id": "s1",
+        "text": "A thought about what to do"
+      },
+      {
+        "id": "s4",
+        "text": "The next thought"
+      },
+      {
+        "id": "s2",
+        "text": "An action"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Reason, act, observe, then reason again with the new information."
+  },
+  {
+    "id": "pl-09",
+    "topic": "planning-and-reasoning",
+    "lesson": "self-correction",
+    "type": "single-choice",
+    "prompt": "What did Huang et al. (2023) find about self-correction without external feedback?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It always improves answers"
+      },
+      {
+        "id": "b",
+        "text": "Models struggle with it, and performance sometimes gets worse"
+      },
+      {
+        "id": "c",
+        "text": "It only works with tools"
+      },
+      {
+        "id": "d",
+        "text": "It doubles accuracy"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Without external feedback, models struggle to self-correct reasoning, and at times their performance degrades."
+  },
+  {
+    "id": "pl-10",
+    "topic": "planning-and-reasoning",
+    "lesson": "self-correction",
+    "type": "single-choice",
+    "prompt": "How does the café make sure a catering quote's total is right?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Asks Claude whether it is sure"
+      },
+      {
+        "id": "b",
+        "text": "A check_quote tool recomputes the total in code"
+      },
+      {
+        "id": "c",
+        "text": "Uses a higher effort level"
+      },
+      {
+        "id": "d",
+        "text": "Asks the customer"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Totals can be computed, so code checks them, and the agent must pass the check before answering."
+  },
+  {
+    "id": "pl-11",
+    "topic": "planning-and-reasoning",
+    "lesson": "agent-that-goes-in-circles",
+    "type": "fill-blank",
+    "prompt": "The café's wrapper that counts identical tool calls and answers for the tool past a limit is called guard_____.",
+    "answer": [
+      "repeats",
+      "guard_repeats"
+    ],
+    "explanation": "guard_repeats wraps any tool function and stops identical calls after max_same."
+  },
+  {
+    "id": "pl-12",
+    "topic": "planning-and-reasoning",
+    "lesson": "agent-that-goes-in-circles",
+    "type": "multiple-choice",
+    "prompt": "Which are fixes for an agent that keeps calling the same tool? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Return informative results instead of a bare 'Error'"
+      },
+      {
+        "id": "b",
+        "text": "Give the prompt an explicit way to stop"
+      },
+      {
+        "id": "c",
+        "text": "Remove the step limit"
+      },
+      {
+        "id": "d",
+        "text": "Lower effort for simple jobs"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "Informative results, a way out and the right effort help; the step limit stays as the backstop."
+  },
+  {
+    "id": "pl-13",
+    "topic": "planning-and-reasoning",
+    "lesson": "agent-that-goes-in-circles",
+    "type": "single-choice",
+    "prompt": "The effort docs describe the low level as suited to which tasks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The hardest reasoning"
+      },
+      {
+        "id": "b",
+        "text": "Simpler tasks that need the best speed and lowest costs"
+      },
+      {
+        "id": "c",
+        "text": "Only image tasks"
+      },
+      {
+        "id": "d",
+        "text": "Long research reports"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Low effort is 'Most efficient', for simpler tasks that need the best speed and lowest costs, such as subagents."
+  },
+  {
+    "id": "wf-01",
+    "topic": "workflows",
+    "lesson": "prompt-chaining",
+    "type": "single-choice",
+    "prompt": "In prompt chaining, what is a gate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A model call that writes the next step"
+      },
+      {
+        "id": "b",
+        "text": "A check in code between steps that decides whether the chain continues"
+      },
+      {
+        "id": "c",
+        "text": "A rate limit"
+      },
+      {
+        "id": "d",
+        "text": "A tool"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Anthropic's guide: programmatic checks on intermediate steps keep the process on track."
+  },
+  {
+    "id": "wf-02",
+    "topic": "workflows",
+    "lesson": "prompt-chaining",
+    "type": "single-choice",
+    "prompt": "What does prompt chaining trade, according to Anthropic's guide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Accuracy for speed"
+      },
+      {
+        "id": "b",
+        "text": "Latency for higher accuracy, by making each call an easier task"
+      },
+      {
+        "id": "c",
+        "text": "Cost for privacy"
+      },
+      {
+        "id": "d",
+        "text": "Tools for prompts"
+      }
+    ],
+    "answer": "b",
+    "explanation": "More calls take longer, but each one does an easier job."
+  },
+  {
+    "id": "wf-03",
+    "topic": "workflows",
+    "lesson": "prompt-chaining",
+    "type": "ordering",
+    "prompt": "Put the café's newsletter chain in order.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "Write the newsletter"
+      },
+      {
+        "id": "s1",
+        "text": "Write the outline"
+      },
+      {
+        "id": "s4",
+        "text": "Check the word count"
+      },
+      {
+        "id": "s2",
+        "text": "Check the outline in code"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Each call does one job, and code checks each result before the next step."
+  },
+  {
+    "id": "wf-04",
+    "topic": "workflows",
+    "lesson": "routing",
+    "type": "single-choice",
+    "prompt": "Why does the café sort messages with Claude Haiku 5.5?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It's the only model that can classify"
+      },
+      {
+        "id": "b",
+        "text": "Sorting is a small job run on every message, and Haiku is the fastest, cheapest fit"
+      },
+      {
+        "id": "c",
+        "text": "Opus can't return one word"
+      },
+      {
+        "id": "d",
+        "text": "Routing requires Haiku"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The models overview lists Haiku 5.5 for high-volume, latency-sensitive tasks such as classification and routing."
+  },
+  {
+    "id": "wf-05",
+    "topic": "workflows",
+    "lesson": "routing",
+    "type": "single-choice",
+    "prompt": "The sorter replies 'unclear'. What does classify() return?",
+    "options": [
+      {
+        "id": "a",
+        "text": "unclear"
+      },
+      {
+        "id": "b",
+        "text": "order"
+      },
+      {
+        "id": "c",
+        "text": "other"
+      },
+      {
+        "id": "d",
+        "text": "an error"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Only known labels are accepted; anything else becomes 'other' and goes to a person."
+  },
+  {
+    "id": "wf-06",
+    "topic": "workflows",
+    "lesson": "routing",
+    "type": "fill-blank",
+    "prompt": "To turn thinking off for the router, the request sends thinking={\"type\": \"____\"}.",
+    "answer": [
+      "disabled"
+    ],
+    "explanation": "Claude Haiku 5.5 accepts thinking disabled at effort high or below."
+  },
+  {
+    "id": "wf-07",
+    "topic": "workflows",
+    "lesson": "parallelization",
+    "type": "match-pair",
+    "prompt": "Match each variation to what it does.",
+    "pairs": [
+      {
+        "left": "Sectioning",
+        "right": "Splits a job into independent subtasks"
+      },
+      {
+        "left": "Voting",
+        "right": "Runs the same task several times and combines the answers"
+      }
+    ],
+    "explanation": "Both run calls at the same time and combine the results in code."
+  },
+  {
+    "id": "wf-08",
+    "topic": "workflows",
+    "lesson": "parallelization",
+    "type": "single-choice",
+    "prompt": "What does asyncio.gather return?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The first result to finish"
+      },
+      {
+        "id": "b",
+        "text": "All the results, in the order the calls were passed in"
+      },
+      {
+        "id": "c",
+        "text": "Only errors"
+      },
+      {
+        "id": "d",
+        "text": "A random result"
+      }
+    ],
+    "answer": "b",
+    "explanation": "That's why zip(CHECKS, answers) pairs each check with its answer."
+  },
+  {
+    "id": "wf-09",
+    "topic": "workflows",
+    "lesson": "orchestrator-workers",
+    "type": "single-choice",
+    "prompt": "What is the key difference between orchestrator-workers and parallelization?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Workers are slower"
+      },
+      {
+        "id": "b",
+        "text": "The sub-tasks aren't fixed in advance; the orchestrator decides them for each input"
+      },
+      {
+        "id": "c",
+        "text": "It uses no model calls"
+      },
+      {
+        "id": "d",
+        "text": "It only works with tools"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Anthropic's guide: subtasks aren't pre-defined, but determined by the orchestrator based on the specific input."
+  },
+  {
+    "id": "wf-10",
+    "topic": "workflows",
+    "lesson": "orchestrator-workers",
+    "type": "multiple-choice",
+    "prompt": "Which checks does plan_tasks() make on the orchestrator's reply? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It must be valid JSON"
+      },
+      {
+        "id": "b",
+        "text": "It must be a list"
+      },
+      {
+        "id": "c",
+        "text": "It must have 1 to 4 tasks"
+      },
+      {
+        "id": "d",
+        "text": "It must mention vegans"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "The plan is data: parse it, check its shape and cap its length before spending a call per task."
+  },
+  {
+    "id": "wf-11",
+    "topic": "workflows",
+    "lesson": "orchestrator-workers",
+    "type": "match-pair",
+    "prompt": "Match the shape of the sub-tasks to the pattern that fits.",
+    "pairs": [
+      {
+        "left": "The same every time",
+        "right": "Sectioning"
+      },
+      {
+        "left": "Different for each request",
+        "right": "Orchestrator-workers"
+      },
+      {
+        "left": "Decided step by step from results",
+        "right": "An agent"
+      }
+    ],
+    "explanation": "Pick the least flexible pattern that still fits the job."
+  },
+  {
+    "id": "wf-12",
+    "topic": "workflows",
+    "lesson": "evaluator-optimizer",
+    "type": "single-choice",
+    "prompt": "What are the guide's two signs that evaluator-optimizer fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The task is short and cheap"
+      },
+      {
+        "id": "b",
+        "text": "Human feedback clearly improves the response, and a model can give such feedback"
+      },
+      {
+        "id": "c",
+        "text": "There is no clear criterion"
+      },
+      {
+        "id": "d",
+        "text": "The writer is a small model"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Replies to bad reviews pass both tests."
+  },
+  {
+    "id": "wf-13",
+    "topic": "workflows",
+    "lesson": "evaluator-optimizer",
+    "type": "single-choice",
+    "prompt": "The reply still fails after three rounds. What does the café do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Posts it anyway"
+      },
+      {
+        "id": "b",
+        "text": "Keeps looping until it passes"
+      },
+      {
+        "id": "c",
+        "text": "Returns it marked as not passed, for the owner to read before posting"
+      },
+      {
+        "id": "d",
+        "text": "Deletes the review"
+      }
+    ],
+    "answer": "c",
+    "explanation": "reply_to_review returns False with the last attempt, and a person reads it first."
+  },
+  {
+    "id": "wf-14",
+    "topic": "workflows",
+    "lesson": "evaluator-optimizer",
+    "type": "fill-blank",
+    "prompt": "The evaluator answers ____ when every criterion is met.",
+    "answer": [
+      "PASS"
+    ],
+    "explanation": "A fixed answer lets code read the result."
+  },
+  {
+    "id": "ma-01",
+    "topic": "multi-agent",
+    "lesson": "multi-agent-systems",
+    "type": "single-choice",
+    "prompt": "What gives each subagent in a multi-agent system its main advantage over doing everything in one agent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It uses a bigger model"
+      },
+      {
+        "id": "b",
+        "text": "It works in its own context window and returns only a short result"
+      },
+      {
+        "id": "c",
+        "text": "It needs no tools"
+      },
+      {
+        "id": "d",
+        "text": "It never makes mistakes"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Subagents \"facilitate compression by operating in parallel with their own context windows\", so the lead agent reads short reports instead of every tool result."
+  },
+  {
+    "id": "ma-02",
+    "topic": "multi-agent",
+    "lesson": "multi-agent-systems",
+    "type": "match-pair",
+    "prompt": "Match each setup to its token use in Anthropic's data (June 2025).",
+    "pairs": [
+      {
+        "left": "A chat",
+        "right": "The baseline"
+      },
+      {
+        "left": "One agent",
+        "right": "About 4 times a chat"
+      },
+      {
+        "left": "A multi-agent system",
+        "right": "About 15 times a chat"
+      }
+    ],
+    "explanation": "From Anthropic's post on its multi-agent research system: agents use about 4× the tokens of a chat, multi-agent systems about 15×."
+  },
+  {
+    "id": "ma-03",
+    "topic": "multi-agent",
+    "lesson": "multi-agent-systems",
+    "type": "multiple-choice",
+    "prompt": "Which café jobs could benefit from several agents? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A large catering quote with many independent lookups"
+      },
+      {
+        "id": "b",
+        "text": "Taking one customer's latte order"
+      },
+      {
+        "id": "c",
+        "text": "Researching several suppliers at once"
+      },
+      {
+        "id": "d",
+        "text": "Adding up yesterday's sales"
+      }
+    ],
+    "answer": [
+      "a",
+      "c"
+    ],
+    "explanation": "Multi-agent systems suit valuable jobs with independent parts. A single order is a chain of dependent steps, and a sales total is plain code."
+  },
+  {
+    "id": "ma-04",
+    "topic": "multi-agent",
+    "lesson": "multi-agent-systems",
+    "type": "single-choice",
+    "prompt": "According to Anthropic's post, which kind of domain is NOT a good fit for multi-agent systems today?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Breadth-first research with independent directions"
+      },
+      {
+        "id": "b",
+        "text": "Domains where all agents must share the same context or depend on each other a lot"
+      },
+      {
+        "id": "c",
+        "text": "Any task that uses tools"
+      },
+      {
+        "id": "d",
+        "text": "Tasks with high value"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The post says domains \"that require all agents to share the same context or involve many dependencies between agents are not a good fit\"."
+  },
+  {
+    "id": "ma-05",
+    "topic": "multi-agent",
+    "lesson": "subagents",
+    "type": "single-choice",
+    "prompt": "In the café's run_agent function, what gives a subagent its own context?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A different API key"
+      },
+      {
+        "id": "b",
+        "text": "Each call starts a new messages list holding only its task"
+      },
+      {
+        "id": "c",
+        "text": "The system prompt"
+      },
+      {
+        "id": "d",
+        "text": "The step limit"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Each run starts with a fresh messages list, so the subagent sees its brief and its own tool results, nothing from the agent that called it."
+  },
+  {
+    "id": "ma-06",
+    "topic": "multi-agent",
+    "lesson": "subagents",
+    "type": "multiple-choice",
+    "prompt": "Which belong in a subagent's brief, per Anthropic's post? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "An objective"
+      },
+      {
+        "id": "b",
+        "text": "An output format"
+      },
+      {
+        "id": "c",
+        "text": "Guidance on the tools and sources to use"
+      },
+      {
+        "id": "d",
+        "text": "Clear task boundaries"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "explanation": "\"Each subagent needs an objective, an output format, guidance on the tools and sources to use, and clear task boundaries.\""
+  },
+  {
+    "id": "ma-07",
+    "topic": "multi-agent",
+    "lesson": "subagents",
+    "type": "single-choice",
+    "prompt": "Why does the café's lookup helper get only get_menu and check_stock?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Haiku can't use more than two tools"
+      },
+      {
+        "id": "b",
+        "text": "So it can look things up but can't place an order by mistake"
+      },
+      {
+        "id": "c",
+        "text": "Strict tools allow only two"
+      },
+      {
+        "id": "d",
+        "text": "To make the lead agent faster"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Give each subagent only the tools its task needs. A lookup helper has no reason to order."
+  },
+  {
+    "id": "ma-08",
+    "topic": "multi-agent",
+    "lesson": "subagents",
+    "type": "fill-blank",
+    "prompt": "In lesson 14.2 the helpers run on Claude ____ 5.5, the smallest current model.",
+    "answer": [
+      "Haiku"
+    ],
+    "explanation": "Simple lookups can use a cheaper model; the lead agent stays on Opus for the harder job of combining the reports."
+  },
+  {
+    "id": "ma-09",
+    "topic": "multi-agent",
+    "lesson": "agent-communication",
+    "type": "match-pair",
+    "prompt": "Match each way agents share work to when it fits.",
+    "pairs": [
+      {
+        "left": "Returned result",
+        "right": "Short answers, one lead agent in control"
+      },
+      {
+        "left": "Handoff",
+        "right": "Another agent should talk to the user"
+      },
+      {
+        "left": "Shared state",
+        "right": "Large or reusable results"
+      },
+      {
+        "left": "Structured message",
+        "right": "Values code must rely on"
+      }
+    ],
+    "explanation": "Pick the channel by size, by who talks to the user, and by whether the values must be exact."
+  },
+  {
+    "id": "ma-10",
+    "topic": "multi-agent",
+    "lesson": "agent-communication",
+    "type": "single-choice",
+    "prompt": "How does the A2A site describe the difference between MCP and A2A?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are two names for the same protocol"
+      },
+      {
+        "id": "b",
+        "text": "MCP deepens a single agent with tools; A2A connects agents across boundaries"
+      },
+      {
+        "id": "c",
+        "text": "A2A replaces MCP"
+      },
+      {
+        "id": "d",
+        "text": "MCP is only for Claude; A2A is only for other models"
+      }
+    ],
+    "answer": "b",
+    "explanation": "\"MCP is vertical. It deepens a single agent\"; \"A2A is horizontal. It connects agents across that boundary.\""
+  },
+  {
+    "id": "ma-11",
+    "topic": "multi-agent",
+    "lesson": "agent-communication",
+    "type": "fill-blank",
+    "prompt": "An A2A agent describes its skills, address and sign-in in a JSON document called an Agent ____.",
+    "answer": [
+      "Card"
+    ],
+    "explanation": "The Agent Card is \"a digital 'business card'\" for an A2A server."
+  },
+  {
+    "id": "ma-12",
+    "topic": "multi-agent",
+    "lesson": "agents-that-trip-over-each-other",
+    "type": "match-pair",
+    "prompt": "Match each multi-agent problem to its fix.",
+    "pairs": [
+      {
+        "left": "Two helpers do the same lookups",
+        "right": "Briefs with clear boundaries"
+      },
+      {
+        "left": "Two helpers report different stock",
+        "right": "One owner per fact, read when used"
+      },
+      {
+        "left": "\"10 vegan\" never reached the food helper",
+        "right": "Pass the customer's words to each brief"
+      },
+      {
+        "left": "One question costs far too much",
+        "right": "Limits per agent and a budget per job"
+      }
+    ],
+    "explanation": "Each failure comes from what agents were told or how their work fits together, not from a crash."
+  },
+  {
+    "id": "ma-13",
+    "topic": "multi-agent",
+    "lesson": "agents-that-trip-over-each-other",
+    "type": "ordering",
+    "prompt": "Order these checks the way lesson 14.4 suggests thinking about a struggling multi-agent system, from first to last.",
+    "items": [
+      {
+        "id": "s2",
+        "text": "Make each fact have one owner"
+      },
+      {
+        "id": "s1",
+        "text": "Give each brief an objective, format, tools and boundaries"
+      },
+      {
+        "id": "s4",
+        "text": "Ask whether one agent would be better"
+      },
+      {
+        "id": "s3",
+        "text": "Limit every agent and budget the whole job"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Fix the briefs, then shared facts, then cost, and if coordination is most of the work, reconsider the design."
+  },
+  {
+    "id": "ma-14",
+    "topic": "multi-agent",
+    "lesson": "project-catering-agent",
+    "type": "single-choice",
+    "prompt": "Why does the catering agent's CateringQuote model have no price or total field?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Structured outputs can't hold numbers"
+      },
+      {
+        "id": "b",
+        "text": "So the total is always computed by code from the menu, never by the model"
+      },
+      {
+        "id": "c",
+        "text": "Prices are secret"
+      },
+      {
+        "id": "d",
+        "text": "To make the request shorter"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Code computes the total from the catering menu, so a wrong sum in the agent's reply never reaches the customer."
+  },
+  {
+    "id": "ma-15",
+    "topic": "multi-agent",
+    "lesson": "project-catering-agent",
+    "type": "multiple-choice",
+    "prompt": "Which of these does the catering agent do itself? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Search the café's catering notes"
+      },
+      {
+        "id": "b",
+        "text": "Write and tick off a plan"
+      },
+      {
+        "id": "c",
+        "text": "Send the supplier order"
+      },
+      {
+        "id": "d",
+        "text": "Check Friday's stock"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "The agent reads and plans. A shortfall becomes a draft file that a person approves; the agent has no tool to send anything."
   }
 ]

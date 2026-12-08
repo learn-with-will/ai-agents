@@ -78,6 +78,34 @@ branch `revamp/topics`; the live course and the local `ai-agents/` checkout are 
     `temperature` fails in SDK 2.18 with a `TypeError` before any request is sent.
   - **Errors:** a self-set spend limit fails with 400; retired models with 404 `not_found_error`.
   - **Tool Runner:** beta; its generated schema for `check_stock` (shown in 5.4) was captured from a run.
+- **Track 2 written, waiting for your check-in** ("go on", 2026-12-08). Chapters 6–13 were drafted
+  by five parallel helpers and integrated here; chapter 14 written here. One commit per chapter (ch6
+  to ch14), then code and generated files. 52 lessons and 188 questions in all; `validate` passes;
+  all 52 pages pass the 375 px check in light and dark; pyright 0 errors on all of `revamp/code`;
+  all 51 runners pass against the stand-in (the HTTP MCP pair runs as server + client). Findings:
+  - **Embeddings:** fastembed 0.9.1 with `BAAI/bge-small-en-v1.5` (MIT, 0.067 GB, 384 numbers per
+    text), run locally; Claude's docs say "Anthropic does not offer its own embedding model" and name
+    Voyage AI. Similarity scores and search results in chapter 10 are real.
+  - **MCP:** spec 2026-07-28; Streamable HTTP replaced HTTP+SSE (2025-03-26); `MCPServer` in Python
+    SDK 2.3.0; the café's inventory server ran for real over stdio and Streamable HTTP; MCP
+    Inspector was not run (its `npx` download was refused here), so 11.2 describes it from its docs.
+  - **Compaction** has two beta forms (on demand, `compact-2026-09-04`; at a threshold,
+    `compact-2026-01-12`); the **memory tool** is stable, and the SDK ships a path-checking
+    `BetaLocalFilesystemMemoryTool`.
+  - **Structured outputs:** `messages.parse` moves `ge=1` into the description and checks it on the
+    way back; a cut-off reply or a refusal raises a `ValidationError` before your code sees a stop
+    reason.
+  - **Tool design:** the docs ask for "at least 3–4 sentences" per tool description; tool choice
+    "degrades once you exceed 30–50 available tools" (tool search page).
+  - **Multi-agent (Anthropic's research-system post, June 2025):** agents use about 4× the tokens of a
+    chat, multi-agent systems about 15×; the 90.2% figure is quoted with its conditions. A2A is
+    governed by the Linux Foundation (Apache 2.0, spec v1.0).
+  - Integration fixes: `catering.md` rewritten to match chapter 12's catering menu (its old text
+    contradicted it), and the two chapter 10 outputs that changed were replaced with the new real
+    output; `place_order`'s "1 or more" rule enforced in code; 14.2 reuses 12.1's `run_loop` (given
+    a `model` argument) instead of a second loop. The catering project reads stock through the
+    planner's `friday_stock` tool, not the MCP server, because the server holds today's shop stock,
+    not Friday's catering stock.
 
 ---
 
