@@ -1,0 +1,47 @@
+[
+  {
+    "term": "Cost per finished task",
+    "aliases": [],
+    "definition": "Total spend on an agent divided by the tasks it actually completed; the number to compare models and settings on.",
+    "definedIn": "agent-costs"
+  },
+  {
+    "term": "Prompt caching",
+    "aliases": [],
+    "definition": "The API's reuse of an unchanged request prefix (tools, system, messages) up to a cache_control mark, billed at a lower rate.",
+    "definedIn": "prompt-caching"
+  },
+  {
+    "term": "cache_control",
+    "aliases": [],
+    "definition": "The field that marks where a cacheable prefix ends: on a block for an explicit breakpoint, or at the top level for automatic caching.",
+    "definedIn": "prompt-caching"
+  },
+  {
+    "term": "Message Batch",
+    "aliases": [
+      "Message Batches API",
+      "Batch API"
+    ],
+    "definition": "A group of independent Messages requests processed asynchronously at half the token price, with results within 24 hours.",
+    "definedIn": "batch-processing"
+  },
+  {
+    "term": "custom_id",
+    "aliases": [],
+    "definition": "The id you give each request in a batch, used to match results, which can arrive in any order.",
+    "definedIn": "batch-processing"
+  },
+  {
+    "term": "Streaming",
+    "aliases": [],
+    "definition": "Receiving a reply as a series of server-sent events while it is generated, instead of all at once.",
+    "definedIn": "streaming"
+  },
+  {
+    "term": "Server-sent events",
+    "aliases": [],
+    "definition": "A web format for a stream of named events over one HTTP response, used by the API for streaming.",
+    "definedIn": "streaming"
+  }
+]
