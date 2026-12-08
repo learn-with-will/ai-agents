@@ -1,0 +1,337 @@
+[
+ {
+  "id": "pl-01",
+  "topic": "planning-and-reasoning",
+  "lesson": "planning",
+  "type": "single-choice",
+  "prompt": "Plan-and-Solve prompting was proposed to fix which kind of error?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Calculation errors only"
+   },
+   {
+    "id": "b",
+    "text": "Missing-step errors"
+   },
+   {
+    "id": "c",
+    "text": "Network errors"
+   },
+   {
+    "id": "d",
+    "text": "Spelling errors"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The paper names missing-step errors and fixes them by first dividing the task into subtasks, then carrying them out according to the plan."
+ },
+ {
+  "id": "pl-02",
+  "topic": "planning-and-reasoning",
+  "lesson": "planning",
+  "type": "single-choice",
+  "prompt": "Why does the café's update_plan tool take the whole plan each time, not just one change?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It's cheaper"
+   },
+   {
+    "id": "b",
+    "text": "The latest call is always the full, current plan, and the tool stays simple"
+   },
+   {
+    "id": "c",
+    "text": "The API requires it"
+   },
+   {
+    "id": "d",
+    "text": "Claude can't send small changes"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Sending the whole plan means one call tells you everything, and the tool needs no merge logic."
+ },
+ {
+  "id": "pl-03",
+  "topic": "planning-and-reasoning",
+  "lesson": "planning",
+  "type": "match-pair",
+  "prompt": "Match each copy of the plan to what it's useful for.",
+  "pairs": [
+   {
+    "left": "The plan in the context",
+    "right": "The model's next decision"
+   },
+   {
+    "left": "The plan in a file",
+    "right": "Staff, a crash, the next day"
+   }
+  ],
+  "explanation": "The tool result keeps the plan in front of the model; the file is for people and for recovery."
+ },
+ {
+  "id": "pl-04",
+  "topic": "planning-and-reasoning",
+  "lesson": "task-decomposition",
+  "type": "single-choice",
+  "prompt": "Which of these is a good plan step for the catering agent?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Make the customer happy"
+   },
+   {
+    "id": "b",
+    "text": "Check Friday stock of vegan wraps"
+   },
+   {
+    "id": "c",
+    "text": "Think about vegans"
+   },
+   {
+    "id": "d",
+    "text": "Do the order"
+   }
+  ],
+  "answer": "b",
+  "explanation": "A good step ends in one result you can check; a stock check ends in a number."
+ },
+ {
+  "id": "pl-05",
+  "topic": "planning-and-reasoning",
+  "lesson": "task-decomposition",
+  "type": "multiple-choice",
+  "prompt": "Which kinds of result should make an agent replan? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A shortage, like too few vegan wraps"
+   },
+   {
+    "id": "b",
+    "text": "A tool error"
+   },
+   {
+    "id": "c",
+    "text": "New information from the customer"
+   },
+   {
+    "id": "d",
+    "text": "A step that worked as expected"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Shortages, failures and new information break the plan's assumptions; an expected result doesn't."
+ },
+ {
+  "id": "pl-06",
+  "topic": "planning-and-reasoning",
+  "lesson": "the-react-pattern",
+  "type": "single-choice",
+  "prompt": "In ReAct, what is a thought?",
+  "options": [
+   {
+    "id": "a",
+    "text": "An action that changes the environment"
+   },
+   {
+    "id": "b",
+    "text": "Reasoning in language that doesn't affect the environment and gets no observation"
+   },
+   {
+    "id": "c",
+    "text": "A tool result"
+   },
+   {
+    "id": "d",
+    "text": "A system prompt"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The paper: a thought does not affect the external environment, so there is no observation; it composes useful information from the context."
+ },
+ {
+  "id": "pl-07",
+  "topic": "planning-and-reasoning",
+  "lesson": "the-react-pattern",
+  "type": "match-pair",
+  "prompt": "Match each ReAct part to where it lives in the Messages API today.",
+  "pairs": [
+   {
+    "left": "Thought",
+    "right": "Thinking blocks"
+   },
+   {
+    "left": "Act",
+    "right": "A tool_use block"
+   },
+   {
+    "left": "Observation",
+    "right": "A tool_result block"
+   }
+  ],
+  "explanation": "Native tool use gives actions and observations a structured place; thinking can appear between tool calls."
+ },
+ {
+  "id": "pl-08",
+  "topic": "planning-and-reasoning",
+  "lesson": "the-react-pattern",
+  "type": "ordering",
+  "prompt": "Put one ReAct step in order.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "The observation"
+   },
+   {
+    "id": "s1",
+    "text": "A thought about what to do"
+   },
+   {
+    "id": "s4",
+    "text": "The next thought"
+   },
+   {
+    "id": "s2",
+    "text": "An action"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Reason, act, observe, then reason again with the new information."
+ },
+ {
+  "id": "pl-09",
+  "topic": "planning-and-reasoning",
+  "lesson": "self-correction",
+  "type": "single-choice",
+  "prompt": "What did Huang et al. (2023) find about self-correction without external feedback?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It always improves answers"
+   },
+   {
+    "id": "b",
+    "text": "Models struggle with it, and performance sometimes gets worse"
+   },
+   {
+    "id": "c",
+    "text": "It only works with tools"
+   },
+   {
+    "id": "d",
+    "text": "It doubles accuracy"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Without external feedback, models struggle to self-correct reasoning, and at times their performance degrades."
+ },
+ {
+  "id": "pl-10",
+  "topic": "planning-and-reasoning",
+  "lesson": "self-correction",
+  "type": "single-choice",
+  "prompt": "How does the café make sure a catering quote's total is right?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Asks Claude whether it is sure"
+   },
+   {
+    "id": "b",
+    "text": "A check_quote tool recomputes the total in code"
+   },
+   {
+    "id": "c",
+    "text": "Uses a higher effort level"
+   },
+   {
+    "id": "d",
+    "text": "Asks the customer"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Totals can be computed, so code checks them, and the agent must pass the check before answering."
+ },
+ {
+  "id": "pl-11",
+  "topic": "planning-and-reasoning",
+  "lesson": "agent-that-goes-in-circles",
+  "type": "fill-blank",
+  "prompt": "The café's wrapper that counts identical tool calls and answers for the tool past a limit is called guard_____.",
+  "answer": [
+   "repeats",
+   "guard_repeats"
+  ],
+  "explanation": "guard_repeats wraps any tool function and stops identical calls after max_same."
+ },
+ {
+  "id": "pl-12",
+  "topic": "planning-and-reasoning",
+  "lesson": "agent-that-goes-in-circles",
+  "type": "multiple-choice",
+  "prompt": "Which are fixes for an agent that keeps calling the same tool? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Return informative results instead of a bare 'Error'"
+   },
+   {
+    "id": "b",
+    "text": "Give the prompt an explicit way to stop"
+   },
+   {
+    "id": "c",
+    "text": "Remove the step limit"
+   },
+   {
+    "id": "d",
+    "text": "Lower effort for simple jobs"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "d"
+  ],
+  "explanation": "Informative results, a way out and the right effort help; the step limit stays as the backstop."
+ },
+ {
+  "id": "pl-13",
+  "topic": "planning-and-reasoning",
+  "lesson": "agent-that-goes-in-circles",
+  "type": "single-choice",
+  "prompt": "The effort docs describe the low level as suited to which tasks?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The hardest reasoning"
+   },
+   {
+    "id": "b",
+    "text": "Simpler tasks that need the best speed and lowest costs"
+   },
+   {
+    "id": "c",
+    "text": "Only image tasks"
+   },
+   {
+    "id": "d",
+    "text": "Long research reports"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Low effort is 'Most efficient', for simpler tasks that need the best speed and lowest costs, such as subagents."
+ }
+]
