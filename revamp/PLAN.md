@@ -47,6 +47,20 @@ branch `revamp/topics`; the live course and the local `ai-agents/` checkout are 
   (`the-agent-loop`, `retrieval-augmented-generation`, `multi-agent-systems`,
   `the-model-context-protocol` — the old URL opens the lesson directly). Title changes from §4:
   10.6 is *Wrong answers from retrieval*. `validate` fails only because no lesson or quiz exists yet.
+- **Step 2 (samples) written, waiting for your review** (you approved the outline: "approve, go
+  on", 2026-12-08): 1.1 *AI agents* (concept: model, tools, loop; a 10-step stepped diagram of one
+  order; *Building effective agents* quoted for the definition; myth/fact "the model runs my
+  functions") and 5.1 *The agent loop* (how-to: `cafe/assistant.py` in two parts, a stop-reason
+  table, a run, five common mistakes from the docs). Sources read: tool-use overview, how tool use
+  works, handle tool calls, parallel tool use, thinking (all platform.claude.com, 2026-12-08) and
+  the *Building effective agents* page (published 19 December 2024; it now carries a note that the
+  tooling has changed and points to Managed Agents). The café code (`cafe/shop.py`, `tools.py`,
+  `assistant.py`) and the stand-in model live in `revamp/code/`: pyright 0 errors (Python 3.10
+  target); the loop ran through the real `anthropic` 2.18.0 SDK against the stand-in, which checked
+  every request (roles alternate, `tool_result` blocks first and matching every `tool_use` id,
+  thinking blocks passed back, no `temperature`). The `[tool]` lines in 5.1 are that run's real
+  output; Claude's sentence is labelled as one possible reply. Both pages pass the 375 px check in
+  light and dark. `validate` now misses only the quiz (comes with each chapter).
 
 ---
 

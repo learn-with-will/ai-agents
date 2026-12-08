@@ -1,0 +1,73 @@
+"""Stand-in model: the real anthropic SDK, with HTTP answered by a script instead of the API.
+
+Every request is checked against the documented tool-use rules before the next scripted reply
+is returned. Usage: standin.install(script) before the lesson code creates its client.
+"""
+import itertools
+import json
+import anthropic
+import httpx2
+
+LOG: list[dict] = []
+_ids = itertools.count(1)
+
+
+def _check(body: dict) -> None:
+    msgs = body["messages"]
+    assert msgs[0]["role"] == "user"
+    for a, b in zip(msgs, msgs[1:]):
+        assert a["role"] != b["role"], "roles must alternate"
+    for i, m in enumerate(msgs):
+        if m["role"] != "assistant" or isinstance(m["content"], str):
+            continue
+        uses = [c["id"] for c in m["content"] if c["type"] == "tool_use"]
+        if not uses:
+            continue
+        assert i + 1 < len(msgs), "tool_use without a following user message"
+        nxt = msgs[i + 1]["content"]
+        kinds = [c["type"] for c in nxt]
+        n = kinds.count("tool_result")
+        assert kinds[:n] == ["tool_result"] * n, "tool_result blocks must come first"
+        got = [c["tool_use_id"] for c in nxt if c["type"] == "tool_result"]
+        assert sorted(got) == sorted(uses), f"results {got} don't match calls {uses}"
+    assert "temperature" not in body and "top_p" not in body
+
+
+def install(script: list[list[dict]], stop: list[str] | None = None) -> None:
+    replies = iter(script)
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        body = json.loads(request.content)
+        LOG.append(body)
+        _check(body)
+        content = next(replies)
+        for c in content:
+            if c["type"] == "tool_use":
+                c.setdefault("id", f"toolu_stand_in_{next(_ids):02d}")
+        reason = "tool_use" if any(c["type"] == "tool_use" for c in content) else "end_turn"
+        return httpx2.Response(200, json={
+            "id": f"msg_stand_in_{len(LOG):02d}", "type": "message", "role": "assistant",
+            "model": body["model"], "content": content, "stop_reason": reason,
+            "stop_sequence": None, "usage": {"input_tokens": 0, "output_tokens": 0}})
+
+    original = anthropic.Anthropic.__init__
+
+    def patched(self, *args, **kwargs):
+        kwargs.setdefault("api_key", "stand-in")
+        kwargs["http_client"] = httpx2.Client(transport=httpx2.MockTransport(handler))
+        original(self, *args, **kwargs)
+
+    anthropic.Anthropic.__init__ = patched  # type: ignore[method-assign]
+
+
+def thinking() -> dict:
+    # Opus 5.5 returns thinking blocks with empty text by default ("omitted" display).
+    return {"type": "thinking", "thinking": "", "signature": "stand-in-signature"}
+
+
+def tool(name: str, **args) -> dict:
+    return {"type": "tool_use", "name": name, "input": args}
+
+
+def text(s: str) -> dict:
+    return {"type": "text", "text": s}

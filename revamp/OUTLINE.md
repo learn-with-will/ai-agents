@@ -13,7 +13,7 @@ _What an agent is, how it differs from a workflow, and when one is worth buildin
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 1.1 | **AI agents** | `ai-agents` | Concept | The café wants customers to order by chat. A model on its own only writes text; an agent is a model with tools in a loop, where the model picks the next step and your code carries it out; the cycle (decide, act, observe) as a stepped diagram; what an agent is not. | `what-is-an-agent`, `the-agent-cycle` | L1 | ⬜ |
+| 1.1 | **AI agents** | `ai-agents` | Concept | The café wants customers to order by chat. A model on its own only writes text; an agent is a model with tools in a loop, where the model picks the next step and your code carries it out; the cycle (decide, act, observe) as a stepped diagram; what an agent is not. | `what-is-an-agent`, `the-agent-cycle` | L1 | ✅ |
 | 1.2 | **Workflows and agents** | `workflows-and-agents` | Concept | Three levels: one model call, a workflow (your code decides the steps), an agent (the model decides); the definitions in Anthropic's *Building effective agents*; one café job at each level. | `agents-vs-workflows` | L1 | ⬜ |
 | 1.3 | **Agent trade-offs** | `agent-trade-offs` | Concept | What an agent costs (more tokens, more time, less predictable); four questions before building one (is the task open-ended, is it worth it, can the model do it, can mistakes be caught); café jobs that don't need an agent. | `when-to-use-agents` | L1 | ⬜ |
 
@@ -55,7 +55,7 @@ _Tool calls turned into a loop with limits: the café's first working agent._
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 5.1 | **The agent loop** | `the-agent-loop` | How-to | The round trip as a loop: call, run every tool asked for, send all results back, repeat until `end_turn`; the order assistant in about 25 lines; the two bugs that break it (a missing `tool_result`, results split over several messages). | `building-the-while-loop` | L6 | ⬜ |
+| 5.1 | **The agent loop** | `the-agent-loop` | How-to | The round trip as a loop: call, run every tool asked for, send all results back, repeat until `end_turn`; the order assistant in about 25 lines; the two bugs that break it (a missing `tool_result`, results split over several messages). | `building-the-while-loop` | L6 | ✅ |
 | 5.2 | **Parallel tool calls** | `parallel-tool-calls` | How-to | Several `tool_use` blocks in one reply (stock for three items at once); one user message with every result; `is_error` for the one that failed. | `parallel-tool-calls` | L6 | ⬜ |
 | 5.3 | **Loop limits** | `loop-limits` | How-to | A step limit, a time limit, a token budget (task budgets in brief); what the agent tells the customer when it hits one; stopping vs. handing over to a person. | `loop-limits-and-guardrails` | L6 | ⬜ |
 | 5.4 | **The Tool Runner** | `tool-runner` | How-to | The SDK writes the loop for you: decorated Python functions, the runner, hooks for approvals and errors; when to keep your own loop (beta as of December 2026). | `sdk-tool-runner` | L6 | ⬜ |
@@ -272,4 +272,4 @@ _Agents that search, read and cite their sources: the course's final project._
 | L23 | `deploying-to-production` | resilience, sessions-and-state, agent-platforms, versions-and-rollouts |
 | L24 | `capstone-research-agent` | research-agents, citations, project-supplier-research-agent |
 
-**21 chapters, 81 lessons**, 0 written.
+**21 chapters, 81 lessons**, 2 written.
