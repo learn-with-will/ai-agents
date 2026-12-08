@@ -106,6 +106,32 @@ branch `revamp/topics`; the live course and the local `ai-agents/` checkout are 
     a `model` argument) instead of a second loop. The catering project reads stock through the
     planner's `friday_stock` tool, not the MCP server, because the server holds today's shop stock,
     not Friday's catering stock.
+- **Step 5 done: Track 3 written** ("go on", 2026-12-08). Chapters 15–20 drafted by four parallel
+  helpers and integrated here; chapter 21 written here. One commit per chapter (ch15 to ch21), then
+  code and generated files. **All 81 lessons, 286 questions; `validate --strict` passes**; all 29
+  Track 3 pages pass the 375 px check (Tracks 1–2 earlier); pyright 0 errors on all of
+  `revamp/code`; all 74 runners pass (plus the HTTP MCP pair). Findings:
+  - **OWASP 2026:** LLM Top 10 for 2026 (LLM01 Prompt Injection, LLM03 Excessive Agency, …) and a
+    separate Top 10 for Agentic Applications 2026 (ASI01 Agent Goal Hijack, …). Anthropic's guide
+    puts untrusted content only in tool results, JSON-encoded and labelled; Willison's "lethal
+    trifecta" credited.
+  - **Evals:** Anthropic's *Demystifying evals for AI agents* (9 January 2026) for vocabulary and
+    advice; pass^k from the τ-bench paper; judge biases from Zheng et al. (2023); the judge runs on a
+    different model from the agent. The CI workflow validates against SchemaStore's schema.
+  - **Observability:** the Anthropic SDK emits its own OpenTelemetry spans (beta); the GenAI
+    conventions are in "Development" status.
+  - **Prices (pricing page, 2026-12-08), only in chapter 19:** Opus 5.5 $4/$20, Sonnet 5.5 $2/$10,
+    Haiku 5.5 $0.10/$0.50 per million tokens; cache reads 0.05× on Opus 5.5 and Sonnet 5.5; cache
+    minimum 512 tokens on all three; batches half price.
+  - **Deployment:** Agent SDK's `allowed_tools` "does not restrict" tools (use `disallowed_tools`
+    and a permission mode); Managed Agents bill runtime only while `running`, beta, not ZDR; Agent
+    SDK and Managed Agents code is type-checked only (running it would cost money).
+  - **Research:** `web_search_20260318` (per-search charge) and `web_fetch_20260318` (no extra
+    charge, fetches only URLs already in the conversation); citations and structured outputs can't
+    share a request (400). The stand-in caught a real bug while writing 21.3: after `pause_turn` the
+    continuation was appended as a second assistant message; it now joins the paused message (the
+    API reference says consecutive same-role turns are combined, so both shapes are valid).
+- **Next: step 6** (home copy, README, authoring prompt, forward-mention notes), then **step 7 ⏸**.
 
 ---
 

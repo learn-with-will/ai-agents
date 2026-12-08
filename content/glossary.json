@@ -104,10 +104,48 @@
     "definedIn": "workflows-and-agents"
   },
   {
+    "term": "Background worker",
+    "aliases": [
+      "background workers"
+    ],
+    "definition": "A separate process that runs long jobs, such as an agent, from a queue, so a web request can return at once.",
+    "definedIn": "agent-platforms"
+  },
+  {
     "term": "BM25",
     "aliases": [],
     "definition": "The classic keyword-search ranking formula: chunks score higher for rare shared words, repeats (with diminishing returns) and short length.",
     "definedIn": "hybrid-search"
+  },
+  {
+    "term": "cache_control",
+    "aliases": [],
+    "definition": "The field that marks where a cacheable prefix ends: on a block for an explicit breakpoint, or at the top level for automatic caching.",
+    "definedIn": "prompt-caching"
+  },
+  {
+    "term": "can_use_tool",
+    "aliases": [
+      "canUseTool"
+    ],
+    "definition": "The Claude Agent SDK callback that asks your code, and through it a person, whether a tool call may run.",
+    "definedIn": "human-approval"
+  },
+  {
+    "term": "Canary rollout",
+    "aliases": [
+      "canary"
+    ],
+    "definition": "Giving a new version to a small, stable share of users first, comparing it with the current version, then widening or rolling back.",
+    "definedIn": "versions-and-rollouts"
+  },
+  {
+    "term": "Capability eval",
+    "aliases": [
+      "capability evals"
+    ],
+    "definition": "An eval of tasks the agent struggles with, expected to start at a low pass rate, used to measure improvement.",
+    "definedIn": "agent-evals"
   },
   {
     "term": "Chunk",
@@ -117,6 +155,28 @@
     ],
     "definition": "A small piece of a document that is embedded and retrieved on its own.",
     "definedIn": "retrieval-augmented-generation"
+  },
+  {
+    "term": "Citation",
+    "aliases": [
+      "citations"
+    ],
+    "definition": "A link from part of Claude's answer to the exact text in a source that supports it, returned by the API with the answer.",
+    "definedIn": "citations"
+  },
+  {
+    "term": "cited_text",
+    "aliases": [],
+    "definition": "The quoted text inside a citation; it doesn't count toward output tokens.",
+    "definedIn": "citations"
+  },
+  {
+    "term": "Claude Agent SDK",
+    "aliases": [
+      "Agent SDK"
+    ],
+    "definition": "Anthropic's library that packages Claude Code's agent loop and built-in tools (files, commands, search) for use in your own Python or TypeScript program.",
+    "definedIn": "agent-platforms"
   },
   {
     "term": "Claude Console",
@@ -161,6 +221,15 @@
     "definedIn": "messages-api"
   },
   {
+    "term": "Content mode",
+    "aliases": [
+      "metadata only",
+      "full content"
+    ],
+    "definition": "The Anthropic SDK setting that decides whether spans include prompts and replies; metadata only is the default.",
+    "definedIn": "traces"
+  },
+  {
     "term": "Context editing",
     "aliases": [
       "tool result clearing"
@@ -195,10 +264,44 @@
     "definedIn": "embeddings"
   },
   {
+    "term": "Cost per finished task",
+    "aliases": [],
+    "definition": "Total spend on an agent divided by the tasks it actually completed; the number to compare models and settings on.",
+    "definedIn": "agent-costs"
+  },
+  {
+    "term": "custom_id",
+    "aliases": [],
+    "definition": "The id you give each request in a batch, used to match results, which can arrive in any order.",
+    "definedIn": "batch-processing"
+  },
+  {
+    "term": "Data exfiltration",
+    "aliases": [
+      "exfiltration"
+    ],
+    "definition": "Getting data out of a system to someone who shouldn't have it, for example through a link or image address.",
+    "definedIn": "data-exfiltration"
+  },
+  {
+    "term": "Defense in depth",
+    "aliases": [],
+    "definition": "Several independent safeguards (input, permissions, output, monitoring), so a problem that slips past one meets the next.",
+    "definedIn": "defense-in-depth"
+  },
+  {
     "term": "defer_loading",
     "aliases": [],
     "definition": "A tool-definition field that keeps a tool out of the context until Claude finds it with the tool search tool.",
     "definedIn": "tool-descriptions"
+  },
+  {
+    "term": "Direct prompt injection",
+    "aliases": [
+      "direct injection"
+    ],
+    "definition": "Prompt injection where the user types the attack into the application.",
+    "definedIn": "prompt-injection"
   },
   {
     "term": "Dot product",
@@ -236,10 +339,34 @@
     "definedIn": "agent-memory"
   },
   {
+    "term": "Eval",
+    "aliases": [
+      "evals",
+      "evaluation",
+      "evaluations"
+    ],
+    "definition": "A repeatable test of an agent: a set of tasks, run the same way every time, with graders that say pass or fail.",
+    "definedIn": "agent-evals"
+  },
+  {
+    "term": "Eval harness",
+    "aliases": [
+      "evaluation harness"
+    ],
+    "definition": "The code that runs an eval end to end: sets up each trial, runs the agent, records what happened and grades it.",
+    "definedIn": "agent-evals"
+  },
+  {
     "term": "Evaluator-optimizer",
     "aliases": [],
     "definition": "A workflow where one call writes and another checks the result against criteria and gives feedback, in a loop with a round limit.",
     "definedIn": "evaluator-optimizer"
+  },
+  {
+    "term": "Excessive agency",
+    "aliases": [],
+    "definition": "OWASP's name (LLM03:2026) for an LLM system with more tools, rights or autonomy than its job needs.",
+    "definedIn": "least-privilege"
   },
   {
     "term": "Few-shot example",
@@ -264,6 +391,20 @@
     "definedIn": "prompt-chaining"
   },
   {
+    "term": "Grader",
+    "aliases": [
+      "graders"
+    ],
+    "definition": "Logic that scores part of a trial: code that checks the outcome, or a model with a rubric.",
+    "definedIn": "agent-evals"
+  },
+  {
+    "term": "Hand-over rate",
+    "aliases": [],
+    "definition": "The share of an agent's tasks that end by handing the customer to a person instead of answering.",
+    "definedIn": "production-monitoring"
+  },
+  {
     "term": "Handoff",
     "aliases": [
       "handoffs"
@@ -272,10 +413,46 @@
     "definedIn": "agent-communication"
   },
   {
+    "term": "Hook",
+    "aliases": [
+      "hooks"
+    ],
+    "definition": "Your own code that the Claude Agent SDK runs at fixed points in the agent loop, such as before each tool call.",
+    "definedIn": "claude-agent-sdk"
+  },
+  {
+    "term": "Human approval",
+    "aliases": [],
+    "definition": "A person approving a risky action, such as a supplier order, before the agent's code carries it out.",
+    "definedIn": "human-approval"
+  },
+  {
     "term": "Hybrid search",
     "aliases": [],
     "definition": "Running keyword search and meaning search on the same question and merging their rankings.",
     "definedIn": "hybrid-search"
+  },
+  {
+    "term": "Idempotent tool",
+    "aliases": [
+      "idempotent"
+    ],
+    "definition": "A tool that has the same effect whether it runs once or several times, so retries and resumes can't repeat its side effect.",
+    "definedIn": "resilience"
+  },
+  {
+    "term": "Indirect prompt injection",
+    "aliases": [
+      "indirect injection"
+    ],
+    "definition": "Prompt injection that arrives through content the agent reads for the user, such as a web page, an email or a tool result.",
+    "definedIn": "prompt-injection"
+  },
+  {
+    "term": "Injection screen",
+    "aliases": [],
+    "definition": "A small model call that checks content for instructions aimed at the assistant before the main agent sees it.",
+    "definedIn": "injection-defenses"
   },
   {
     "term": "Input schema",
@@ -296,6 +473,14 @@
     "aliases": [],
     "definition": "A field on a tool_result block that tells Claude the tool failed or the call was invalid.",
     "definedIn": "parallel-tool-calls"
+  },
+  {
+    "term": "Jailbreak",
+    "aliases": [
+      "jailbreaks"
+    ],
+    "definition": "A user's attempt to make a model ignore its guidelines or the operator's instructions.",
+    "definedIn": "prompt-injection"
   },
   {
     "term": "JSON Schema",
@@ -340,10 +525,38 @@
     "definedIn": "multi-agent-systems"
   },
   {
+    "term": "Least privilege",
+    "aliases": [],
+    "definition": "Giving each agent, tool and credential only the access its job needs, and nothing more.",
+    "definedIn": "least-privilege"
+  },
+  {
+    "term": "Lethal trifecta",
+    "aliases": [],
+    "definition": "Simon Willison's name for an agent that has private data, untrusted content and a way to communicate out, all together.",
+    "definedIn": "data-exfiltration"
+  },
+  {
+    "term": "LLM-as-a-judge",
+    "aliases": [
+      "model judge"
+    ],
+    "definition": "Using a model to grade outputs against a written rubric, for qualities code can't check.",
+    "definedIn": "llm-as-a-judge"
+  },
+  {
     "term": "Long-term memory",
     "aliases": [],
     "definition": "Information an agent stores outside the context window, in a file or a database, and loads back into the context when a later task needs it.",
     "definedIn": "agent-memory"
+  },
+  {
+    "term": "Managed Agents",
+    "aliases": [
+      "Claude Managed Agents"
+    ],
+    "definition": "Anthropic's hosted agent harness: you define an agent once, and Anthropic runs its loop and a sandbox for each session (beta as of December 2026).",
+    "definedIn": "agent-platforms"
   },
   {
     "term": "max_tokens",
@@ -416,10 +629,27 @@
     "definedIn": "agent-memory"
   },
   {
+    "term": "Message Batch",
+    "aliases": [
+      "Message Batches API",
+      "Batch API"
+    ],
+    "definition": "A group of independent Messages requests processed asynchronously at half the token price, with results within 24 hours.",
+    "definedIn": "batch-processing"
+  },
+  {
     "term": "Messages API",
     "aliases": [],
     "definition": "The Claude API's main endpoint (POST /v1/messages): you send a conversation and get Claude's next message.",
     "definedIn": "messages-api"
+  },
+  {
+    "term": "Model deprecation",
+    "aliases": [
+      "deprecated model"
+    ],
+    "definition": "The stage where a model still works but has a recommended replacement and a retirement date, after which requests to it fail.",
+    "definedIn": "versions-and-rollouts"
   },
   {
     "term": "Model ID",
@@ -436,6 +666,12 @@
     ],
     "definition": "Several agents working on one job, usually a lead agent that splits the work and subagents that each do a part in their own context.",
     "definedIn": "multi-agent-systems"
+  },
+  {
+    "term": "OpenTelemetry",
+    "aliases": [],
+    "definition": "A vendor-neutral standard and set of libraries for recording traces, metrics and logs, read by most observability platforms.",
+    "definedIn": "traces"
   },
   {
     "term": "Orchestrator-workers",
@@ -464,10 +700,40 @@
     "definedIn": "structured-outputs"
   },
   {
+    "term": "pass@k",
+    "aliases": [],
+    "definition": "The chance that at least one of k trials of a task succeeds; it rises as k grows.",
+    "definedIn": "eval-metrics"
+  },
+  {
+    "term": "pass^k",
+    "aliases": [
+      "pass hat k"
+    ],
+    "definition": "The chance that all k trials of a task succeed; it falls as k grows and measures consistency.",
+    "definedIn": "eval-metrics"
+  },
+  {
     "term": "pause_turn",
     "aliases": [],
     "definition": "A stop reason meaning a server-side tool loop paused before finishing; send the reply back unchanged, with the same tools, to continue.",
     "definedIn": "server-tools"
+  },
+  {
+    "term": "Permission mode",
+    "aliases": [
+      "permission_mode"
+    ],
+    "definition": "In the Claude Agent SDK, the rule for tool calls not already approved or denied, for example dontAsk (deny) or acceptEdits.",
+    "definedIn": "claude-agent-sdk"
+  },
+  {
+    "term": "Permission mode",
+    "aliases": [
+      "permission modes"
+    ],
+    "definition": "In the Claude Agent SDK, the default way tool calls are approved, such as default, dontAsk, acceptEdits or bypassPermissions.",
+    "definedIn": "human-approval"
   },
   {
     "term": "Plan tool",
@@ -484,6 +750,12 @@
     "definedIn": "planning"
   },
   {
+    "term": "Position bias",
+    "aliases": [],
+    "definition": "A judge's tendency to prefer an answer because of where it appears, such as first.",
+    "definedIn": "llm-as-a-judge"
+  },
+  {
     "term": "Prefill",
     "aliases": [],
     "definition": "A half-written assistant message at the end of messages for Claude to continue; rejected with a 400 error on models after Claude 4.5.",
@@ -496,10 +768,22 @@
     "definedIn": "agent-memory"
   },
   {
+    "term": "Prompt caching",
+    "aliases": [],
+    "definition": "The API's reuse of an unchanged request prefix (tools, system, messages) up to a cache_control mark, billed at a lower rate.",
+    "definedIn": "prompt-caching"
+  },
+  {
     "term": "Prompt chaining",
     "aliases": [],
     "definition": "A workflow that runs fixed steps in order, each model call working on the previous one's output.",
     "definedIn": "prompt-chaining"
+  },
+  {
+    "term": "Prompt injection",
+    "aliases": [],
+    "definition": "Text that tries to change what a model does, placed where the model will read it by someone who isn't the operator.",
+    "definedIn": "prompt-injection"
   },
   {
     "term": "Pydantic",
@@ -530,6 +814,14 @@
     "definedIn": "hybrid-search"
   },
   {
+    "term": "Regression eval",
+    "aliases": [
+      "regression evals"
+    ],
+    "definition": "An eval of tasks the agent already handles, expected to pass nearly always, run to catch changes that break them.",
+    "definedIn": "agent-evals"
+  },
+  {
     "term": "Repeat guard",
     "aliases": [
       "guard_repeats"
@@ -552,6 +844,14 @@
     "definedIn": "hybrid-search"
   },
   {
+    "term": "Research agent",
+    "aliases": [
+      "research agents"
+    ],
+    "definition": "An agent whose tools find and read information, and whose job ends in a written answer with sources.",
+    "definedIn": "research-agents"
+  },
+  {
     "term": "Retrieval-augmented generation",
     "aliases": [
       "RAG"
@@ -566,6 +866,30 @@
     "definedIn": "routing"
   },
   {
+    "term": "Rubric",
+    "aliases": [
+      "rubrics"
+    ],
+    "definition": "A written list of rules that says what a good answer looks like and when it fails.",
+    "definedIn": "llm-as-a-judge"
+  },
+  {
+    "term": "Sandbox",
+    "aliases": [
+      "sandboxes"
+    ],
+    "definition": "A separate, restricted place to run code, with its own files, little or no network and a short life.",
+    "definedIn": "sandboxes"
+  },
+  {
+    "term": "Scheduled deployment",
+    "aliases": [
+      "scheduled deployments"
+    ],
+    "definition": "A Managed Agents setting that starts a new session on a cron schedule with an initial message.",
+    "definedIn": "managed-agents"
+  },
+  {
     "term": "SDK",
     "aliases": [
       "software development kit"
@@ -574,10 +898,24 @@
     "definedIn": "api-access"
   },
   {
+    "term": "Search result block",
+    "aliases": [
+      "search_result"
+    ],
+    "definition": "A content block holding one of your own search results, with a source and title, so Claude can cite it.",
+    "definedIn": "citations"
+  },
+  {
     "term": "Sectioning",
     "aliases": [],
     "definition": "Parallelization that splits a job into independent subtasks, each with its own call.",
     "definedIn": "parallelization"
+  },
+  {
+    "term": "Self-enhancement bias",
+    "aliases": [],
+    "definition": "A judge's tendency to favour answers produced by its own model.",
+    "definedIn": "llm-as-a-judge"
   },
   {
     "term": "Semantic memory",
@@ -598,6 +936,28 @@
     ],
     "definition": "A tool Anthropic runs on its own infrastructure, such as web search; its result arrives in Claude's reply with no tool_result from you.",
     "definedIn": "server-tools"
+  },
+  {
+    "term": "Server-sent events",
+    "aliases": [],
+    "definition": "A web format for a stream of named events over one HTTP response, used by the API for streaming.",
+    "definedIn": "streaming"
+  },
+  {
+    "term": "Server-side fallback",
+    "aliases": [
+      "fallbacks"
+    ],
+    "definition": "A beta API option that reruns a refused request on another Claude model within the same call.",
+    "definedIn": "resilience"
+  },
+  {
+    "term": "Span",
+    "aliases": [
+      "spans"
+    ],
+    "definition": "One timed step in a trace, such as a model request or a tool call, with a name, a status and attributes.",
+    "definedIn": "traces"
   },
   {
     "term": "Spend limit",
@@ -643,6 +1003,12 @@
     "definedIn": "the-model-context-protocol"
   },
   {
+    "term": "Streaming",
+    "aliases": [],
+    "definition": "Receiving a reply as a series of server-sent events while it is generated, instead of all at once.",
+    "definedIn": "streaming"
+  },
+  {
     "term": "Strict tool use",
     "aliases": [
       "strict mode"
@@ -665,6 +1031,12 @@
     ],
     "definition": "An agent started by another agent to do one part of a job in its own context, returning a short result.",
     "definedIn": "multi-agent-systems"
+  },
+  {
+    "term": "SWE-bench",
+    "aliases": [],
+    "definition": "A benchmark of real GitHub issues in Python repositories, graded by running each repository's tests after the model's fix.",
+    "definedIn": "test-sets"
   },
   {
     "term": "System prompt",
@@ -783,6 +1155,28 @@
     "definedIn": "tool-use"
   },
   {
+    "term": "Trace",
+    "aliases": [
+      "traces"
+    ],
+    "definition": "The full record of one task through your system, made of nested, timed spans.",
+    "definedIn": "traces"
+  },
+  {
+    "term": "Tracer provider",
+    "aliases": [],
+    "definition": "The OpenTelemetry object that creates spans and passes them to an exporter; register it before the first call you want to trace.",
+    "definedIn": "traces"
+  },
+  {
+    "term": "Trial",
+    "aliases": [
+      "trials"
+    ],
+    "definition": "One attempt at an eval task; tasks are run as several trials because agent runs differ.",
+    "definedIn": "agent-evals"
+  },
+  {
     "term": "Truncation",
     "aliases": [],
     "definition": "Cutting a long tool result to a limit, with a note saying it was cut and how to get the rest.",
@@ -801,11 +1195,27 @@
     "definedIn": "parallelization"
   },
   {
+    "term": "Web fetch",
+    "aliases": [
+      "web fetch tool"
+    ],
+    "definition": "A server tool that reads the full text of a web page whose address already appeared in the conversation.",
+    "definedIn": "research-agents"
+  },
+  {
     "term": "Workflow",
     "aliases": [
       "workflows"
     ],
     "definition": "Several model calls (and maybe tools) joined by your code along a path written in advance; your code, not the model, decides the next step.",
     "definedIn": "ai-agents"
+  },
+  {
+    "term": "τ-bench",
+    "aliases": [
+      "tau-bench"
+    ],
+    "definition": "A benchmark where an agent serves a simulated customer in retail or airline support, graded by comparing the final database state with a goal state.",
+    "definedIn": "test-sets"
   }
 ]
