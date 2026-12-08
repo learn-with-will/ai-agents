@@ -1,0 +1,66 @@
+[
+  {
+    "term": "AI agent",
+    "aliases": [
+      "agent",
+      "agents",
+      "AI agents"
+    ],
+    "definition": "A program where a language model, given tools and run in a loop, chooses each next step itself while your code runs the tools.",
+    "definedIn": "ai-agents"
+  },
+  {
+    "term": "Large language model",
+    "aliases": [
+      "LLM",
+      "LLMs",
+      "language model"
+    ],
+    "definition": "A program trained on a huge amount of text that continues a conversation by writing a reply. Claude is one.",
+    "definedIn": "ai-agents"
+  },
+  {
+    "term": "Tool",
+    "aliases": [
+      "tools"
+    ],
+    "definition": "A function in your program that the model may ask you to run, described by a name, a short explanation and its inputs.",
+    "definedIn": "ai-agents"
+  },
+  {
+    "term": "Agent loop",
+    "aliases": [
+      "agentic loop"
+    ],
+    "definition": "The repeated cycle of an agent: send the conversation, run the tools the model asked for, send the results back, until the model gives its final answer.",
+    "definedIn": "ai-agents"
+  },
+  {
+    "term": "Workflow",
+    "aliases": [
+      "workflows"
+    ],
+    "definition": "Several model calls (and maybe tools) joined by your code along a path written in advance; your code, not the model, decides the next step.",
+    "definedIn": "ai-agents"
+  },
+  {
+    "term": "Augmented LLM",
+    "aliases": [],
+    "definition": "Anthropic's name for the basic building block of agentic systems: a model call enhanced with retrieval, tools and memory.",
+    "definedIn": "workflows-and-agents"
+  },
+  {
+    "term": "Agentic system",
+    "aliases": [
+      "agentic systems"
+    ],
+    "definition": "Anthropic's umbrella term for both workflows and agents.",
+    "definedIn": "workflows-and-agents"
+  },
+  {
+    "term": "Compounding errors",
+    "aliases": [],
+    "definition": "Mistakes that carry forward: a wrong step early in an agent's run affects every step that builds on it.",
+    "definedIn": "workflows-and-agents"
+  }
+]
