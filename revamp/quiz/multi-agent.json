@@ -1,0 +1,385 @@
+[
+ {
+  "id": "ma-01",
+  "topic": "multi-agent",
+  "lesson": "multi-agent-systems",
+  "type": "single-choice",
+  "prompt": "What gives each subagent in a multi-agent system its main advantage over doing everything in one agent?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It uses a bigger model"
+   },
+   {
+    "id": "b",
+    "text": "It works in its own context window and returns only a short result"
+   },
+   {
+    "id": "c",
+    "text": "It needs no tools"
+   },
+   {
+    "id": "d",
+    "text": "It never makes mistakes"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Subagents \"facilitate compression by operating in parallel with their own context windows\", so the lead agent reads short reports instead of every tool result."
+ },
+ {
+  "id": "ma-02",
+  "topic": "multi-agent",
+  "lesson": "multi-agent-systems",
+  "type": "match-pair",
+  "prompt": "Match each setup to its token use in Anthropic's data (June 2025).",
+  "pairs": [
+   {
+    "left": "A chat",
+    "right": "The baseline"
+   },
+   {
+    "left": "One agent",
+    "right": "About 4 times a chat"
+   },
+   {
+    "left": "A multi-agent system",
+    "right": "About 15 times a chat"
+   }
+  ],
+  "explanation": "From Anthropic's post on its multi-agent research system: agents use about 4× the tokens of a chat, multi-agent systems about 15×."
+ },
+ {
+  "id": "ma-03",
+  "topic": "multi-agent",
+  "lesson": "multi-agent-systems",
+  "type": "multiple-choice",
+  "prompt": "Which café jobs could benefit from several agents? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A large catering quote with many independent lookups"
+   },
+   {
+    "id": "b",
+    "text": "Taking one customer's latte order"
+   },
+   {
+    "id": "c",
+    "text": "Researching several suppliers at once"
+   },
+   {
+    "id": "d",
+    "text": "Adding up yesterday's sales"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "Multi-agent systems suit valuable jobs with independent parts. A single order is a chain of dependent steps, and a sales total is plain code."
+ },
+ {
+  "id": "ma-04",
+  "topic": "multi-agent",
+  "lesson": "multi-agent-systems",
+  "type": "single-choice",
+  "prompt": "According to Anthropic's post, which kind of domain is NOT a good fit for multi-agent systems today?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Breadth-first research with independent directions"
+   },
+   {
+    "id": "b",
+    "text": "Domains where all agents must share the same context or depend on each other a lot"
+   },
+   {
+    "id": "c",
+    "text": "Any task that uses tools"
+   },
+   {
+    "id": "d",
+    "text": "Tasks with high value"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The post says domains \"that require all agents to share the same context or involve many dependencies between agents are not a good fit\"."
+ },
+ {
+  "id": "ma-05",
+  "topic": "multi-agent",
+  "lesson": "subagents",
+  "type": "single-choice",
+  "prompt": "In the café's run_agent function, what gives a subagent its own context?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A different API key"
+   },
+   {
+    "id": "b",
+    "text": "Each call starts a new messages list holding only its task"
+   },
+   {
+    "id": "c",
+    "text": "The system prompt"
+   },
+   {
+    "id": "d",
+    "text": "The step limit"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Each run starts with a fresh messages list, so the subagent sees its brief and its own tool results, nothing from the agent that called it."
+ },
+ {
+  "id": "ma-06",
+  "topic": "multi-agent",
+  "lesson": "subagents",
+  "type": "multiple-choice",
+  "prompt": "Which belong in a subagent's brief, per Anthropic's post? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "An objective"
+   },
+   {
+    "id": "b",
+    "text": "An output format"
+   },
+   {
+    "id": "c",
+    "text": "Guidance on the tools and sources to use"
+   },
+   {
+    "id": "d",
+    "text": "Clear task boundaries"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c",
+   "d"
+  ],
+  "explanation": "\"Each subagent needs an objective, an output format, guidance on the tools and sources to use, and clear task boundaries.\""
+ },
+ {
+  "id": "ma-07",
+  "topic": "multi-agent",
+  "lesson": "subagents",
+  "type": "single-choice",
+  "prompt": "Why does the café's lookup helper get only get_menu and check_stock?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Haiku can't use more than two tools"
+   },
+   {
+    "id": "b",
+    "text": "So it can look things up but can't place an order by mistake"
+   },
+   {
+    "id": "c",
+    "text": "Strict tools allow only two"
+   },
+   {
+    "id": "d",
+    "text": "To make the lead agent faster"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Give each subagent only the tools its task needs. A lookup helper has no reason to order."
+ },
+ {
+  "id": "ma-08",
+  "topic": "multi-agent",
+  "lesson": "subagents",
+  "type": "fill-blank",
+  "prompt": "In lesson 14.2 the helpers run on Claude ____ 5.5, the smallest current model.",
+  "answer": [
+   "Haiku"
+  ],
+  "explanation": "Simple lookups can use a cheaper model; the lead agent stays on Opus for the harder job of combining the reports."
+ },
+ {
+  "id": "ma-09",
+  "topic": "multi-agent",
+  "lesson": "agent-communication",
+  "type": "match-pair",
+  "prompt": "Match each way agents share work to when it fits.",
+  "pairs": [
+   {
+    "left": "Returned result",
+    "right": "Short answers, one lead agent in control"
+   },
+   {
+    "left": "Handoff",
+    "right": "Another agent should talk to the user"
+   },
+   {
+    "left": "Shared state",
+    "right": "Large or reusable results"
+   },
+   {
+    "left": "Structured message",
+    "right": "Values code must rely on"
+   }
+  ],
+  "explanation": "Pick the channel by size, by who talks to the user, and by whether the values must be exact."
+ },
+ {
+  "id": "ma-10",
+  "topic": "multi-agent",
+  "lesson": "agent-communication",
+  "type": "single-choice",
+  "prompt": "How does the A2A site describe the difference between MCP and A2A?",
+  "options": [
+   {
+    "id": "a",
+    "text": "They are two names for the same protocol"
+   },
+   {
+    "id": "b",
+    "text": "MCP deepens a single agent with tools; A2A connects agents across boundaries"
+   },
+   {
+    "id": "c",
+    "text": "A2A replaces MCP"
+   },
+   {
+    "id": "d",
+    "text": "MCP is only for Claude; A2A is only for other models"
+   }
+  ],
+  "answer": "b",
+  "explanation": "\"MCP is vertical. It deepens a single agent\"; \"A2A is horizontal. It connects agents across that boundary.\""
+ },
+ {
+  "id": "ma-11",
+  "topic": "multi-agent",
+  "lesson": "agent-communication",
+  "type": "fill-blank",
+  "prompt": "An A2A agent describes its skills, address and sign-in in a JSON document called an Agent ____.",
+  "answer": [
+   "Card"
+  ],
+  "explanation": "The Agent Card is \"a digital 'business card'\" for an A2A server."
+ },
+ {
+  "id": "ma-12",
+  "topic": "multi-agent",
+  "lesson": "agents-that-trip-over-each-other",
+  "type": "match-pair",
+  "prompt": "Match each multi-agent problem to its fix.",
+  "pairs": [
+   {
+    "left": "Two helpers do the same lookups",
+    "right": "Briefs with clear boundaries"
+   },
+   {
+    "left": "Two helpers report different stock",
+    "right": "One owner per fact, read when used"
+   },
+   {
+    "left": "\"10 vegan\" never reached the food helper",
+    "right": "Pass the customer's words to each brief"
+   },
+   {
+    "left": "One question costs far too much",
+    "right": "Limits per agent and a budget per job"
+   }
+  ],
+  "explanation": "Each failure comes from what agents were told or how their work fits together, not from a crash."
+ },
+ {
+  "id": "ma-13",
+  "topic": "multi-agent",
+  "lesson": "agents-that-trip-over-each-other",
+  "type": "ordering",
+  "prompt": "Order these checks the way lesson 14.4 suggests thinking about a struggling multi-agent system, from first to last.",
+  "items": [
+   {
+    "id": "s2",
+    "text": "Make each fact have one owner"
+   },
+   {
+    "id": "s1",
+    "text": "Give each brief an objective, format, tools and boundaries"
+   },
+   {
+    "id": "s4",
+    "text": "Ask whether one agent would be better"
+   },
+   {
+    "id": "s3",
+    "text": "Limit every agent and budget the whole job"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Fix the briefs, then shared facts, then cost, and if coordination is most of the work, reconsider the design."
+ },
+ {
+  "id": "ma-14",
+  "topic": "multi-agent",
+  "lesson": "project-catering-agent",
+  "type": "single-choice",
+  "prompt": "Why does the catering agent's CateringQuote model have no price or total field?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Structured outputs can't hold numbers"
+   },
+   {
+    "id": "b",
+    "text": "So the total is always computed by code from the menu, never by the model"
+   },
+   {
+    "id": "c",
+    "text": "Prices are secret"
+   },
+   {
+    "id": "d",
+    "text": "To make the request shorter"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Code computes the total from the catering menu, so a wrong sum in the agent's reply never reaches the customer."
+ },
+ {
+  "id": "ma-15",
+  "topic": "multi-agent",
+  "lesson": "project-catering-agent",
+  "type": "multiple-choice",
+  "prompt": "Which of these does the catering agent do itself? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Search the café's catering notes"
+   },
+   {
+    "id": "b",
+    "text": "Write and tick off a plan"
+   },
+   {
+    "id": "c",
+    "text": "Send the supplier order"
+   },
+   {
+    "id": "d",
+    "text": "Check Friday's stock"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "d"
+  ],
+  "explanation": "The agent reads and plans. A shortfall becomes a draft file that a person approves; the agent has no tool to send anything."
+ }
+]

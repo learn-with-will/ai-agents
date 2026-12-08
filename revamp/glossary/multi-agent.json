@@ -1,0 +1,46 @@
+[
+  {
+    "term": "Multi-agent system",
+    "aliases": [
+      "multi-agent systems"
+    ],
+    "definition": "Several agents working on one job, usually a lead agent that splits the work and subagents that each do a part in their own context.",
+    "definedIn": "multi-agent-systems"
+  },
+  {
+    "term": "Lead agent",
+    "aliases": [],
+    "definition": "The agent in a multi-agent system that splits the job, hands parts to subagents and puts their results together.",
+    "definedIn": "multi-agent-systems"
+  },
+  {
+    "term": "Subagent",
+    "aliases": [
+      "subagents"
+    ],
+    "definition": "An agent started by another agent to do one part of a job in its own context, returning a short result.",
+    "definedIn": "multi-agent-systems"
+  },
+  {
+    "term": "Handoff",
+    "aliases": [
+      "handoffs"
+    ],
+    "definition": "Passing the rest of a conversation to another agent, which then answers the user directly.",
+    "definedIn": "agent-communication"
+  },
+  {
+    "term": "Agent2Agent protocol",
+    "aliases": [
+      "A2A"
+    ],
+    "definition": "An open standard, governed by the Linux Foundation, for AI agents from different vendors to discover and talk to each other.",
+    "definedIn": "agent-communication"
+  },
+  {
+    "term": "Agent Card",
+    "aliases": [],
+    "definition": "In A2A, a JSON document describing an agent's skills, address and required sign-in, like a business card.",
+    "definedIn": "agent-communication"
+  }
+]
