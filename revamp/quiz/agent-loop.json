@@ -1,0 +1,404 @@
+[
+ {
+  "id": "lp-01",
+  "topic": "agent-loop",
+  "lesson": "the-agent-loop",
+  "type": "single-choice",
+  "prompt": "The agent loop keeps going while the reply's stop_reason is…",
+  "options": [
+   {
+    "id": "a",
+    "text": "\"end_turn\""
+   },
+   {
+    "id": "b",
+    "text": "\"tool_use\""
+   },
+   {
+    "id": "c",
+    "text": "\"max_tokens\""
+   },
+   {
+    "id": "d",
+    "text": "\"refusal\""
+   }
+  ],
+  "answer": "b",
+  "explanation": "While stop_reason is \"tool_use\", run the tools and continue. Any other stop reason ends the loop."
+ },
+ {
+  "id": "lp-02",
+  "topic": "agent-loop",
+  "lesson": "the-agent-loop",
+  "type": "ordering",
+  "prompt": "Put one turn of the loop in order, as Anthropic's docs describe it.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "Run each tool and turn each output into a tool_result block"
+   },
+   {
+    "id": "s1",
+    "text": "Send the conversation and the tool list"
+   },
+   {
+    "id": "s4",
+    "text": "Add Claude's reply and a user message with all the results"
+   },
+   {
+    "id": "s2",
+    "text": "The reply has stop_reason \"tool_use\" and tool_use blocks"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Send, get tool calls, run them, send the results back, and repeat while the stop reason is tool_use."
+ },
+ {
+  "id": "lp-03",
+  "topic": "agent-loop",
+  "lesson": "the-agent-loop",
+  "type": "single-choice",
+  "prompt": "Why does the café's loop append `response.content` instead of only Claude's text?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It's shorter"
+   },
+   {
+    "id": "b",
+    "text": "Each tool_result points back to a tool_use block by id, and thinking blocks must go back unchanged"
+   },
+   {
+    "id": "c",
+    "text": "The API ignores text blocks"
+   },
+   {
+    "id": "d",
+    "text": "To make the reply look nicer"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The next request must contain the tool_use blocks the results answer, and the docs say to pass thinking blocks back complete and unmodified."
+ },
+ {
+  "id": "lp-04",
+  "topic": "agent-loop",
+  "lesson": "the-agent-loop",
+  "type": "multiple-choice",
+  "prompt": "Which of these make the API reject the next request with a 400 error? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A tool_use with no tool_result in the next user message"
+   },
+   {
+    "id": "b",
+    "text": "Text placed before the tool_result blocks in that message"
+   },
+   {
+    "id": "c",
+    "text": "Sending two tool_result blocks in one message"
+   },
+   {
+    "id": "d",
+    "text": "A tool_result whose content is plain text"
+   }
+  ],
+  "answer": [
+   "a",
+   "b"
+  ],
+  "explanation": "Every tool_use needs a tool_result immediately after, and results come first. Several results in one message is the correct shape; plain-text content is fine."
+ },
+ {
+  "id": "lp-05",
+  "topic": "agent-loop",
+  "lesson": "parallel-tool-calls",
+  "type": "match-pair",
+  "prompt": "Match each café tool to how lesson 5.2 runs it when Claude asks for several calls at once.",
+  "pairs": [
+   {
+    "left": "check_stock",
+    "right": "In parallel: it only reads"
+   },
+   {
+    "left": "place_order",
+    "right": "One at a time: it changes stock"
+   }
+  ],
+  "explanation": "The docs: independent, read-only operations are usually safe in parallel; tools with side effects or shared state are better run sequentially."
+ },
+ {
+  "id": "lp-06",
+  "topic": "agent-loop",
+  "lesson": "parallel-tool-calls",
+  "type": "single-choice",
+  "prompt": "One of three tool calls in a reply raises an exception. What should go back to Claude?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Only the two results that worked"
+   },
+   {
+    "id": "b",
+    "text": "All three results, the failed one with is_error: true and a short reason"
+   },
+   {
+    "id": "c",
+    "text": "Nothing; restart the conversation"
+   },
+   {
+    "id": "d",
+    "text": "The failed result in a separate user message"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Every tool_use needs a tool_result. A failed call is reported with is_error: true, in the same message as the others."
+ },
+ {
+  "id": "lp-07",
+  "topic": "agent-loop",
+  "lesson": "parallel-tool-calls",
+  "type": "fill-blank",
+  "prompt": "To make Claude call at most one tool per reply, set `____: true` inside tool_choice.",
+  "answer": [
+   "disable_parallel_tool_use"
+  ],
+  "explanation": "Parallel tool use is on by default; disable_parallel_tool_use inside the tool_choice object turns it off."
+ },
+ {
+  "id": "lp-08",
+  "topic": "agent-loop",
+  "lesson": "parallel-tool-calls",
+  "type": "single-choice",
+  "prompt": "What do the docs say happens if you send each tool result in its own user message?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nothing: it's equivalent"
+   },
+   {
+    "id": "b",
+    "text": "It 'teaches' Claude to avoid parallel calls"
+   },
+   {
+    "id": "c",
+    "text": "Requests get cheaper"
+   },
+   {
+    "id": "d",
+    "text": "The API merges them and runs faster"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Separate messages reduce parallel tool use. All results from one reply belong in one user message."
+ },
+ {
+  "id": "lp-09",
+  "topic": "agent-loop",
+  "lesson": "loop-limits",
+  "type": "match-pair",
+  "prompt": "Match each limit to what it catches.",
+  "pairs": [
+   {
+    "left": "Steps",
+    "right": "An agent that keeps calling tools"
+   },
+   {
+    "left": "Time",
+    "right": "Slow tools or a customer kept waiting"
+   },
+   {
+    "left": "Tokens",
+    "right": "A run that is getting expensive"
+   }
+  ],
+  "explanation": "Each limit catches a different problem, so the café's loop checks all three."
+ },
+ {
+  "id": "lp-10",
+  "topic": "agent-loop",
+  "lesson": "loop-limits",
+  "type": "single-choice",
+  "prompt": "A reply comes back with stop_reason \"max_tokens\". What does the café's limited loop do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Shows the customer the text so far"
+   },
+   {
+    "id": "b",
+    "text": "Hands over to a member of staff, because the reply was cut off"
+   },
+   {
+    "id": "c",
+    "text": "Raises the step limit"
+   },
+   {
+    "id": "d",
+    "text": "Runs the tools again"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Only end_turn counts as a finished answer. max_tokens means the reply was cut off, so the loop hands over instead of showing half a sentence."
+ },
+ {
+  "id": "lp-11",
+  "topic": "agent-loop",
+  "lesson": "loop-limits",
+  "type": "multiple-choice",
+  "prompt": "Which statements about task budgets are true (as of December 2026)? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "They tell Claude how many tokens it has for the whole loop"
+   },
+   {
+    "id": "b",
+    "text": "They are a soft hint, not a hard cap"
+   },
+   {
+    "id": "c",
+    "text": "The smallest budget accepted is 20,000 tokens"
+   },
+   {
+    "id": "d",
+    "text": "They replace your own step and time limits"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Task budgets (beta) give Claude a running countdown so it can pace itself, but Claude may go over them. Keep your own limits."
+ },
+ {
+  "id": "lp-12",
+  "topic": "agent-loop",
+  "lesson": "tool-runner",
+  "type": "single-choice",
+  "prompt": "With `@beta_tool`, where does the tool's description come from?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The function's name"
+   },
+   {
+    "id": "b",
+    "text": "The function's docstring"
+   },
+   {
+    "id": "c",
+    "text": "A separate TOOLS dictionary"
+   },
+   {
+    "id": "d",
+    "text": "Claude writes it"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The decorator inspects the function's arguments and docstring: the name becomes the tool name, the docstring the description, the type hints the schema."
+ },
+ {
+  "id": "lp-13",
+  "topic": "agent-loop",
+  "lesson": "tool-runner",
+  "type": "single-choice",
+  "prompt": "When do the docs say to use your own loop instead of the Tool Runner?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Whenever you have more than two tools"
+   },
+   {
+    "id": "b",
+    "text": "When you need human-in-the-loop approval, custom logging or conditional execution"
+   },
+   {
+    "id": "c",
+    "text": "When you use Claude Opus"
+   },
+   {
+    "id": "d",
+    "text": "Never; the runner covers every case"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The Tool Runner suits standard loops over ordinary functions; approvals, custom logging and per-call decisions call for the manual loop."
+ },
+ {
+  "id": "lp-14",
+  "topic": "agent-loop",
+  "lesson": "tool-runner",
+  "type": "fill-blank",
+  "prompt": "The Tool Runner's setting for the step limit is `____`.",
+  "answer": [
+   "max_iterations"
+  ],
+  "explanation": "Without max_iterations, the runner loops until Claude stops calling tools."
+ },
+ {
+  "id": "lp-15",
+  "topic": "agent-loop",
+  "lesson": "project-order-assistant",
+  "type": "single-choice",
+  "prompt": "A customer says \"Yes, one croissant\" right after the assistant offered a croissant. Why can the assistant understand it?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Claude remembers past chats on its own"
+   },
+   {
+    "id": "b",
+    "text": "One messages list lasts the whole conversation and is sent with every request"
+   },
+   {
+    "id": "c",
+    "text": "The shop stores the last offer"
+   },
+   {
+    "id": "d",
+    "text": "The system prompt lists every possible answer"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The model keeps nothing between requests. main() keeps one messages list for the whole chat, so each request carries the earlier turns."
+ },
+ {
+  "id": "lp-16",
+  "topic": "agent-loop",
+  "lesson": "project-order-assistant",
+  "type": "multiple-choice",
+  "prompt": "Which of these show the order assistant passed the project's checks? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Orders taken lists exactly the items the customer agreed to"
+   },
+   {
+    "id": "b",
+    "text": "No price was given without a get_menu call"
+   },
+   {
+    "id": "c",
+    "text": "The allergen question went to the staff without a guess"
+   },
+   {
+    "id": "d",
+    "text": "The replies are word for word the same as the example session"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Judge the agent by what it did: the tool calls and the shop's orders. Wording differs from run to run."
+ }
+]
