@@ -1,0 +1,34 @@
+[
+  {
+    "term": "Structured outputs",
+    "aliases": [
+      "JSON outputs"
+    ],
+    "definition": "A Messages API feature that constrains Claude's reply to a JSON schema sent in output_config.format.",
+    "definedIn": "structured-outputs"
+  },
+  {
+    "term": "Constrained decoding",
+    "aliases": [],
+    "definition": "Producing text while allowing only what keeps the output valid against a schema; how structured outputs and strict tools work.",
+    "definedIn": "structured-outputs"
+  },
+  {
+    "term": "Pydantic",
+    "aliases": [],
+    "definition": "A Python library that describes data as classes and checks values against them; the SDK builds JSON schemas from Pydantic models.",
+    "definedIn": "structured-outputs"
+  },
+  {
+    "term": "parsed_output",
+    "aliases": [],
+    "definition": "The attribute of a messages.parse() response that holds the validated object.",
+    "definedIn": "structured-outputs"
+  },
+  {
+    "term": "Semantic validation",
+    "aliases": [],
+    "definition": "Checking that valid data also makes sense, against sources such as the menu and stock; something a schema can't do.",
+    "definedIn": "output-validation"
+  }
+]
