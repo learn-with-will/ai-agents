@@ -1,0 +1,58 @@
+[
+  {
+    "term": "Context window",
+    "aliases": [
+      "context windows"
+    ],
+    "definition": "Everything a model can read while it writes one reply, including the reply itself, measured in tokens: the model's working memory for a request.",
+    "definedIn": "conversations"
+  },
+  {
+    "term": "Token counting",
+    "aliases": [
+      "count_tokens"
+    ],
+    "definition": "A free, rate-limited API call that estimates how many input tokens a request would use before you send it.",
+    "definedIn": "context-window"
+  },
+  {
+    "term": "Context rot",
+    "aliases": [],
+    "definition": "The drop in a model's accuracy and recall of what's in its context as the number of tokens grows.",
+    "definedIn": "long-contexts"
+  },
+  {
+    "term": "Attention budget",
+    "aliases": [],
+    "definition": "Anthropic's picture of a model's limited attention, which every new token in the context draws on.",
+    "definedIn": "long-contexts"
+  },
+  {
+    "term": "Context engineering",
+    "aliases": [],
+    "definition": "Deciding what goes into a model's context at each step, aiming for the smallest set of tokens that gives the best result.",
+    "definedIn": "long-contexts"
+  },
+  {
+    "term": "Just-in-time context",
+    "aliases": [
+      "just in time context"
+    ],
+    "definition": "Keeping a reference (a tool, a path, a query) and loading the data into the context only when the task needs it.",
+    "definedIn": "long-contexts"
+  },
+  {
+    "term": "Context editing",
+    "aliases": [
+      "tool result clearing"
+    ],
+    "definition": "A beta API feature that removes old tool results (or thinking) from a conversation by rules you set, before Claude reads it.",
+    "definedIn": "context-management"
+  },
+  {
+    "term": "Compaction",
+    "aliases": [],
+    "definition": "Replacing the older turns of a conversation with a summary, so a long conversation stays small; offered by the API in beta.",
+    "definedIn": "context-management"
+  }
+]
