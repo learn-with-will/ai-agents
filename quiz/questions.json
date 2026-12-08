@@ -1,0 +1,1868 @@
+[
+  {
+    "id": "ag-01",
+    "topic": "agent-basics",
+    "lesson": "ai-agents",
+    "type": "single-choice",
+    "prompt": "A customer asks the café's assistant whether any scones are left. Why can't a language model on its own answer reliably?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Models can't read questions about food"
+      },
+      {
+        "id": "b",
+        "text": "Today's stock is neither in its training nor in the message, and it can't look it up"
+      },
+      {
+        "id": "c",
+        "text": "The question is too long"
+      },
+      {
+        "id": "d",
+        "text": "Models only answer in English"
+      }
+    ],
+    "answer": "b",
+    "explanation": "A model only reads the message and writes a reply. Without a tool to look up live stock, it can only guess or say it doesn't know."
+  },
+  {
+    "id": "ag-02",
+    "topic": "agent-basics",
+    "lesson": "ai-agents",
+    "type": "single-choice",
+    "prompt": "Claude replies with a request to run `check_stock` for scones. Who actually runs the function?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude, on Anthropic's servers"
+      },
+      {
+        "id": "b",
+        "text": "Your program"
+      },
+      {
+        "id": "c",
+        "text": "The customer's browser"
+      },
+      {
+        "id": "d",
+        "text": "Nobody; the model already knows the answer"
+      }
+    ],
+    "answer": "b",
+    "explanation": "For tools you define, the model only asks. Your code runs the function and sends back the result: \"the model asks, you execute, you report back\"."
+  },
+  {
+    "id": "ag-03",
+    "topic": "agent-basics",
+    "lesson": "ai-agents",
+    "type": "multiple-choice",
+    "prompt": "Which three parts does an AI agent need? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A model that picks the next step"
+      },
+      {
+        "id": "b",
+        "text": "Tools it can ask your code to run"
+      },
+      {
+        "id": "c",
+        "text": "A loop that feeds results back until it's done"
+      },
+      {
+        "id": "d",
+        "text": "A graphical user interface"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "An agent is a model with tools in a loop, where the model chooses each next step. A user interface is optional."
+  },
+  {
+    "id": "ag-04",
+    "topic": "agent-basics",
+    "lesson": "ai-agents",
+    "type": "ordering",
+    "prompt": "Put one turn of the order assistant's loop in order.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "Your code runs the requested tool"
+      },
+      {
+        "id": "s1",
+        "text": "Your code sends the conversation and the tool list"
+      },
+      {
+        "id": "s4",
+        "text": "Your code sends the result back to Claude"
+      },
+      {
+        "id": "s2",
+        "text": "Claude replies with a tool call"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Decide, act, observe: the model asks for a tool, your code runs it, and the result goes back so the model can choose the next step."
+  },
+  {
+    "id": "ag-05",
+    "topic": "agent-basics",
+    "lesson": "workflows-and-agents",
+    "type": "match-pair",
+    "prompt": "Match each level to who decides the next step.",
+    "pairs": [
+      {
+        "left": "Single model call",
+        "right": "Nobody: there is only one step"
+      },
+      {
+        "left": "Workflow",
+        "right": "Your code, written in advance"
+      },
+      {
+        "left": "Agent",
+        "right": "The model, while it runs"
+      }
+    ],
+    "explanation": "Anthropic separates workflows (\"predefined code paths\") from agents (models that \"dynamically direct their own processes and tool usage\")."
+  },
+  {
+    "id": "ag-06",
+    "topic": "agent-basics",
+    "lesson": "workflows-and-agents",
+    "type": "single-choice",
+    "prompt": "Website messages go to one model call that labels them (order, complaint, question), and code sends each label to its own prompt. What is this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An agent"
+      },
+      {
+        "id": "b",
+        "text": "A workflow"
+      },
+      {
+        "id": "c",
+        "text": "A single model call"
+      },
+      {
+        "id": "d",
+        "text": "A tool"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The path is fixed in code before anything runs: one sorting call, then one of three branches. That is a workflow (routing)."
+  },
+  {
+    "id": "ag-07",
+    "topic": "agent-basics",
+    "lesson": "workflows-and-agents",
+    "type": "fill-blank",
+    "prompt": "Anthropic calls a model call enhanced with retrieval, tools and memory the ____ LLM.",
+    "answer": [
+      "augmented"
+    ],
+    "explanation": "The augmented LLM is the basic building block of every level: single calls, workflows and agents."
+  },
+  {
+    "id": "ag-08",
+    "topic": "agent-basics",
+    "lesson": "workflows-and-agents",
+    "type": "single-choice",
+    "prompt": "What does Anthropic's guide recommend as the starting point?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Always build an agent so the system can grow"
+      },
+      {
+        "id": "b",
+        "text": "The simplest solution possible, adding complexity only when needed"
+      },
+      {
+        "id": "c",
+        "text": "A multi-agent system for anything customer-facing"
+      },
+      {
+        "id": "d",
+        "text": "A framework before writing any code"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The guide recommends \"finding the simplest solution possible, and only increasing complexity when needed\", which may mean no agentic system at all."
+  },
+  {
+    "id": "ag-09",
+    "topic": "agent-basics",
+    "lesson": "agent-trade-offs",
+    "type": "multiple-choice",
+    "prompt": "Which of these are costs of using an agent instead of a single call? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "More tokens, because each step sends the conversation again"
+      },
+      {
+        "id": "b",
+        "text": "More waiting, because steps happen one after another"
+      },
+      {
+        "id": "c",
+        "text": "Less predictable paths, with errors that can carry forward"
+      },
+      {
+        "id": "d",
+        "text": "The model can no longer use tools"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Agents pay in tokens, time and predictability. Using tools is exactly what agents do."
+  },
+  {
+    "id": "ag-10",
+    "topic": "agent-basics",
+    "lesson": "agent-trade-offs",
+    "type": "single-choice",
+    "prompt": "The owner wants yesterday's sales total every night. What fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An agent with a sales tool"
+      },
+      {
+        "id": "b",
+        "text": "Plain code, such as a query or a script"
+      },
+      {
+        "id": "c",
+        "text": "A multi-agent system"
+      },
+      {
+        "id": "d",
+        "text": "A model call that adds up the orders"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Adding up orders is arithmetic with fixed steps. Plain code does it exactly, every time, at no model cost."
+  },
+  {
+    "id": "ag-11",
+    "topic": "agent-basics",
+    "lesson": "agent-trade-offs",
+    "type": "match-pair",
+    "prompt": "Match each café job to the simplest program for it.",
+    "pairs": [
+      {
+        "left": "Nightly sales total",
+        "right": "Plain code"
+      },
+      {
+        "left": "Translate the menu",
+        "right": "A single model call"
+      },
+      {
+        "left": "Sort website messages",
+        "right": "A routing workflow"
+      },
+      {
+        "left": "Take orders by chat",
+        "right": "An agent"
+      }
+    ],
+    "explanation": "Pick the level by who should decide the steps: fixed and numeric means code; one text in and out means one call; fixed branches mean a workflow; steps that depend on what it finds mean an agent."
+  },
+  {
+    "id": "ag-12",
+    "topic": "agent-basics",
+    "lesson": "agent-trade-offs",
+    "type": "single-choice",
+    "prompt": "Before building an agent, you try the job by hand in a chat with the same information, and the model struggles. What does that tell you?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A loop will fix it, because the agent can retry"
+      },
+      {
+        "id": "b",
+        "text": "The model probably can't do the job yet; a loop won't help"
+      },
+      {
+        "id": "c",
+        "text": "You need more tools"
+      },
+      {
+        "id": "d",
+        "text": "You should raise the step limit"
+      }
+    ],
+    "answer": "b",
+    "explanation": "\"Can the model do it?\" is one of the four questions. If it fails by hand with the same information, wrapping it in a loop won't make it succeed."
+  },
+  {
+    "id": "api-01",
+    "topic": "claude-api",
+    "lesson": "api-access",
+    "type": "single-choice",
+    "prompt": "Your Python code calls `anthropic.Anthropic()` with no arguments. Where does the SDK get its credential?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From a file called key.txt next to the code"
+      },
+      {
+        "id": "b",
+        "text": "From ANTHROPIC_API_KEY, or else from an ant auth login sign-in"
+      },
+      {
+        "id": "c",
+        "text": "From your claude.ai chat subscription"
+      },
+      {
+        "id": "d",
+        "text": "It asks you to type the key every time"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The SDK reads ANTHROPIC_API_KEY if it is set; otherwise it uses the sign-in from ant auth login. A chat subscription doesn't cover the API."
+  },
+  {
+    "id": "api-02",
+    "topic": "claude-api",
+    "lesson": "api-access",
+    "type": "multiple-choice",
+    "prompt": "Which of these are good habits with an API key? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep it in an environment variable or a secrets manager"
+      },
+      {
+        "id": "b",
+        "text": "Write it into the .py file so it's never lost"
+      },
+      {
+        "id": "c",
+        "text": "Give each project its own key"
+      },
+      {
+        "id": "d",
+        "text": "Remove a leaked key in the Console and create a new one"
+      }
+    ],
+    "answer": [
+      "a",
+      "c",
+      "d"
+    ],
+    "explanation": "A key in code travels with the code. Separate keys per project make one easy to remove, and removing a leaked key is what stops others using it."
+  },
+  {
+    "id": "api-03",
+    "topic": "claude-api",
+    "lesson": "api-access",
+    "type": "single-choice",
+    "prompt": "Both ANTHROPIC_API_KEY and an ant auth login sign-in exist. Which does the SDK use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The sign-in, because it is newer"
+      },
+      {
+        "id": "b",
+        "text": "The API key"
+      },
+      {
+        "id": "c",
+        "text": "Neither; it raises an error"
+      },
+      {
+        "id": "d",
+        "text": "It alternates between them"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The docs: if ANTHROPIC_API_KEY is set, the SDK and the CLI use it and don't look for a CLI sign-in."
+  },
+  {
+    "id": "api-04",
+    "topic": "claude-api",
+    "lesson": "api-access",
+    "type": "fill-blank",
+    "prompt": "When usage reaches a spend limit you set yourself, requests fail with HTTP status ____.",
+    "answer": [
+      "400"
+    ],
+    "explanation": "A self-set spend limit returns 400 with a message that starts 'You have reached your specified API usage limits'."
+  },
+  {
+    "id": "api-05",
+    "topic": "claude-api",
+    "lesson": "messages-api",
+    "type": "multiple-choice",
+    "prompt": "Which fields must every Messages API request include? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "model"
+      },
+      {
+        "id": "b",
+        "text": "max_tokens"
+      },
+      {
+        "id": "c",
+        "text": "messages"
+      },
+      {
+        "id": "d",
+        "text": "system"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "model, max_tokens and messages are required; system is optional."
+  },
+  {
+    "id": "api-06",
+    "topic": "claude-api",
+    "lesson": "messages-api",
+    "type": "single-choice",
+    "prompt": "Why does the course read the reply with a loop over `reply.content` instead of `reply.content[0].text`?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Loops are faster in Python"
+      },
+      {
+        "id": "b",
+        "text": "The first block can be a thinking block, which has no answer text"
+      },
+      {
+        "id": "c",
+        "text": "content is a string, not a list"
+      },
+      {
+        "id": "d",
+        "text": "The SDK forbids indexing"
+      }
+    ],
+    "answer": "b",
+    "explanation": "On current models a reply can start with a thinking block; keep only the blocks whose type is text."
+  },
+  {
+    "id": "api-07",
+    "topic": "claude-api",
+    "lesson": "messages-api",
+    "type": "match-pair",
+    "prompt": "Match each stop_reason to what it means.",
+    "pairs": [
+      {
+        "left": "end_turn",
+        "right": "The answer is complete"
+      },
+      {
+        "left": "max_tokens",
+        "right": "The reply was cut off at your cap"
+      },
+      {
+        "left": "tool_use",
+        "right": "Claude wants a tool run"
+      },
+      {
+        "left": "refusal",
+        "right": "Claude declined the request"
+      }
+    ],
+    "explanation": "Always check stop_reason before using the text: end_turn means a finished answer."
+  },
+  {
+    "id": "api-08",
+    "topic": "claude-api",
+    "lesson": "messages-api",
+    "type": "single-choice",
+    "prompt": "A reply prints one short line, yet `usage.output_tokens` is large. What is the likely reason?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The SDK counts characters, not tokens"
+      },
+      {
+        "id": "b",
+        "text": "Hidden thinking is billed as output tokens"
+      },
+      {
+        "id": "c",
+        "text": "Input tokens are added to the output count"
+      },
+      {
+        "id": "d",
+        "text": "It is a billing error"
+      }
+    ],
+    "answer": "b",
+    "explanation": "You are billed for the full thinking process, even when the thinking text in the reply is empty."
+  },
+  {
+    "id": "api-09",
+    "topic": "claude-api",
+    "lesson": "conversations",
+    "type": "single-choice",
+    "prompt": "A customer asks a follow-up question. What must the second request contain?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only the new question; the API remembers the rest"
+      },
+      {
+        "id": "b",
+        "text": "The whole history: the first question, Claude's reply, and the new question"
+      },
+      {
+        "id": "c",
+        "text": "Only Claude's last reply"
+      },
+      {
+        "id": "d",
+        "text": "A conversation ID from the first reply"
+      }
+    ],
+    "answer": "b",
+    "explanation": "By default the Messages API is stateless, so your code sends the full history with each request."
+  },
+  {
+    "id": "api-10",
+    "topic": "claude-api",
+    "lesson": "conversations",
+    "type": "ordering",
+    "prompt": "Put one turn of the chat loop in order.",
+    "items": [
+      {
+        "id": "s2",
+        "text": "Send the whole history to Claude"
+      },
+      {
+        "id": "s4",
+        "text": "Print the text of the reply"
+      },
+      {
+        "id": "s1",
+        "text": "Append the customer's message to the history"
+      },
+      {
+        "id": "s3",
+        "text": "Append Claude's whole reply to the history"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "User turn in, send everything, store the reply unchanged, then show its text."
+  },
+  {
+    "id": "api-11",
+    "topic": "claude-api",
+    "lesson": "conversations",
+    "type": "single-choice",
+    "prompt": "What happens if your request has two user messages in a row?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The API rejects it with 400"
+      },
+      {
+        "id": "b",
+        "text": "They are combined into a single turn"
+      },
+      {
+        "id": "c",
+        "text": "Claude answers both separately"
+      },
+      {
+        "id": "d",
+        "text": "The second one is ignored"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The API reference says consecutive user or assistant turns are combined into a single turn."
+  },
+  {
+    "id": "api-12",
+    "topic": "claude-api",
+    "lesson": "models-and-effort",
+    "type": "match-pair",
+    "prompt": "Match each model to the job the docs describe it for.",
+    "pairs": [
+      {
+        "left": "Claude Fable 5.2",
+        "right": "Demanding reasoning and long agentic work"
+      },
+      {
+        "left": "Claude Opus 5.5",
+        "right": "Long-running agentic coding and knowledge work"
+      },
+      {
+        "left": "Claude Sonnet 5.5",
+        "right": "The best mix of speed and intelligence"
+      },
+      {
+        "left": "Claude Haiku 5.5",
+        "right": "High-volume, fast jobs such as routing"
+      }
+    ],
+    "explanation": "Anthropic suggests starting with Opus 5.5 for most workloads (as of December 2026)."
+  },
+  {
+    "id": "api-13",
+    "topic": "claude-api",
+    "lesson": "models-and-effort",
+    "type": "single-choice",
+    "prompt": "You send `thinking: {\"type\": \"disabled\"}` to claude-opus-5-5. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude answers without thinking"
+      },
+      {
+        "id": "b",
+        "text": "The request fails with a 400 error"
+      },
+      {
+        "id": "c",
+        "text": "The setting is ignored silently"
+      },
+      {
+        "id": "d",
+        "text": "Thinking is disabled only at low effort"
+      }
+    ],
+    "answer": "b",
+    "explanation": "On Opus 5.5 adaptive thinking is always on and can't be turned off; lower the effort instead."
+  },
+  {
+    "id": "api-14",
+    "topic": "claude-api",
+    "lesson": "models-and-effort",
+    "type": "fill-blank",
+    "prompt": "If you don't set effort, Claude Opus 5.5 runs at the ____ level.",
+    "answer": [
+      "medium"
+    ],
+    "explanation": "Opus 5.5's default effort is medium, one level lower than earlier Opus models."
+  },
+  {
+    "id": "api-15",
+    "topic": "claude-api",
+    "lesson": "models-and-effort",
+    "type": "multiple-choice",
+    "prompt": "Which of these do current models reject? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "temperature"
+      },
+      {
+        "id": "b",
+        "text": "top_p"
+      },
+      {
+        "id": "c",
+        "text": "output_config.effort"
+      },
+      {
+        "id": "d",
+        "text": "A prefill (a final assistant message to continue)"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "d"
+    ],
+    "explanation": "API version 2026-10-21 removed temperature, top_p and top_k; a prefill returns 400 on models after Claude 4.5. Effort is the current control."
+  },
+  {
+    "id": "api-16",
+    "topic": "claude-api",
+    "lesson": "a-request-that-fails",
+    "type": "match-pair",
+    "prompt": "Match each status to its usual cause.",
+    "pairs": [
+      {
+        "left": "401",
+        "right": "A missing, bad or expired credential"
+      },
+      {
+        "left": "404",
+        "right": "A wrong or retired model ID"
+      },
+      {
+        "left": "429",
+        "right": "Too many requests, or the spend cap"
+      },
+      {
+        "left": "529",
+        "right": "The API is overloaded for everyone"
+      }
+    ],
+    "explanation": "Read the status first; each one has its own SDK exception class."
+  },
+  {
+    "id": "api-17",
+    "topic": "claude-api",
+    "lesson": "a-request-that-fails",
+    "type": "single-choice",
+    "prompt": "A 529 OverloadedError happens at lunchtime. What has the SDK already done by default?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing; you must write a retry loop"
+      },
+      {
+        "id": "b",
+        "text": "Retried up to two more times with backoff"
+      },
+      {
+        "id": "c",
+        "text": "Switched to a smaller model"
+      },
+      {
+        "id": "d",
+        "text": "Waited one hour"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The SDK retries 408, 409, 429 and 5xx errors up to two times by default (three attempts), using retry-after or backoff."
+  },
+  {
+    "id": "api-18",
+    "topic": "claude-api",
+    "lesson": "a-request-that-fails",
+    "type": "single-choice",
+    "prompt": "Code copied from an old tutorial uses `claude-3-5-sonnet-20241022`. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It works, but slowly"
+      },
+      {
+        "id": "b",
+        "text": "It fails with 404, because the model is retired"
+      },
+      {
+        "id": "c",
+        "text": "It is redirected to the newest model"
+      },
+      {
+        "id": "d",
+        "text": "It fails with 401"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Requests to retired models fail with 404 not_found_error. That model retired on 28 October 2025."
+  },
+  {
+    "id": "pr-01",
+    "topic": "agent-prompts",
+    "lesson": "system-prompts",
+    "type": "single-choice",
+    "prompt": "Where does an agent's system prompt go in a Messages API request?",
+    "options": [
+      {
+        "id": "a",
+        "text": "As the first user message"
+      },
+      {
+        "id": "b",
+        "text": "In the top-level system parameter"
+      },
+      {
+        "id": "c",
+        "text": "Inside each tool's description"
+      },
+      {
+        "id": "d",
+        "text": "In the max_tokens field"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The system prompt is passed in the system parameter, separate from messages, and is sent with every request."
+  },
+  {
+    "id": "pr-02",
+    "topic": "agent-prompts",
+    "lesson": "system-prompts",
+    "type": "multiple-choice",
+    "prompt": "Which of these belong in an agent's system prompt? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Its role and who it serves"
+      },
+      {
+        "id": "b",
+        "text": "When to use each tool"
+      },
+      {
+        "id": "c",
+        "text": "What it must never do"
+      },
+      {
+        "id": "d",
+        "text": "The full JSON Schema of every tool"
+      },
+      {
+        "id": "e",
+        "text": "How its replies should sound"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c",
+      "e"
+    ],
+    "explanation": "Role, goal, tool rules, when to ask, limits and style. The API builds the tools' format from their definitions, so the prompt only says when to use them."
+  },
+  {
+    "id": "pr-03",
+    "topic": "agent-prompts",
+    "lesson": "system-prompts",
+    "type": "single-choice",
+    "prompt": "Why does the café's prompt say a wrong allergen answer 'could make them ill'?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To scare the model into obeying"
+      },
+      {
+        "id": "b",
+        "text": "Because the API requires a reason for every rule"
+      },
+      {
+        "id": "c",
+        "text": "Because a reason helps Claude apply the rule to cases the prompt doesn't list"
+      },
+      {
+        "id": "d",
+        "text": "To make the prompt longer"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Anthropic's guide says explaining why lets Claude generalize, for example to gluten or milk questions, not only nuts."
+  },
+  {
+    "id": "pr-04",
+    "topic": "agent-prompts",
+    "lesson": "system-prompts",
+    "type": "fill-blank",
+    "prompt": "Anthropic's test for a clear prompt: could a ____ with little context on the task follow it?",
+    "answer": [
+      "colleague",
+      "new colleague",
+      "new employee",
+      "coworker"
+    ],
+    "explanation": "If a colleague with minimal context would be confused, Claude will be too."
+  },
+  {
+    "id": "pr-05",
+    "topic": "agent-prompts",
+    "lesson": "system-prompts",
+    "type": "single-choice",
+    "prompt": "The café's prompt says the assistant can't give refunds. What actually stops it from giving one?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The wording of the rule"
+      },
+      {
+        "id": "b",
+        "text": "The system prompt being sent every time"
+      },
+      {
+        "id": "c",
+        "text": "Its code has no refund tool"
+      },
+      {
+        "id": "d",
+        "text": "The model's training"
+      }
+    ],
+    "answer": "c",
+    "explanation": "A prompt guides; it isn't a lock. The real protection is that no tool can issue a refund."
+  },
+  {
+    "id": "pr-06",
+    "topic": "agent-prompts",
+    "lesson": "examples-in-prompts",
+    "type": "multiple-choice",
+    "prompt": "Which qualities does Anthropic's guide ask of few-shot examples? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Relevant to the real task"
+      },
+      {
+        "id": "b",
+        "text": "Varied, including edge cases"
+      },
+      {
+        "id": "c",
+        "text": "Wrapped in example tags"
+      },
+      {
+        "id": "d",
+        "text": "All as similar as possible"
+      },
+      {
+        "id": "e",
+        "text": "As many as you can fit"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Relevant, diverse and structured with <example> tags; the guide suggests three to five."
+  },
+  {
+    "id": "pr-07",
+    "topic": "agent-prompts",
+    "lesson": "examples-in-prompts",
+    "type": "single-choice",
+    "prompt": "Every example in a prompt ends with 'Would you like a croissant?'. What is the risk?",
+    "options": [
+      {
+        "id": "a",
+        "text": "None, examples are only read once"
+      },
+      {
+        "id": "b",
+        "text": "The assistant may suggest croissants to every customer"
+      },
+      {
+        "id": "c",
+        "text": "The API rejects repeated text"
+      },
+      {
+        "id": "d",
+        "text": "Claude ignores examples that look alike"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Claude generalizes from accidents in examples too, so a repeated ending can become a habit."
+  },
+  {
+    "id": "pr-08",
+    "topic": "agent-prompts",
+    "lesson": "examples-in-prompts",
+    "type": "ordering",
+    "prompt": "Put the three lines of each café example in order.",
+    "items": [
+      {
+        "id": "s2",
+        "text": "Steps: the decision in plain words"
+      },
+      {
+        "id": "s3",
+        "text": "Reply: what the assistant says"
+      },
+      {
+        "id": "s1",
+        "text": "Customer: the request"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3"
+    ],
+    "explanation": "Each example shows the request, the decision (a tool, a question, or a hand-over), and the reply's length and tone."
+  },
+  {
+    "id": "pr-09",
+    "topic": "agent-prompts",
+    "lesson": "examples-in-prompts",
+    "type": "match-pair",
+    "prompt": "Match each café request to what its example teaches.",
+    "pairs": [
+      {
+        "left": "Three teas, please.",
+        "right": "Check stock, then order"
+      },
+      {
+        "left": "Something sweet with my coffee?",
+        "right": "Ask one short question"
+      },
+      {
+        "left": "Is the croissant nut-free?",
+        "right": "Hand over to the staff"
+      },
+      {
+        "left": "A mocha, please.",
+        "right": "Offer an item that is on the menu"
+      }
+    ],
+    "explanation": "The four examples cover the four branches of the job: order, ask, hand over, offer something else."
+  },
+  {
+    "id": "pr-10",
+    "topic": "agent-prompts",
+    "lesson": "examples-in-prompts",
+    "type": "single-choice",
+    "prompt": "Why should changing facts such as prices stay out of examples where possible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Examples can't contain numbers"
+      },
+      {
+        "id": "b",
+        "text": "The model may repeat an old price it saw in an example"
+      },
+      {
+        "id": "c",
+        "text": "Prices make examples too long"
+      },
+      {
+        "id": "d",
+        "text": "Strict mode rejects them"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Examples go stale when the menu changes, and a model can repeat what it has seen instead of reading the real result."
+  },
+  {
+    "id": "tl-01",
+    "topic": "tools",
+    "lesson": "tool-use",
+    "type": "multiple-choice",
+    "prompt": "Which three fields make up a basic tool definition? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "name"
+      },
+      {
+        "id": "b",
+        "text": "description"
+      },
+      {
+        "id": "c",
+        "text": "input_schema"
+      },
+      {
+        "id": "d",
+        "text": "tool_use_id"
+      },
+      {
+        "id": "e",
+        "text": "stop_reason"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "A tool definition is a name, a description and an input schema, sent in the tools list."
+  },
+  {
+    "id": "tl-02",
+    "topic": "tools",
+    "lesson": "tool-use",
+    "type": "ordering",
+    "prompt": "Put one tool call's round trip in order.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "Your code runs the function"
+      },
+      {
+        "id": "s1",
+        "text": "Your code sends the question and the tool definitions"
+      },
+      {
+        "id": "s5",
+        "text": "Claude replies with the answer"
+      },
+      {
+        "id": "s2",
+        "text": "Claude replies with a tool_use block"
+      },
+      {
+        "id": "s4",
+        "text": "Your code sends a tool_result in a new request"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "explanation": "One tool call takes two requests; the second repeats the conversation and adds the result."
+  },
+  {
+    "id": "tl-03",
+    "topic": "tools",
+    "lesson": "tool-use",
+    "type": "single-choice",
+    "prompt": "What links a tool_result to the call it answers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The tool's name"
+      },
+      {
+        "id": "b",
+        "text": "Its tool_use_id, equal to the tool_use block's id"
+      },
+      {
+        "id": "c",
+        "text": "The order of the tools list"
+      },
+      {
+        "id": "d",
+        "text": "The stop_reason"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Each tool_result names the id of the tool_use block it answers in tool_use_id."
+  },
+  {
+    "id": "tl-04",
+    "topic": "tools",
+    "lesson": "tool-use",
+    "type": "single-choice",
+    "prompt": "A customer just says 'Hello!'. Why can next(...) fail in lesson 4.1's script?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude may answer directly, so there is no tool_use block"
+      },
+      {
+        "id": "b",
+        "text": "get_menu needs an input"
+      },
+      {
+        "id": "c",
+        "text": "The API rejects greetings"
+      },
+      {
+        "id": "d",
+        "text": "tool_choice defaults to none"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Claude decides whether to call a tool. With no tool_use block, stop_reason is end_turn and next(...) finds nothing."
+  },
+  {
+    "id": "tl-05",
+    "topic": "tools",
+    "lesson": "tool-schemas",
+    "type": "match-pair",
+    "prompt": "Match each JSON Schema keyword to what it says.",
+    "pairs": [
+      {
+        "left": "type",
+        "right": "The kind of value, such as integer"
+      },
+      {
+        "left": "required",
+        "right": "Fields that must be present"
+      },
+      {
+        "left": "enum",
+        "right": "The only values allowed"
+      },
+      {
+        "left": "description",
+        "right": "What a field means, in words"
+      }
+    ],
+    "explanation": "These are the keywords a tool's input_schema uses most."
+  },
+  {
+    "id": "tl-06",
+    "topic": "tools",
+    "lesson": "tool-schemas",
+    "type": "single-choice",
+    "prompt": "What does strict: true on a tool guarantee?",
+    "options": [
+      {
+        "id": "a",
+        "text": "That the item exists on the menu"
+      },
+      {
+        "id": "b",
+        "text": "That every call's input matches the input_schema"
+      },
+      {
+        "id": "c",
+        "text": "That Claude always calls the tool"
+      },
+      {
+        "id": "d",
+        "text": "That the tool runs faster"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Strict tool use guarantees the input's shape. Whether it makes sense (a real item, enough stock) is still your code's job."
+  },
+  {
+    "id": "tl-07",
+    "topic": "tools",
+    "lesson": "tool-schemas",
+    "type": "multiple-choice",
+    "prompt": "With strict tool use, as of December 2026, which of these are NOT supported in the schema? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "minimum on a number"
+      },
+      {
+        "id": "b",
+        "text": "maxLength on a string"
+      },
+      {
+        "id": "c",
+        "text": "required"
+      },
+      {
+        "id": "d",
+        "text": "additionalProperties: false"
+      }
+    ],
+    "answer": [
+      "a",
+      "b"
+    ],
+    "explanation": "Numeric and string-length limits aren't supported in strict mode; required is supported and additionalProperties must be false."
+  },
+  {
+    "id": "tl-08",
+    "topic": "tools",
+    "lesson": "tool-schemas",
+    "type": "fill-blank",
+    "prompt": "In strict mode, every object schema must set additionalProperties to ____.",
+    "answer": [
+      "false",
+      "False"
+    ],
+    "explanation": "Strict mode requires additionalProperties: false on objects."
+  },
+  {
+    "id": "tl-09",
+    "topic": "tools",
+    "lesson": "tool-choice",
+    "type": "single-choice",
+    "prompt": "Your code sends tool_choice {\"type\": \"any\"} to claude-opus-5-5. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude must call one of the tools"
+      },
+      {
+        "id": "b",
+        "text": "Claude ignores the setting"
+      },
+      {
+        "id": "c",
+        "text": "The API returns a 400 error"
+      },
+      {
+        "id": "d",
+        "text": "Claude calls every tool once"
+      }
+    ],
+    "answer": "c",
+    "explanation": "As of December 2026, Opus 5.5, Sonnet 5.5, Fable 5.1 and 5.2 and Mythos 5.1 and 5.2 reject forced tool use with a 400 error."
+  },
+  {
+    "id": "tl-10",
+    "topic": "tools",
+    "lesson": "tool-choice",
+    "type": "match-pair",
+    "prompt": "Match each tool_choice type to its meaning.",
+    "pairs": [
+      {
+        "left": "auto",
+        "right": "Claude decides; the default with tools"
+      },
+      {
+        "left": "none",
+        "right": "No tool calls"
+      },
+      {
+        "left": "any",
+        "right": "Must call one of the tools"
+      },
+      {
+        "left": "tool",
+        "right": "Must call one named tool"
+      }
+    ],
+    "explanation": "auto and none work on every model; any and tool are forced tool use."
+  },
+  {
+    "id": "tl-11",
+    "topic": "tools",
+    "lesson": "tool-choice",
+    "type": "single-choice",
+    "prompt": "Where does disable_parallel_tool_use go?",
+    "options": [
+      {
+        "id": "a",
+        "text": "At the top level of the request"
+      },
+      {
+        "id": "b",
+        "text": "Inside the tool_choice object"
+      },
+      {
+        "id": "c",
+        "text": "In each tool definition"
+      },
+      {
+        "id": "d",
+        "text": "In the system prompt"
+      }
+    ],
+    "answer": "b",
+    "explanation": "It is a field inside tool_choice, for example {\"type\": \"auto\", \"disable_parallel_tool_use\": true}."
+  },
+  {
+    "id": "tl-12",
+    "topic": "tools",
+    "lesson": "tool-choice",
+    "type": "single-choice",
+    "prompt": "You used to force a 'record_answer' tool only to get JSON back. What does the documentation suggest now?",
+    "options": [
+      {
+        "id": "a",
+        "text": "tool_choice any"
+      },
+      {
+        "id": "b",
+        "text": "Structured outputs"
+      },
+      {
+        "id": "c",
+        "text": "tool_choice none"
+      },
+      {
+        "id": "d",
+        "text": "Asking in capitals"
+      }
+    ],
+    "answer": "b",
+    "explanation": "For a response in a fixed JSON shape, use structured outputs; for valid tool inputs, strict tool use."
+  },
+  {
+    "id": "tl-13",
+    "topic": "tools",
+    "lesson": "server-tools",
+    "type": "match-pair",
+    "prompt": "Match each tool to who runs its code.",
+    "pairs": [
+      {
+        "left": "check_stock",
+        "right": "Your code: your own tool"
+      },
+      {
+        "left": "memory_20250818",
+        "right": "Your code: an Anthropic-schema tool"
+      },
+      {
+        "left": "web search",
+        "right": "Anthropic: a server tool"
+      }
+    ],
+    "explanation": "Anthropic-schema tools have a definition from Anthropic but run in your program; server tools run on Anthropic's side."
+  },
+  {
+    "id": "tl-14",
+    "topic": "tools",
+    "lesson": "server-tools",
+    "type": "single-choice",
+    "prompt": "A reply comes back with stop_reason pause_turn. What should your code do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Treat it as the final answer"
+      },
+      {
+        "id": "b",
+        "text": "Send a tool_result for the server tool"
+      },
+      {
+        "id": "c",
+        "text": "Send the reply back unchanged with the same tools to continue"
+      },
+      {
+        "id": "d",
+        "text": "Start a new conversation"
+      }
+    ],
+    "answer": "c",
+    "explanation": "pause_turn means the server-side loop paused; pass the reply back as it is, with the same tools, a limited number of times."
+  },
+  {
+    "id": "tl-15",
+    "topic": "tools",
+    "lesson": "server-tools",
+    "type": "multiple-choice",
+    "prompt": "Which statements about server tools are true? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "You don't send a tool_result for them"
+      },
+      {
+        "id": "b",
+        "text": "Web search can add a charge per search"
+      },
+      {
+        "id": "c",
+        "text": "Their calls appear as server_tool_use blocks"
+      },
+      {
+        "id": "d",
+        "text": "They run in your program"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Server tools run on Anthropic's infrastructure; their calls appear as server_tool_use blocks followed by result blocks."
+  },
+  {
+    "id": "lp-01",
+    "topic": "agent-loop",
+    "lesson": "the-agent-loop",
+    "type": "single-choice",
+    "prompt": "The agent loop keeps going while the reply's stop_reason is…",
+    "options": [
+      {
+        "id": "a",
+        "text": "\"end_turn\""
+      },
+      {
+        "id": "b",
+        "text": "\"tool_use\""
+      },
+      {
+        "id": "c",
+        "text": "\"max_tokens\""
+      },
+      {
+        "id": "d",
+        "text": "\"refusal\""
+      }
+    ],
+    "answer": "b",
+    "explanation": "While stop_reason is \"tool_use\", run the tools and continue. Any other stop reason ends the loop."
+  },
+  {
+    "id": "lp-02",
+    "topic": "agent-loop",
+    "lesson": "the-agent-loop",
+    "type": "ordering",
+    "prompt": "Put one turn of the loop in order, as Anthropic's docs describe it.",
+    "items": [
+      {
+        "id": "s3",
+        "text": "Run each tool and turn each output into a tool_result block"
+      },
+      {
+        "id": "s1",
+        "text": "Send the conversation and the tool list"
+      },
+      {
+        "id": "s4",
+        "text": "Add Claude's reply and a user message with all the results"
+      },
+      {
+        "id": "s2",
+        "text": "The reply has stop_reason \"tool_use\" and tool_use blocks"
+      }
+    ],
+    "answer": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "explanation": "Send, get tool calls, run them, send the results back, and repeat while the stop reason is tool_use."
+  },
+  {
+    "id": "lp-03",
+    "topic": "agent-loop",
+    "lesson": "the-agent-loop",
+    "type": "single-choice",
+    "prompt": "Why does the café's loop append `response.content` instead of only Claude's text?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It's shorter"
+      },
+      {
+        "id": "b",
+        "text": "Each tool_result points back to a tool_use block by id, and thinking blocks must go back unchanged"
+      },
+      {
+        "id": "c",
+        "text": "The API ignores text blocks"
+      },
+      {
+        "id": "d",
+        "text": "To make the reply look nicer"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The next request must contain the tool_use blocks the results answer, and the docs say to pass thinking blocks back complete and unmodified."
+  },
+  {
+    "id": "lp-04",
+    "topic": "agent-loop",
+    "lesson": "the-agent-loop",
+    "type": "multiple-choice",
+    "prompt": "Which of these make the API reject the next request with a 400 error? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "A tool_use with no tool_result in the next user message"
+      },
+      {
+        "id": "b",
+        "text": "Text placed before the tool_result blocks in that message"
+      },
+      {
+        "id": "c",
+        "text": "Sending two tool_result blocks in one message"
+      },
+      {
+        "id": "d",
+        "text": "A tool_result whose content is plain text"
+      }
+    ],
+    "answer": [
+      "a",
+      "b"
+    ],
+    "explanation": "Every tool_use needs a tool_result immediately after, and results come first. Several results in one message is the correct shape; plain-text content is fine."
+  },
+  {
+    "id": "lp-05",
+    "topic": "agent-loop",
+    "lesson": "parallel-tool-calls",
+    "type": "match-pair",
+    "prompt": "Match each café tool to how lesson 5.2 runs it when Claude asks for several calls at once.",
+    "pairs": [
+      {
+        "left": "check_stock",
+        "right": "In parallel: it only reads"
+      },
+      {
+        "left": "place_order",
+        "right": "One at a time: it changes stock"
+      }
+    ],
+    "explanation": "The docs: independent, read-only operations are usually safe in parallel; tools with side effects or shared state are better run sequentially."
+  },
+  {
+    "id": "lp-06",
+    "topic": "agent-loop",
+    "lesson": "parallel-tool-calls",
+    "type": "single-choice",
+    "prompt": "One of three tool calls in a reply raises an exception. What should go back to Claude?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only the two results that worked"
+      },
+      {
+        "id": "b",
+        "text": "All three results, the failed one with is_error: true and a short reason"
+      },
+      {
+        "id": "c",
+        "text": "Nothing; restart the conversation"
+      },
+      {
+        "id": "d",
+        "text": "The failed result in a separate user message"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Every tool_use needs a tool_result. A failed call is reported with is_error: true, in the same message as the others."
+  },
+  {
+    "id": "lp-07",
+    "topic": "agent-loop",
+    "lesson": "parallel-tool-calls",
+    "type": "fill-blank",
+    "prompt": "To make Claude call at most one tool per reply, set `____: true` inside tool_choice.",
+    "answer": [
+      "disable_parallel_tool_use"
+    ],
+    "explanation": "Parallel tool use is on by default; disable_parallel_tool_use inside the tool_choice object turns it off."
+  },
+  {
+    "id": "lp-08",
+    "topic": "agent-loop",
+    "lesson": "parallel-tool-calls",
+    "type": "single-choice",
+    "prompt": "What do the docs say happens if you send each tool result in its own user message?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing: it's equivalent"
+      },
+      {
+        "id": "b",
+        "text": "It 'teaches' Claude to avoid parallel calls"
+      },
+      {
+        "id": "c",
+        "text": "Requests get cheaper"
+      },
+      {
+        "id": "d",
+        "text": "The API merges them and runs faster"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Separate messages reduce parallel tool use. All results from one reply belong in one user message."
+  },
+  {
+    "id": "lp-09",
+    "topic": "agent-loop",
+    "lesson": "loop-limits",
+    "type": "match-pair",
+    "prompt": "Match each limit to what it catches.",
+    "pairs": [
+      {
+        "left": "Steps",
+        "right": "An agent that keeps calling tools"
+      },
+      {
+        "left": "Time",
+        "right": "Slow tools or a customer kept waiting"
+      },
+      {
+        "left": "Tokens",
+        "right": "A run that is getting expensive"
+      }
+    ],
+    "explanation": "Each limit catches a different problem, so the café's loop checks all three."
+  },
+  {
+    "id": "lp-10",
+    "topic": "agent-loop",
+    "lesson": "loop-limits",
+    "type": "single-choice",
+    "prompt": "A reply comes back with stop_reason \"max_tokens\". What does the café's limited loop do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shows the customer the text so far"
+      },
+      {
+        "id": "b",
+        "text": "Hands over to a member of staff, because the reply was cut off"
+      },
+      {
+        "id": "c",
+        "text": "Raises the step limit"
+      },
+      {
+        "id": "d",
+        "text": "Runs the tools again"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Only end_turn counts as a finished answer. max_tokens means the reply was cut off, so the loop hands over instead of showing half a sentence."
+  },
+  {
+    "id": "lp-11",
+    "topic": "agent-loop",
+    "lesson": "loop-limits",
+    "type": "multiple-choice",
+    "prompt": "Which statements about task budgets are true (as of December 2026)? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "They tell Claude how many tokens it has for the whole loop"
+      },
+      {
+        "id": "b",
+        "text": "They are a soft hint, not a hard cap"
+      },
+      {
+        "id": "c",
+        "text": "The smallest budget accepted is 20,000 tokens"
+      },
+      {
+        "id": "d",
+        "text": "They replace your own step and time limits"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Task budgets (beta) give Claude a running countdown so it can pace itself, but Claude may go over them. Keep your own limits."
+  },
+  {
+    "id": "lp-12",
+    "topic": "agent-loop",
+    "lesson": "tool-runner",
+    "type": "single-choice",
+    "prompt": "With `@beta_tool`, where does the tool's description come from?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The function's name"
+      },
+      {
+        "id": "b",
+        "text": "The function's docstring"
+      },
+      {
+        "id": "c",
+        "text": "A separate TOOLS dictionary"
+      },
+      {
+        "id": "d",
+        "text": "Claude writes it"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The decorator inspects the function's arguments and docstring: the name becomes the tool name, the docstring the description, the type hints the schema."
+  },
+  {
+    "id": "lp-13",
+    "topic": "agent-loop",
+    "lesson": "tool-runner",
+    "type": "single-choice",
+    "prompt": "When do the docs say to use your own loop instead of the Tool Runner?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whenever you have more than two tools"
+      },
+      {
+        "id": "b",
+        "text": "When you need human-in-the-loop approval, custom logging or conditional execution"
+      },
+      {
+        "id": "c",
+        "text": "When you use Claude Opus"
+      },
+      {
+        "id": "d",
+        "text": "Never; the runner covers every case"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The Tool Runner suits standard loops over ordinary functions; approvals, custom logging and per-call decisions call for the manual loop."
+  },
+  {
+    "id": "lp-14",
+    "topic": "agent-loop",
+    "lesson": "tool-runner",
+    "type": "fill-blank",
+    "prompt": "The Tool Runner's setting for the step limit is `____`.",
+    "answer": [
+      "max_iterations"
+    ],
+    "explanation": "Without max_iterations, the runner loops until Claude stops calling tools."
+  },
+  {
+    "id": "lp-15",
+    "topic": "agent-loop",
+    "lesson": "project-order-assistant",
+    "type": "single-choice",
+    "prompt": "A customer says \"Yes, one croissant\" right after the assistant offered a croissant. Why can the assistant understand it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Claude remembers past chats on its own"
+      },
+      {
+        "id": "b",
+        "text": "One messages list lasts the whole conversation and is sent with every request"
+      },
+      {
+        "id": "c",
+        "text": "The shop stores the last offer"
+      },
+      {
+        "id": "d",
+        "text": "The system prompt lists every possible answer"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The model keeps nothing between requests. main() keeps one messages list for the whole chat, so each request carries the earlier turns."
+  },
+  {
+    "id": "lp-16",
+    "topic": "agent-loop",
+    "lesson": "project-order-assistant",
+    "type": "multiple-choice",
+    "prompt": "Which of these show the order assistant passed the project's checks? Select all that apply.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Orders taken lists exactly the items the customer agreed to"
+      },
+      {
+        "id": "b",
+        "text": "No price was given without a get_menu call"
+      },
+      {
+        "id": "c",
+        "text": "The allergen question went to the staff without a guess"
+      },
+      {
+        "id": "d",
+        "text": "The replies are word for word the same as the example session"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Judge the agent by what it did: the tool calls and the shop's orders. Wording differs from run to run."
+  }
+]

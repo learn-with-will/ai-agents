@@ -1,0 +1,340 @@
+[
+  {
+    "term": "@beta_tool",
+    "aliases": [
+      "beta_tool"
+    ],
+    "definition": "The Python SDK decorator that turns a function into a tool definition, using its name, docstring and type hints.",
+    "definedIn": "tool-runner"
+  },
+  {
+    "term": "Adaptive thinking",
+    "aliases": [],
+    "definition": "The mode where Claude decides when and how much to reason before answering, steered by the effort setting.",
+    "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Agent loop",
+    "aliases": [
+      "agentic loop"
+    ],
+    "definition": "The repeated cycle of an agent: send the conversation, run the tools the model asked for, send the results back, until the model gives its final answer.",
+    "definedIn": "ai-agents"
+  },
+  {
+    "term": "Agentic system",
+    "aliases": [
+      "agentic systems"
+    ],
+    "definition": "Anthropic's umbrella term for both workflows and agents.",
+    "definedIn": "workflows-and-agents"
+  },
+  {
+    "term": "AI agent",
+    "aliases": [
+      "agent",
+      "agents",
+      "AI agents"
+    ],
+    "definition": "A program where a language model, given tools and run in a loop, chooses each next step itself while your code runs the tools.",
+    "definedIn": "ai-agents"
+  },
+  {
+    "term": "Anthropic-schema tool",
+    "aliases": [
+      "Anthropic-schema tools"
+    ],
+    "definition": "A tool whose definition Anthropic publishes, declared by a dated type, but which your application runs, such as bash or memory.",
+    "definedIn": "server-tools"
+  },
+  {
+    "term": "API key",
+    "aliases": [
+      "API keys"
+    ],
+    "definition": "A secret string (starting with sk-ant-) that lets code call the Claude API in your name; anyone who has it can spend your credits.",
+    "definedIn": "api-access"
+  },
+  {
+    "term": "Augmented LLM",
+    "aliases": [],
+    "definition": "Anthropic's name for the basic building block of agentic systems: a model call enhanced with retrieval, tools and memory.",
+    "definedIn": "workflows-and-agents"
+  },
+  {
+    "term": "Claude Console",
+    "aliases": [
+      "Console"
+    ],
+    "definition": "Anthropic's website for developers (platform.claude.com) where you manage API billing, keys, workspaces and limits.",
+    "definedIn": "api-access"
+  },
+  {
+    "term": "Client tool",
+    "aliases": [
+      "client tools"
+    ],
+    "definition": "A tool whose calls your application runs and answers with a tool_result; your own tools and Anthropic-schema tools are client tools.",
+    "definedIn": "server-tools"
+  },
+  {
+    "term": "Compounding errors",
+    "aliases": [],
+    "definition": "Mistakes that carry forward: a wrong step early in an agent's run affects every step that builds on it.",
+    "definedIn": "workflows-and-agents"
+  },
+  {
+    "term": "Content block",
+    "aliases": [
+      "content blocks"
+    ],
+    "definition": "One piece of a message, with a type such as text, thinking, tool_use or tool_result.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Effort",
+    "aliases": [
+      "effort level",
+      "output_config.effort"
+    ],
+    "definition": "A request setting (low, medium, high, xhigh or max) that trades thoroughness for token use.",
+    "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Few-shot example",
+    "aliases": [
+      "few-shot examples",
+      "few-shot prompt",
+      "few-shot prompting"
+    ],
+    "definition": "A sample request with the response you want, placed in the prompt to show the model what to do.",
+    "definedIn": "examples-in-prompts"
+  },
+  {
+    "term": "Forced tool use",
+    "aliases": [],
+    "definition": "tool_choice any or tool, which make the reply start with a tool call; the newest Claude models reject it with a 400 error.",
+    "definedIn": "tool-choice"
+  },
+  {
+    "term": "Input schema",
+    "aliases": [
+      "input_schema"
+    ],
+    "definition": "The JSON Schema object in a tool definition (its input_schema field) that describes the tool's inputs.",
+    "definedIn": "tool-use"
+  },
+  {
+    "term": "is_error",
+    "aliases": [],
+    "definition": "A field on a tool_result block that tells Claude the tool failed or the call was invalid.",
+    "definedIn": "parallel-tool-calls"
+  },
+  {
+    "term": "JSON Schema",
+    "aliases": [],
+    "definition": "A standard format, written in JSON, that describes what JSON data must look like: its type, its fields and which are required.",
+    "definedIn": "tool-schemas"
+  },
+  {
+    "term": "Large language model",
+    "aliases": [
+      "LLM",
+      "LLMs",
+      "language model"
+    ],
+    "definition": "A program trained on a huge amount of text that continues a conversation by writing a reply. Claude is one.",
+    "definedIn": "ai-agents"
+  },
+  {
+    "term": "max_tokens",
+    "aliases": [],
+    "definition": "The request field that caps how many tokens the reply may use, thinking included; a ceiling, not a target length.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Messages API",
+    "aliases": [],
+    "definition": "The Claude API's main endpoint (POST /v1/messages): you send a conversation and get Claude's next message.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Model ID",
+    "aliases": [
+      "model IDs"
+    ],
+    "definition": "The exact name of a model version that you send in the model field, such as claude-opus-5-5; each ID is a pinned snapshot.",
+    "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Parallel tool calls",
+    "aliases": [
+      "parallel tool use"
+    ],
+    "definition": "Several tool_use blocks in one reply from Claude; you choose whether to run them at the same time or one after another, and return all results in one message.",
+    "definedIn": "parallel-tool-calls"
+  },
+  {
+    "term": "pause_turn",
+    "aliases": [],
+    "definition": "A stop reason meaning a server-side tool loop paused before finishing; send the reply back unchanged, with the same tools, to continue.",
+    "definedIn": "server-tools"
+  },
+  {
+    "term": "Prefill",
+    "aliases": [],
+    "definition": "A half-written assistant message at the end of messages for Claude to continue; rejected with a 400 error on models after Claude 4.5.",
+    "definedIn": "models-and-effort"
+  },
+  {
+    "term": "Rate limit",
+    "aliases": [
+      "rate limits"
+    ],
+    "definition": "A cap on how many requests or tokens your organization may send per minute; going over returns a 429 error.",
+    "definedIn": "a-request-that-fails"
+  },
+  {
+    "term": "SDK",
+    "aliases": [
+      "software development kit"
+    ],
+    "definition": "A library that wraps an API so you call functions instead of building web requests; Anthropic's Python SDK is the anthropic package.",
+    "definedIn": "api-access"
+  },
+  {
+    "term": "Server tool",
+    "aliases": [
+      "server tools"
+    ],
+    "definition": "A tool Anthropic runs on its own infrastructure, such as web search; its result arrives in Claude's reply with no tool_result from you.",
+    "definedIn": "server-tools"
+  },
+  {
+    "term": "Spend limit",
+    "aliases": [
+      "spend limits",
+      "monthly spend limit"
+    ],
+    "definition": "A monthly cap on API spending set in the Console; past it, requests fail instead of costing more.",
+    "definedIn": "api-access"
+  },
+  {
+    "term": "Stateless",
+    "aliases": [],
+    "definition": "Keeping nothing between requests: by default the Messages API doesn't remember earlier turns, so your code sends the full history each time.",
+    "definedIn": "conversations"
+  },
+  {
+    "term": "Step limit",
+    "aliases": [
+      "max_iterations"
+    ],
+    "definition": "The most requests an agent loop may send in one run; your safety net against an agent that keeps calling tools.",
+    "definedIn": "the-agent-loop"
+  },
+  {
+    "term": "Stop reason",
+    "aliases": [
+      "stop_reason"
+    ],
+    "definition": "The reply field saying why Claude stopped writing, such as end_turn, max_tokens, tool_use or refusal.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Strict tool use",
+    "aliases": [
+      "strict mode"
+    ],
+    "definition": "Setting strict: true on a tool definition so that every call's input follows its input schema exactly.",
+    "definedIn": "tool-schemas"
+  },
+  {
+    "term": "System prompt",
+    "aliases": [
+      "system prompts"
+    ],
+    "definition": "Instructions passed in a request's system parameter, separate from the conversation, that set the model's role, goal and rules for every turn.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Task budget",
+    "aliases": [
+      "task budgets"
+    ],
+    "definition": "A beta API setting that tells Claude how many tokens it has for a whole agentic loop, so it can pace itself; a hint, not a hard cap.",
+    "definedIn": "loop-limits"
+  },
+  {
+    "term": "Thinking block",
+    "aliases": [
+      "thinking blocks"
+    ],
+    "definition": "A content block holding Claude's reasoning before its answer; it must be sent back unchanged in later requests.",
+    "definedIn": "messages-api"
+  },
+  {
+    "term": "Token",
+    "aliases": [
+      "tokens"
+    ],
+    "definition": "A small piece of text, often part of a word, that models read and write; the API counts and bills in tokens.",
+    "definedIn": "agent-trade-offs"
+  },
+  {
+    "term": "Tool",
+    "aliases": [
+      "tools"
+    ],
+    "definition": "A function in your program that the model may ask you to run, described by a name, a short explanation and its inputs.",
+    "definedIn": "ai-agents"
+  },
+  {
+    "term": "Tool choice",
+    "aliases": [
+      "tool_choice"
+    ],
+    "definition": "The request parameter that sets whether Claude may, must or must not call tools in its reply.",
+    "definedIn": "tool-choice"
+  },
+  {
+    "term": "Tool definition",
+    "aliases": [
+      "tool definitions"
+    ],
+    "definition": "The description of one tool sent in a request's tools list: its name, what it does, and the inputs it takes.",
+    "definedIn": "tool-use"
+  },
+  {
+    "term": "Tool Runner",
+    "aliases": [
+      "tool runner"
+    ],
+    "definition": "A beta helper in Anthropic's SDKs that runs the agent loop for tools you write as functions.",
+    "definedIn": "tool-runner"
+  },
+  {
+    "term": "tool_result block",
+    "aliases": [
+      "tool_result blocks"
+    ],
+    "definition": "A block in the next user message that answers one tool_use, linked to it by tool_use_id, with the tool's output as content.",
+    "definedIn": "tool-use"
+  },
+  {
+    "term": "tool_use block",
+    "aliases": [
+      "tool_use blocks"
+    ],
+    "definition": "A block in Claude's reply that asks your code to run one tool, with an id, the tool's name and its input.",
+    "definedIn": "tool-use"
+  },
+  {
+    "term": "Workflow",
+    "aliases": [
+      "workflows"
+    ],
+    "definition": "Several model calls (and maybe tools) joined by your code along a path written in advance; your code, not the model, decides the next step.",
+    "definedIn": "ai-agents"
+  }
+]

@@ -61,6 +61,23 @@ branch `revamp/topics`; the live course and the local `ai-agents/` checkout are 
   thinking blocks passed back, no `temperature`). The `[tool]` lines in 5.1 are that run's real
   output; Claude's sentence is labelled as one possible reply. Both pages pass the 375 px check in
   light and dark. `validate` now misses only the quiz (comes with each chapter).
+- **Step 3 done: Track 1 written, waiting for your check-in** ("go on", 2026-12-08). Commits: ch1
+  `38c01c0`, ch2 `21f9bbe`, ch3 `9d59647`, ch4 `71051b0`, ch5 `389cd87`. 19 lessons, 71 questions,
+  44 glossary terms; `validate` passes; all 19 pages pass the 375 px check in light and dark. Chapters
+  2–4 were drafted by two parallel helpers and checked and integrated here. All 15 code runners in
+  `revamp/code/` pass against the stand-in model and pyright reports 0 errors. Findings that changed
+  the lessons:
+  - **No free API tier:** the pricing page says the Claude API "has no free tier or self-serve
+    trial, and new accounts don't include free credits", so 2.1 says to buy credits first (the
+    course's own checks still cost nothing).
+  - **Web search and web fetch:** the newest tool versions are `web_search_20260318` and
+    `web_fetch_20260318`; web fetch has no extra charge, web search is billed per search.
+  - **Strict tools don't support `minimum` or `maxLength`** (400), so "1 or more" for `quantity`
+    lives in the description, and `run_tool` now checks it (a gap found while writing 5.5).
+  - **Retries:** the SDK retries twice by default on 408, 409, 429 and 5xx; old code passing
+    `temperature` fails in SDK 2.18 with a `TypeError` before any request is sent.
+  - **Errors:** a self-set spend limit fails with 400; retired models with 404 `not_found_error`.
+  - **Tool Runner:** beta; its generated schema for `check_stock` (shown in 5.4) was captured from a run.
 
 ---
 
