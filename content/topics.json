@@ -1,74 +1,272 @@
 [
   {
-    "id": "foundations",
-    "title": "Foundations & The Messages API",
-    "blurb": "Understand what an AI agent is, the perceive-decide-act loop, and how to make your first API call.",
-    "order": 1
+    "id": "agent-basics",
+    "title": "AI agents",
+    "blurb": "What an agent is, how it differs from a workflow, and when one is worth building.",
+    "order": 1,
+    "track": "foundations",
+    "lessons": [
+      "ai-agents",
+      "workflows-and-agents",
+      "agent-trade-offs"
+    ]
   },
   {
-    "id": "prompting-and-structure",
-    "title": "Prompting, Steering & Structured Outputs",
-    "blurb": "Craft system prompts, steer thinking effort, and guarantee schema-valid structured outputs.",
-    "order": 2
+    "id": "claude-api",
+    "title": "The Claude API",
+    "blurb": "Your first requests to Claude: access, messages, conversations, models and the errors you'll meet.",
+    "order": 2,
+    "track": "foundations",
+    "lessons": [
+      "api-access",
+      "messages-api",
+      "conversations",
+      "models-and-effort",
+      "a-request-that-fails"
+    ]
   },
   {
-    "id": "tools-and-loop",
-    "title": "Function Calling & The Agent Loop",
-    "blurb": "Define function-calling tools, run the agent execution loop, and handle multi-tool turns.",
-    "order": 3
+    "id": "agent-prompts",
+    "title": "Prompts for agents",
+    "blurb": "The system prompt and examples that tell an agent what its job is and how to decide.",
+    "order": 3,
+    "track": "foundations",
+    "lessons": [
+      "system-prompts",
+      "examples-in-prompts"
+    ]
   },
   {
-    "id": "context-and-memory",
-    "title": "Context Windows & Memory Systems",
-    "blurb": "Manage finite context windows, stateless transcripts, and episodic and semantic memory.",
-    "order": 4
+    "id": "tools",
+    "title": "Tools",
+    "blurb": "How a model asks your code to run a function, and how to describe the tools it can use.",
+    "order": 4,
+    "track": "foundations",
+    "lessons": [
+      "tool-use",
+      "tool-schemas",
+      "tool-choice",
+      "server-tools"
+    ]
   },
   {
-    "id": "tool-engineering-mcp",
-    "title": "Tool Engineering & Model Context Protocol",
-    "blurb": "Design clean tool interfaces, write actionable errors, and integrate Model Context Protocol servers.",
-    "order": 5
+    "id": "agent-loop",
+    "title": "The agent loop",
+    "blurb": "Tool calls turned into a loop with limits: the café's first working agent.",
+    "order": 5,
+    "track": "foundations",
+    "lessons": [
+      "the-agent-loop",
+      "parallel-tool-calls",
+      "loop-limits",
+      "tool-runner",
+      "project-order-assistant"
+    ]
   },
   {
-    "id": "rag-and-vectors",
-    "title": "Retrieval-Augmented Generation & Vectors",
-    "blurb": "Ground agents with semantic search, embeddings, vector indexing, and chunking strategies.",
-    "order": 6
+    "id": "tool-design",
+    "title": "Tool design",
+    "blurb": "Tools a model can use well: clear descriptions, few inputs, compact results and helpful errors.",
+    "order": 6,
+    "track": "building",
+    "lessons": [
+      "tool-descriptions",
+      "tool-results"
+    ]
+  },
+  {
+    "id": "structured-data",
+    "title": "Structured outputs",
+    "blurb": "Data your code can trust: schemas, parsing, and the checks a schema can't make.",
+    "order": 7,
+    "track": "building",
+    "lessons": [
+      "structured-outputs",
+      "output-validation"
+    ]
+  },
+  {
+    "id": "context",
+    "title": "Context",
+    "blurb": "What fits in the model's context window, what happens as it fills, and how to manage it.",
+    "order": 8,
+    "track": "building",
+    "lessons": [
+      "context-window",
+      "long-contexts",
+      "context-management"
+    ]
+  },
+  {
+    "id": "memory",
+    "title": "Memory",
+    "blurb": "What an agent remembers between conversations, and what it should forget.",
+    "order": 9,
+    "track": "building",
+    "lessons": [
+      "agent-memory",
+      "long-term-memory"
+    ]
+  },
+  {
+    "id": "retrieval",
+    "title": "Retrieval",
+    "blurb": "Answers from the café's own documents: embeddings, chunks, search, and what goes wrong.",
+    "order": 10,
+    "track": "building",
+    "lessons": [
+      "retrieval-augmented-generation",
+      "embeddings",
+      "chunks-and-indexes",
+      "hybrid-search",
+      "agentic-retrieval",
+      "wrong-answers-from-retrieval"
+    ]
+  },
+  {
+    "id": "mcp",
+    "title": "MCP",
+    "blurb": "The Model Context Protocol: one standard way to connect agents to tools and data.",
+    "order": 11,
+    "track": "building",
+    "lessons": [
+      "the-model-context-protocol",
+      "mcp-servers",
+      "mcp-clients"
+    ]
   },
   {
     "id": "planning-and-reasoning",
-    "title": "Planning, Decomposition & Reflection",
-    "blurb": "Decompose complex tasks with Plan-and-Solve, ReAct, self-correction, and reflection loops.",
-    "order": 7
+    "title": "Planning",
+    "blurb": "Plans, sub-tasks, reasoning between steps, and checking the agent's own work.",
+    "order": 12,
+    "track": "building",
+    "lessons": [
+      "planning",
+      "task-decomposition",
+      "the-react-pattern",
+      "self-correction",
+      "agent-that-goes-in-circles"
+    ]
   },
   {
-    "id": "workflows-and-multi-agent",
-    "title": "Architectural Patterns & Multi-Agent Systems",
-    "blurb": "Compose prompt chains, orchestrator-worker swarms, and specialized multi-agent systems.",
-    "order": 8
+    "id": "workflows",
+    "title": "Workflows",
+    "blurb": "Five patterns where your code sets the steps and model calls fill them in.",
+    "order": 13,
+    "track": "building",
+    "lessons": [
+      "prompt-chaining",
+      "routing",
+      "parallelization",
+      "orchestrator-workers",
+      "evaluator-optimizer"
+    ]
   },
   {
-    "id": "safety-and-security",
-    "title": "Guardrails, Sandboxing & Security",
-    "blurb": "Implement defensive guardrails, human-in-the-loop approvals, and prompt injection mitigations.",
-    "order": 9
+    "id": "multi-agent",
+    "title": "Multi-agent systems",
+    "blurb": "Several agents, each with its own context: when it helps, how they talk, how it fails.",
+    "order": 14,
+    "track": "building",
+    "lessons": [
+      "multi-agent-systems",
+      "subagents",
+      "agent-communication",
+      "agents-that-trip-over-each-other",
+      "project-catering-agent"
+    ]
   },
   {
-    "id": "evals-and-observability",
-    "title": "Evaluation, Tracing & Debugging",
-    "blurb": "Benchmark agent performance with synthetic test sets, LLM judges, and execution tracing.",
-    "order": 10
+    "id": "injection",
+    "title": "Prompt injection",
+    "blurb": "Instructions hidden in data, how they leak information, and the defenses that help.",
+    "order": 15,
+    "track": "production",
+    "lessons": [
+      "prompt-injection",
+      "data-exfiltration",
+      "injection-defenses"
+    ]
   },
   {
-    "id": "cost-and-scale",
-    "title": "Cost Optimization, Streaming & Scale",
-    "blurb": "Scale with prompt caching, batch processing, response streaming, and rate limit handling.",
-    "order": 11
+    "id": "guardrails",
+    "title": "Guardrails",
+    "blurb": "Layers of protection: limited tools, sandboxes and a person for risky actions.",
+    "order": 16,
+    "track": "production",
+    "lessons": [
+      "defense-in-depth",
+      "least-privilege",
+      "sandboxes",
+      "human-approval"
+    ]
   },
   {
-    "id": "production-and-capstone",
-    "title": "Production Deployment & Capstone Agent",
-    "blurb": "Harden production infrastructure, manage sessions, and build an end-to-end research agent.",
-    "order": 12
+    "id": "evals",
+    "title": "Evals",
+    "blurb": "Testing agents: test sets, metrics, model judges, and an eval to run on every change.",
+    "order": 17,
+    "track": "production",
+    "lessons": [
+      "agent-evals",
+      "test-sets",
+      "eval-metrics",
+      "llm-as-a-judge",
+      "project-order-assistant-eval"
+    ]
+  },
+  {
+    "id": "observability",
+    "title": "Observability",
+    "blurb": "Traces, debugging and monitoring for agents in production.",
+    "order": 18,
+    "track": "production",
+    "lessons": [
+      "traces",
+      "agent-that-did-the-wrong-thing",
+      "production-monitoring"
+    ]
+  },
+  {
+    "id": "cost-and-speed",
+    "title": "Cost and speed",
+    "blurb": "What an agent costs per task, and how caching, batching, model choice and streaming help.",
+    "order": 19,
+    "track": "production",
+    "lessons": [
+      "agent-costs",
+      "prompt-caching",
+      "cost-levers",
+      "batch-processing",
+      "streaming"
+    ]
+  },
+  {
+    "id": "deployment",
+    "title": "Deployment",
+    "blurb": "Where agents run, Anthropic's agent platforms, and keeping agents reliable over time.",
+    "order": 20,
+    "track": "production",
+    "lessons": [
+      "agent-platforms",
+      "claude-agent-sdk",
+      "managed-agents",
+      "resilience",
+      "sessions-and-state",
+      "versions-and-rollouts"
+    ]
+  },
+  {
+    "id": "research",
+    "title": "Research agents",
+    "blurb": "Agents that search, read and cite their sources: the course's final project.",
+    "order": 21,
+    "track": "production",
+    "lessons": [
+      "research-agents",
+      "citations",
+      "project-supplier-research-agent"
+    ]
   }
 ]

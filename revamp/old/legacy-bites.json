@@ -1,0 +1,266 @@
+[
+  {
+    "id": "lesson-01",
+    "slug": "what-is-an-ai-agent",
+    "title": "What Is an AI Agent?",
+    "lessons": [
+      "what-is-an-agent",
+      "agents-vs-workflows",
+      "the-agent-cycle",
+      "when-to-use-agents"
+    ]
+  },
+  {
+    "id": "lesson-02",
+    "slug": "setup-and-first-call",
+    "title": "Setup and Your First API Call",
+    "lessons": [
+      "sdk-and-environment",
+      "first-messages-call",
+      "anatomy-of-a-response",
+      "roles-and-multi-turn"
+    ]
+  },
+  {
+    "id": "lesson-03",
+    "slug": "prompting-for-agents",
+    "title": "Prompting for Agents",
+    "lessons": [
+      "agent-system-prompts",
+      "explicit-instructions",
+      "few-shot-in-agents",
+      "steering-thinking-effort"
+    ]
+  },
+  {
+    "id": "lesson-04",
+    "slug": "structured-output",
+    "title": "Structured Output",
+    "lessons": [
+      "why-structured-output",
+      "json-schema-fundamentals",
+      "structured-outputs-api",
+      "parsing-and-validation"
+    ]
+  },
+  {
+    "id": "lesson-05",
+    "slug": "tool-use-basics",
+    "title": "Tool Use Basics (Function Calling)",
+    "lessons": [
+      "defining-tools",
+      "the-tool-round-trip",
+      "client-vs-server-tools",
+      "tool-choice-configuration"
+    ]
+  },
+  {
+    "id": "lesson-06",
+    "slug": "the-agent-loop",
+    "title": "The Agent Loop",
+    "lessons": [
+      "building-the-while-loop",
+      "parallel-tool-calls",
+      "loop-limits-and-guardrails",
+      "sdk-tool-runner"
+    ]
+  },
+  {
+    "id": "lesson-07",
+    "slug": "context-and-memory",
+    "title": "Context and Memory",
+    "lessons": [
+      "context-window-mechanics",
+      "statelessness-and-history",
+      "context-bloat-and-degradation",
+      "context-management-tactics"
+    ]
+  },
+  {
+    "id": "lesson-08",
+    "slug": "cost-latency-and-streaming",
+    "title": "Cost, Latency, and Streaming",
+    "lessons": [
+      "agent-economics",
+      "cost-reduction-levers",
+      "streaming-for-agents",
+      "cost-per-task-metric"
+    ]
+  },
+  {
+    "id": "lesson-09",
+    "slug": "designing-effective-tools",
+    "title": "Designing Effective Tools",
+    "lessons": [
+      "tool-description-engineering",
+      "input-schema-ergonomics",
+      "formatting-tool-results",
+      "actionable-tool-errors"
+    ]
+  },
+  {
+    "id": "lesson-10",
+    "slug": "retrieval-augmented-generation",
+    "title": "Retrieval-Augmented Generation (RAG)",
+    "lessons": [
+      "rag-fundamentals",
+      "chunking-strategies",
+      "rag-as-an-agent-tool",
+      "retrieval-failures"
+    ]
+  },
+  {
+    "id": "lesson-11",
+    "slug": "embeddings-and-vector-search",
+    "title": "Embeddings and Vector Search",
+    "lessons": [
+      "vector-embeddings",
+      "similarity-metrics",
+      "vector-databases",
+      "hybrid-search"
+    ]
+  },
+  {
+    "id": "lesson-12",
+    "slug": "memory-systems",
+    "title": "Memory Systems for Agents",
+    "lessons": [
+      "memory-taxonomies",
+      "episodic-memory-stores",
+      "semantic-memory-stores",
+      "memory-compaction"
+    ]
+  },
+  {
+    "id": "lesson-13",
+    "slug": "planning-and-task-decomposition",
+    "title": "Planning and Task Decomposition",
+    "lessons": [
+      "plan-and-solve",
+      "hierarchical-task-decomposition",
+      "dynamic-replanning",
+      "task-state-tracking"
+    ]
+  },
+  {
+    "id": "lesson-14",
+    "slug": "reasoning-and-reflection",
+    "title": "Reasoning and Reflection",
+    "lessons": [
+      "the-react-pattern",
+      "reflection-and-self-critique",
+      "error-correction-loops",
+      "over-reasoning-pitfalls"
+    ]
+  },
+  {
+    "id": "lesson-15",
+    "slug": "the-model-context-protocol",
+    "title": "The Model Context Protocol (MCP)",
+    "lessons": [
+      "what-is-mcp",
+      "mcp-architecture",
+      "mcp-primitives",
+      "building-an-mcp-server"
+    ]
+  },
+  {
+    "id": "lesson-16",
+    "slug": "evaluating-agents",
+    "title": "Evaluating Agents",
+    "lessons": [
+      "why-agent-evals-are-hard",
+      "eval-benchmarks-and-testsets",
+      "eval-metrics-for-agents",
+      "llm-as-a-judge"
+    ]
+  },
+  {
+    "id": "lesson-17",
+    "slug": "agent-architectures",
+    "title": "Agent Architectures and Workflow Patterns",
+    "lessons": [
+      "prompt-chaining",
+      "routing-and-classification",
+      "orchestrator-workers",
+      "evaluator-optimizer"
+    ]
+  },
+  {
+    "id": "lesson-18",
+    "slug": "multi-agent-systems",
+    "title": "Multi-Agent Systems",
+    "lessons": [
+      "why-multi-agent",
+      "agent-communication-protocols",
+      "subagent-delegation",
+      "multi-agent-failure-modes"
+    ]
+  },
+  {
+    "id": "lesson-19",
+    "slug": "guardrails-and-safety",
+    "title": "Guardrails and Safety",
+    "lessons": [
+      "defense-in-depth",
+      "least-privilege-tooling",
+      "sandboxing-side-effects",
+      "human-in-the-loop"
+    ]
+  },
+  {
+    "id": "lesson-20",
+    "slug": "security-and-prompt-injection",
+    "title": "Security and Prompt Injection",
+    "lessons": [
+      "prompt-injection-mechanics",
+      "direct-vs-indirect-injection",
+      "data-exfiltration-risks",
+      "injection-mitigation-layers"
+    ]
+  },
+  {
+    "id": "lesson-21",
+    "slug": "observability-and-debugging",
+    "title": "Observability and Debugging",
+    "lessons": [
+      "why-agents-need-tracing",
+      "structured-trace-anatomy",
+      "debugging-agent-failures",
+      "production-telemetry"
+    ]
+  },
+  {
+    "id": "lesson-22",
+    "slug": "cost-and-performance-at-scale",
+    "title": "Cost and Performance at Scale",
+    "lessons": [
+      "prompt-caching-mechanics",
+      "batch-api-processing",
+      "model-cascades-and-routing",
+      "concurrency-and-rate-limits"
+    ]
+  },
+  {
+    "id": "lesson-23",
+    "slug": "deploying-to-production",
+    "title": "Deploying Agents to Production",
+    "lessons": [
+      "agent-resilience",
+      "state-persistence-and-sessions",
+      "deployment-topologies",
+      "versioning-and-rollouts"
+    ]
+  },
+  {
+    "id": "lesson-24",
+    "slug": "capstone-research-agent",
+    "title": "Capstone: Building a Research Agent",
+    "lessons": [
+      "research-agent-architecture",
+      "grounding-and-citation",
+      "iterative-evidence-gathering",
+      "hardening-the-research-agent"
+    ]
+  }
+]

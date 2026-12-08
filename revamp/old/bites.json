@@ -1,0 +1,386 @@
+{
+ "actionable-tool-errors": {
+  "title": "Returning Actionable Errors for Self-Correction",
+  "topic": "tool-engineering-mcp"
+ },
+ "agent-communication-protocols": {
+  "title": "Agent Communication Protocols and Shared State",
+  "topic": "workflows-and-multi-agent"
+ },
+ "agent-economics": {
+  "title": "The Unit Economics of Autonomous Agents",
+  "topic": "cost-and-scale"
+ },
+ "agent-resilience": {
+  "title": "Agent Resilience and Fault Tolerance",
+  "topic": "production-and-capstone"
+ },
+ "agent-system-prompts": {
+  "title": "System Prompts for Autonomous Agents",
+  "topic": "prompting-and-structure"
+ },
+ "agents-vs-workflows": {
+  "title": "Agents vs. Workflows vs. Single Calls",
+  "topic": "foundations"
+ },
+ "anatomy-of-a-response": {
+  "title": "Anatomy of a Messages API Response",
+  "topic": "foundations"
+ },
+ "batch-api-processing": {
+  "title": "Asynchronous Processing with the Batch API",
+  "topic": "cost-and-scale"
+ },
+ "building-an-mcp-server": {
+  "title": "Building a Custom MCP Server",
+  "topic": "tool-engineering-mcp"
+ },
+ "building-the-while-loop": {
+  "title": "Building the Autonomous While Loop",
+  "topic": "tools-and-loop"
+ },
+ "chunking-strategies": {
+  "title": "Text Chunking Strategies and Trade-Offs",
+  "topic": "rag-and-vectors"
+ },
+ "client-vs-server-tools": {
+  "title": "Client Tools vs. Server Tools",
+  "topic": "tools-and-loop"
+ },
+ "concurrency-and-rate-limits": {
+  "title": "Concurrency Management and Rate Limits",
+  "topic": "cost-and-scale"
+ },
+ "context-bloat-and-degradation": {
+  "title": "Context Bloat and Quality Degradation",
+  "topic": "context-and-memory"
+ },
+ "context-management-tactics": {
+  "title": "Sliding Windows, Summarization, and Pruning",
+  "topic": "context-and-memory"
+ },
+ "context-window-mechanics": {
+  "title": "Context Windows and Token Accumulation",
+  "topic": "context-and-memory"
+ },
+ "cost-per-task-metric": {
+  "title": "Measuring Cost per Completed Business Task",
+  "topic": "cost-and-scale"
+ },
+ "cost-reduction-levers": {
+  "title": "Architectural Levers for Cost Reduction",
+  "topic": "cost-and-scale"
+ },
+ "data-exfiltration-risks": {
+  "title": "Data Exfiltration and Covert Agent Exploits",
+  "topic": "safety-and-security"
+ },
+ "debugging-agent-failures": {
+  "title": "Debugging Agent Trajectories and Root Causes",
+  "topic": "evals-and-observability"
+ },
+ "defense-in-depth": {
+  "title": "Defense in Depth: Layered Agent Guardrails",
+  "topic": "safety-and-security"
+ },
+ "defining-tools": {
+  "title": "Defining Tools with JSON Schemas",
+  "topic": "tools-and-loop"
+ },
+ "deployment-topologies": {
+  "title": "Agent Deployment Topologies and Platforms",
+  "topic": "production-and-capstone"
+ },
+ "direct-vs-indirect-injection": {
+  "title": "Direct Jailbreaks vs. Indirect Prompt Injection",
+  "topic": "safety-and-security"
+ },
+ "dynamic-replanning": {
+  "title": "Dynamic Replanning in Changing Environments",
+  "topic": "planning-and-reasoning"
+ },
+ "episodic-memory-stores": {
+  "title": "Episodic Memory and Execution Logs",
+  "topic": "context-and-memory"
+ },
+ "error-correction-loops": {
+  "title": "Error Recovery and Self-Correction",
+  "topic": "planning-and-reasoning"
+ },
+ "eval-benchmarks-and-testsets": {
+  "title": "Constructing Agent Benchmarks and Test Suites",
+  "topic": "evals-and-observability"
+ },
+ "eval-metrics-for-agents": {
+  "title": "Trajectory and End-State Metrics for Agents",
+  "topic": "evals-and-observability"
+ },
+ "evaluator-optimizer": {
+  "title": "The Evaluator-Optimizer Iteration Loop",
+  "topic": "workflows-and-multi-agent"
+ },
+ "explicit-instructions": {
+  "title": "Clarity, Specificity, and Constraints",
+  "topic": "prompting-and-structure"
+ },
+ "few-shot-in-agents": {
+  "title": "Few-Shot Exemplars for Complex Decision Making",
+  "topic": "prompting-and-structure"
+ },
+ "first-messages-call": {
+  "title": "Your First Messages API Call",
+  "topic": "foundations"
+ },
+ "formatting-tool-results": {
+  "title": "Formatting Compact and Informative Tool Results",
+  "topic": "tool-engineering-mcp"
+ },
+ "grounding-and-citation": {
+  "title": "Factual Grounding and Inline Citations",
+  "topic": "production-and-capstone"
+ },
+ "hardening-the-research-agent": {
+  "title": "Hardening the Research Agent for Production",
+  "topic": "production-and-capstone"
+ },
+ "hierarchical-task-decomposition": {
+  "title": "Hierarchical Task Decomposition",
+  "topic": "planning-and-reasoning"
+ },
+ "human-in-the-loop": {
+  "title": "Human-in-the-Loop Confirmation Gates",
+  "topic": "safety-and-security"
+ },
+ "hybrid-search": {
+  "title": "Hybrid Search: Combining Lexical BM25 and Vectors",
+  "topic": "rag-and-vectors"
+ },
+ "injection-mitigation-layers": {
+  "title": "Layered Mitigations Against Injection Attacks",
+  "topic": "safety-and-security"
+ },
+ "input-schema-ergonomics": {
+  "title": "Designing Ergonomic Input Schemas",
+  "topic": "tool-engineering-mcp"
+ },
+ "iterative-evidence-gathering": {
+  "title": "Iterative Evidence Gathering and Query Reformulation",
+  "topic": "production-and-capstone"
+ },
+ "json-schema-fundamentals": {
+  "title": "JSON Schema Fundamentals for LLM Tooling",
+  "topic": "prompting-and-structure"
+ },
+ "least-privilege-tooling": {
+  "title": "Least Privilege and Granular Tool Scoping",
+  "topic": "safety-and-security"
+ },
+ "llm-as-a-judge": {
+  "title": "LLM-as-a-Judge Evaluation and Bias Mitigation",
+  "topic": "evals-and-observability"
+ },
+ "loop-limits-and-guardrails": {
+  "title": "Iteration Limits, Timeouts, and Runaway Breakers",
+  "topic": "tools-and-loop"
+ },
+ "mcp-architecture": {
+  "title": "MCP Architecture: Hosts, Clients, and Servers",
+  "topic": "tool-engineering-mcp"
+ },
+ "mcp-primitives": {
+  "title": "MCP Primitives: Tools, Resources, and Prompts",
+  "topic": "tool-engineering-mcp"
+ },
+ "memory-compaction": {
+  "title": "Memory Compaction and Entity Extraction",
+  "topic": "context-and-memory"
+ },
+ "memory-taxonomies": {
+  "title": "Taxonomies of Agent Memory",
+  "topic": "context-and-memory"
+ },
+ "model-cascades-and-routing": {
+  "title": "Model Cascades and Dynamic Task Routing",
+  "topic": "cost-and-scale"
+ },
+ "multi-agent-failure-modes": {
+  "title": "Multi-Agent Failure Modes and Coordination Overhead",
+  "topic": "workflows-and-multi-agent"
+ },
+ "orchestrator-workers": {
+  "title": "The Orchestrator-Workers Architectural Pattern",
+  "topic": "workflows-and-multi-agent"
+ },
+ "over-reasoning-pitfalls": {
+  "title": "Avoiding Analysis Paralysis and Circular Loops",
+  "topic": "planning-and-reasoning"
+ },
+ "parallel-tool-calls": {
+  "title": "Handling Multiple Tool Calls in One Turn",
+  "topic": "tools-and-loop"
+ },
+ "parsing-and-validation": {
+  "title": "Parsing, Pydantic Validation, and Recovery",
+  "topic": "prompting-and-structure"
+ },
+ "plan-and-solve": {
+  "title": "Plan-and-Solve: Upfront Task Planning",
+  "topic": "planning-and-reasoning"
+ },
+ "production-telemetry": {
+  "title": "Production Telemetry and Health Dashboards",
+  "topic": "evals-and-observability"
+ },
+ "prompt-caching-mechanics": {
+  "title": "Prompt Caching Mechanics and Prefix Invalidation",
+  "topic": "cost-and-scale"
+ },
+ "prompt-chaining": {
+  "title": "Prompt Chaining: Sequential Workflow Pipelines",
+  "topic": "workflows-and-multi-agent"
+ },
+ "prompt-injection-mechanics": {
+  "title": "Prompt Injection Mechanics and Root Causes",
+  "topic": "safety-and-security"
+ },
+ "rag-as-an-agent-tool": {
+  "title": "Exposing Retrieval as an On-Demand Agent Tool",
+  "topic": "rag-and-vectors"
+ },
+ "rag-fundamentals": {
+  "title": "RAG Fundamentals: Overcoming Knowledge Boundaries",
+  "topic": "rag-and-vectors"
+ },
+ "reflection-and-self-critique": {
+  "title": "Self-Reflection and Critique Loops",
+  "topic": "planning-and-reasoning"
+ },
+ "research-agent-architecture": {
+  "title": "Architecting an Autonomous Research Agent",
+  "topic": "production-and-capstone"
+ },
+ "retrieval-failures": {
+  "title": "Diagnosing and Handling Retrieval Failures",
+  "topic": "rag-and-vectors"
+ },
+ "roles-and-multi-turn": {
+  "title": "Roles, Statelessness, and Multi-Turn Chat",
+  "topic": "foundations"
+ },
+ "routing-and-classification": {
+  "title": "Intelligent Routing and Request Classification",
+  "topic": "workflows-and-multi-agent"
+ },
+ "sandboxing-side-effects": {
+  "title": "Sandboxing Side Effects and Code Execution",
+  "topic": "safety-and-security"
+ },
+ "sdk-and-environment": {
+  "title": "SDK Installation and Environment Setup",
+  "topic": "foundations"
+ },
+ "sdk-tool-runner": {
+  "title": "Automating Execution with SDK Tool Runners",
+  "topic": "tools-and-loop"
+ },
+ "semantic-memory-stores": {
+  "title": "Semantic Memory and User Profiles",
+  "topic": "context-and-memory"
+ },
+ "similarity-metrics": {
+  "title": "Cosine Similarity and Distance Metrics",
+  "topic": "rag-and-vectors"
+ },
+ "state-persistence-and-sessions": {
+  "title": "State Persistence and Resumable Sessions",
+  "topic": "production-and-capstone"
+ },
+ "statelessness-and-history": {
+  "title": "Stateless Models and Resending History",
+  "topic": "context-and-memory"
+ },
+ "steering-thinking-effort": {
+  "title": "Steering Reasoning with Thinking Effort",
+  "topic": "prompting-and-structure"
+ },
+ "streaming-for-agents": {
+  "title": "Token Streaming and Perceived Latency",
+  "topic": "cost-and-scale"
+ },
+ "structured-outputs-api": {
+  "title": "Strict Schemas and Output Formatting APIs",
+  "topic": "prompting-and-structure"
+ },
+ "structured-trace-anatomy": {
+  "title": "Anatomy of an OpenTelemetry Agent Trace",
+  "topic": "evals-and-observability"
+ },
+ "subagent-delegation": {
+  "title": "Subagent Spawning and Context Isolation",
+  "topic": "workflows-and-multi-agent"
+ },
+ "task-state-tracking": {
+  "title": "Explicit Task State and Checklist Tracking",
+  "topic": "planning-and-reasoning"
+ },
+ "the-agent-cycle": {
+  "title": "The Perceive-Decide-Act-Observe Loop",
+  "topic": "foundations"
+ },
+ "the-react-pattern": {
+  "title": "The ReAct Pattern: Thought, Action, Observation",
+  "topic": "planning-and-reasoning"
+ },
+ "the-tool-round-trip": {
+  "title": "The Tool Call and Execution Round Trip",
+  "topic": "tools-and-loop"
+ },
+ "tool-choice-configuration": {
+  "title": "Configuring Tool Choice and Execution Modes",
+  "topic": "tools-and-loop"
+ },
+ "tool-description-engineering": {
+  "title": "Writing Intuitive Tool Descriptions",
+  "topic": "tool-engineering-mcp"
+ },
+ "vector-databases": {
+  "title": "Vector Databases and Indexing Algorithms",
+  "topic": "rag-and-vectors"
+ },
+ "vector-embeddings": {
+  "title": "Semantic Vector Embeddings Explained",
+  "topic": "rag-and-vectors"
+ },
+ "versioning-and-rollouts": {
+  "title": "Model Versioning and Safe Canary Rollouts",
+  "topic": "production-and-capstone"
+ },
+ "what-is-an-agent": {
+  "title": "What Is an AI Agent?",
+  "topic": "foundations"
+ },
+ "what-is-mcp": {
+  "title": "What Is the Model Context Protocol?",
+  "topic": "tool-engineering-mcp"
+ },
+ "when-to-use-agents": {
+  "title": "When to Use an Agent (and When Not To)",
+  "topic": "foundations"
+ },
+ "why-agent-evals-are-hard": {
+  "title": "Why Agent Evaluations Are Fundamentally Hard",
+  "topic": "evals-and-observability"
+ },
+ "why-agents-need-tracing": {
+  "title": "Why Agents Require Deep Execution Tracing",
+  "topic": "evals-and-observability"
+ },
+ "why-multi-agent": {
+  "title": "Why and When to Use Multiple Agents",
+  "topic": "workflows-and-multi-agent"
+ },
+ "why-structured-output": {
+  "title": "Why Agents Require Structured Output",
+  "topic": "prompting-and-structure"
+ }
+}

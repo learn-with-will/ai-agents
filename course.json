@@ -1,68 +1,116 @@
 {
-  "$schema": "https://raw.githubusercontent.com/learn-with-will/course-shell/main/course.schema.json",
-  "id": "ai-agents",
-  "name": "AI Agents Learn",
-  "subject": "AI Agents",
-  "description": "Learn to build LLM-powered agents in five-minute bites: prompting, function calling, structured outputs, memory, RAG, multi-agent systems, MCP, guardrails, and production deployment.",
-  "brand": {
-    "color": "#b3532f",
-    "scale": {
-      "50": "#fdf5f1",
-      "100": "#fae7de",
-      "200": "#f4cdbb",
-      "300": "#ecac92",
-      "400": "#e28a67",
-      "500": "#d97757",
-      "600": "#b3532f",
-      "700": "#934328",
-      "800": "#783925",
-      "900": "#633122",
-      "950": "#361810"
-    },
-    "gradient": [
-      "#b3532f",
-      "#d97757",
-      "#e5a63a"
-    ],
-    "gradientDark": [
-      "#e28a67",
-      "#d97757",
-      "#edbe5c"
-    ]
+ "$schema": "https://raw.githubusercontent.com/learn-with-will/course-shell/main/course.schema.json",
+ "id": "ai-agents",
+ "name": "AI Agents Learn",
+ "subject": "AI Agents",
+ "format": "guided",
+ "tracks": [
+  {
+   "id": "foundations",
+   "title": "Agent foundations",
+   "blurb": "From \"what is an agent\" to the café's first working agent: an order assistant that reads the menu, checks stock and places orders.",
+   "level": "beginner"
   },
-  "home": {
-    "badge": "Grounded in Anthropic & Frontier Model Docs",
-    "headline": [
-      "Master AI agents in ",
-      "five-minute bites",
-      "."
-    ],
-    "searchExamples": [
-      "tool-use",
-      "agent-loop",
-      "mcp"
-    ],
-    "featuredLesson": "what-is-an-agent",
-    "featuredCode": {
-      "lang": "python",
-      "code": "response = client.messages.create(\n    model=\"claude-opus-5\",\n    max_tokens=1024,\n    tools=tools,\n    messages=messages,\n)\nif response.stop_reason == \"tool_use\":\n    execute_and_reply(response)"
-    },
-    "quizPreview": {
-      "topic": "foundations",
-      "prompt": "What fundamentally separates an AI agent from a standard workflow?",
-      "options": [
-        "An agent runs through fixed, predefined code paths written by engineers",
-        "An agent lets the model dynamically decide its own steps and tool calls in a loop",
-        "An agent does not use any language model API calls",
-        "An agent can only run locally on edge hardware"
-      ],
-      "selected": 1
-    }
+  {
+   "id": "building",
+   "title": "Building capable agents",
+   "blurb": "Better tools, data you can trust, context and memory, the café's own knowledge, MCP, planning and teams of agents: the café's catering agent.",
+   "level": "intermediate"
   },
-  "codeLanguages": [
-    "python",
-    "typescript",
-    "json",
-    "bash"
+  {
+   "id": "production",
+   "title": "Agents in production",
+   "blurb": "Security, guardrails, evals, tracing, cost and deployment, picked as you need them. Chapters 15–20 in any order; chapter 21 comes last.",
+   "level": "advanced"
+  }
+ ],
+ "kinds": [
+  {
+   "id": "concept",
+   "label": "Concept",
+   "hint": "What something is and why it exists",
+   "tone": "violet"
+  },
+  {
+   "id": "task",
+   "label": "How-to",
+   "hint": "Steps to get one job done",
+   "tone": "emerald"
+  },
+  {
+   "id": "build",
+   "label": "Project",
+   "hint": "Put a chapter together in a small project",
+   "tone": "orange"
+  },
+  {
+   "id": "troubleshoot",
+   "label": "Fix it",
+   "hint": "A symptom, its cause and the fix",
+   "tone": "blue"
+  }
+ ],
+ "description": "Learn to build AI agents step by step: tools and the agent loop with the Claude API, then structured outputs, context, memory, retrieval, MCP, planning and teams of agents, and finally security, evals, tracing, cost and deployment, with one running example, quizzes and progress tracking.",
+ "brand": {
+  "color": "#b3532f",
+  "scale": {
+   "50": "#fdf5f1",
+   "100": "#fae7de",
+   "200": "#f4cdbb",
+   "300": "#ecac92",
+   "400": "#e28a67",
+   "500": "#d97757",
+   "600": "#b3532f",
+   "700": "#934328",
+   "800": "#783925",
+   "900": "#633122",
+   "950": "#361810"
+  },
+  "gradient": [
+   "#b3532f",
+   "#d97757",
+   "#e5a63a"
+  ],
+  "gradientDark": [
+   "#e28a67",
+   "#d97757",
+   "#edbe5c"
   ]
+ },
+ "home": {
+  "badge": "Rebuilt as a clear path for beginners",
+  "headline": [
+   "Build ",
+   "AI agents",
+   " one clear step at a time."
+  ],
+  "searchExamples": [
+   "Tool use",
+   "Agent loop",
+   "MCP"
+  ],
+  "featuredLesson": "the-agent-loop",
+  "featuredCode": {
+   "lang": "python",
+   "code": "response = client.messages.create(\n    model=\"claude-opus-5\",\n    max_tokens=1024,\n    tools=tools,\n    messages=messages,\n)\nif response.stop_reason == \"tool_use\":\n    execute_and_reply(response)"
+  },
+  "quizPreview": {
+   "topic": "AI agents",
+   "prompt": "What fundamentally separates an AI agent from a standard workflow?",
+   "options": [
+    "An agent runs through fixed, predefined code paths written by engineers",
+    "An agent lets the model dynamically decide its own steps and tool calls in a loop",
+    "An agent does not use any language model API calls",
+    "An agent can only run locally on edge hardware"
+   ],
+   "selected": 1
+  }
+ },
+ "codeLanguages": [
+  "python",
+  "bash",
+  "json",
+  "yaml",
+  "markdown"
+ ]
 }
