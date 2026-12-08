@@ -1,0 +1,343 @@
+[
+ {
+  "id": "wf-01",
+  "topic": "workflows",
+  "lesson": "prompt-chaining",
+  "type": "single-choice",
+  "prompt": "In prompt chaining, what is a gate?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A model call that writes the next step"
+   },
+   {
+    "id": "b",
+    "text": "A check in code between steps that decides whether the chain continues"
+   },
+   {
+    "id": "c",
+    "text": "A rate limit"
+   },
+   {
+    "id": "d",
+    "text": "A tool"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Anthropic's guide: programmatic checks on intermediate steps keep the process on track."
+ },
+ {
+  "id": "wf-02",
+  "topic": "workflows",
+  "lesson": "prompt-chaining",
+  "type": "single-choice",
+  "prompt": "What does prompt chaining trade, according to Anthropic's guide?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Accuracy for speed"
+   },
+   {
+    "id": "b",
+    "text": "Latency for higher accuracy, by making each call an easier task"
+   },
+   {
+    "id": "c",
+    "text": "Cost for privacy"
+   },
+   {
+    "id": "d",
+    "text": "Tools for prompts"
+   }
+  ],
+  "answer": "b",
+  "explanation": "More calls take longer, but each one does an easier job."
+ },
+ {
+  "id": "wf-03",
+  "topic": "workflows",
+  "lesson": "prompt-chaining",
+  "type": "ordering",
+  "prompt": "Put the café's newsletter chain in order.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "Write the newsletter"
+   },
+   {
+    "id": "s1",
+    "text": "Write the outline"
+   },
+   {
+    "id": "s4",
+    "text": "Check the word count"
+   },
+   {
+    "id": "s2",
+    "text": "Check the outline in code"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Each call does one job, and code checks each result before the next step."
+ },
+ {
+  "id": "wf-04",
+  "topic": "workflows",
+  "lesson": "routing",
+  "type": "single-choice",
+  "prompt": "Why does the café sort messages with Claude Haiku 5.5?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It's the only model that can classify"
+   },
+   {
+    "id": "b",
+    "text": "Sorting is a small job run on every message, and Haiku is the fastest, cheapest fit"
+   },
+   {
+    "id": "c",
+    "text": "Opus can't return one word"
+   },
+   {
+    "id": "d",
+    "text": "Routing requires Haiku"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The models overview lists Haiku 5.5 for high-volume, latency-sensitive tasks such as classification and routing."
+ },
+ {
+  "id": "wf-05",
+  "topic": "workflows",
+  "lesson": "routing",
+  "type": "single-choice",
+  "prompt": "The sorter replies 'unclear'. What does classify() return?",
+  "options": [
+   {
+    "id": "a",
+    "text": "unclear"
+   },
+   {
+    "id": "b",
+    "text": "order"
+   },
+   {
+    "id": "c",
+    "text": "other"
+   },
+   {
+    "id": "d",
+    "text": "an error"
+   }
+  ],
+  "answer": "c",
+  "explanation": "Only known labels are accepted; anything else becomes 'other' and goes to a person."
+ },
+ {
+  "id": "wf-06",
+  "topic": "workflows",
+  "lesson": "routing",
+  "type": "fill-blank",
+  "prompt": "To turn thinking off for the router, the request sends thinking={\"type\": \"____\"}.",
+  "answer": [
+   "disabled"
+  ],
+  "explanation": "Claude Haiku 5.5 accepts thinking disabled at effort high or below."
+ },
+ {
+  "id": "wf-07",
+  "topic": "workflows",
+  "lesson": "parallelization",
+  "type": "match-pair",
+  "prompt": "Match each variation to what it does.",
+  "pairs": [
+   {
+    "left": "Sectioning",
+    "right": "Splits a job into independent subtasks"
+   },
+   {
+    "left": "Voting",
+    "right": "Runs the same task several times and combines the answers"
+   }
+  ],
+  "explanation": "Both run calls at the same time and combine the results in code."
+ },
+ {
+  "id": "wf-08",
+  "topic": "workflows",
+  "lesson": "parallelization",
+  "type": "single-choice",
+  "prompt": "What does asyncio.gather return?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The first result to finish"
+   },
+   {
+    "id": "b",
+    "text": "All the results, in the order the calls were passed in"
+   },
+   {
+    "id": "c",
+    "text": "Only errors"
+   },
+   {
+    "id": "d",
+    "text": "A random result"
+   }
+  ],
+  "answer": "b",
+  "explanation": "That's why zip(CHECKS, answers) pairs each check with its answer."
+ },
+ {
+  "id": "wf-09",
+  "topic": "workflows",
+  "lesson": "orchestrator-workers",
+  "type": "single-choice",
+  "prompt": "What is the key difference between orchestrator-workers and parallelization?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Workers are slower"
+   },
+   {
+    "id": "b",
+    "text": "The sub-tasks aren't fixed in advance; the orchestrator decides them for each input"
+   },
+   {
+    "id": "c",
+    "text": "It uses no model calls"
+   },
+   {
+    "id": "d",
+    "text": "It only works with tools"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Anthropic's guide: subtasks aren't pre-defined, but determined by the orchestrator based on the specific input."
+ },
+ {
+  "id": "wf-10",
+  "topic": "workflows",
+  "lesson": "orchestrator-workers",
+  "type": "multiple-choice",
+  "prompt": "Which checks does plan_tasks() make on the orchestrator's reply? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "It must be valid JSON"
+   },
+   {
+    "id": "b",
+    "text": "It must be a list"
+   },
+   {
+    "id": "c",
+    "text": "It must have 1 to 4 tasks"
+   },
+   {
+    "id": "d",
+    "text": "It must mention vegans"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "The plan is data: parse it, check its shape and cap its length before spending a call per task."
+ },
+ {
+  "id": "wf-11",
+  "topic": "workflows",
+  "lesson": "orchestrator-workers",
+  "type": "match-pair",
+  "prompt": "Match the shape of the sub-tasks to the pattern that fits.",
+  "pairs": [
+   {
+    "left": "The same every time",
+    "right": "Sectioning"
+   },
+   {
+    "left": "Different for each request",
+    "right": "Orchestrator-workers"
+   },
+   {
+    "left": "Decided step by step from results",
+    "right": "An agent"
+   }
+  ],
+  "explanation": "Pick the least flexible pattern that still fits the job."
+ },
+ {
+  "id": "wf-12",
+  "topic": "workflows",
+  "lesson": "evaluator-optimizer",
+  "type": "single-choice",
+  "prompt": "What are the guide's two signs that evaluator-optimizer fits?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The task is short and cheap"
+   },
+   {
+    "id": "b",
+    "text": "Human feedback clearly improves the response, and a model can give such feedback"
+   },
+   {
+    "id": "c",
+    "text": "There is no clear criterion"
+   },
+   {
+    "id": "d",
+    "text": "The writer is a small model"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Replies to bad reviews pass both tests."
+ },
+ {
+  "id": "wf-13",
+  "topic": "workflows",
+  "lesson": "evaluator-optimizer",
+  "type": "single-choice",
+  "prompt": "The reply still fails after three rounds. What does the café do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Posts it anyway"
+   },
+   {
+    "id": "b",
+    "text": "Keeps looping until it passes"
+   },
+   {
+    "id": "c",
+    "text": "Returns it marked as not passed, for the owner to read before posting"
+   },
+   {
+    "id": "d",
+    "text": "Deletes the review"
+   }
+  ],
+  "answer": "c",
+  "explanation": "reply_to_review returns False with the last attempt, and a person reads it first."
+ },
+ {
+  "id": "wf-14",
+  "topic": "workflows",
+  "lesson": "evaluator-optimizer",
+  "type": "fill-blank",
+  "prompt": "The evaluator answers ____ when every criterion is met.",
+  "answer": [
+   "PASS"
+  ],
+  "explanation": "A fixed answer lets code read the result."
+ }
+]
