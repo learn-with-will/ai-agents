@@ -1,7 +1,7 @@
 ---
 slug: api-access
 title: "API access"
-topic: claude-api
+topic: model-apis
 kind: task
 summary: "Get ready to call Claude from Python: a Console account, a sign-in or an API key, the anthropic package, and a spend limit before any code runs."
 goal: "Sign in to the Claude API (or set an API key), install the anthropic package in a virtual environment, set a spend limit and make a first test call."
@@ -9,7 +9,7 @@ requires: [ai-agents]
 api: ["ant auth login", "ANTHROPIC_API_KEY", "anthropic.Anthropic()"]
 aliases: [sdk-and-environment]
 tags: [setup, api-key, sdk, python, spend-limit]
-related: [messages-api, a-request-that-fails, models-and-effort]
+related: [model-requests, a-request-that-fails, model-choice]
 ---
 ## Why you need it
 

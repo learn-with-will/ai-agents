@@ -5,7 +5,7 @@ topic: research
 kind: concept
 summary: "Agents that plan searches, read, find gaps and search again: the web search and web fetch tools, pause_turn, and knowing when to stop."
 goal: "Describe the research loop, set up web search and web fetch with limits for a café question, continue a paused turn, and set a clear stopping rule."
-requires: [server-tools, agentic-retrieval, loop-limits]
+requires: [built-in-tools, agentic-retrieval, loop-limits]
 api: ["web_search_20260318", "web_fetch_20260318", "pause_turn"]
 aliases: [research-agent-architecture, iterative-evidence-gathering]
 tags: [research, web-search, web-fetch, server-tools]

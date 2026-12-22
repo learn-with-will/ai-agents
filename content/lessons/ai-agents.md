@@ -4,148 +4,134 @@ title: "AI agents"
 topic: agent-basics
 kind: concept
 summary: "What an AI agent is: a language model with tools, working in a loop, where the model picks each next step and your code carries it out."
-goal: "Explain what makes a program an AI agent, name its three parts, and describe one turn of the loop between your code, the model and its tools."
+goal: "Explain what makes a program an AI agent, name its three working parts, and describe one turn of the loop between your code, the model and its tools."
 aliases: [what-is-an-agent, the-agent-cycle]
 tags: [agents, tools, agent-loop, fundamentals]
 related: [workflows-and-agents, agent-trade-offs, tool-use, the-agent-loop]
 ---
 ## Why you need it
 
-> **Key idea:** a language model can only **write**; an agent can also look things up and act.
-
 Corner Café wants customers to order by chat: "Two lattes and a scone, please." To answer well,
-something has to read today's menu, check whether any scones are left, place the order and say
-what it costs.
+something has to read today's menu, check whether any scones are left, place the order and say what
+it costs.
 
-A language model on its own can't do any of that. It has never seen the café's stock list, and it
-can't press the till's buttons. What it can do is read the request, decide what needs to happen,
-and say so. Give it a way to ask for those things, and a program that does them, and you have an
-**AI agent**. This course builds one for the café, step by step.
+A language model can't do that alone. It has never seen the café's stock list, and it can't press
+the buttons on the till. It can read the request, work out what needs to happen, and say so. Connect
+it to a program that does those things, and you have an **AI agent**. This course builds one for the
+café.
 
-## A model on its own
+## What people mean by "agent"
 
-> **Key idea:** a model turns text in into text **out**, and nothing else.
+There is no single official definition. Four companies that build agent tools describe them like
+this, in short:
+
+| Source | An agent is… |
+|---|---|
+| [OpenAI](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) | a system that carries out tasks for you independently |
+| [Google Cloud](https://cloud.google.com/discover/what-are-ai-agents) | software that uses AI to pursue goals and finish tasks for a user |
+| [AWS](https://aws.amazon.com/what-is/ai-agents/) | a program that chooses its own actions to reach goals people set |
+| [Anthropic](https://www.anthropic.com/engineering/building-effective-agents) | a system where a language model directs its own steps and tool use |
+
+They agree on the main point: you give the goal, and the system decides how to get there. In the
+agents this course builds, a language model makes those decisions. Besides the model, an agent needs
+tools and a loop.
+
+## The model
 
 > **Large language model (LLM):** a program trained on a huge amount of text that continues a
-> conversation by writing a reply. Claude is one.
+> conversation by writing a reply. GPT, Gemini, Claude and Qwen are families of such models.
 
-When you send Claude a message, it sends back a reply. That's the whole exchange. It doesn't go
-online in the middle of it, it doesn't open your files, and it doesn't remember you next time
-unless you send the earlier messages again (lesson 2.3).
+You send a model a message and it writes a reply. On its own, that is all it does. It doesn't open
+your files, and it remembers earlier messages only if they are sent to it again (lesson 2.3).
 
-So if a customer asks "are there scones left?", a model on its own can only guess, or say it
-doesn't know. Its knowledge stops at what it learned in training plus whatever you put in the
-message. Today's stock is in neither.
+So if a customer asks "are there scones left?", a model on its own can only guess or say it doesn't
+know. It has what it learned in training and what is in the message. Today's stock is in neither.
 
 ## Tools
-
-> **Key idea:** a tool is a function your code **offers** the model, with a description of what it does.
 
 > **Tool:** a function in your program that the model may ask you to run, described by a name,
 > a short explanation and the inputs it takes.
 
-The café's program can offer three tools: `get_menu` (today's items and prices), `check_stock`
-(how many of one item are left) and `place_order` (order a quantity of one item). Claude reads
-their descriptions with the customer's message. If it decides a tool would help, its reply isn't
-an answer but a request: "please run `check_stock` with `item = scone`".
+The café's program can offer three tools: `get_menu` (today's items and prices), `check_stock` (how
+many of one item are left) and `place_order` (order a quantity of one item). The model reads their
+descriptions along with the customer's message. If a tool would help, it replies with a request:
+"please run `check_stock` with `item = scone`".
 
-Then **your code** runs the function and sends the result back. Anthropic's documentation puts it
-plainly: "The model can't run your code, so every tool call is a round trip: the model asks, you
-execute, you report back, the model continues."
+**Your code** then runs the function and sends the result back.
 
 > **You might think:** "The model runs my functions."
 >
-> **Actually:** the model only asks. Your program decides whether to run each call, runs it, and
-> sends back the result. That is also where you put the checks that keep an agent safe (chapter 16).
+> **Actually:** it only asks. [Google's guide](https://ai.google.dev/gemini-api/docs/interactions/function-calling)
+> makes running the function your responsibility, and so do
+> [OpenAI's](https://developers.openai.com/api/docs/guides/function-calling) and
+> [Anthropic's](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works).
+> Because your code sits in between, it can check a request before acting on it (chapter 16).
 
 ## The loop
 
-> **Key idea:** an agent **repeats** decide, act, observe until the job is done.
+One tool call is rarely enough. For the lattes and the scone, the model needs the stock before it can
+order. So your program repeats the same steps: send the conversation, run the tools the model asked
+for, send the results back. It stops when the model gives its final answer.
 
-One tool call is rarely enough. To take the lattes-and-scone order, Claude needs the stock first,
-then it can order. So your program runs a loop: send the conversation, run whatever tools the model
-asked for, send the results back, and repeat until the model gives its final answer.
-
-Here is one order, step by step. Lesson 5.1 writes this loop in about 25 lines of Python.
+Here is that order, step by step. Lesson 5.1 writes the loop in Python.
 
 ```sequence
 @steps
 actor app: Your code | the agent loop @primary
-actor model: Claude | the model @neutral
+actor model: Model | picks each step @neutral
 actor shop: Shop | menu, stock, orders @amber
 app -> model: the request and the tool list
 = Your code sends the customer's message and describes the three tools.
 model --> app: check_stock(latte), check_stock(scone)
-= Claude decides it needs facts first. It asks; it runs nothing itself.
+= The model needs facts first, so it asks for two lookups.
 app -> shop: runs both lookups
 = Your code calls the real functions.
 shop --> app: 40 lattes, 0 scones
 app -> model: the two results
-= Claude now sees what actually happened: it observes.
+= The model now knows the scones are sold out.
 model --> app: place_order(latte, 2)
-= It decides the next step from those results.
+= It picks the next step from those results.
 app -> shop: places the order
 shop --> app: order 1, €7.00
 app -> model: the result
 model --> app: the answer for the customer
-= No more tool calls: the loop ends and the customer gets the reply.
+= No more tool calls, so the loop ends and the customer gets the reply.
 ```
 
-Notice what decided the steps: not your code, but the model, one result at a time. Had there been
-scones, it could have ordered them too. Your code only knows how to run tools and when to stop.
+The model chose these steps one result at a time. With scones in stock, it could have ordered one
+too. Your code runs the tools and stops at the final answer. The order isn't written anywhere in it.
 
-## What makes it an agent
+## What isn't an agent
 
-> **Key idea:** in an agent, the **model** chooses the next step.
+A chatbot that answers only from its training and your message has no tools, so it can't act.
+OpenAI's guide leaves simple chatbots out for a similar reason: the model isn't controlling any work.
 
-Anthropic's engineering guide *Building effective agents* (December 2024) gives the definition
-this course uses: agents are "systems where LLMs dynamically direct their own processes and tool
-usage, maintaining control over how they accomplish tasks". It also says how simple they are
-underneath: "typically just LLMs using tools based on environmental feedback in a loop".
-
-That gives three parts, and you need all of them:
-
-| Part | Its job at the café |
-|---|---|
-| The model | reads the request and picks the next step |
-| Tools | look up the menu and stock, place orders |
-| The loop | runs the tools and feeds results back until done |
-
-Not everything with a model in it is an agent. A chatbot that only answers from what it was told
-has no tools. A program where *your code* fixes the steps (first check stock, then order, then
-reply) uses a model, but the model doesn't choose what happens next. Anthropic calls that a
-**workflow**, and lesson 1.2 compares the two. Both are useful; agents are the right choice only
-for some jobs (lesson 1.3).
+A program can also use a model while *your code* fixes the steps: check the stock, then order, then
+reply. Anthropic calls that a **workflow**, and lesson 1.2 compares the two. Many jobs are better off
+without an agent (lesson 1.3).
 
 ## The café's assistant
 
-> **Key idea:** one agent **grows** through the whole course.
+One example runs through the whole course. Track 1 builds the order assistant from the diagram and
+ends with a version you run in your terminal (project 5.5). Track 2 adds the café's documents,
+memory, better tools and a planner for catering orders. Track 3 prepares it for real customers, with
+defenses against tricky messages, approval for risky actions, tests, tracing and cost control.
 
-Track 1 builds the **order assistant** sketched above, ending with a working version you run in
-your terminal (project 5.5). Track 2 gives it the café's documents, memory, better tools and a
-planner for catering orders. Track 3 makes it safe to run for real: defenses against tricky
-messages, approvals for risky actions, tests, tracing and cost control.
-
-Every lesson's code runs, and every API detail is checked against Anthropic's documentation as of
-December 2026. Replies from Claude in the lessons are examples of what a run can look like: the same
-request can get different wording, or even different steps, on another run.
+You choose the model. Chapter 2 shows Gemini, OpenAI, Claude and a model that runs on your own
+computer, and the café's code works with all four. The same request can get different wording, or
+different steps, on another model or simply on another run.
 
 ## Common mistakes
 
-- **Calling any chatbot an agent.** Without tools and a loop where the model picks the next step,
-  it's a model call, however clever the prompt.
-- **Thinking the model does the work.** It decides and asks; your code acts. If your code doesn't
-  run a tool, nothing happens in the real world.
-- **Expecting the same steps every time.** The model chooses the path from what it sees, so two
-  runs can take different routes to the same result.
+- Calling any chatbot an agent. Check whether it has tools, and whether the model picks the next step.
+- Expecting the model to do the work. If your code doesn't run a tool, no order is placed.
+- Expecting the same steps every time. Two runs can take different routes to the same result.
 
 ## Recap
 
-- A language model on its own only reads and writes text; it can't look up live facts or act.
-- A tool is a function your program offers the model, with a name, a description and inputs.
-- The model asks for a tool call; your code runs it and sends back the result.
-- An agent loops (decide, act, observe) until the model gives a final answer.
-- What makes it an agent: the model, not your code, chooses each next step.
+- Companies define "agent" differently, but agree that it works toward a goal and chooses its own steps.
+- A language model on its own only reads and writes text.
+- A tool is a function your program offers the model. The model asks for it and your code runs it.
+- The loop sends each result back until the model gives a final answer.
 
-**You now know what an AI agent is and what its three parts do.** Next, lesson 1.2 sets agents next
-to workflows, where your code chooses the steps instead.
+Next, lesson 1.2 compares agents with workflows, where your code chooses the steps.

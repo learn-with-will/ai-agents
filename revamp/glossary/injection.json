@@ -1,9 +1,52 @@
 [
-  {"term": "Prompt injection", "aliases": [], "definition": "Text that tries to change what a model does, placed where the model will read it by someone who isn't the operator.", "definedIn": "prompt-injection"},
-  {"term": "Direct prompt injection", "aliases": ["direct injection"], "definition": "Prompt injection where the user types the attack into the application.", "definedIn": "prompt-injection"},
-  {"term": "Indirect prompt injection", "aliases": ["indirect injection"], "definition": "Prompt injection that arrives through content the agent reads for the user, such as a web page, an email or a tool result.", "definedIn": "prompt-injection"},
-  {"term": "Jailbreak", "aliases": ["jailbreaks"], "definition": "A user's attempt to make a model ignore its guidelines or the operator's instructions.", "definedIn": "prompt-injection"},
-  {"term": "Data exfiltration", "aliases": ["exfiltration"], "definition": "Getting data out of a system to someone who shouldn't have it, for example through a link or image address.", "definedIn": "data-exfiltration"},
-  {"term": "Lethal trifecta", "aliases": [], "definition": "Simon Willison's name for an agent that has private data, untrusted content and a way to communicate out, all together.", "definedIn": "data-exfiltration"},
-  {"term": "Injection screen", "aliases": [], "definition": "A small model call that checks content for instructions aimed at the assistant before the main agent sees it.", "definedIn": "injection-defenses"}
+ {
+  "term": "Prompt injection",
+  "aliases": [],
+  "definition": "Text that tries to change what a model does, placed where the model will read it by someone who isn't the operator.",
+  "definedIn": "prompt-injection"
+ },
+ {
+  "term": "Direct prompt injection",
+  "aliases": [
+   "direct injection"
+  ],
+  "definition": "Prompt injection where the user types the attack into the application.",
+  "definedIn": "prompt-injection"
+ },
+ {
+  "term": "Indirect prompt injection",
+  "aliases": [
+   "indirect injection"
+  ],
+  "definition": "Prompt injection that arrives through content the agent reads for the user, such as a web page, an email or a tool result.",
+  "definedIn": "prompt-injection"
+ },
+ {
+  "term": "Jailbreak",
+  "aliases": [
+   "jailbreaks"
+  ],
+  "definition": "A user's attempt to make a model ignore its guidelines or the operator's instructions.",
+  "definedIn": "prompt-injection"
+ },
+ {
+  "term": "Data exfiltration",
+  "aliases": [
+   "exfiltration"
+  ],
+  "definition": "Getting data out of a system to someone who shouldn't have it, for example through a link or image address.",
+  "definedIn": "data-exfiltration"
+ },
+ {
+  "term": "Lethal trifecta",
+  "aliases": [],
+  "definition": "Simon Willison's name for an agent that has private data, untrusted content and a way to communicate out, all together.",
+  "definedIn": "data-exfiltration"
+ },
+ {
+  "term": "Injection screen",
+  "aliases": [],
+  "definition": "A small model call that checks content for instructions aimed at the assistant before the main agent sees it.",
+  "definedIn": "injection-defenses"
+ }
 ]

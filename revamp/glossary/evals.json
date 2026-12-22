@@ -1,16 +1,108 @@
 [
-  {"term": "Eval", "aliases": ["evals", "evaluation", "evaluations"], "definition": "A repeatable test of an agent: a set of tasks, run the same way every time, with graders that say pass or fail.", "definedIn": "agent-evals"},
-  {"term": "Trial", "aliases": ["trials"], "definition": "One attempt at an eval task; tasks are run as several trials because agent runs differ.", "definedIn": "agent-evals"},
-  {"term": "Grader", "aliases": ["graders"], "definition": "Logic that scores part of a trial: code that checks the outcome, or a model with a rubric.", "definedIn": "agent-evals"},
-  {"term": "Eval harness", "aliases": ["evaluation harness"], "definition": "The code that runs an eval end to end: sets up each trial, runs the agent, records what happened and grades it.", "definedIn": "agent-evals"},
-  {"term": "Regression eval", "aliases": ["regression evals"], "definition": "An eval of tasks the agent already handles, expected to pass nearly always, run to catch changes that break them.", "definedIn": "agent-evals"},
-  {"term": "Capability eval", "aliases": ["capability evals"], "definition": "An eval of tasks the agent struggles with, expected to start at a low pass rate, used to measure improvement.", "definedIn": "agent-evals"},
-  {"term": "SWE-bench", "aliases": [], "definition": "A benchmark of real GitHub issues in Python repositories, graded by running each repository's tests after the model's fix.", "definedIn": "test-sets"},
-  {"term": "τ-bench", "aliases": ["tau-bench"], "definition": "A benchmark where an agent serves a simulated customer in retail or airline support, graded by comparing the final database state with a goal state.", "definedIn": "test-sets"},
-  {"term": "pass@k", "aliases": [], "definition": "The chance that at least one of k trials of a task succeeds; it rises as k grows.", "definedIn": "eval-metrics"},
-  {"term": "pass^k", "aliases": ["pass hat k"], "definition": "The chance that all k trials of a task succeed; it falls as k grows and measures consistency.", "definedIn": "eval-metrics"},
-  {"term": "LLM-as-a-judge", "aliases": ["model judge"], "definition": "Using a model to grade outputs against a written rubric, for qualities code can't check.", "definedIn": "llm-as-a-judge"},
-  {"term": "Rubric", "aliases": ["rubrics"], "definition": "A written list of rules that says what a good answer looks like and when it fails.", "definedIn": "llm-as-a-judge"},
-  {"term": "Position bias", "aliases": [], "definition": "A judge's tendency to prefer an answer because of where it appears, such as first.", "definedIn": "llm-as-a-judge"},
-  {"term": "Self-enhancement bias", "aliases": [], "definition": "A judge's tendency to favour answers produced by its own model.", "definedIn": "llm-as-a-judge"}
+ {
+  "term": "Eval",
+  "aliases": [
+   "evals",
+   "evaluation",
+   "evaluations"
+  ],
+  "definition": "A repeatable test of an agent: a set of tasks, run the same way every time, with graders that say pass or fail.",
+  "definedIn": "agent-evals"
+ },
+ {
+  "term": "Trial",
+  "aliases": [
+   "trials"
+  ],
+  "definition": "One attempt at an eval task; tasks are run as several trials because agent runs differ.",
+  "definedIn": "agent-evals"
+ },
+ {
+  "term": "Grader",
+  "aliases": [
+   "graders"
+  ],
+  "definition": "Logic that scores part of a trial: code that checks the outcome, or a model with a rubric.",
+  "definedIn": "agent-evals"
+ },
+ {
+  "term": "Eval harness",
+  "aliases": [
+   "evaluation harness"
+  ],
+  "definition": "The code that runs an eval end to end: sets up each trial, runs the agent, records what happened and grades it.",
+  "definedIn": "agent-evals"
+ },
+ {
+  "term": "Regression eval",
+  "aliases": [
+   "regression evals"
+  ],
+  "definition": "An eval of tasks the agent already handles, expected to pass nearly always, run to catch changes that break them.",
+  "definedIn": "agent-evals"
+ },
+ {
+  "term": "Capability eval",
+  "aliases": [
+   "capability evals"
+  ],
+  "definition": "An eval of tasks the agent struggles with, expected to start at a low pass rate, used to measure improvement.",
+  "definedIn": "agent-evals"
+ },
+ {
+  "term": "SWE-bench",
+  "aliases": [],
+  "definition": "A benchmark of real GitHub issues in Python repositories, graded by running each repository's tests after the model's fix.",
+  "definedIn": "test-sets"
+ },
+ {
+  "term": "τ-bench",
+  "aliases": [
+   "tau-bench"
+  ],
+  "definition": "A benchmark where an agent serves a simulated customer in retail or airline support, graded by comparing the final database state with a goal state.",
+  "definedIn": "test-sets"
+ },
+ {
+  "term": "pass@k",
+  "aliases": [],
+  "definition": "The chance that at least one of k trials of a task succeeds; it rises as k grows.",
+  "definedIn": "eval-metrics"
+ },
+ {
+  "term": "pass^k",
+  "aliases": [
+   "pass hat k"
+  ],
+  "definition": "The chance that all k trials of a task succeed; it falls as k grows and measures consistency.",
+  "definedIn": "eval-metrics"
+ },
+ {
+  "term": "LLM-as-a-judge",
+  "aliases": [
+   "model judge"
+  ],
+  "definition": "Using a model to grade outputs against a written rubric, for qualities code can't check.",
+  "definedIn": "llm-as-a-judge"
+ },
+ {
+  "term": "Rubric",
+  "aliases": [
+   "rubrics"
+  ],
+  "definition": "A written list of rules that says what a good answer looks like and when it fails.",
+  "definedIn": "llm-as-a-judge"
+ },
+ {
+  "term": "Position bias",
+  "aliases": [],
+  "definition": "A judge's tendency to prefer an answer because of where it appears, such as first.",
+  "definedIn": "llm-as-a-judge"
+ },
+ {
+  "term": "Self-enhancement bias",
+  "aliases": [],
+  "definition": "A judge's tendency to favour answers produced by its own model.",
+  "definedIn": "llm-as-a-judge"
+ }
 ]

@@ -5,7 +5,7 @@ topic: structured-data
 kind: task
 summary: "Get Claude's answer as JSON that always matches your schema: output_config.format, messages.parse with a Pydantic model, and what schemas can't say."
 goal: "Turn a customer's message into a validated Order with messages.parse, handle replies that don't parse, and choose between structured outputs and strict tools."
-requires: [tool-schemas, messages-api]
+requires: [tool-schemas, model-requests]
 api: ["messages.parse", "output_config.format", "parsed_output"]
 aliases: [why-structured-output, structured-outputs-api]
 tags: [structured-outputs, json-schema, pydantic, python]

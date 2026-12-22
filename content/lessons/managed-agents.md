@@ -5,10 +5,10 @@ topic: deployment
 kind: task
 summary: "Let Anthropic run the loop and the sandbox: an agent, an environment, a session and its events, and a scheduled deployment for the nightly report."
 goal: "Create a Managed Agents agent and environment, run a session and read its events, and schedule the café's nightly report with a deployment."
-requires: [agent-platforms, claude-agent-sdk]
+requires: [agent-platforms, agent-frameworks]
 api: ["beta.agents.create", "beta.sessions", "beta.deployments.create"]
 tags: [deployment, managed-agents, sessions, schedules]
-related: [agent-platforms, claude-agent-sdk, sessions-and-state, agent-costs]
+related: [agent-platforms, agent-frameworks, sessions-and-state, agent-costs]
 ---
 ## Why you need it
 

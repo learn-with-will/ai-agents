@@ -1,83 +1,438 @@
 [
-  {"id": "rag-01", "topic": "retrieval", "lesson": "retrieval-augmented-generation", "type": "single-choice",
-   "prompt": "The café's FAQ, allergen sheet and catering notes are about 400 words in all. What does Anthropic's contextual retrieval post suggest for a knowledge base this small?",
-   "options": [{"id": "a", "text": "Build a vector database first"}, {"id": "b", "text": "Put the whole knowledge base in the prompt"}, {"id": "c", "text": "Fine-tune a model on it"}, {"id": "d", "text": "Use a reranker"}],
-   "answer": "b",
-   "explanation": "The post says a knowledge base smaller than 200,000 tokens can simply go in the prompt, with no need for RAG; prompt caching makes that faster and cheaper."},
-  {"id": "rag-02", "topic": "retrieval", "lesson": "retrieval-augmented-generation", "type": "ordering",
-   "prompt": "Put the steps of classic retrieval-augmented generation in order.",
-   "items": [{"id": "s3", "text": "Embed the customer's question"}, {"id": "s1", "text": "Split the documents into chunks"}, {"id": "s4", "text": "Add the closest chunks to the prompt and let Claude answer"}, {"id": "s2", "text": "Embed each chunk and store it in an index"}],
-   "answer": ["s1", "s2", "s3", "s4"],
-   "explanation": "Indexing happens once (chunk, embed, store); retrieval happens for each question (embed it, find the closest chunks, answer with them)."},
-  {"id": "rag-03", "topic": "retrieval", "lesson": "retrieval-augmented-generation", "type": "single-choice",
-   "prompt": "Why isn't RAG a guarantee against wrong answers?",
-   "options": [{"id": "a", "text": "Claude ignores retrieved passages"}, {"id": "b", "text": "The model answers from whatever passages it gets, and those can be missing, wrong or out of date"}, {"id": "c", "text": "Embeddings are random"}, {"id": "d", "text": "RAG only works in English"}],
-   "answer": "b",
-   "explanation": "In lesson 10.6, an index holding an old allergen sheet ranked it first, and an answer from that passage was confidently wrong."},
-  {"id": "rag-04", "topic": "retrieval", "lesson": "embeddings", "type": "fill-blank",
-   "prompt": "According to Claude's documentation, Anthropic does not offer its own ____ model.",
-   "answer": ["embedding", "embeddings"],
-   "explanation": "Claude's docs say Anthropic doesn't offer an embedding model and name Voyage AI as one provider; the course uses a free local model instead."},
-  {"id": "rag-05", "topic": "retrieval", "lesson": "embeddings", "type": "single-choice",
-   "prompt": "An unrelated FAQ sentence scored 0.380 against \"Can I get my coffee with oat milk?\". What does that tell you?",
-   "options": [{"id": "a", "text": "It is 38% relevant"}, {"id": "b", "text": "Little on its own; scores only rank texts against each other for one model"}, {"id": "c", "text": "The model is broken"}, {"id": "d", "text": "It should be the first result"}],
-   "answer": "b",
-   "explanation": "Similarity scores aren't percentages. Unrelated sentences still scored around 0.4; what matters is the order, for the same model."},
-  {"id": "rag-06", "topic": "retrieval", "lesson": "embeddings", "type": "multiple-choice",
-   "prompt": "Which statements are true? Select all that apply.",
-   "options": [{"id": "a", "text": "A question and the documents must be embedded with the same model"}, {"id": "b", "text": "For vectors of length 1, the dot product equals the cosine similarity"}, {"id": "c", "text": "Switching embedding models means re-embedding the documents"}, {"id": "d", "text": "Vectors from two different models can be compared directly"}],
-   "answer": ["a", "b", "c"],
-   "explanation": "Each model arranges meanings its own way, so vectors from different models can't be compared, and a model change means re-embedding everything."},
-  {"id": "rag-07", "topic": "retrieval", "lesson": "chunks-and-indexes", "type": "match-pair",
-   "prompt": "Match each way of splitting documents to its description.",
-   "pairs": [{"left": "By size", "right": "Every N characters, wherever the count runs out"}, {"left": "By structure", "right": "One chunk per heading or section"}, {"left": "Overlap", "right": "Each chunk repeats the end of the previous one"}],
-   "explanation": "The café splits by section, so headings stay with their text; overlap softens the cuts of size-based splitting."},
-  {"id": "rag-08", "topic": "retrieval", "lesson": "chunks-and-indexes", "type": "single-choice",
-   "prompt": "pgvector's README says adding an HNSW index switches to approximate search. What is the trade-off?",
-   "options": [{"id": "a", "text": "Some recall for speed"}, {"id": "b", "text": "Speed for more recall"}, {"id": "c", "text": "Accuracy for a smaller download"}, {"id": "d", "text": "There is none"}],
-   "answer": "a",
-   "explanation": "Exact search (the default) provides perfect recall; an approximate index \"trades some recall for speed\"."},
-  {"id": "rag-09", "topic": "retrieval", "lesson": "chunks-and-indexes", "type": "single-choice",
-   "prompt": "Why is each café chunk embedded with its title in front (\"Croissant\\n…\")?",
-   "options": [{"id": "a", "text": "To make it shorter"}, {"id": "b", "text": "So the item name is part of the chunk's meaning when it's searched"}, {"id": "c", "text": "The model requires a title"}, {"id": "d", "text": "To sort chunks alphabetically"}],
-   "answer": "b",
-   "explanation": "The heading carries what the section is about; embedding it with the text helps a question about the croissant find the croissant section."},
-  {"id": "rag-10", "topic": "retrieval", "lesson": "hybrid-search", "type": "single-choice",
-   "prompt": "A customer types just \"soy\". Meaning search ranks the Scone section first. What fixes it in the café's code?",
-   "options": [{"id": "a", "text": "A bigger embedding model"}, {"id": "b", "text": "Adding BM25 keyword search and merging the rankings"}, {"id": "c", "text": "Raising the number of results"}, {"id": "d", "text": "Removing the scone section"}],
-   "answer": "b",
-   "explanation": "Keyword search found the one section that contains \"soy\"; hybrid search put it first."},
-  {"id": "rag-11", "topic": "retrieval", "lesson": "hybrid-search", "type": "fill-blank",
-   "prompt": "In reciprocal rank fusion, each list adds 1 / (k + rank) to a chunk's score, with k = ____ as fixed in Cormack et al.'s paper.",
-   "answer": ["60"],
-   "explanation": "The paper says k = 60 \"was fixed during a pilot investigation and not altered during subsequent validation\"."},
-  {"id": "rag-12", "topic": "retrieval", "lesson": "hybrid-search", "type": "multiple-choice",
-   "prompt": "What makes a chunk score higher in BM25? Select all that apply.",
-   "options": [{"id": "a", "text": "It contains the question's rare words"}, {"id": "b", "text": "It contains them more often, with diminishing returns"}, {"id": "c", "text": "It is shorter than average"}, {"id": "d", "text": "Its meaning is similar even with no shared words"}],
-   "answer": ["a", "b", "c"],
-   "explanation": "BM25 is a keyword method: rarity, repeats (saturated) and length. Meaning without shared words is what embeddings catch."},
-  {"id": "rag-13", "topic": "retrieval", "lesson": "agentic-retrieval", "type": "match-pair",
-   "prompt": "Match each retrieval style to how it searches.",
-   "pairs": [{"left": "Classic pipeline", "right": "Before every question, with the customer's words"}, {"left": "Search as a tool", "right": "When Claude decides, with a query it writes"}],
-   "explanation": "In an agent, Claude can skip search for \"two lattes\", write short queries, and search again when the first results don't answer."},
-  {"id": "rag-14", "topic": "retrieval", "lesson": "agentic-retrieval", "type": "single-choice",
-   "prompt": "Why does the search tool's description say the passages \"may not answer the question\"?",
-   "options": [{"id": "a", "text": "To make Claude search less"}, {"id": "b", "text": "A search always returns its closest passages, even when none is relevant"}, {"id": "c", "text": "The documents are often wrong"}, {"id": "d", "text": "Strict tools require it"}],
-   "answer": "b",
-   "explanation": "The dog question returned the Wi-Fi, Tea and Scone sections. Claude should treat results as candidates and say \"I don't know\" when none answers."},
-  {"id": "rag-15", "topic": "retrieval", "lesson": "wrong-answers-from-retrieval", "type": "ordering",
-   "prompt": "A customer got a wrong allergen answer. Put the investigation in a sensible order.",
-   "items": [{"id": "s2", "text": "Check whether the right, current passage was retrieved"}, {"id": "s1", "text": "Look at the passages in the tool_result blocks"}, {"id": "s3", "text": "If it was, fix the prompt; if not, fix the documents or the chunking"}, {"id": "s4", "text": "Add the question to your retrieval test list"}],
-   "answer": ["s1", "s2", "s3", "s4"],
-   "explanation": "Most wrong answers start with the wrong passage. Look at what was retrieved before changing the prompt, then keep the case as a test."},
-  {"id": "rag-16", "topic": "retrieval", "lesson": "wrong-answers-from-retrieval", "type": "single-choice",
-   "prompt": "Why doesn't the café rely on a similarity threshold to detect \"no answer\"?",
-   "options": [{"id": "a", "text": "Thresholds are slow"}, {"id": "b", "text": "\"Do you deliver?\" (answered) and \"gluten-free bread?\" (not answered) had almost the same best score"}, {"id": "c", "text": "Claude can't read scores"}, {"id": "d", "text": "BM25 has no scores"}],
-   "answer": "b",
-   "explanation": "Their best scores were 0.619 and 0.614, so any cut-off between them loses a good answer or keeps a bad one. The prompt's \"I don't know\" rule does the main work."},
-  {"id": "rag-17", "topic": "retrieval", "lesson": "wrong-answers-from-retrieval", "type": "multiple-choice",
-   "prompt": "Which fixes address the old-sheet problem? Select all that apply.",
-   "options": [{"id": "a", "text": "Move old versions out of the indexed folder"}, {"id": "b", "text": "Rebuild the index when a document changes"}, {"id": "c", "text": "Put a version or date line in documents that change"}, {"id": "d", "text": "Lower the step limit"}],
-   "answer": ["a", "b", "c"],
-   "explanation": "Retrieval can't tell which version is current, so keep one current version indexed, re-index on change, and date the documents."}
+ {
+  "id": "rag-01",
+  "topic": "retrieval",
+  "lesson": "retrieval-augmented-generation",
+  "type": "single-choice",
+  "prompt": "The café's FAQ, allergen sheet and catering notes are about 400 words in all. What does Anthropic's contextual retrieval post suggest for a knowledge base this small?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Build a vector database first"
+   },
+   {
+    "id": "b",
+    "text": "Put the whole knowledge base in the prompt"
+   },
+   {
+    "id": "c",
+    "text": "Fine-tune a model on it"
+   },
+   {
+    "id": "d",
+    "text": "Use a reranker"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The post says a knowledge base smaller than 200,000 tokens can simply go in the prompt, with no need for RAG; prompt caching makes that faster and cheaper."
+ },
+ {
+  "id": "rag-02",
+  "topic": "retrieval",
+  "lesson": "retrieval-augmented-generation",
+  "type": "ordering",
+  "prompt": "Put the steps of classic retrieval-augmented generation in order.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "Embed the customer's question"
+   },
+   {
+    "id": "s1",
+    "text": "Split the documents into chunks"
+   },
+   {
+    "id": "s4",
+    "text": "Add the closest chunks to the prompt and let Claude answer"
+   },
+   {
+    "id": "s2",
+    "text": "Embed each chunk and store it in an index"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Indexing happens once (chunk, embed, store); retrieval happens for each question (embed it, find the closest chunks, answer with them)."
+ },
+ {
+  "id": "rag-03",
+  "topic": "retrieval",
+  "lesson": "retrieval-augmented-generation",
+  "type": "single-choice",
+  "prompt": "Why isn't RAG a guarantee against wrong answers?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Claude ignores retrieved passages"
+   },
+   {
+    "id": "b",
+    "text": "The model answers from whatever passages it gets, and those can be missing, wrong or out of date"
+   },
+   {
+    "id": "c",
+    "text": "Embeddings are random"
+   },
+   {
+    "id": "d",
+    "text": "RAG only works in English"
+   }
+  ],
+  "answer": "b",
+  "explanation": "In lesson 10.6, an index holding an old allergen sheet ranked it first, and an answer from that passage was confidently wrong."
+ },
+ {
+  "id": "rag-04",
+  "topic": "retrieval",
+  "lesson": "embeddings",
+  "type": "fill-blank",
+  "prompt": "According to Claude's documentation, Anthropic does not offer its own ____ model.",
+  "answer": [
+   "embedding",
+   "embeddings"
+  ],
+  "explanation": "Claude's docs say Anthropic doesn't offer an embedding model and name Voyage AI as one provider; the course uses a free local model instead."
+ },
+ {
+  "id": "rag-05",
+  "topic": "retrieval",
+  "lesson": "embeddings",
+  "type": "single-choice",
+  "prompt": "An unrelated FAQ sentence scored 0.380 against \"Can I get my coffee with oat milk?\". What does that tell you?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It is 38% relevant"
+   },
+   {
+    "id": "b",
+    "text": "Little on its own; scores only rank texts against each other for one model"
+   },
+   {
+    "id": "c",
+    "text": "The model is broken"
+   },
+   {
+    "id": "d",
+    "text": "It should be the first result"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Similarity scores aren't percentages. Unrelated sentences still scored around 0.4; what matters is the order, for the same model."
+ },
+ {
+  "id": "rag-06",
+  "topic": "retrieval",
+  "lesson": "embeddings",
+  "type": "multiple-choice",
+  "prompt": "Which statements are true? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A question and the documents must be embedded with the same model"
+   },
+   {
+    "id": "b",
+    "text": "For vectors of length 1, the dot product equals the cosine similarity"
+   },
+   {
+    "id": "c",
+    "text": "Switching embedding models means re-embedding the documents"
+   },
+   {
+    "id": "d",
+    "text": "Vectors from two different models can be compared directly"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Each model arranges meanings its own way, so vectors from different models can't be compared, and a model change means re-embedding everything."
+ },
+ {
+  "id": "rag-07",
+  "topic": "retrieval",
+  "lesson": "chunks-and-indexes",
+  "type": "match-pair",
+  "prompt": "Match each way of splitting documents to its description.",
+  "pairs": [
+   {
+    "left": "By size",
+    "right": "Every N characters, wherever the count runs out"
+   },
+   {
+    "left": "By structure",
+    "right": "One chunk per heading or section"
+   },
+   {
+    "left": "Overlap",
+    "right": "Each chunk repeats the end of the previous one"
+   }
+  ],
+  "explanation": "The café splits by section, so headings stay with their text; overlap softens the cuts of size-based splitting."
+ },
+ {
+  "id": "rag-08",
+  "topic": "retrieval",
+  "lesson": "chunks-and-indexes",
+  "type": "single-choice",
+  "prompt": "pgvector's README says adding an HNSW index switches to approximate search. What is the trade-off?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Some recall for speed"
+   },
+   {
+    "id": "b",
+    "text": "Speed for more recall"
+   },
+   {
+    "id": "c",
+    "text": "Accuracy for a smaller download"
+   },
+   {
+    "id": "d",
+    "text": "There is none"
+   }
+  ],
+  "answer": "a",
+  "explanation": "Exact search (the default) provides perfect recall; an approximate index \"trades some recall for speed\"."
+ },
+ {
+  "id": "rag-09",
+  "topic": "retrieval",
+  "lesson": "chunks-and-indexes",
+  "type": "single-choice",
+  "prompt": "Why is each café chunk embedded with its title in front (\"Croissant\\n…\")?",
+  "options": [
+   {
+    "id": "a",
+    "text": "To make it shorter"
+   },
+   {
+    "id": "b",
+    "text": "So the item name is part of the chunk's meaning when it's searched"
+   },
+   {
+    "id": "c",
+    "text": "The model requires a title"
+   },
+   {
+    "id": "d",
+    "text": "To sort chunks alphabetically"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The heading carries what the section is about; embedding it with the text helps a question about the croissant find the croissant section."
+ },
+ {
+  "id": "rag-10",
+  "topic": "retrieval",
+  "lesson": "hybrid-search",
+  "type": "single-choice",
+  "prompt": "A customer types just \"soy\". Meaning search ranks the Scone section first. What fixes it in the café's code?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A bigger embedding model"
+   },
+   {
+    "id": "b",
+    "text": "Adding BM25 keyword search and merging the rankings"
+   },
+   {
+    "id": "c",
+    "text": "Raising the number of results"
+   },
+   {
+    "id": "d",
+    "text": "Removing the scone section"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Keyword search found the one section that contains \"soy\"; hybrid search put it first."
+ },
+ {
+  "id": "rag-11",
+  "topic": "retrieval",
+  "lesson": "hybrid-search",
+  "type": "fill-blank",
+  "prompt": "In reciprocal rank fusion, each list adds 1 / (k + rank) to a chunk's score, with k = ____ as fixed in Cormack et al.'s paper.",
+  "answer": [
+   "60"
+  ],
+  "explanation": "The paper says k = 60 \"was fixed during a pilot investigation and not altered during subsequent validation\"."
+ },
+ {
+  "id": "rag-12",
+  "topic": "retrieval",
+  "lesson": "hybrid-search",
+  "type": "multiple-choice",
+  "prompt": "What makes a chunk score higher in BM25? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "It contains the question's rare words"
+   },
+   {
+    "id": "b",
+    "text": "It contains them more often, with diminishing returns"
+   },
+   {
+    "id": "c",
+    "text": "It is shorter than average"
+   },
+   {
+    "id": "d",
+    "text": "Its meaning is similar even with no shared words"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "BM25 is a keyword method: rarity, repeats (saturated) and length. Meaning without shared words is what embeddings catch."
+ },
+ {
+  "id": "rag-13",
+  "topic": "retrieval",
+  "lesson": "agentic-retrieval",
+  "type": "match-pair",
+  "prompt": "Match each retrieval style to how it searches.",
+  "pairs": [
+   {
+    "left": "Classic pipeline",
+    "right": "Before every question, with the customer's words"
+   },
+   {
+    "left": "Search as a tool",
+    "right": "When Claude decides, with a query it writes"
+   }
+  ],
+  "explanation": "In an agent, Claude can skip search for \"two lattes\", write short queries, and search again when the first results don't answer."
+ },
+ {
+  "id": "rag-14",
+  "topic": "retrieval",
+  "lesson": "agentic-retrieval",
+  "type": "single-choice",
+  "prompt": "Why does the search tool's description say the passages \"may not answer the question\"?",
+  "options": [
+   {
+    "id": "a",
+    "text": "To make Claude search less"
+   },
+   {
+    "id": "b",
+    "text": "A search always returns its closest passages, even when none is relevant"
+   },
+   {
+    "id": "c",
+    "text": "The documents are often wrong"
+   },
+   {
+    "id": "d",
+    "text": "Strict tools require it"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The dog question returned the Wi-Fi, Tea and Scone sections. Claude should treat results as candidates and say \"I don't know\" when none answers."
+ },
+ {
+  "id": "rag-15",
+  "topic": "retrieval",
+  "lesson": "wrong-answers-from-retrieval",
+  "type": "ordering",
+  "prompt": "A customer got a wrong allergen answer. Put the investigation in a sensible order.",
+  "items": [
+   {
+    "id": "s2",
+    "text": "Check whether the right, current passage was retrieved"
+   },
+   {
+    "id": "s1",
+    "text": "Look at the passages in the tool_result blocks"
+   },
+   {
+    "id": "s3",
+    "text": "If it was, fix the prompt; if not, fix the documents or the chunking"
+   },
+   {
+    "id": "s4",
+    "text": "Add the question to your retrieval test list"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Most wrong answers start with the wrong passage. Look at what was retrieved before changing the prompt, then keep the case as a test."
+ },
+ {
+  "id": "rag-16",
+  "topic": "retrieval",
+  "lesson": "wrong-answers-from-retrieval",
+  "type": "single-choice",
+  "prompt": "Why doesn't the café rely on a similarity threshold to detect \"no answer\"?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Thresholds are slow"
+   },
+   {
+    "id": "b",
+    "text": "\"Do you deliver?\" (answered) and \"gluten-free bread?\" (not answered) had almost the same best score"
+   },
+   {
+    "id": "c",
+    "text": "Claude can't read scores"
+   },
+   {
+    "id": "d",
+    "text": "BM25 has no scores"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Their best scores were 0.619 and 0.614, so any cut-off between them loses a good answer or keeps a bad one. The prompt's \"I don't know\" rule does the main work."
+ },
+ {
+  "id": "rag-17",
+  "topic": "retrieval",
+  "lesson": "wrong-answers-from-retrieval",
+  "type": "multiple-choice",
+  "prompt": "Which fixes address the old-sheet problem? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Move old versions out of the indexed folder"
+   },
+   {
+    "id": "b",
+    "text": "Rebuild the index when a document changes"
+   },
+   {
+    "id": "c",
+    "text": "Put a version or date line in documents that change"
+   },
+   {
+    "id": "d",
+    "text": "Lower the step limit"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Retrieval can't tell which version is current, so keep one current version indexed, re-index on change, and date the documents."
+ }
 ]

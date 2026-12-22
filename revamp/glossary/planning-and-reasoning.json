@@ -1,48 +1,48 @@
 [
-  {
-    "term": "Plan tool",
-    "aliases": [
-      "update_plan"
-    ],
-    "definition": "A tool the agent calls to write down its whole plan as steps, and again to tick steps off or change the plan.",
-    "definedIn": "planning"
-  },
-  {
-    "term": "Plan-and-Solve",
-    "aliases": [],
-    "definition": "A prompting method (Wang et al., 2023): first divide the task into subtasks, then carry them out according to the plan.",
-    "definedIn": "planning"
-  },
-  {
-    "term": "Task decomposition",
-    "aliases": [],
-    "definition": "Breaking a goal into sub-goals and steps small enough to finish and check one at a time.",
-    "definedIn": "task-decomposition"
-  },
-  {
-    "term": "Replanning",
-    "aliases": [],
-    "definition": "Changing a plan when a result breaks one of its assumptions, such as a shortage, a failure or new information.",
-    "definedIn": "task-decomposition"
-  },
-  {
-    "term": "ReAct",
-    "aliases": [],
-    "definition": "A method (Yao et al., 2022) in which a model interleaves reasoning (thoughts), actions and observations in one trace.",
-    "definedIn": "the-react-pattern"
-  },
-  {
-    "term": "Intrinsic self-correction",
-    "aliases": [],
-    "definition": "A model correcting its own answer using only its own abilities, without outside feedback; research finds it often doesn't help.",
-    "definedIn": "self-correction"
-  },
-  {
-    "term": "Repeat guard",
-    "aliases": [
-      "guard_repeats"
-    ],
-    "definition": "Code that counts identical tool calls and, past a limit, answers for the tool instead of running it again.",
-    "definedIn": "agent-that-goes-in-circles"
-  }
+ {
+  "term": "Plan tool",
+  "aliases": [
+   "update_plan"
+  ],
+  "definition": "A tool the agent calls to write down its whole plan as steps, and again to tick steps off or change the plan.",
+  "definedIn": "planning"
+ },
+ {
+  "term": "Plan-and-Solve",
+  "aliases": [],
+  "definition": "A prompting method (Wang et al., 2023): first divide the task into subtasks, then carry them out according to the plan.",
+  "definedIn": "planning"
+ },
+ {
+  "term": "Task decomposition",
+  "aliases": [],
+  "definition": "Breaking a goal into sub-goals and steps small enough to finish and check one at a time.",
+  "definedIn": "task-decomposition"
+ },
+ {
+  "term": "Replanning",
+  "aliases": [],
+  "definition": "Changing a plan when a result breaks one of its assumptions, such as a shortage, a failure or new information.",
+  "definedIn": "task-decomposition"
+ },
+ {
+  "term": "ReAct",
+  "aliases": [],
+  "definition": "A method (Yao et al., 2022) in which a model interleaves reasoning (thoughts), actions and observations in one trace.",
+  "definedIn": "the-react-pattern"
+ },
+ {
+  "term": "Intrinsic self-correction",
+  "aliases": [],
+  "definition": "A model correcting its own answer using only its own abilities, without outside feedback; research finds it often doesn't help.",
+  "definedIn": "self-correction"
+ },
+ {
+  "term": "Repeat guard",
+  "aliases": [
+   "guard_repeats"
+  ],
+  "definition": "Code that counts identical tool calls and, past a limit, answers for the tool instead of running it again.",
+  "definedIn": "agent-that-goes-in-circles"
+ }
 ]

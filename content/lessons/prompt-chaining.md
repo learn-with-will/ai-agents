@@ -5,7 +5,7 @@ topic: workflows
 kind: task
 summary: "Split a job into fixed steps, one model call each, with checks in code between them: the café's weekly newsletter as a chain with gates."
 goal: "Build a prompt chain where each model call does one easier job, check each result with code (a gate), and retry or stop when a check fails."
-requires: [workflows-and-agents, messages-api, models-and-effort]
+requires: [workflows-and-agents, model-requests, model-choice]
 api: ["complete()", "output_config.effort"]
 tags: [workflows, prompt-chaining, gates, newsletter]
 related: [workflows-and-agents, routing, evaluator-optimizer, self-correction]

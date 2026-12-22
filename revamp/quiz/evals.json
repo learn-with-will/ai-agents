@@ -1,82 +1,427 @@
 [
-  {"id": "ev-01", "topic": "evals", "lesson": "agent-evals", "type": "multiple-choice",
-   "prompt": "Why is an agent harder to test than ordinary code? Select all that apply.",
-   "options": [{"id": "a", "text": "The same request can take a different path on each run"}, {"id": "b", "text": "Several different replies can all be right"}, {"id": "c", "text": "An early wrong step can carry through every later step"}, {"id": "d", "text": "Agents can't be run more than once"}],
-   "answer": ["a", "b", "c"],
-   "explanation": "Runs differ, many answers are right, and errors compound. Running an agent many times is exactly what evals do."},
-  {"id": "ev-02", "topic": "evals", "lesson": "agent-evals", "type": "match-pair",
-   "prompt": "Match each eval term to its meaning (from Anthropic's post on agent evals).",
-   "pairs": [{"left": "Task", "right": "One test: inputs and success criteria"}, {"left": "Trial", "right": "One attempt at a task"}, {"left": "Grader", "right": "Logic that scores part of a trial"}, {"left": "Outcome", "right": "The final state when the trial ends"}],
-   "explanation": "A task is run as several trials; graders check each one, starting with the outcome."},
-  {"id": "ev-03", "topic": "evals", "lesson": "agent-evals", "type": "single-choice",
-   "prompt": "The order assistant says \"Your two lattes are ordered.\" What should the eval grade first?",
-   "options": [{"id": "a", "text": "Whether the reply uses the word \"ordered\""}, {"id": "b", "text": "Whether two lattes are actually in the shop's orders"}, {"id": "c", "text": "How many tokens the reply used"}, {"id": "d", "text": "Whether the agent called get_menu first"}],
-   "answer": "b",
-   "explanation": "The transcript says what the agent claimed; the outcome is what really happened. Grade the outcome first."},
-  {"id": "ev-04", "topic": "evals", "lesson": "agent-evals", "type": "single-choice",
-   "prompt": "What pass rate should a regression eval have?",
-   "options": [{"id": "a", "text": "A low one, to leave room to improve"}, {"id": "b", "text": "Nearly 100%, so that a drop signals something broke"}, {"id": "c", "text": "Exactly 50%"}, {"id": "d", "text": "It doesn't matter"}],
-   "answer": "b",
-   "explanation": "Regression evals ask whether the agent still handles what it used to, and should pass nearly always; capability evals start low."},
-  {"id": "ev-05", "topic": "evals", "lesson": "test-sets", "type": "fill-blank",
-   "prompt": "Anthropic's post says that 20-50 simple tasks drawn from real ____ is a great start.",
-   "answer": ["failures"],
-   "explanation": "Start small with cases from real problems; early changes have effects large enough for small sets to detect."},
-  {"id": "ev-06", "topic": "evals", "lesson": "test-sets", "type": "single-choice",
-   "prompt": "Why does the café's test set include cases where no order should be placed?",
-   "options": [{"id": "a", "text": "To make the eval faster"}, {"id": "b", "text": "One-sided sets reward an agent that orders too eagerly"}, {"id": "c", "text": "The harness needs empty cases to start"}, {"id": "d", "text": "Benchmarks require it"}],
-   "answer": "b",
-   "explanation": "\"One-sided evals create one-sided optimization\": test where a behaviour should happen and where it shouldn't."},
-  {"id": "ev-07", "topic": "evals", "lesson": "test-sets", "type": "single-choice",
-   "prompt": "What makes a test case clear enough to keep, per Anthropic's post?",
-   "options": [{"id": "a", "text": "It has an exact expected reply"}, {"id": "b", "text": "Two domain experts would independently reach the same pass/fail verdict"}, {"id": "c", "text": "It uses many tools"}, {"id": "d", "text": "It comes from a public benchmark"}],
-   "answer": "b",
-   "explanation": "Ambiguous cases become noise in the metrics; fix or drop them."},
-  {"id": "ev-08", "topic": "evals", "lesson": "test-sets", "type": "match-pair",
-   "prompt": "Match each benchmark to how it grades.",
-   "pairs": [{"left": "SWE-bench", "right": "Running the code's tests after the fix"}, {"left": "τ-bench", "right": "Comparing the end database state with a goal state"}],
-   "explanation": "SWE-bench uses real GitHub issues and tests; τ-bench simulates a user and checks the final database state."},
-  {"id": "ev-09", "topic": "evals", "lesson": "eval-metrics", "type": "single-choice",
-   "prompt": "What does pass^k measure?",
-   "options": [{"id": "a", "text": "The chance that at least one of k trials succeeds"}, {"id": "b", "text": "The chance that all k trials succeed"}, {"id": "c", "text": "The average number of steps over k trials"}, {"id": "d", "text": "The cost of k trials"}],
-   "answer": "b",
-   "explanation": "pass^k, introduced by the τ-bench paper, asks for consistency: every one of k trials must succeed."},
-  {"id": "ev-10", "topic": "evals", "lesson": "eval-metrics", "type": "fill-blank",
-   "prompt": "An agent succeeds on 75% of trials. The chance that 3 trials all pass is about ____%.",
-   "answer": ["42"],
-   "explanation": "(0.75)³ ≈ 0.42, the example from Anthropic's post on agent evals."},
-  {"id": "ev-11", "topic": "evals", "lesson": "eval-metrics", "type": "ordering",
-   "prompt": "A case passed 3 of 4 trials. Order these from the highest value to the lowest.",
-   "items": [{"id": "s2", "text": "pass@1"}, {"id": "s1", "text": "pass@3"}, {"id": "s3", "text": "pass^3"}],
-   "answer": ["s1", "s2", "s3"],
-   "explanation": "pass@3 is 100%, pass@1 is 75% (3 of 4), and pass^3 is C(3,3)/C(4,3) = 25%."},
-  {"id": "ev-12", "topic": "evals", "lesson": "eval-metrics", "type": "single-choice",
-   "prompt": "Which metric best describes what customers of the order assistant experience?",
-   "options": [{"id": "a", "text": "pass@k"}, {"id": "b", "text": "pass^k"}, {"id": "c", "text": "The best single run"}, {"id": "d", "text": "Tokens per task"}],
-   "answer": "b",
-   "explanation": "Each customer gets one try; reliability over many customers is what pass^k measures."},
-  {"id": "ev-13", "topic": "evals", "lesson": "llm-as-a-judge", "type": "match-pair",
-   "prompt": "Match each judge bias (Zheng et al., 2023) to what the judge does.",
-   "pairs": [{"left": "Position bias", "right": "Prefers an answer for where it appears"}, {"left": "Verbosity bias", "right": "Prefers longer answers"}, {"left": "Self-enhancement bias", "right": "May favour answers from its own model"}],
-   "explanation": "Swap the order for pairwise comparisons, limit length in the rubric, and use a different model as judge."},
-  {"id": "ev-14", "topic": "evals", "lesson": "llm-as-a-judge", "type": "multiple-choice",
-   "prompt": "Which tips for LLM-based grading come from Claude's docs? Select all that apply.",
-   "options": [{"id": "a", "text": "Have detailed, clear rubrics"}, {"id": "b", "text": "Be empirical or specific, such as only 'correct' or 'incorrect'"}, {"id": "c", "text": "Encourage reasoning before the score"}, {"id": "d", "text": "Let the judge decide its own criteria"}],
-   "answer": ["a", "b", "c"],
-   "explanation": "Clear rubrics, specific outputs and reasoning first. A judge that invents its own criteria can't be calibrated."},
-  {"id": "ev-15", "topic": "evals", "lesson": "llm-as-a-judge", "type": "single-choice",
-   "prompt": "The judge agrees with the owner's labels on 6 of 8 replies. What should you do next?",
-   "options": [{"id": "a", "text": "Use it as is: 75% is close enough"}, {"id": "b", "text": "Read the two disagreements, sharpen the rubric, and calibrate again"}, {"id": "c", "text": "Drop the human labels"}, {"id": "d", "text": "Switch to grading tone with code"}],
-   "answer": "b",
-   "explanation": "Each disagreement shows a rule the judge misreads; fix the rubric and re-check against the same labels."},
-  {"id": "ev-16", "topic": "evals", "lesson": "project-order-assistant-eval", "type": "single-choice",
-   "prompt": "Why does the harness reset the shop before every trial?",
-   "options": [{"id": "a", "text": "To make each trial isolated, starting from a clean state"}, {"id": "b", "text": "To save tokens"}, {"id": "c", "text": "The stand-in requires it"}, {"id": "d", "text": "So the agent can't see the menu"}],
-   "answer": "a",
-   "explanation": "Without a reset, one trial's orders would change the stock the next trial sees, mixing their results."},
-  {"id": "ev-17", "topic": "evals", "lesson": "project-order-assistant-eval", "type": "ordering",
-   "prompt": "Put the steps of one trial in the harness in order.",
-   "items": [{"id": "s3", "text": "Read the tool calls and the shop's orders"}, {"id": "s1", "text": "Reset the shop"}, {"id": "s4", "text": "Grade the trial against the case's expectations"}, {"id": "s2", "text": "Send the customer's messages through take_turn"}],
-   "answer": ["s1", "s2", "s3", "s4"],
-   "explanation": "Clean state, run the real assistant, record the outcome and transcript, then grade."}
+ {
+  "id": "ev-01",
+  "topic": "evals",
+  "lesson": "agent-evals",
+  "type": "multiple-choice",
+  "prompt": "Why is an agent harder to test than ordinary code? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "The same request can take a different path on each run"
+   },
+   {
+    "id": "b",
+    "text": "Several different replies can all be right"
+   },
+   {
+    "id": "c",
+    "text": "An early wrong step can carry through every later step"
+   },
+   {
+    "id": "d",
+    "text": "Agents can't be run more than once"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Runs differ, many answers are right, and errors compound. Running an agent many times is exactly what evals do."
+ },
+ {
+  "id": "ev-02",
+  "topic": "evals",
+  "lesson": "agent-evals",
+  "type": "match-pair",
+  "prompt": "Match each eval term to its meaning (from Anthropic's post on agent evals).",
+  "pairs": [
+   {
+    "left": "Task",
+    "right": "One test: inputs and success criteria"
+   },
+   {
+    "left": "Trial",
+    "right": "One attempt at a task"
+   },
+   {
+    "left": "Grader",
+    "right": "Logic that scores part of a trial"
+   },
+   {
+    "left": "Outcome",
+    "right": "The final state when the trial ends"
+   }
+  ],
+  "explanation": "A task is run as several trials; graders check each one, starting with the outcome."
+ },
+ {
+  "id": "ev-03",
+  "topic": "evals",
+  "lesson": "agent-evals",
+  "type": "single-choice",
+  "prompt": "The order assistant says \"Your two lattes are ordered.\" What should the eval grade first?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Whether the reply uses the word \"ordered\""
+   },
+   {
+    "id": "b",
+    "text": "Whether two lattes are actually in the shop's orders"
+   },
+   {
+    "id": "c",
+    "text": "How many tokens the reply used"
+   },
+   {
+    "id": "d",
+    "text": "Whether the agent called get_menu first"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The transcript says what the agent claimed; the outcome is what really happened. Grade the outcome first."
+ },
+ {
+  "id": "ev-04",
+  "topic": "evals",
+  "lesson": "agent-evals",
+  "type": "single-choice",
+  "prompt": "What pass rate should a regression eval have?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A low one, to leave room to improve"
+   },
+   {
+    "id": "b",
+    "text": "Nearly 100%, so that a drop signals something broke"
+   },
+   {
+    "id": "c",
+    "text": "Exactly 50%"
+   },
+   {
+    "id": "d",
+    "text": "It doesn't matter"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Regression evals ask whether the agent still handles what it used to, and should pass nearly always; capability evals start low."
+ },
+ {
+  "id": "ev-05",
+  "topic": "evals",
+  "lesson": "test-sets",
+  "type": "fill-blank",
+  "prompt": "Anthropic's post says that 20-50 simple tasks drawn from real ____ is a great start.",
+  "answer": [
+   "failures"
+  ],
+  "explanation": "Start small with cases from real problems; early changes have effects large enough for small sets to detect."
+ },
+ {
+  "id": "ev-06",
+  "topic": "evals",
+  "lesson": "test-sets",
+  "type": "single-choice",
+  "prompt": "Why does the café's test set include cases where no order should be placed?",
+  "options": [
+   {
+    "id": "a",
+    "text": "To make the eval faster"
+   },
+   {
+    "id": "b",
+    "text": "One-sided sets reward an agent that orders too eagerly"
+   },
+   {
+    "id": "c",
+    "text": "The harness needs empty cases to start"
+   },
+   {
+    "id": "d",
+    "text": "Benchmarks require it"
+   }
+  ],
+  "answer": "b",
+  "explanation": "\"One-sided evals create one-sided optimization\": test where a behaviour should happen and where it shouldn't."
+ },
+ {
+  "id": "ev-07",
+  "topic": "evals",
+  "lesson": "test-sets",
+  "type": "single-choice",
+  "prompt": "What makes a test case clear enough to keep, per Anthropic's post?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It has an exact expected reply"
+   },
+   {
+    "id": "b",
+    "text": "Two domain experts would independently reach the same pass/fail verdict"
+   },
+   {
+    "id": "c",
+    "text": "It uses many tools"
+   },
+   {
+    "id": "d",
+    "text": "It comes from a public benchmark"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Ambiguous cases become noise in the metrics; fix or drop them."
+ },
+ {
+  "id": "ev-08",
+  "topic": "evals",
+  "lesson": "test-sets",
+  "type": "match-pair",
+  "prompt": "Match each benchmark to how it grades.",
+  "pairs": [
+   {
+    "left": "SWE-bench",
+    "right": "Running the code's tests after the fix"
+   },
+   {
+    "left": "τ-bench",
+    "right": "Comparing the end database state with a goal state"
+   }
+  ],
+  "explanation": "SWE-bench uses real GitHub issues and tests; τ-bench simulates a user and checks the final database state."
+ },
+ {
+  "id": "ev-09",
+  "topic": "evals",
+  "lesson": "eval-metrics",
+  "type": "single-choice",
+  "prompt": "What does pass^k measure?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The chance that at least one of k trials succeeds"
+   },
+   {
+    "id": "b",
+    "text": "The chance that all k trials succeed"
+   },
+   {
+    "id": "c",
+    "text": "The average number of steps over k trials"
+   },
+   {
+    "id": "d",
+    "text": "The cost of k trials"
+   }
+  ],
+  "answer": "b",
+  "explanation": "pass^k, introduced by the τ-bench paper, asks for consistency: every one of k trials must succeed."
+ },
+ {
+  "id": "ev-10",
+  "topic": "evals",
+  "lesson": "eval-metrics",
+  "type": "fill-blank",
+  "prompt": "An agent succeeds on 75% of trials. The chance that 3 trials all pass is about ____%.",
+  "answer": [
+   "42"
+  ],
+  "explanation": "(0.75)³ ≈ 0.42, the example from Anthropic's post on agent evals."
+ },
+ {
+  "id": "ev-11",
+  "topic": "evals",
+  "lesson": "eval-metrics",
+  "type": "ordering",
+  "prompt": "A case passed 3 of 4 trials. Order these from the highest value to the lowest.",
+  "items": [
+   {
+    "id": "s2",
+    "text": "pass@1"
+   },
+   {
+    "id": "s1",
+    "text": "pass@3"
+   },
+   {
+    "id": "s3",
+    "text": "pass^3"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "explanation": "pass@3 is 100%, pass@1 is 75% (3 of 4), and pass^3 is C(3,3)/C(4,3) = 25%."
+ },
+ {
+  "id": "ev-12",
+  "topic": "evals",
+  "lesson": "eval-metrics",
+  "type": "single-choice",
+  "prompt": "Which metric best describes what customers of the order assistant experience?",
+  "options": [
+   {
+    "id": "a",
+    "text": "pass@k"
+   },
+   {
+    "id": "b",
+    "text": "pass^k"
+   },
+   {
+    "id": "c",
+    "text": "The best single run"
+   },
+   {
+    "id": "d",
+    "text": "Tokens per task"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Each customer gets one try; reliability over many customers is what pass^k measures."
+ },
+ {
+  "id": "ev-13",
+  "topic": "evals",
+  "lesson": "llm-as-a-judge",
+  "type": "match-pair",
+  "prompt": "Match each judge bias (Zheng et al., 2023) to what the judge does.",
+  "pairs": [
+   {
+    "left": "Position bias",
+    "right": "Prefers an answer for where it appears"
+   },
+   {
+    "left": "Verbosity bias",
+    "right": "Prefers longer answers"
+   },
+   {
+    "left": "Self-enhancement bias",
+    "right": "May favour answers from its own model"
+   }
+  ],
+  "explanation": "Swap the order for pairwise comparisons, limit length in the rubric, and use a different model as judge."
+ },
+ {
+  "id": "ev-14",
+  "topic": "evals",
+  "lesson": "llm-as-a-judge",
+  "type": "multiple-choice",
+  "prompt": "Which tips for LLM-based grading come from Claude's docs? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Have detailed, clear rubrics"
+   },
+   {
+    "id": "b",
+    "text": "Be empirical or specific, such as only 'correct' or 'incorrect'"
+   },
+   {
+    "id": "c",
+    "text": "Encourage reasoning before the score"
+   },
+   {
+    "id": "d",
+    "text": "Let the judge decide its own criteria"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Clear rubrics, specific outputs and reasoning first. A judge that invents its own criteria can't be calibrated."
+ },
+ {
+  "id": "ev-15",
+  "topic": "evals",
+  "lesson": "llm-as-a-judge",
+  "type": "single-choice",
+  "prompt": "The judge agrees with the owner's labels on 6 of 8 replies. What should you do next?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Use it as is: 75% is close enough"
+   },
+   {
+    "id": "b",
+    "text": "Read the two disagreements, sharpen the rubric, and calibrate again"
+   },
+   {
+    "id": "c",
+    "text": "Drop the human labels"
+   },
+   {
+    "id": "d",
+    "text": "Switch to grading tone with code"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Each disagreement shows a rule the judge misreads; fix the rubric and re-check against the same labels."
+ },
+ {
+  "id": "ev-16",
+  "topic": "evals",
+  "lesson": "project-order-assistant-eval",
+  "type": "single-choice",
+  "prompt": "Why does the harness reset the shop before every trial?",
+  "options": [
+   {
+    "id": "a",
+    "text": "To make each trial isolated, starting from a clean state"
+   },
+   {
+    "id": "b",
+    "text": "To save tokens"
+   },
+   {
+    "id": "c",
+    "text": "The stand-in requires it"
+   },
+   {
+    "id": "d",
+    "text": "So the agent can't see the menu"
+   }
+  ],
+  "answer": "a",
+  "explanation": "Without a reset, one trial's orders would change the stock the next trial sees, mixing their results."
+ },
+ {
+  "id": "ev-17",
+  "topic": "evals",
+  "lesson": "project-order-assistant-eval",
+  "type": "ordering",
+  "prompt": "Put the steps of one trial in the harness in order.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "Read the tool calls and the shop's orders"
+   },
+   {
+    "id": "s1",
+    "text": "Reset the shop"
+   },
+   {
+    "id": "s4",
+    "text": "Grade the trial against the case's expectations"
+   },
+   {
+    "id": "s2",
+    "text": "Send the customer's messages through take_turn"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Clean state, run the real assistant, record the outcome and transcript, then grade."
+ }
 ]

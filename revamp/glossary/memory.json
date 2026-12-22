@@ -1,34 +1,34 @@
 [
-  {
-    "term": "Long-term memory",
-    "aliases": [],
-    "definition": "Information an agent stores outside the context window, in a file or a database, and loads back into the context when a later task needs it.",
-    "definedIn": "agent-memory"
-  },
-  {
-    "term": "Semantic memory",
-    "aliases": [],
-    "definition": "Long-term memory of facts, such as a regular's usual order.",
-    "definedIn": "agent-memory"
-  },
-  {
-    "term": "Episodic memory",
-    "aliases": [],
-    "definition": "Long-term memory of past events, such as what went wrong in last Friday's rush.",
-    "definedIn": "agent-memory"
-  },
-  {
-    "term": "Procedural memory",
-    "aliases": [],
-    "definition": "Knowledge of how to act; for a Claude agent, mostly its system prompt, tool descriptions and code.",
-    "definedIn": "agent-memory"
-  },
-  {
-    "term": "Memory tool",
-    "aliases": [
-      "memory_20250818"
-    ],
-    "definition": "An Anthropic-defined client tool that lets Claude view, create, edit and delete notes under /memories; your code runs each command against storage you control.",
-    "definedIn": "agent-memory"
-  }
+ {
+  "term": "Long-term memory",
+  "aliases": [],
+  "definition": "Information an agent stores outside the context window, in a file or a database, and loads back into the context when a later task needs it.",
+  "definedIn": "agent-memory"
+ },
+ {
+  "term": "Semantic memory",
+  "aliases": [],
+  "definition": "Long-term memory of facts, such as a regular's usual order.",
+  "definedIn": "agent-memory"
+ },
+ {
+  "term": "Episodic memory",
+  "aliases": [],
+  "definition": "Long-term memory of past events, such as what went wrong in last Friday's rush.",
+  "definedIn": "agent-memory"
+ },
+ {
+  "term": "Procedural memory",
+  "aliases": [],
+  "definition": "Knowledge of how to act; for a Claude agent, mostly its system prompt, tool descriptions and code.",
+  "definedIn": "agent-memory"
+ },
+ {
+  "term": "Memory tool",
+  "aliases": [
+   "memory_20250818"
+  ],
+  "definition": "An Anthropic-defined client tool that lets Claude view, create, edit and delete notes under /memories; your code runs each command against storage you control.",
+  "definedIn": "agent-memory"
+ }
 ]

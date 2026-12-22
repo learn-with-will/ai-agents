@@ -1,0 +1,470 @@
+[
+ {
+  "id": "api-01",
+  "topic": "model-apis",
+  "lesson": "api-access",
+  "type": "single-choice",
+  "prompt": "Your Python code calls `anthropic.Anthropic()` with no arguments. Where does the SDK get its credential?",
+  "options": [
+   {
+    "id": "a",
+    "text": "From a file called key.txt next to the code"
+   },
+   {
+    "id": "b",
+    "text": "From ANTHROPIC_API_KEY, or else from an ant auth login sign-in"
+   },
+   {
+    "id": "c",
+    "text": "From your claude.ai chat subscription"
+   },
+   {
+    "id": "d",
+    "text": "It asks you to type the key every time"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The SDK reads ANTHROPIC_API_KEY if it is set; otherwise it uses the sign-in from ant auth login. A chat subscription doesn't cover the API."
+ },
+ {
+  "id": "api-02",
+  "topic": "model-apis",
+  "lesson": "api-access",
+  "type": "multiple-choice",
+  "prompt": "Which of these are good habits with an API key? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Keep it in an environment variable or a secrets manager"
+   },
+   {
+    "id": "b",
+    "text": "Write it into the .py file so it's never lost"
+   },
+   {
+    "id": "c",
+    "text": "Give each project its own key"
+   },
+   {
+    "id": "d",
+    "text": "Remove a leaked key in the Console and create a new one"
+   }
+  ],
+  "answer": [
+   "a",
+   "c",
+   "d"
+  ],
+  "explanation": "A key in code travels with the code. Separate keys per project make one easy to remove, and removing a leaked key is what stops others using it."
+ },
+ {
+  "id": "api-03",
+  "topic": "model-apis",
+  "lesson": "api-access",
+  "type": "single-choice",
+  "prompt": "Both ANTHROPIC_API_KEY and an ant auth login sign-in exist. Which does the SDK use?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The sign-in, because it is newer"
+   },
+   {
+    "id": "b",
+    "text": "The API key"
+   },
+   {
+    "id": "c",
+    "text": "Neither; it raises an error"
+   },
+   {
+    "id": "d",
+    "text": "It alternates between them"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The docs: if ANTHROPIC_API_KEY is set, the SDK and the CLI use it and don't look for a CLI sign-in."
+ },
+ {
+  "id": "api-04",
+  "topic": "model-apis",
+  "lesson": "api-access",
+  "type": "fill-blank",
+  "prompt": "When usage reaches a spend limit you set yourself, requests fail with HTTP status ____.",
+  "answer": [
+   "400"
+  ],
+  "explanation": "A self-set spend limit returns 400 with a message that starts 'You have reached your specified API usage limits'."
+ },
+ {
+  "id": "api-05",
+  "topic": "model-apis",
+  "lesson": "model-requests",
+  "type": "multiple-choice",
+  "prompt": "Which three things does every version of the café's sign request send? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A model name"
+   },
+   {
+    "id": "b",
+    "text": "Instructions"
+   },
+   {
+    "id": "c",
+    "text": "The user's message"
+   },
+   {
+    "id": "d",
+    "text": "A list of tools"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "All four scripts send a model name, instructions and a message. The field names differ by provider, and no tools are needed for a sign."
+ },
+ {
+  "id": "api-06",
+  "topic": "model-apis",
+  "lesson": "model-requests",
+  "type": "single-choice",
+  "prompt": "Why is it risky to read the first item of a reply as the answer?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Lists are slow in Python"
+   },
+   {
+    "id": "b",
+    "text": "The first item may be reasoning, not text"
+   },
+   {
+    "id": "c",
+    "text": "A reply never has more than one item"
+   },
+   {
+    "id": "d",
+    "text": "Providers return items in random order"
+   }
+  ],
+  "answer": "b",
+  "explanation": "A reply is a list of items and can begin with reasoning. Use the SDK's text shortcut, or keep only the text blocks."
+ },
+ {
+  "id": "api-07",
+  "topic": "model-apis",
+  "lesson": "model-requests",
+  "type": "match-pair",
+  "prompt": "Match each status to what it means.",
+  "pairs": [
+   {
+    "left": "completed (Gemini, OpenAI)",
+    "right": "The answer is finished"
+   },
+   {
+    "left": "incomplete (OpenAI)",
+    "right": "The reply ended early; read the reason"
+   },
+   {
+    "left": "tool_use (Claude)",
+    "right": "The model wants a tool run"
+   },
+   {
+    "left": "max_tokens (Claude)",
+    "right": "The reply hit your length cap"
+   }
+  ],
+  "explanation": "Each provider reports how a reply ended. Check it before you use the text."
+ },
+ {
+  "id": "api-08",
+  "topic": "model-apis",
+  "lesson": "model-requests",
+  "type": "single-choice",
+  "prompt": "A reply prints one short line, but the count of written tokens is large. What is the likely reason?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The SDK counts characters"
+   },
+   {
+    "id": "b",
+    "text": "Reasoning you don't see is counted as written tokens"
+   },
+   {
+    "id": "c",
+    "text": "Tokens read are added to tokens written"
+   },
+   {
+    "id": "d",
+    "text": "The count is always rounded up"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Reasoning counts as written tokens, even when the reply doesn't show it."
+ },
+ {
+  "id": "api-09",
+  "topic": "model-apis",
+  "lesson": "conversations",
+  "type": "single-choice",
+  "prompt": "A customer asks a follow-up question. What must the second request contain?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Only the new question; the API remembers the rest"
+   },
+   {
+    "id": "b",
+    "text": "The whole history: the first question, Claude's reply, and the new question"
+   },
+   {
+    "id": "c",
+    "text": "Only Claude's last reply"
+   },
+   {
+    "id": "d",
+    "text": "A conversation ID from the first reply"
+   }
+  ],
+  "answer": "b",
+  "explanation": "By default the Messages API is stateless, so your code sends the full history with each request."
+ },
+ {
+  "id": "api-10",
+  "topic": "model-apis",
+  "lesson": "conversations",
+  "type": "ordering",
+  "prompt": "Put one turn of the chat loop in order.",
+  "items": [
+   {
+    "id": "s2",
+    "text": "Send the whole history to Claude"
+   },
+   {
+    "id": "s4",
+    "text": "Print the text of the reply"
+   },
+   {
+    "id": "s1",
+    "text": "Append the customer's message to the history"
+   },
+   {
+    "id": "s3",
+    "text": "Append Claude's whole reply to the history"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "User turn in, send everything, store the reply unchanged, then show its text."
+ },
+ {
+  "id": "api-11",
+  "topic": "model-apis",
+  "lesson": "conversations",
+  "type": "single-choice",
+  "prompt": "What happens if your request has two user messages in a row?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The API rejects it with 400"
+   },
+   {
+    "id": "b",
+    "text": "They are combined into a single turn"
+   },
+   {
+    "id": "c",
+    "text": "Claude answers both separately"
+   },
+   {
+    "id": "d",
+    "text": "The second one is ignored"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The API reference says consecutive user or assistant turns are combined into a single turn."
+ },
+ {
+  "id": "api-12",
+  "topic": "model-apis",
+  "lesson": "model-choice",
+  "type": "match-pair",
+  "prompt": "Match each model to the job the docs describe it for.",
+  "pairs": [
+   {
+    "left": "Claude Fable 5.2",
+    "right": "Demanding reasoning and long agentic work"
+   },
+   {
+    "left": "Claude Opus 5.5",
+    "right": "Long-running agentic coding and knowledge work"
+   },
+   {
+    "left": "Claude Sonnet 5.5",
+    "right": "The best mix of speed and intelligence"
+   },
+   {
+    "left": "Claude Haiku 5.5",
+    "right": "High-volume, fast jobs such as routing"
+   }
+  ],
+  "explanation": "Anthropic suggests starting with Opus 5.5 for most workloads (as of December 2026)."
+ },
+ {
+  "id": "api-13",
+  "topic": "model-apis",
+  "lesson": "model-choice",
+  "type": "single-choice",
+  "prompt": "You send `thinking: {\"type\": \"disabled\"}` to claude-opus-5-5. What happens?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Claude answers without thinking"
+   },
+   {
+    "id": "b",
+    "text": "The request fails with a 400 error"
+   },
+   {
+    "id": "c",
+    "text": "The setting is ignored silently"
+   },
+   {
+    "id": "d",
+    "text": "Thinking is disabled only at low effort"
+   }
+  ],
+  "answer": "b",
+  "explanation": "On Opus 5.5 adaptive thinking is always on and can't be turned off; lower the effort instead."
+ },
+ {
+  "id": "api-14",
+  "topic": "model-apis",
+  "lesson": "model-choice",
+  "type": "fill-blank",
+  "prompt": "If you don't set effort, Claude Opus 5.5 runs at the ____ level.",
+  "answer": [
+   "medium"
+  ],
+  "explanation": "Opus 5.5's default effort is medium, one level lower than earlier Opus models."
+ },
+ {
+  "id": "api-15",
+  "topic": "model-apis",
+  "lesson": "model-choice",
+  "type": "multiple-choice",
+  "prompt": "Which of these do current models reject? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "temperature"
+   },
+   {
+    "id": "b",
+    "text": "top_p"
+   },
+   {
+    "id": "c",
+    "text": "output_config.effort"
+   },
+   {
+    "id": "d",
+    "text": "A prefill (a final assistant message to continue)"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "d"
+  ],
+  "explanation": "API version 2026-10-21 removed temperature, top_p and top_k; a prefill returns 400 on models after Claude 4.5. Effort is the current control."
+ },
+ {
+  "id": "api-16",
+  "topic": "model-apis",
+  "lesson": "a-request-that-fails",
+  "type": "match-pair",
+  "prompt": "Match each status to its usual cause.",
+  "pairs": [
+   {
+    "left": "401",
+    "right": "A missing, bad or expired credential"
+   },
+   {
+    "left": "404",
+    "right": "A wrong or retired model ID"
+   },
+   {
+    "left": "429",
+    "right": "Too many requests, or the spend cap"
+   },
+   {
+    "left": "529",
+    "right": "The API is overloaded for everyone"
+   }
+  ],
+  "explanation": "Read the status first; each one has its own SDK exception class."
+ },
+ {
+  "id": "api-17",
+  "topic": "model-apis",
+  "lesson": "a-request-that-fails",
+  "type": "single-choice",
+  "prompt": "A 529 OverloadedError happens at lunchtime. What has the SDK already done by default?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nothing; you must write a retry loop"
+   },
+   {
+    "id": "b",
+    "text": "Retried up to two more times with backoff"
+   },
+   {
+    "id": "c",
+    "text": "Switched to a smaller model"
+   },
+   {
+    "id": "d",
+    "text": "Waited one hour"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The SDK retries 408, 409, 429 and 5xx errors up to two times by default (three attempts), using retry-after or backoff."
+ },
+ {
+  "id": "api-18",
+  "topic": "model-apis",
+  "lesson": "a-request-that-fails",
+  "type": "single-choice",
+  "prompt": "Code copied from an old tutorial uses `claude-3-5-sonnet-20241022`. What happens?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It works, but slowly"
+   },
+   {
+    "id": "b",
+    "text": "It fails with 404, because the model is retired"
+   },
+   {
+    "id": "c",
+    "text": "It is redirected to the newest model"
+   },
+   {
+    "id": "d",
+    "text": "It fails with 401"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Requests to retired models fail with 404 not_found_error. That model retired on 28 October 2025."
+ }
+]

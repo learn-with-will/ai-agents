@@ -50,31 +50,31 @@
    "tone": "blue"
   }
  ],
- "description": "Learn to build AI agents step by step: tools and the agent loop with the Claude API, then structured outputs, context, memory, retrieval, MCP, planning and teams of agents, and finally security, evals, tracing, cost and deployment, with one running example, quizzes and progress tracking.",
+ "description": "Learn to build AI agents step by step with any model: Gemini, OpenAI, Claude or one on your own computer. Tools and the agent loop first, then structured outputs, context, memory, retrieval, MCP, planning and teams of agents, and finally security, evals, tracing, cost and deployment.",
  "brand": {
-  "color": "#b3532f",
+  "color": "#b11fc3",
   "scale": {
-   "50": "#fdf5f1",
-   "100": "#fae7de",
-   "200": "#f4cdbb",
-   "300": "#ecac92",
-   "400": "#e28a67",
-   "500": "#d97757",
-   "600": "#b3532f",
-   "700": "#934328",
-   "800": "#783925",
-   "900": "#633122",
-   "950": "#361810"
+   "50": "#fdf4ff",
+   "100": "#fae8ff",
+   "200": "#f5d0fe",
+   "300": "#f0abfc",
+   "400": "#e879f9",
+   "500": "#d946ef",
+   "600": "#b11fc3",
+   "700": "#a21caf",
+   "800": "#86198f",
+   "900": "#701a75",
+   "950": "#4a044e"
   },
   "gradient": [
-   "#b3532f",
-   "#d97757",
-   "#e5a63a"
+   "#a21caf",
+   "#b11fc3",
+   "#f97316"
   ],
   "gradientDark": [
-   "#e28a67",
-   "#d97757",
-   "#edbe5c"
+   "#e879f9",
+   "#f0abfc",
+   "#fdba74"
   ]
  },
  "home": {
@@ -92,7 +92,7 @@
   "featuredLesson": "the-agent-loop",
   "featuredCode": {
    "lang": "python",
-   "code": "while limits.exceeded() is None:\n    response = client.messages.create(model=\"claude-opus-5-5\", max_tokens=16000,\n                                      system=SYSTEM, tools=TOOLS, messages=messages)\n    messages.append({\"role\": \"assistant\", \"content\": response.content})\n    if response.stop_reason != \"tool_use\":\n        break\n    calls = [b for b in response.content if b.type == \"tool_use\"]\n    messages.append({\"role\": \"user\", \"content\": run_tools(calls)})"
+   "code": "for _ in range(MAX_STEPS):\n    reply = model.reply(SYSTEM, messages, TOOLS)\n    messages.append(reply)\n    if reply.stop != \"tools\":\n        return reply.text\n    messages.append([ToolResult(call, run_tool(call.name, call.args))\n                     for call in reply.tool_calls])"
   },
   "quizPreview": {
    "topic": "AI agents",

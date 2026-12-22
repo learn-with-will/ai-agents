@@ -1,74 +1,74 @@
 [
-  {
-    "term": "Claude Agent SDK",
-    "aliases": [
-      "Agent SDK"
-    ],
-    "definition": "Anthropic's library that packages Claude Code's agent loop and built-in tools (files, commands, search) for use in your own Python or TypeScript program.",
-    "definedIn": "agent-platforms"
-  },
-  {
-    "term": "Managed Agents",
-    "aliases": [
-      "Claude Managed Agents"
-    ],
-    "definition": "Anthropic's hosted agent harness: you define an agent once, and Anthropic runs its loop and a sandbox for each session (beta as of December 2026).",
-    "definedIn": "agent-platforms"
-  },
-  {
-    "term": "Background worker",
-    "aliases": [
-      "background workers"
-    ],
-    "definition": "A separate process that runs long jobs, such as an agent, from a queue, so a web request can return at once.",
-    "definedIn": "agent-platforms"
-  },
-  {
-    "term": "Hook",
-    "aliases": [
-      "hooks"
-    ],
-    "definition": "Your own code that the Claude Agent SDK runs at fixed points in the agent loop, such as before each tool call.",
-    "definedIn": "claude-agent-sdk"
-  },
-  {
-    "term": "Scheduled deployment",
-    "aliases": [
-      "scheduled deployments"
-    ],
-    "definition": "A Managed Agents setting that starts a new session on a cron schedule with an initial message.",
-    "definedIn": "managed-agents"
-  },
-  {
-    "term": "Idempotent tool",
-    "aliases": [
-      "idempotent"
-    ],
-    "definition": "A tool that has the same effect whether it runs once or several times, so retries and resumes can't repeat its side effect.",
-    "definedIn": "resilience"
-  },
-  {
-    "term": "Server-side fallback",
-    "aliases": [
-      "fallbacks"
-    ],
-    "definition": "A beta API option that reruns a refused request on another Claude model within the same call.",
-    "definedIn": "resilience"
-  },
-  {
-    "term": "Canary rollout",
-    "aliases": [
-      "canary"
-    ],
-    "definition": "Giving a new version to a small, stable share of users first, comparing it with the current version, then widening or rolling back.",
-    "definedIn": "versions-and-rollouts"
-  },
-  {
-    "term": "Model deprecation",
-    "aliases": [
-      "deprecated model"
-    ],
-    "definition": "The stage where a model still works but has a recommended replacement and a retirement date, after which requests to it fail.",
-    "definedIn": "versions-and-rollouts"
-  }
+ {
+  "term": "Claude Agent SDK",
+  "aliases": [
+   "Agent SDK"
+  ],
+  "definition": "Anthropic's library that packages Claude Code's agent loop and built-in tools (files, commands, search) for use in your own Python or TypeScript program.",
+  "definedIn": "agent-platforms"
+ },
+ {
+  "term": "Managed Agents",
+  "aliases": [
+   "Claude Managed Agents"
+  ],
+  "definition": "Anthropic's hosted agent harness: you define an agent once, and Anthropic runs its loop and a sandbox for each session (beta as of December 2026).",
+  "definedIn": "agent-platforms"
+ },
+ {
+  "term": "Background worker",
+  "aliases": [
+   "background workers"
+  ],
+  "definition": "A separate process that runs long jobs, such as an agent, from a queue, so a web request can return at once.",
+  "definedIn": "agent-platforms"
+ },
+ {
+  "term": "Hook",
+  "aliases": [
+   "hooks"
+  ],
+  "definition": "Your own code that the Claude Agent SDK runs at fixed points in the agent loop, such as before each tool call.",
+  "definedIn": "agent-frameworks"
+ },
+ {
+  "term": "Scheduled deployment",
+  "aliases": [
+   "scheduled deployments"
+  ],
+  "definition": "A Managed Agents setting that starts a new session on a cron schedule with an initial message.",
+  "definedIn": "managed-agents"
+ },
+ {
+  "term": "Idempotent tool",
+  "aliases": [
+   "idempotent"
+  ],
+  "definition": "A tool that has the same effect whether it runs once or several times, so retries and resumes can't repeat its side effect.",
+  "definedIn": "resilience"
+ },
+ {
+  "term": "Server-side fallback",
+  "aliases": [
+   "fallbacks"
+  ],
+  "definition": "A beta API option that reruns a refused request on another Claude model within the same call.",
+  "definedIn": "resilience"
+ },
+ {
+  "term": "Canary rollout",
+  "aliases": [
+   "canary"
+  ],
+  "definition": "Giving a new version to a small, stable share of users first, comparing it with the current version, then widening or rolling back.",
+  "definedIn": "versions-and-rollouts"
+ },
+ {
+  "term": "Model deprecation",
+  "aliases": [
+   "deprecated model"
+  ],
+  "definition": "The stage where a model still works but has a recommended replacement and a retirement date, after which requests to it fail.",
+  "definedIn": "versions-and-rollouts"
+ }
 ]

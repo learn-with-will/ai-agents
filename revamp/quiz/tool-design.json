@@ -1,292 +1,292 @@
 [
-  {
-    "id": "td-01",
-    "topic": "tool-design",
-    "lesson": "tool-descriptions",
-    "type": "single-choice",
-    "prompt": "According to Anthropic's tool docs, what is \"by far the most important factor in tool performance\"?",
-    "options": [
-      {
-        "id": "a",
-        "text": "The length of the tool's name"
-      },
-      {
-        "id": "b",
-        "text": "Detailed descriptions"
-      },
-      {
-        "id": "c",
-        "text": "The number of parameters"
-      },
-      {
-        "id": "d",
-        "text": "Using the Tool Runner"
-      }
-    ],
-    "answer": "b",
-    "explanation": "The define-tools page says to provide extremely detailed descriptions: by far the most important factor."
-  },
-  {
-    "id": "td-02",
-    "topic": "tool-design",
-    "lesson": "tool-descriptions",
-    "type": "multiple-choice",
-    "prompt": "Which belong in a tool description, per the docs? Select all that apply.",
-    "options": [
-      {
-        "id": "a",
-        "text": "What the tool does"
-      },
-      {
-        "id": "b",
-        "text": "When to use it, and when not to"
-      },
-      {
-        "id": "c",
-        "text": "What each parameter means"
-      },
-      {
-        "id": "d",
-        "text": "The Python code that runs it"
-      }
-    ],
-    "answer": [
-      "a",
-      "b",
-      "c"
-    ],
-    "explanation": "Claude never sees your code. The description covers what, when (and when not), parameters and caveats."
-  },
-  {
-    "id": "td-03",
-    "topic": "tool-design",
-    "lesson": "tool-descriptions",
-    "type": "fill-blank",
-    "prompt": "The docs suggest at least ____ to 4 sentences for each tool description.",
-    "answer": [
-      "3",
-      "three"
-    ],
-    "explanation": "\"Aim for at least 3–4 sentences for each tool description, more if the tool is complex.\""
-  },
-  {
-    "id": "td-04",
-    "topic": "tool-design",
-    "lesson": "tool-descriptions",
-    "type": "single-choice",
-    "prompt": "The café's assistant almost always calls get_menu and check_stock together. What does lesson 6.1 do?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Add a third tool that calls both"
-      },
-      {
-        "id": "b",
-        "text": "Merge them into one search_menu tool"
-      },
-      {
-        "id": "c",
-        "text": "Remove check_stock"
-      },
-      {
-        "id": "d",
-        "text": "Tell Claude to call get_menu first"
-      }
-    ],
-    "answer": "b",
-    "explanation": "\"Consolidate related operations into fewer tools.\" One search_menu returns name, price and stock in one call."
-  },
-  {
-    "id": "td-05",
-    "topic": "tool-design",
-    "lesson": "tool-descriptions",
-    "type": "single-choice",
-    "prompt": "Which input name follows the engineering post's advice?",
-    "options": [
-      {
-        "id": "a",
-        "text": "user"
-      },
-      {
-        "id": "b",
-        "text": "data"
-      },
-      {
-        "id": "c",
-        "text": "user_id"
-      },
-      {
-        "id": "d",
-        "text": "x"
-      }
-    ],
-    "answer": "c",
-    "explanation": "\"Instead of a parameter named user, try a parameter named user_id.\" Unambiguous names leave less to guess."
-  },
-  {
-    "id": "td-06",
-    "topic": "tool-design",
-    "lesson": "tool-descriptions",
-    "type": "single-choice",
-    "prompt": "An agent has 200 tools. What does the tool search tool with defer_loading do?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Deletes unused tools"
-      },
-      {
-        "id": "b",
-        "text": "Loads only the tools Claude finds when it searches"
-      },
-      {
-        "id": "c",
-        "text": "Runs all tools at once"
-      },
-      {
-        "id": "d",
-        "text": "Splits the agent into 200 agents"
-      }
-    ],
-    "answer": "b",
-    "explanation": "Deferred tools load only when Claude discovers them through search; at least one tool, usually the search tool, stays loaded."
-  },
-  {
-    "id": "td-07",
-    "topic": "tool-design",
-    "lesson": "tool-results",
-    "type": "match-pair",
-    "prompt": "Match each tool result to how lesson 6.2 judges it.",
-    "pairs": [
-      {
-        "left": "A full database row with internal IDs",
-        "right": "Too much: wastes context"
-      },
-      {
-        "left": "TypeError: '>' not supported",
-        "right": "Not actionable"
-      },
-      {
-        "left": "Only 12 croissant left. Ask the customer whether 12 will do.",
-        "right": "Actionable error"
-      },
-      {
-        "left": "croissant: €2.60, 12 left",
-        "right": "Short and labelled"
-      }
-    ],
-    "explanation": "Return high-signal information, and errors that say what went wrong and what to try."
-  },
-  {
-    "id": "td-08",
-    "topic": "tool-design",
-    "lesson": "tool-results",
-    "type": "single-choice",
-    "prompt": "A search matches 40 items but the tool returns 5. What should the result also contain?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Nothing; Claude will guess"
-      },
-      {
-        "id": "b",
-        "text": "A note that it was cut and how to see more"
-      },
-      {
-        "id": "c",
-        "text": "An is_error flag"
-      },
-      {
-        "id": "d",
-        "text": "The other items' internal IDs"
-      }
-    ],
-    "answer": "b",
-    "explanation": "If you truncate, \"steer agents with helpful instructions\": say it was cut and how to narrow the search."
-  },
-  {
-    "id": "td-09",
-    "topic": "tool-design",
-    "lesson": "tool-results",
-    "type": "single-choice",
-    "prompt": "place_order fails because of a bug in the café's code. What does run_tools_v2 send to Claude?",
-    "options": [
-      {
-        "id": "a",
-        "text": "The full stack trace"
-      },
-      {
-        "id": "b",
-        "text": "A plain instruction not to retry and to hand over to staff, with is_error"
-      },
-      {
-        "id": "c",
-        "text": "Nothing"
-      },
-      {
-        "id": "d",
-        "text": "A made-up order number"
-      }
-    ],
-    "answer": "b",
-    "explanation": "Problems Claude can fix get a specific message; bugs and outages get a plain instruction, and the details stay in your logs."
-  },
-  {
-    "id": "td-10",
-    "topic": "tool-design",
-    "lesson": "tool-results",
-    "type": "single-choice",
-    "prompt": "search_menu finds nothing for 'mocha'. Should the result be marked is_error?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Yes, always"
-      },
-      {
-        "id": "b",
-        "text": "No: finding nothing is a valid answer; give a hint instead"
-      },
-      {
-        "id": "c",
-        "text": "Only if the menu is long"
-      },
-      {
-        "id": "d",
-        "text": "Only if Claude asks"
-      }
-    ],
-    "answer": "b",
-    "explanation": "An empty search is an answer, not a failure. The café's result says no item matches and how to list the menu."
-  },
-  {
-    "id": "td-11",
-    "topic": "tool-design",
-    "lesson": "tool-results",
-    "type": "ordering",
-    "prompt": "Order the café's place_order checks as the code runs them.",
-    "items": [
-      {
-        "id": "s3",
-        "text": "Is there enough stock?"
-      },
-      {
-        "id": "s4",
-        "text": "Place the order and return the total"
-      },
-      {
-        "id": "s1",
-        "text": "Is the item on the menu?"
-      },
-      {
-        "id": "s2",
-        "text": "Is the quantity a whole number of 1 or more?"
-      }
-    ],
-    "answer": [
-      "s1",
-      "s2",
-      "s3",
-      "s4"
-    ],
-    "explanation": "Each failed check raises a ToolError saying what to fix; only an order that passes all three is placed."
-  }
+ {
+  "id": "td-01",
+  "topic": "tool-design",
+  "lesson": "tool-descriptions",
+  "type": "single-choice",
+  "prompt": "According to Anthropic's tool docs, what is \"by far the most important factor in tool performance\"?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The length of the tool's name"
+   },
+   {
+    "id": "b",
+    "text": "Detailed descriptions"
+   },
+   {
+    "id": "c",
+    "text": "The number of parameters"
+   },
+   {
+    "id": "d",
+    "text": "Using the Tool Runner"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The define-tools page says to provide extremely detailed descriptions: by far the most important factor."
+ },
+ {
+  "id": "td-02",
+  "topic": "tool-design",
+  "lesson": "tool-descriptions",
+  "type": "multiple-choice",
+  "prompt": "Which belong in a tool description, per the docs? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "What the tool does"
+   },
+   {
+    "id": "b",
+    "text": "When to use it, and when not to"
+   },
+   {
+    "id": "c",
+    "text": "What each parameter means"
+   },
+   {
+    "id": "d",
+    "text": "The Python code that runs it"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Claude never sees your code. The description covers what, when (and when not), parameters and caveats."
+ },
+ {
+  "id": "td-03",
+  "topic": "tool-design",
+  "lesson": "tool-descriptions",
+  "type": "fill-blank",
+  "prompt": "The docs suggest at least ____ to 4 sentences for each tool description.",
+  "answer": [
+   "3",
+   "three"
+  ],
+  "explanation": "\"Aim for at least 3–4 sentences for each tool description, more if the tool is complex.\""
+ },
+ {
+  "id": "td-04",
+  "topic": "tool-design",
+  "lesson": "tool-descriptions",
+  "type": "single-choice",
+  "prompt": "The café's assistant almost always calls get_menu and check_stock together. What does lesson 6.1 do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Add a third tool that calls both"
+   },
+   {
+    "id": "b",
+    "text": "Merge them into one search_menu tool"
+   },
+   {
+    "id": "c",
+    "text": "Remove check_stock"
+   },
+   {
+    "id": "d",
+    "text": "Tell Claude to call get_menu first"
+   }
+  ],
+  "answer": "b",
+  "explanation": "\"Consolidate related operations into fewer tools.\" One search_menu returns name, price and stock in one call."
+ },
+ {
+  "id": "td-05",
+  "topic": "tool-design",
+  "lesson": "tool-descriptions",
+  "type": "single-choice",
+  "prompt": "Which input name follows the engineering post's advice?",
+  "options": [
+   {
+    "id": "a",
+    "text": "user"
+   },
+   {
+    "id": "b",
+    "text": "data"
+   },
+   {
+    "id": "c",
+    "text": "user_id"
+   },
+   {
+    "id": "d",
+    "text": "x"
+   }
+  ],
+  "answer": "c",
+  "explanation": "\"Instead of a parameter named user, try a parameter named user_id.\" Unambiguous names leave less to guess."
+ },
+ {
+  "id": "td-06",
+  "topic": "tool-design",
+  "lesson": "tool-descriptions",
+  "type": "single-choice",
+  "prompt": "An agent has 200 tools. What does the tool search tool with defer_loading do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Deletes unused tools"
+   },
+   {
+    "id": "b",
+    "text": "Loads only the tools Claude finds when it searches"
+   },
+   {
+    "id": "c",
+    "text": "Runs all tools at once"
+   },
+   {
+    "id": "d",
+    "text": "Splits the agent into 200 agents"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Deferred tools load only when Claude discovers them through search; at least one tool, usually the search tool, stays loaded."
+ },
+ {
+  "id": "td-07",
+  "topic": "tool-design",
+  "lesson": "tool-results",
+  "type": "match-pair",
+  "prompt": "Match each tool result to how lesson 6.2 judges it.",
+  "pairs": [
+   {
+    "left": "A full database row with internal IDs",
+    "right": "Too much: wastes context"
+   },
+   {
+    "left": "TypeError: '>' not supported",
+    "right": "Not actionable"
+   },
+   {
+    "left": "Only 12 croissant left. Ask the customer whether 12 will do.",
+    "right": "Actionable error"
+   },
+   {
+    "left": "croissant: €2.60, 12 left",
+    "right": "Short and labelled"
+   }
+  ],
+  "explanation": "Return high-signal information, and errors that say what went wrong and what to try."
+ },
+ {
+  "id": "td-08",
+  "topic": "tool-design",
+  "lesson": "tool-results",
+  "type": "single-choice",
+  "prompt": "A search matches 40 items but the tool returns 5. What should the result also contain?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nothing; Claude will guess"
+   },
+   {
+    "id": "b",
+    "text": "A note that it was cut and how to see more"
+   },
+   {
+    "id": "c",
+    "text": "An is_error flag"
+   },
+   {
+    "id": "d",
+    "text": "The other items' internal IDs"
+   }
+  ],
+  "answer": "b",
+  "explanation": "If you truncate, \"steer agents with helpful instructions\": say it was cut and how to narrow the search."
+ },
+ {
+  "id": "td-09",
+  "topic": "tool-design",
+  "lesson": "tool-results",
+  "type": "single-choice",
+  "prompt": "place_order fails because of a bug in the café's code. What does run_tools_v2 send to Claude?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The full stack trace"
+   },
+   {
+    "id": "b",
+    "text": "A plain instruction not to retry and to hand over to staff, with is_error"
+   },
+   {
+    "id": "c",
+    "text": "Nothing"
+   },
+   {
+    "id": "d",
+    "text": "A made-up order number"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Problems Claude can fix get a specific message; bugs and outages get a plain instruction, and the details stay in your logs."
+ },
+ {
+  "id": "td-10",
+  "topic": "tool-design",
+  "lesson": "tool-results",
+  "type": "single-choice",
+  "prompt": "search_menu finds nothing for 'mocha'. Should the result be marked is_error?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Yes, always"
+   },
+   {
+    "id": "b",
+    "text": "No: finding nothing is a valid answer; give a hint instead"
+   },
+   {
+    "id": "c",
+    "text": "Only if the menu is long"
+   },
+   {
+    "id": "d",
+    "text": "Only if Claude asks"
+   }
+  ],
+  "answer": "b",
+  "explanation": "An empty search is an answer, not a failure. The café's result says no item matches and how to list the menu."
+ },
+ {
+  "id": "td-11",
+  "topic": "tool-design",
+  "lesson": "tool-results",
+  "type": "ordering",
+  "prompt": "Order the café's place_order checks as the code runs them.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "Is there enough stock?"
+   },
+   {
+    "id": "s4",
+    "text": "Place the order and return the total"
+   },
+   {
+    "id": "s1",
+    "text": "Is the item on the menu?"
+   },
+   {
+    "id": "s2",
+    "text": "Is the quantity a whole number of 1 or more?"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Each failed check raises a ToolError saying what to fix; only an order that passes all three is placed."
+ }
 ]

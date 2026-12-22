@@ -5,9 +5,9 @@ topic: planning-and-reasoning
 kind: concept
 summary: "ReAct (reason, act, observe) is the research idea behind agent loops; today tool use with thinking between calls does the same job natively."
 goal: "Explain the ReAct pattern and what its paper found, and map its thoughts, actions and observations onto Claude's thinking, tool_use and tool_result."
-requires: [the-agent-loop, models-and-effort, planning]
+requires: [the-agent-loop, model-choice, planning]
 tags: [react, reasoning, research, thinking, tool-use]
-related: [planning, self-correction, the-agent-loop, models-and-effort]
+related: [planning, self-correction, the-agent-loop, model-choice]
 ---
 ## Why you need it
 

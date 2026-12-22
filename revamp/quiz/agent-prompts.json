@@ -1,275 +1,275 @@
 [
-  {
-    "id": "pr-01",
-    "topic": "agent-prompts",
-    "lesson": "system-prompts",
-    "type": "single-choice",
-    "prompt": "Where does an agent's system prompt go in a Messages API request?",
-    "options": [
-      {
-        "id": "a",
-        "text": "As the first user message"
-      },
-      {
-        "id": "b",
-        "text": "In the top-level system parameter"
-      },
-      {
-        "id": "c",
-        "text": "Inside each tool's description"
-      },
-      {
-        "id": "d",
-        "text": "In the max_tokens field"
-      }
-    ],
-    "answer": "b",
-    "explanation": "The system prompt is passed in the system parameter, separate from messages, and is sent with every request."
-  },
-  {
-    "id": "pr-02",
-    "topic": "agent-prompts",
-    "lesson": "system-prompts",
-    "type": "multiple-choice",
-    "prompt": "Which of these belong in an agent's system prompt? Select all that apply.",
-    "options": [
-      {
-        "id": "a",
-        "text": "Its role and who it serves"
-      },
-      {
-        "id": "b",
-        "text": "When to use each tool"
-      },
-      {
-        "id": "c",
-        "text": "What it must never do"
-      },
-      {
-        "id": "d",
-        "text": "The full JSON Schema of every tool"
-      },
-      {
-        "id": "e",
-        "text": "How its replies should sound"
-      }
-    ],
-    "answer": [
-      "a",
-      "b",
-      "c",
-      "e"
-    ],
-    "explanation": "Role, goal, tool rules, when to ask, limits and style. The API builds the tools' format from their definitions, so the prompt only says when to use them."
-  },
-  {
-    "id": "pr-03",
-    "topic": "agent-prompts",
-    "lesson": "system-prompts",
-    "type": "single-choice",
-    "prompt": "Why does the café's prompt say a wrong allergen answer 'could make them ill'?",
-    "options": [
-      {
-        "id": "a",
-        "text": "To scare the model into obeying"
-      },
-      {
-        "id": "b",
-        "text": "Because the API requires a reason for every rule"
-      },
-      {
-        "id": "c",
-        "text": "Because a reason helps Claude apply the rule to cases the prompt doesn't list"
-      },
-      {
-        "id": "d",
-        "text": "To make the prompt longer"
-      }
-    ],
-    "answer": "c",
-    "explanation": "Anthropic's guide says explaining why lets Claude generalize, for example to gluten or milk questions, not only nuts."
-  },
-  {
-    "id": "pr-04",
-    "topic": "agent-prompts",
-    "lesson": "system-prompts",
-    "type": "fill-blank",
-    "prompt": "Anthropic's test for a clear prompt: could a ____ with little context on the task follow it?",
-    "answer": [
-      "colleague",
-      "new colleague",
-      "new employee",
-      "coworker"
-    ],
-    "explanation": "If a colleague with minimal context would be confused, Claude will be too."
-  },
-  {
-    "id": "pr-05",
-    "topic": "agent-prompts",
-    "lesson": "system-prompts",
-    "type": "single-choice",
-    "prompt": "The café's prompt says the assistant can't give refunds. What actually stops it from giving one?",
-    "options": [
-      {
-        "id": "a",
-        "text": "The wording of the rule"
-      },
-      {
-        "id": "b",
-        "text": "The system prompt being sent every time"
-      },
-      {
-        "id": "c",
-        "text": "Its code has no refund tool"
-      },
-      {
-        "id": "d",
-        "text": "The model's training"
-      }
-    ],
-    "answer": "c",
-    "explanation": "A prompt guides; it isn't a lock. The real protection is that no tool can issue a refund."
-  },
-  {
-    "id": "pr-06",
-    "topic": "agent-prompts",
-    "lesson": "examples-in-prompts",
-    "type": "multiple-choice",
-    "prompt": "Which qualities does Anthropic's guide ask of few-shot examples? Select all that apply.",
-    "options": [
-      {
-        "id": "a",
-        "text": "Relevant to the real task"
-      },
-      {
-        "id": "b",
-        "text": "Varied, including edge cases"
-      },
-      {
-        "id": "c",
-        "text": "Wrapped in example tags"
-      },
-      {
-        "id": "d",
-        "text": "All as similar as possible"
-      },
-      {
-        "id": "e",
-        "text": "As many as you can fit"
-      }
-    ],
-    "answer": [
-      "a",
-      "b",
-      "c"
-    ],
-    "explanation": "Relevant, diverse and structured with <example> tags; the guide suggests three to five."
-  },
-  {
-    "id": "pr-07",
-    "topic": "agent-prompts",
-    "lesson": "examples-in-prompts",
-    "type": "single-choice",
-    "prompt": "Every example in a prompt ends with 'Would you like a croissant?'. What is the risk?",
-    "options": [
-      {
-        "id": "a",
-        "text": "None, examples are only read once"
-      },
-      {
-        "id": "b",
-        "text": "The assistant may suggest croissants to every customer"
-      },
-      {
-        "id": "c",
-        "text": "The API rejects repeated text"
-      },
-      {
-        "id": "d",
-        "text": "Claude ignores examples that look alike"
-      }
-    ],
-    "answer": "b",
-    "explanation": "Claude generalizes from accidents in examples too, so a repeated ending can become a habit."
-  },
-  {
-    "id": "pr-08",
-    "topic": "agent-prompts",
-    "lesson": "examples-in-prompts",
-    "type": "ordering",
-    "prompt": "Put the three lines of each café example in order.",
-    "items": [
-      {
-        "id": "s2",
-        "text": "Steps: the decision in plain words"
-      },
-      {
-        "id": "s3",
-        "text": "Reply: what the assistant says"
-      },
-      {
-        "id": "s1",
-        "text": "Customer: the request"
-      }
-    ],
-    "answer": [
-      "s1",
-      "s2",
-      "s3"
-    ],
-    "explanation": "Each example shows the request, the decision (a tool, a question, or a hand-over), and the reply's length and tone."
-  },
-  {
-    "id": "pr-09",
-    "topic": "agent-prompts",
-    "lesson": "examples-in-prompts",
-    "type": "match-pair",
-    "prompt": "Match each café request to what its example teaches.",
-    "pairs": [
-      {
-        "left": "Three teas, please.",
-        "right": "Check stock, then order"
-      },
-      {
-        "left": "Something sweet with my coffee?",
-        "right": "Ask one short question"
-      },
-      {
-        "left": "Is the croissant nut-free?",
-        "right": "Hand over to the staff"
-      },
-      {
-        "left": "A mocha, please.",
-        "right": "Offer an item that is on the menu"
-      }
-    ],
-    "explanation": "The four examples cover the four branches of the job: order, ask, hand over, offer something else."
-  },
-  {
-    "id": "pr-10",
-    "topic": "agent-prompts",
-    "lesson": "examples-in-prompts",
-    "type": "single-choice",
-    "prompt": "Why should changing facts such as prices stay out of examples where possible?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Examples can't contain numbers"
-      },
-      {
-        "id": "b",
-        "text": "The model may repeat an old price it saw in an example"
-      },
-      {
-        "id": "c",
-        "text": "Prices make examples too long"
-      },
-      {
-        "id": "d",
-        "text": "Strict mode rejects them"
-      }
-    ],
-    "answer": "b",
-    "explanation": "Examples go stale when the menu changes, and a model can repeat what it has seen instead of reading the real result."
-  }
+ {
+  "id": "pr-01",
+  "topic": "agent-prompts",
+  "lesson": "system-prompts",
+  "type": "single-choice",
+  "prompt": "Where does an agent's system prompt go in a Messages API request?",
+  "options": [
+   {
+    "id": "a",
+    "text": "As the first user message"
+   },
+   {
+    "id": "b",
+    "text": "In the top-level system parameter"
+   },
+   {
+    "id": "c",
+    "text": "Inside each tool's description"
+   },
+   {
+    "id": "d",
+    "text": "In the max_tokens field"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The system prompt is passed in the system parameter, separate from messages, and is sent with every request."
+ },
+ {
+  "id": "pr-02",
+  "topic": "agent-prompts",
+  "lesson": "system-prompts",
+  "type": "multiple-choice",
+  "prompt": "Which of these belong in an agent's system prompt? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Its role and who it serves"
+   },
+   {
+    "id": "b",
+    "text": "When to use each tool"
+   },
+   {
+    "id": "c",
+    "text": "What it must never do"
+   },
+   {
+    "id": "d",
+    "text": "The full JSON Schema of every tool"
+   },
+   {
+    "id": "e",
+    "text": "How its replies should sound"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c",
+   "e"
+  ],
+  "explanation": "Role, goal, tool rules, when to ask, limits and style. The API builds the tools' format from their definitions, so the prompt only says when to use them."
+ },
+ {
+  "id": "pr-03",
+  "topic": "agent-prompts",
+  "lesson": "system-prompts",
+  "type": "single-choice",
+  "prompt": "Why does the café's prompt say a wrong allergen answer 'could make them ill'?",
+  "options": [
+   {
+    "id": "a",
+    "text": "To scare the model into obeying"
+   },
+   {
+    "id": "b",
+    "text": "Because the API requires a reason for every rule"
+   },
+   {
+    "id": "c",
+    "text": "Because a reason helps Claude apply the rule to cases the prompt doesn't list"
+   },
+   {
+    "id": "d",
+    "text": "To make the prompt longer"
+   }
+  ],
+  "answer": "c",
+  "explanation": "Anthropic's guide says explaining why lets Claude generalize, for example to gluten or milk questions, not only nuts."
+ },
+ {
+  "id": "pr-04",
+  "topic": "agent-prompts",
+  "lesson": "system-prompts",
+  "type": "fill-blank",
+  "prompt": "Anthropic's test for a clear prompt: could a ____ with little context on the task follow it?",
+  "answer": [
+   "colleague",
+   "new colleague",
+   "new employee",
+   "coworker"
+  ],
+  "explanation": "If a colleague with minimal context would be confused, Claude will be too."
+ },
+ {
+  "id": "pr-05",
+  "topic": "agent-prompts",
+  "lesson": "system-prompts",
+  "type": "single-choice",
+  "prompt": "The café's prompt says the assistant can't give refunds. What actually stops it from giving one?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The wording of the rule"
+   },
+   {
+    "id": "b",
+    "text": "The system prompt being sent every time"
+   },
+   {
+    "id": "c",
+    "text": "Its code has no refund tool"
+   },
+   {
+    "id": "d",
+    "text": "The model's training"
+   }
+  ],
+  "answer": "c",
+  "explanation": "A prompt guides; it isn't a lock. The real protection is that no tool can issue a refund."
+ },
+ {
+  "id": "pr-06",
+  "topic": "agent-prompts",
+  "lesson": "examples-in-prompts",
+  "type": "multiple-choice",
+  "prompt": "Which qualities does Anthropic's guide ask of few-shot examples? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Relevant to the real task"
+   },
+   {
+    "id": "b",
+    "text": "Varied, including edge cases"
+   },
+   {
+    "id": "c",
+    "text": "Wrapped in example tags"
+   },
+   {
+    "id": "d",
+    "text": "All as similar as possible"
+   },
+   {
+    "id": "e",
+    "text": "As many as you can fit"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Relevant, diverse and structured with <example> tags; the guide suggests three to five."
+ },
+ {
+  "id": "pr-07",
+  "topic": "agent-prompts",
+  "lesson": "examples-in-prompts",
+  "type": "single-choice",
+  "prompt": "Every example in a prompt ends with 'Would you like a croissant?'. What is the risk?",
+  "options": [
+   {
+    "id": "a",
+    "text": "None, examples are only read once"
+   },
+   {
+    "id": "b",
+    "text": "The assistant may suggest croissants to every customer"
+   },
+   {
+    "id": "c",
+    "text": "The API rejects repeated text"
+   },
+   {
+    "id": "d",
+    "text": "Claude ignores examples that look alike"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Claude generalizes from accidents in examples too, so a repeated ending can become a habit."
+ },
+ {
+  "id": "pr-08",
+  "topic": "agent-prompts",
+  "lesson": "examples-in-prompts",
+  "type": "ordering",
+  "prompt": "Put the three lines of each café example in order.",
+  "items": [
+   {
+    "id": "s2",
+    "text": "Steps: the decision in plain words"
+   },
+   {
+    "id": "s3",
+    "text": "Reply: what the assistant says"
+   },
+   {
+    "id": "s1",
+    "text": "Customer: the request"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "explanation": "Each example shows the request, the decision (a tool, a question, or a hand-over), and the reply's length and tone."
+ },
+ {
+  "id": "pr-09",
+  "topic": "agent-prompts",
+  "lesson": "examples-in-prompts",
+  "type": "match-pair",
+  "prompt": "Match each café request to what its example teaches.",
+  "pairs": [
+   {
+    "left": "Three teas, please.",
+    "right": "Check stock, then order"
+   },
+   {
+    "left": "Something sweet with my coffee?",
+    "right": "Ask one short question"
+   },
+   {
+    "left": "Is the croissant nut-free?",
+    "right": "Hand over to the staff"
+   },
+   {
+    "left": "A mocha, please.",
+    "right": "Offer an item that is on the menu"
+   }
+  ],
+  "explanation": "The four examples cover the four branches of the job: order, ask, hand over, offer something else."
+ },
+ {
+  "id": "pr-10",
+  "topic": "agent-prompts",
+  "lesson": "examples-in-prompts",
+  "type": "single-choice",
+  "prompt": "Why should changing facts such as prices stay out of examples where possible?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Examples can't contain numbers"
+   },
+   {
+    "id": "b",
+    "text": "The model may repeat an old price it saw in an example"
+   },
+   {
+    "id": "c",
+    "text": "Prices make examples too long"
+   },
+   {
+    "id": "d",
+    "text": "Strict mode rejects them"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Examples go stale when the menu changes, and a model can repeat what it has seen instead of reading the real result."
+ }
 ]

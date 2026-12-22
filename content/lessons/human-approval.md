@@ -9,7 +9,7 @@ requires: [least-privilege, project-catering-agent]
 api: ["with_approval()", "can_use_tool", "permission_mode"]
 aliases: [human-in-the-loop]
 tags: [security, guardrails, approval, agent-sdk]
-related: [least-privilege, defense-in-depth, sessions-and-state, claude-agent-sdk]
+related: [least-privilege, defense-in-depth, sessions-and-state, agent-frameworks]
 ---
 ## Why you need it
 

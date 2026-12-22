@@ -5,7 +5,7 @@
       "beta_tool"
     ],
     "definition": "The Python SDK decorator that turns a function into a tool definition, using its name, docstring and type hints.",
-    "definedIn": "tool-runner"
+    "definedIn": "agent-runners"
   },
   {
     "term": "Actionable error",
@@ -19,7 +19,7 @@
     "term": "Adaptive thinking",
     "aliases": [],
     "definition": "The mode where Claude decides when and how much to reason before answering, steered by the effort setting.",
-    "definedIn": "models-and-effort"
+    "definedIn": "model-choice"
   },
   {
     "term": "Agent Card",
@@ -73,7 +73,7 @@
       "Anthropic-schema tools"
     ],
     "definition": "A tool whose definition Anthropic publishes, declared by a dated type, but which your application runs, such as bash or memory.",
-    "definedIn": "server-tools"
+    "definedIn": "built-in-tools"
   },
   {
     "term": "API key",
@@ -192,7 +192,7 @@
       "client tools"
     ],
     "definition": "A tool whose calls your application runs and answers with a tool_result; your own tools and Anthropic-schema tools are client tools.",
-    "definedIn": "server-tools"
+    "definedIn": "built-in-tools"
   },
   {
     "term": "Compaction",
@@ -217,8 +217,8 @@
     "aliases": [
       "content blocks"
     ],
-    "definition": "One piece of a message, with a type such as text, thinking, tool_use or tool_result.",
-    "definedIn": "messages-api"
+    "definition": "Claude's name for one item of a message, with a type such as text, thinking, tool_use or tool_result.",
+    "definedIn": "model-requests"
   },
   {
     "term": "Content mode",
@@ -316,7 +316,7 @@
       "output_config.effort"
     ],
     "definition": "A request setting (low, medium, high, xhigh or max) that trades thoroughness for token use.",
-    "definedIn": "models-and-effort"
+    "definedIn": "model-choice"
   },
   {
     "term": "Embedding",
@@ -418,7 +418,7 @@
       "hooks"
     ],
     "definition": "Your own code that the Claude Agent SDK runs at fixed points in the agent loop, such as before each tool call.",
-    "definedIn": "claude-agent-sdk"
+    "definedIn": "agent-frameworks"
   },
   {
     "term": "Human approval",
@@ -459,7 +459,7 @@
     "aliases": [
       "input_schema"
     ],
-    "definition": "The JSON Schema object in a tool definition (its input_schema field) that describes the tool's inputs.",
+    "definition": "The JSON Schema in a tool definition that describes the tool's inputs. The field is called parameters at Google and OpenAI, and input_schema at Anthropic.",
     "definedIn": "tool-use"
   },
   {
@@ -515,7 +515,7 @@
       "LLMs",
       "language model"
     ],
-    "definition": "A program trained on a huge amount of text that continues a conversation by writing a reply. Claude is one.",
+    "definition": "A program trained on a huge amount of text that continues a conversation by writing a reply. GPT, Gemini, Claude and Qwen are families of such models.",
     "definedIn": "ai-agents"
   },
   {
@@ -561,8 +561,8 @@
   {
     "term": "max_tokens",
     "aliases": [],
-    "definition": "The request field that caps how many tokens the reply may use, thinking included; a ceiling, not a target length.",
-    "definedIn": "messages-api"
+    "definition": "Claude's required request field that caps how many tokens a reply may use, reasoning included. Gemini and OpenAI call their optional cap max_output_tokens.",
+    "definedIn": "model-requests"
   },
   {
     "term": "MCP",
@@ -640,8 +640,8 @@
   {
     "term": "Messages API",
     "aliases": [],
-    "definition": "The Claude API's main endpoint (POST /v1/messages): you send a conversation and get Claude's next message.",
-    "definedIn": "messages-api"
+    "definition": "Anthropic's API for sending a conversation to Claude and getting the next message.",
+    "definedIn": "model-requests"
   },
   {
     "term": "Model deprecation",
@@ -657,7 +657,7 @@
       "model IDs"
     ],
     "definition": "The exact name of a model version that you send in the model field, such as claude-opus-5-5; each ID is a pinned snapshot.",
-    "definedIn": "models-and-effort"
+    "definedIn": "model-choice"
   },
   {
     "term": "Multi-agent system",
@@ -717,7 +717,7 @@
     "term": "pause_turn",
     "aliases": [],
     "definition": "A stop reason meaning a server-side tool loop paused before finishing; send the reply back unchanged, with the same tools, to continue.",
-    "definedIn": "server-tools"
+    "definedIn": "built-in-tools"
   },
   {
     "term": "Permission mode",
@@ -751,7 +751,7 @@
     "term": "Prefill",
     "aliases": [],
     "definition": "A half-written assistant message at the end of messages for Claude to continue; rejected with a 400 error on models after Claude 4.5.",
-    "definedIn": "models-and-effort"
+    "definedIn": "model-choice"
   },
   {
     "term": "Procedural memory",
@@ -927,7 +927,7 @@
       "server tools"
     ],
     "definition": "A tool Anthropic runs on its own infrastructure, such as web search; its result arrives in Claude's reply with no tool_result from you.",
-    "definedIn": "server-tools"
+    "definedIn": "built-in-tools"
   },
   {
     "term": "Server-sent events",
@@ -985,8 +985,8 @@
     "aliases": [
       "stop_reason"
     ],
-    "definition": "The reply field saying why Claude stopped writing, such as end_turn, max_tokens, tool_use or refusal.",
-    "definedIn": "messages-api"
+    "definition": "The field of a reply that says why the model stopped: finished, cut off at a limit, waiting for a tool, or refused. Claude calls it stop_reason; Gemini and OpenAI use status.",
+    "definedIn": "model-requests"
   },
   {
     "term": "Streamable HTTP",
@@ -1036,7 +1036,7 @@
       "system prompts"
     ],
     "definition": "Instructions passed in a request's system parameter, separate from the conversation, that set the model's role, goal and rules for every turn.",
-    "definedIn": "messages-api"
+    "definedIn": "model-requests"
   },
   {
     "term": "Task budget",
@@ -1057,8 +1057,8 @@
     "aliases": [
       "thinking blocks"
     ],
-    "definition": "A content block holding Claude's reasoning before its answer; it must be sent back unchanged in later requests.",
-    "definedIn": "messages-api"
+    "definition": "The content block that holds Claude's reasoning. Other providers have reasoning items too, and all of them must go back unchanged.",
+    "definedIn": "model-requests"
   },
   {
     "term": "Token",
@@ -1093,6 +1093,17 @@
     "definedIn": "mcp-servers"
   },
   {
+    "term": "Tool call",
+    "aliases": [
+      "tool calls",
+      "tool_use block",
+      "tool_use blocks",
+      "function call"
+    ],
+    "definition": "The model's request to run one tool, with the tool's name, the inputs and an id.",
+    "definedIn": "tool-use"
+  },
+  {
     "term": "Tool choice",
     "aliases": [
       "tool_choice"
@@ -1115,10 +1126,20 @@
     "definedIn": "tool-use"
   },
   {
+    "term": "Tool result",
+    "aliases": [
+      "tool results",
+      "tool_result block",
+      "tool_result blocks"
+    ],
+    "definition": "What your function returned, sent back to the model with the id of the call it answers.",
+    "definedIn": "tool-use"
+  },
+  {
     "term": "Tool Runner",
     "aliases": [],
     "definition": "A beta helper in Anthropic's SDKs that runs the agent loop for tools you write as functions.",
-    "definedIn": "tool-runner"
+    "definedIn": "agent-runners"
   },
   {
     "term": "Tool search tool",
@@ -1127,22 +1148,6 @@
     ],
     "definition": "An Anthropic server tool that lets Claude search a large tool catalog and load only the tools it needs; the others are marked defer_loading.",
     "definedIn": "tool-descriptions"
-  },
-  {
-    "term": "tool_result block",
-    "aliases": [
-      "tool_result blocks"
-    ],
-    "definition": "A block in the next user message that answers one tool_use, linked to it by tool_use_id, with the tool's output as content.",
-    "definedIn": "tool-use"
-  },
-  {
-    "term": "tool_use block",
-    "aliases": [
-      "tool_use blocks"
-    ],
-    "definition": "A block in Claude's reply that asks your code to run one tool, with an id, the tool's name and its input.",
-    "definedIn": "tool-use"
   },
   {
     "term": "Trace",

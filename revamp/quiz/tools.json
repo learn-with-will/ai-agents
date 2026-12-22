@@ -1,410 +1,410 @@
 [
-  {
-    "id": "tl-01",
-    "topic": "tools",
-    "lesson": "tool-use",
-    "type": "multiple-choice",
-    "prompt": "Which three fields make up a basic tool definition? Select all that apply.",
-    "options": [
-      {
-        "id": "a",
-        "text": "name"
-      },
-      {
-        "id": "b",
-        "text": "description"
-      },
-      {
-        "id": "c",
-        "text": "input_schema"
-      },
-      {
-        "id": "d",
-        "text": "tool_use_id"
-      },
-      {
-        "id": "e",
-        "text": "stop_reason"
-      }
-    ],
-    "answer": [
-      "a",
-      "b",
-      "c"
-    ],
-    "explanation": "A tool definition is a name, a description and an input schema, sent in the tools list."
-  },
-  {
-    "id": "tl-02",
-    "topic": "tools",
-    "lesson": "tool-use",
-    "type": "ordering",
-    "prompt": "Put one tool call's round trip in order.",
-    "items": [
-      {
-        "id": "s3",
-        "text": "Your code runs the function"
-      },
-      {
-        "id": "s1",
-        "text": "Your code sends the question and the tool definitions"
-      },
-      {
-        "id": "s5",
-        "text": "Claude replies with the answer"
-      },
-      {
-        "id": "s2",
-        "text": "Claude replies with a tool_use block"
-      },
-      {
-        "id": "s4",
-        "text": "Your code sends a tool_result in a new request"
-      }
-    ],
-    "answer": [
-      "s1",
-      "s2",
-      "s3",
-      "s4",
-      "s5"
-    ],
-    "explanation": "One tool call takes two requests; the second repeats the conversation and adds the result."
-  },
-  {
-    "id": "tl-03",
-    "topic": "tools",
-    "lesson": "tool-use",
-    "type": "single-choice",
-    "prompt": "What links a tool_result to the call it answers?",
-    "options": [
-      {
-        "id": "a",
-        "text": "The tool's name"
-      },
-      {
-        "id": "b",
-        "text": "Its tool_use_id, equal to the tool_use block's id"
-      },
-      {
-        "id": "c",
-        "text": "The order of the tools list"
-      },
-      {
-        "id": "d",
-        "text": "The stop_reason"
-      }
-    ],
-    "answer": "b",
-    "explanation": "Each tool_result names the id of the tool_use block it answers in tool_use_id."
-  },
-  {
-    "id": "tl-04",
-    "topic": "tools",
-    "lesson": "tool-use",
-    "type": "single-choice",
-    "prompt": "A customer just says 'Hello!'. Why can next(...) fail in lesson 4.1's script?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Claude may answer directly, so there is no tool_use block"
-      },
-      {
-        "id": "b",
-        "text": "get_menu needs an input"
-      },
-      {
-        "id": "c",
-        "text": "The API rejects greetings"
-      },
-      {
-        "id": "d",
-        "text": "tool_choice defaults to none"
-      }
-    ],
-    "answer": "a",
-    "explanation": "Claude decides whether to call a tool. With no tool_use block, stop_reason is end_turn and next(...) finds nothing."
-  },
-  {
-    "id": "tl-05",
-    "topic": "tools",
-    "lesson": "tool-schemas",
-    "type": "match-pair",
-    "prompt": "Match each JSON Schema keyword to what it says.",
-    "pairs": [
-      {
-        "left": "type",
-        "right": "The kind of value, such as integer"
-      },
-      {
-        "left": "required",
-        "right": "Fields that must be present"
-      },
-      {
-        "left": "enum",
-        "right": "The only values allowed"
-      },
-      {
-        "left": "description",
-        "right": "What a field means, in words"
-      }
-    ],
-    "explanation": "These are the keywords a tool's input_schema uses most."
-  },
-  {
-    "id": "tl-06",
-    "topic": "tools",
-    "lesson": "tool-schemas",
-    "type": "single-choice",
-    "prompt": "What does strict: true on a tool guarantee?",
-    "options": [
-      {
-        "id": "a",
-        "text": "That the item exists on the menu"
-      },
-      {
-        "id": "b",
-        "text": "That every call's input matches the input_schema"
-      },
-      {
-        "id": "c",
-        "text": "That Claude always calls the tool"
-      },
-      {
-        "id": "d",
-        "text": "That the tool runs faster"
-      }
-    ],
-    "answer": "b",
-    "explanation": "Strict tool use guarantees the input's shape. Whether it makes sense (a real item, enough stock) is still your code's job."
-  },
-  {
-    "id": "tl-07",
-    "topic": "tools",
-    "lesson": "tool-schemas",
-    "type": "multiple-choice",
-    "prompt": "With strict tool use, as of December 2026, which of these are NOT supported in the schema? Select all that apply.",
-    "options": [
-      {
-        "id": "a",
-        "text": "minimum on a number"
-      },
-      {
-        "id": "b",
-        "text": "maxLength on a string"
-      },
-      {
-        "id": "c",
-        "text": "required"
-      },
-      {
-        "id": "d",
-        "text": "additionalProperties: false"
-      }
-    ],
-    "answer": [
-      "a",
-      "b"
-    ],
-    "explanation": "Numeric and string-length limits aren't supported in strict mode; required is supported and additionalProperties must be false."
-  },
-  {
-    "id": "tl-08",
-    "topic": "tools",
-    "lesson": "tool-schemas",
-    "type": "fill-blank",
-    "prompt": "In strict mode, every object schema must set additionalProperties to ____.",
-    "answer": [
-      "false",
-      "False"
-    ],
-    "explanation": "Strict mode requires additionalProperties: false on objects."
-  },
-  {
-    "id": "tl-09",
-    "topic": "tools",
-    "lesson": "tool-choice",
-    "type": "single-choice",
-    "prompt": "Your code sends tool_choice {\"type\": \"any\"} to claude-opus-5-5. What happens?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Claude must call one of the tools"
-      },
-      {
-        "id": "b",
-        "text": "Claude ignores the setting"
-      },
-      {
-        "id": "c",
-        "text": "The API returns a 400 error"
-      },
-      {
-        "id": "d",
-        "text": "Claude calls every tool once"
-      }
-    ],
-    "answer": "c",
-    "explanation": "As of December 2026, Opus 5.5, Sonnet 5.5, Fable 5.1 and 5.2 and Mythos 5.1 and 5.2 reject forced tool use with a 400 error."
-  },
-  {
-    "id": "tl-10",
-    "topic": "tools",
-    "lesson": "tool-choice",
-    "type": "match-pair",
-    "prompt": "Match each tool_choice type to its meaning.",
-    "pairs": [
-      {
-        "left": "auto",
-        "right": "Claude decides; the default with tools"
-      },
-      {
-        "left": "none",
-        "right": "No tool calls"
-      },
-      {
-        "left": "any",
-        "right": "Must call one of the tools"
-      },
-      {
-        "left": "tool",
-        "right": "Must call one named tool"
-      }
-    ],
-    "explanation": "auto and none work on every model; any and tool are forced tool use."
-  },
-  {
-    "id": "tl-11",
-    "topic": "tools",
-    "lesson": "tool-choice",
-    "type": "single-choice",
-    "prompt": "Where does disable_parallel_tool_use go?",
-    "options": [
-      {
-        "id": "a",
-        "text": "At the top level of the request"
-      },
-      {
-        "id": "b",
-        "text": "Inside the tool_choice object"
-      },
-      {
-        "id": "c",
-        "text": "In each tool definition"
-      },
-      {
-        "id": "d",
-        "text": "In the system prompt"
-      }
-    ],
-    "answer": "b",
-    "explanation": "It is a field inside tool_choice, for example {\"type\": \"auto\", \"disable_parallel_tool_use\": true}."
-  },
-  {
-    "id": "tl-12",
-    "topic": "tools",
-    "lesson": "tool-choice",
-    "type": "single-choice",
-    "prompt": "You used to force a 'record_answer' tool only to get JSON back. What does the documentation suggest now?",
-    "options": [
-      {
-        "id": "a",
-        "text": "tool_choice any"
-      },
-      {
-        "id": "b",
-        "text": "Structured outputs"
-      },
-      {
-        "id": "c",
-        "text": "tool_choice none"
-      },
-      {
-        "id": "d",
-        "text": "Asking in capitals"
-      }
-    ],
-    "answer": "b",
-    "explanation": "For a response in a fixed JSON shape, use structured outputs; for valid tool inputs, strict tool use."
-  },
-  {
-    "id": "tl-13",
-    "topic": "tools",
-    "lesson": "server-tools",
-    "type": "match-pair",
-    "prompt": "Match each tool to who runs its code.",
-    "pairs": [
-      {
-        "left": "check_stock",
-        "right": "Your code: your own tool"
-      },
-      {
-        "left": "memory_20250818",
-        "right": "Your code: an Anthropic-schema tool"
-      },
-      {
-        "left": "web search",
-        "right": "Anthropic: a server tool"
-      }
-    ],
-    "explanation": "Anthropic-schema tools have a definition from Anthropic but run in your program; server tools run on Anthropic's side."
-  },
-  {
-    "id": "tl-14",
-    "topic": "tools",
-    "lesson": "server-tools",
-    "type": "single-choice",
-    "prompt": "A reply comes back with stop_reason pause_turn. What should your code do?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Treat it as the final answer"
-      },
-      {
-        "id": "b",
-        "text": "Send a tool_result for the server tool"
-      },
-      {
-        "id": "c",
-        "text": "Send the reply back unchanged with the same tools to continue"
-      },
-      {
-        "id": "d",
-        "text": "Start a new conversation"
-      }
-    ],
-    "answer": "c",
-    "explanation": "pause_turn means the server-side loop paused; pass the reply back as it is, with the same tools, a limited number of times."
-  },
-  {
-    "id": "tl-15",
-    "topic": "tools",
-    "lesson": "server-tools",
-    "type": "multiple-choice",
-    "prompt": "Which statements about server tools are true? Select all that apply.",
-    "options": [
-      {
-        "id": "a",
-        "text": "You don't send a tool_result for them"
-      },
-      {
-        "id": "b",
-        "text": "Web search can add a charge per search"
-      },
-      {
-        "id": "c",
-        "text": "Their calls appear as server_tool_use blocks"
-      },
-      {
-        "id": "d",
-        "text": "They run in your program"
-      }
-    ],
-    "answer": [
-      "a",
-      "b",
-      "c"
-    ],
-    "explanation": "Server tools run on Anthropic's infrastructure; their calls appear as server_tool_use blocks followed by result blocks."
-  }
+ {
+  "id": "tl-01",
+  "topic": "tools",
+  "lesson": "tool-use",
+  "type": "multiple-choice",
+  "prompt": "What does a tool definition tell the model? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "The tool's name"
+   },
+   {
+    "id": "b",
+    "text": "What the tool does"
+   },
+   {
+    "id": "c",
+    "text": "The inputs it takes"
+   },
+   {
+    "id": "d",
+    "text": "The Python code of the function"
+   },
+   {
+    "id": "e",
+    "text": "How many times it has been called"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "A definition holds a name, a description and the inputs. The model never sees your function's code."
+ },
+ {
+  "id": "tl-02",
+  "topic": "tools",
+  "lesson": "tool-use",
+  "type": "ordering",
+  "prompt": "Put one tool call's round trip in order.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "Your code runs the function"
+   },
+   {
+    "id": "s1",
+    "text": "Your code sends the question and the tool definition"
+   },
+   {
+    "id": "s5",
+    "text": "The model replies with the answer"
+   },
+   {
+    "id": "s2",
+    "text": "The model replies with a tool call"
+   },
+   {
+    "id": "s4",
+    "text": "Your code sends the tool result in a new request"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "explanation": "One tool call takes two requests; the second repeats the conversation and adds the result."
+ },
+ {
+  "id": "tl-03",
+  "topic": "tools",
+  "lesson": "tool-use",
+  "type": "single-choice",
+  "prompt": "What links a tool result to the call it answers?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The tool's name"
+   },
+   {
+    "id": "b",
+    "text": "The call's id"
+   },
+   {
+    "id": "c",
+    "text": "The order of the tool list"
+   },
+   {
+    "id": "d",
+    "text": "The time it was sent"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Every tool call has an id, and the result carries the same id. The field's name differs by provider."
+ },
+ {
+  "id": "tl-04",
+  "topic": "tools",
+  "lesson": "tool-use",
+  "type": "single-choice",
+  "prompt": "A customer just says 'Hello!'. Why can `first.tool_calls[0]` fail in lesson 4.1's script?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The model may answer directly, so the list is empty"
+   },
+   {
+    "id": "b",
+    "text": "get_menu needs an input"
+   },
+   {
+    "id": "c",
+    "text": "Providers reject greetings"
+   },
+   {
+    "id": "d",
+    "text": "The menu is empty"
+   }
+  ],
+  "answer": "a",
+  "explanation": "The model decides whether to call a tool. With no call in the reply, the list is empty and reading its first entry raises an IndexError."
+ },
+ {
+  "id": "tl-05",
+  "topic": "tools",
+  "lesson": "tool-schemas",
+  "type": "match-pair",
+  "prompt": "Match each JSON Schema keyword to what it says.",
+  "pairs": [
+   {
+    "left": "type",
+    "right": "The kind of value, such as integer"
+   },
+   {
+    "left": "required",
+    "right": "Fields that must be present"
+   },
+   {
+    "left": "enum",
+    "right": "The only values allowed"
+   },
+   {
+    "left": "description",
+    "right": "What a field means, in words"
+   }
+  ],
+  "explanation": "These are the keywords a tool's input_schema uses most."
+ },
+ {
+  "id": "tl-06",
+  "topic": "tools",
+  "lesson": "tool-schemas",
+  "type": "single-choice",
+  "prompt": "What does strict: true on a tool guarantee?",
+  "options": [
+   {
+    "id": "a",
+    "text": "That the item exists on the menu"
+   },
+   {
+    "id": "b",
+    "text": "That every call's input matches the input_schema"
+   },
+   {
+    "id": "c",
+    "text": "That Claude always calls the tool"
+   },
+   {
+    "id": "d",
+    "text": "That the tool runs faster"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Strict tool use guarantees the input's shape. Whether it makes sense (a real item, enough stock) is still your code's job."
+ },
+ {
+  "id": "tl-07",
+  "topic": "tools",
+  "lesson": "tool-schemas",
+  "type": "multiple-choice",
+  "prompt": "With strict tool use, as of December 2026, which of these are NOT supported in the schema? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "minimum on a number"
+   },
+   {
+    "id": "b",
+    "text": "maxLength on a string"
+   },
+   {
+    "id": "c",
+    "text": "required"
+   },
+   {
+    "id": "d",
+    "text": "additionalProperties: false"
+   }
+  ],
+  "answer": [
+   "a",
+   "b"
+  ],
+  "explanation": "Numeric and string-length limits aren't supported in strict mode; required is supported and additionalProperties must be false."
+ },
+ {
+  "id": "tl-08",
+  "topic": "tools",
+  "lesson": "tool-schemas",
+  "type": "fill-blank",
+  "prompt": "In strict mode, every object schema must set additionalProperties to ____.",
+  "answer": [
+   "false",
+   "False"
+  ],
+  "explanation": "Strict mode requires additionalProperties: false on objects."
+ },
+ {
+  "id": "tl-09",
+  "topic": "tools",
+  "lesson": "tool-choice",
+  "type": "single-choice",
+  "prompt": "Your code sends tool_choice {\"type\": \"any\"} to claude-opus-5-5. What happens?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Claude must call one of the tools"
+   },
+   {
+    "id": "b",
+    "text": "Claude ignores the setting"
+   },
+   {
+    "id": "c",
+    "text": "The API returns a 400 error"
+   },
+   {
+    "id": "d",
+    "text": "Claude calls every tool once"
+   }
+  ],
+  "answer": "c",
+  "explanation": "As of December 2026, Opus 5.5, Sonnet 5.5, Fable 5.1 and 5.2 and Mythos 5.1 and 5.2 reject forced tool use with a 400 error."
+ },
+ {
+  "id": "tl-10",
+  "topic": "tools",
+  "lesson": "tool-choice",
+  "type": "match-pair",
+  "prompt": "Match each tool_choice type to its meaning.",
+  "pairs": [
+   {
+    "left": "auto",
+    "right": "Claude decides; the default with tools"
+   },
+   {
+    "left": "none",
+    "right": "No tool calls"
+   },
+   {
+    "left": "any",
+    "right": "Must call one of the tools"
+   },
+   {
+    "left": "tool",
+    "right": "Must call one named tool"
+   }
+  ],
+  "explanation": "auto and none work on every model; any and tool are forced tool use."
+ },
+ {
+  "id": "tl-11",
+  "topic": "tools",
+  "lesson": "tool-choice",
+  "type": "single-choice",
+  "prompt": "Where does disable_parallel_tool_use go?",
+  "options": [
+   {
+    "id": "a",
+    "text": "At the top level of the request"
+   },
+   {
+    "id": "b",
+    "text": "Inside the tool_choice object"
+   },
+   {
+    "id": "c",
+    "text": "In each tool definition"
+   },
+   {
+    "id": "d",
+    "text": "In the system prompt"
+   }
+  ],
+  "answer": "b",
+  "explanation": "It is a field inside tool_choice, for example {\"type\": \"auto\", \"disable_parallel_tool_use\": true}."
+ },
+ {
+  "id": "tl-12",
+  "topic": "tools",
+  "lesson": "tool-choice",
+  "type": "single-choice",
+  "prompt": "You used to force a 'record_answer' tool only to get JSON back. What does the documentation suggest now?",
+  "options": [
+   {
+    "id": "a",
+    "text": "tool_choice any"
+   },
+   {
+    "id": "b",
+    "text": "Structured outputs"
+   },
+   {
+    "id": "c",
+    "text": "tool_choice none"
+   },
+   {
+    "id": "d",
+    "text": "Asking in capitals"
+   }
+  ],
+  "answer": "b",
+  "explanation": "For a response in a fixed JSON shape, use structured outputs; for valid tool inputs, strict tool use."
+ },
+ {
+  "id": "tl-13",
+  "topic": "tools",
+  "lesson": "built-in-tools",
+  "type": "match-pair",
+  "prompt": "Match each tool to who runs its code.",
+  "pairs": [
+   {
+    "left": "check_stock",
+    "right": "Your code: your own tool"
+   },
+   {
+    "left": "memory_20250818",
+    "right": "Your code: an Anthropic-schema tool"
+   },
+   {
+    "left": "web search",
+    "right": "Anthropic: a server tool"
+   }
+  ],
+  "explanation": "Anthropic-schema tools have a definition from Anthropic but run in your program; server tools run on Anthropic's side."
+ },
+ {
+  "id": "tl-14",
+  "topic": "tools",
+  "lesson": "built-in-tools",
+  "type": "single-choice",
+  "prompt": "A reply comes back with stop_reason pause_turn. What should your code do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Treat it as the final answer"
+   },
+   {
+    "id": "b",
+    "text": "Send a tool_result for the server tool"
+   },
+   {
+    "id": "c",
+    "text": "Send the reply back unchanged with the same tools to continue"
+   },
+   {
+    "id": "d",
+    "text": "Start a new conversation"
+   }
+  ],
+  "answer": "c",
+  "explanation": "pause_turn means the server-side loop paused; pass the reply back as it is, with the same tools, a limited number of times."
+ },
+ {
+  "id": "tl-15",
+  "topic": "tools",
+  "lesson": "built-in-tools",
+  "type": "multiple-choice",
+  "prompt": "Which statements about server tools are true? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "You don't send a tool_result for them"
+   },
+   {
+    "id": "b",
+    "text": "Web search can add a charge per search"
+   },
+   {
+    "id": "c",
+    "text": "Their calls appear as server_tool_use blocks"
+   },
+   {
+    "id": "d",
+    "text": "They run in your program"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Server tools run on Anthropic's infrastructure; their calls appear as server_tool_use blocks followed by result blocks."
+ }
 ]

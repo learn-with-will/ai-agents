@@ -1,50 +1,50 @@
 [
-  {
-    "term": "Prompt chaining",
-    "aliases": [],
-    "definition": "A workflow that runs fixed steps in order, each model call working on the previous one's output.",
-    "definedIn": "prompt-chaining"
-  },
-  {
-    "term": "Gate",
-    "aliases": [],
-    "definition": "A check in code between steps of a workflow that decides whether it may continue.",
-    "definedIn": "prompt-chaining"
-  },
-  {
-    "term": "Routing",
-    "aliases": [],
-    "definition": "A workflow that classifies an input and sends it to a handler built for that kind of input.",
-    "definedIn": "routing"
-  },
-  {
-    "term": "Parallelization",
-    "aliases": [],
-    "definition": "A workflow that runs independent model calls at the same time and combines their results in code.",
-    "definedIn": "parallelization"
-  },
-  {
-    "term": "Sectioning",
-    "aliases": [],
-    "definition": "Parallelization that splits a job into independent subtasks, each with its own call.",
-    "definedIn": "parallelization"
-  },
-  {
-    "term": "Voting",
-    "aliases": [],
-    "definition": "Parallelization that runs the same task several times, ideally phrased differently, and combines the answers.",
-    "definedIn": "parallelization"
-  },
-  {
-    "term": "Orchestrator-workers",
-    "aliases": [],
-    "definition": "A workflow where one call splits a job into sub-tasks per request, worker calls do them, and a final call combines the results.",
-    "definedIn": "orchestrator-workers"
-  },
-  {
-    "term": "Evaluator-optimizer",
-    "aliases": [],
-    "definition": "A workflow where one call writes and another checks the result against criteria and gives feedback, in a loop with a round limit.",
-    "definedIn": "evaluator-optimizer"
-  }
+ {
+  "term": "Prompt chaining",
+  "aliases": [],
+  "definition": "A workflow that runs fixed steps in order, each model call working on the previous one's output.",
+  "definedIn": "prompt-chaining"
+ },
+ {
+  "term": "Gate",
+  "aliases": [],
+  "definition": "A check in code between steps of a workflow that decides whether it may continue.",
+  "definedIn": "prompt-chaining"
+ },
+ {
+  "term": "Routing",
+  "aliases": [],
+  "definition": "A workflow that classifies an input and sends it to a handler built for that kind of input.",
+  "definedIn": "routing"
+ },
+ {
+  "term": "Parallelization",
+  "aliases": [],
+  "definition": "A workflow that runs independent model calls at the same time and combines their results in code.",
+  "definedIn": "parallelization"
+ },
+ {
+  "term": "Sectioning",
+  "aliases": [],
+  "definition": "Parallelization that splits a job into independent subtasks, each with its own call.",
+  "definedIn": "parallelization"
+ },
+ {
+  "term": "Voting",
+  "aliases": [],
+  "definition": "Parallelization that runs the same task several times, ideally phrased differently, and combines the answers.",
+  "definedIn": "parallelization"
+ },
+ {
+  "term": "Orchestrator-workers",
+  "aliases": [],
+  "definition": "A workflow where one call splits a job into sub-tasks per request, worker calls do them, and a final call combines the results.",
+  "definedIn": "orchestrator-workers"
+ },
+ {
+  "term": "Evaluator-optimizer",
+  "aliases": [],
+  "definition": "A workflow where one call writes and another checks the result against criteria and gives feedback, in a loop with a round limit.",
+  "definedIn": "evaluator-optimizer"
+ }
 ]

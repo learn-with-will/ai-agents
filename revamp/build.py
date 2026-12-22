@@ -59,13 +59,15 @@ def main():
     for c, l in lessons:
         names = ([l["slug"]] if l["slug"] in bites else []) + l["aliases"]
         for a in l["aliases"]:
-            if a not in bites:
+            if outline["renamed"].get(a) == l["slug"]:
+                pass  # a slug from the December 2026 course
+            elif a not in bites:
                 errors.append(f"{l['slug']}: alias {a} is not an old bite")
             if a in slugs:
                 errors.append(f"{l['slug']}: alias {a} collides with a lesson slug")
             if a in legacy_slugs:
                 errors.append(f"{l['slug']}: alias {a} collides with a legacy slug")
-        for n in names:
+        for n in (n for n in names if n in bites):
             if n in seen:
                 errors.append(f"bite {n} used by {seen[n]} and {l['slug']}")
             seen[n] = l["slug"]

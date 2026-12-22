@@ -1,13 +1,13 @@
 ---
-slug: tool-runner
-title: "The Tool Runner"
+slug: agent-runners
+title: "Agent runners"
 topic: agent-loop
 kind: task
 summary: "Let the Python SDK write the agent loop: tools as decorated functions, schemas from type hints and docstrings, and a runner that loops for you."
 goal: "Rewrite the café's order assistant with the SDK's Tool Runner, read the schema it generates, and decide when to keep your own loop instead."
 requires: [the-agent-loop, loop-limits]
 api: ["@beta_tool", "beta.messages.tool_runner", "until_done()"]
-aliases: [sdk-tool-runner]
+aliases: [sdk-tool-runner, tool-runner]
 tags: [agent-loop, tool-runner, sdk, python]
 related: [the-agent-loop, loop-limits, human-approval, agent-platforms]
 ---

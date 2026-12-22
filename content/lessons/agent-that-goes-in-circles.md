@@ -5,7 +5,7 @@ topic: planning-and-reasoning
 kind: troubleshoot
 summary: "The same tool call again and again, a plan that never finishes, long thinking on a simple order: the causes, and fixes in the tools, prompt and loop."
 goal: "Recognise an agent going in circles, trace it to unhelpful results, a missing way out or too much effort, and fix it with code and prompt changes."
-requires: [planning, self-correction, loop-limits, models-and-effort]
+requires: [planning, self-correction, loop-limits, model-choice]
 api: ["guard_repeats", "output_config.effort"]
 aliases: [over-reasoning-pitfalls]
 tags: [troubleshooting, agent-loop, limits, effort]

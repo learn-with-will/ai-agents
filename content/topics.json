@@ -12,17 +12,18 @@
     ]
   },
   {
-    "id": "claude-api",
-    "title": "The Claude API",
-    "blurb": "Your first requests to Claude: access, messages, conversations, models and the errors you'll meet.",
+    "id": "model-apis",
+    "title": "Model APIs",
+    "blurb": "Your first requests to a model: access, requests, conversations, choosing a model, errors, and one interface for every provider.",
     "order": 2,
     "track": "foundations",
     "lessons": [
       "api-access",
-      "messages-api",
+      "model-requests",
       "conversations",
-      "models-and-effort",
-      "a-request-that-fails"
+      "model-choice",
+      "a-request-that-fails",
+      "model-adapters"
     ]
   },
   {
@@ -46,7 +47,7 @@
       "tool-use",
       "tool-schemas",
       "tool-choice",
-      "server-tools"
+      "built-in-tools"
     ]
   },
   {
@@ -59,7 +60,7 @@
       "the-agent-loop",
       "parallel-tool-calls",
       "loop-limits",
-      "tool-runner",
+      "agent-runners",
       "project-order-assistant"
     ]
   },
@@ -250,7 +251,7 @@
     "track": "production",
     "lessons": [
       "agent-platforms",
-      "claude-agent-sdk",
+      "agent-frameworks",
       "managed-agents",
       "resilience",
       "sessions-and-state",

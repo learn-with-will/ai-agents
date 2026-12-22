@@ -1,83 +1,452 @@
 [
-  {"id": "cs-01", "topic": "cost-and-speed", "lesson": "agent-costs", "type": "single-choice",
-   "prompt": "Why does a 30-step agent run cost far more than 10 times a 3-step run?",
-   "options": [{"id": "a", "text": "Later steps use a more expensive model"}, {"id": "b", "text": "Each step resends the whole conversation so far, so later requests are bigger"}, {"id": "c", "text": "The API charges extra after 10 steps"}, {"id": "d", "text": "Tool calls are billed separately"}],
-   "answer": "b",
-   "explanation": "Step n sends everything from steps 1 to n again. Anthropic's guide: task cost grows with roughly the square of turn count."},
-  {"id": "cs-02", "topic": "cost-and-speed", "lesson": "agent-costs", "type": "match-pair",
-   "prompt": "Match each model to its price per million input / output tokens (pricing page, December 2026).",
-   "pairs": [{"left": "Claude Opus 5.5", "right": "$4 / $20"}, {"left": "Claude Sonnet 5.5", "right": "$2 / $10"}, {"left": "Claude Haiku 5.5 (up to 100,000-token prompts)", "right": "$0.10 / $0.50"}],
-   "explanation": "Output costs five times the input price on all three. Check the pricing page before relying on these."},
-  {"id": "cs-03", "topic": "cost-and-speed", "lesson": "agent-costs", "type": "single-choice",
-   "prompt": "Which number should the café compare when choosing between two models for the order assistant?",
-   "options": [{"id": "a", "text": "Price per token"}, {"id": "b", "text": "Cost per request"}, {"id": "c", "text": "Cost per finished task"}, {"id": "d", "text": "Output tokens per reply"}],
-   "answer": "c",
-   "explanation": "You pay for finished tasks. A cheaper model that needs more steps or retries can cost more per finished order."},
-  {"id": "cs-04", "topic": "cost-and-speed", "lesson": "prompt-caching", "type": "ordering",
-   "prompt": "Put the parts of a request in the order the cache reads them as a prefix.",
-   "items": [{"id": "s2", "text": "system"}, {"id": "s3", "text": "messages"}, {"id": "s1", "text": "tools"}],
-   "answer": ["s1", "s2", "s3"],
-   "explanation": "\"Prompt caching covers the full prefix: tools, system, and messages (in that order)\"."},
-  {"id": "cs-05", "topic": "cost-and-speed", "lesson": "prompt-caching", "type": "match-pair",
-   "prompt": "Match each cache operation to its price (as of December 2026).",
-   "pairs": [{"left": "5-minute cache write", "right": "1.25 × the input price"}, {"left": "1-hour cache write", "right": "2 × the input price"}, {"left": "Cache read on Opus 5.5", "right": "0.05 × the input price"}],
-   "explanation": "Writing costs a little more; reading costs much less, so a 5-minute cache pays off after one read."},
-  {"id": "cs-06", "topic": "cost-and-speed", "lesson": "prompt-caching", "type": "multiple-choice",
-   "prompt": "Which changes stop the café's next request from hitting the cache? Select all that apply.",
-   "options": [{"id": "a", "text": "Adding a timestamp to the start of the system prompt"}, {"id": "b", "text": "Editing a tool's description"}, {"id": "c", "text": "Changing tool_choice"}, {"id": "d", "text": "Appending the customer's next message"}],
-   "answer": ["a", "b", "c"],
-   "explanation": "Any change before the breakpoint means a new prefix. Appending a new message at the end is how a conversation normally grows."},
-  {"id": "cs-07", "topic": "cost-and-speed", "lesson": "prompt-caching", "type": "fill-blank",
-   "prompt": "To check that caching worked, look for a non-zero `____` in a reply's usage.",
-   "answer": ["cache_read_input_tokens"],
-   "explanation": "cache_read_input_tokens counts tokens read from the cache; if it stays at zero, something is breaking the cache."},
-  {"id": "cs-08", "topic": "cost-and-speed", "lesson": "prompt-caching", "type": "single-choice",
-   "prompt": "A prefix is shorter than the model's minimum cacheable length. What happens?",
-   "options": [{"id": "a", "text": "The request fails with a 400 error"}, {"id": "b", "text": "It isn't cached, and no error is returned"}, {"id": "c", "text": "The API pads it to the minimum"}, {"id": "d", "text": "It is cached for one minute only"}],
-   "answer": "b",
-   "explanation": "\"Shorter prompts cannot be cached, even if marked with cache_control\", and no error is returned."},
-  {"id": "cs-09", "topic": "cost-and-speed", "lesson": "cost-levers", "type": "multiple-choice",
-   "prompt": "Which levers does Anthropic's cost guide count as lowering cost without lowering quality? Select all that apply.",
-   "options": [{"id": "a", "text": "Prompt caching"}, {"id": "b", "text": "Batch processing"}, {"id": "c", "text": "Trimming tokens that never influence the answer"}, {"id": "d", "text": "Switching to the smallest model"}],
-   "answer": ["a", "b", "c"],
-   "explanation": "Caching, token hygiene, batches and a prompt audit are the free wins. A smaller model is a trade-off to measure."},
-  {"id": "cs-10", "topic": "cost-and-speed", "lesson": "cost-levers", "type": "single-choice",
-   "prompt": "What does the guide recommend before combining a small and a large model?",
-   "options": [{"id": "a", "text": "Nothing; combining is always cheaper"}, {"id": "b", "text": "Sweep effort on the model you use now"}, {"id": "c", "text": "Turn off caching"}, {"id": "d", "text": "Use batches for every request"}],
-   "answer": "b",
-   "explanation": "\"Sweep effort on your own workload before you add a second model.\" A pairing must beat the single model's whole curve of score against spend."},
-  {"id": "cs-11", "topic": "cost-and-speed", "lesson": "cost-levers", "type": "ordering",
-   "prompt": "Order the steps for measuring a cost change at the café.",
-   "items": [{"id": "s2", "text": "Run them before and after the change, with the same limits"}, {"id": "s4", "text": "Keep the change only if quality holds and cost per task drops"}, {"id": "s1", "text": "Pick a fixed set of test conversations"}, {"id": "s3", "text": "Compare pass rate and cost per finished task"}],
-   "answer": ["s1", "s2", "s3", "s4"],
-   "explanation": "Benchmarks show the shape; only your own tasks, measured the same way before and after, show your result."},
-  {"id": "cs-12", "topic": "cost-and-speed", "lesson": "batch-processing", "type": "single-choice",
-   "prompt": "What discount does the Message Batches API give?",
-   "options": [{"id": "a", "text": "10% on output tokens"}, {"id": "b", "text": "50% on both input and output tokens"}, {"id": "c", "text": "Free for up to 100 requests"}, {"id": "d", "text": "50% on input tokens only"}],
-   "answer": "b",
-   "explanation": "The pricing page: \"a 50 percent discount on both input and output tokens\"."},
-  {"id": "cs-13", "topic": "cost-and-speed", "lesson": "batch-processing", "type": "single-choice",
-   "prompt": "Why does the café's collect() look each summary up by custom_id?",
-   "options": [{"id": "a", "text": "Results can be returned in any order"}, {"id": "b", "text": "The API requires it for billing"}, {"id": "c", "text": "custom_id is the review's text"}, {"id": "d", "text": "Batches return only one result"}],
-   "answer": "a",
-   "explanation": "\"Batch results can be returned in any order\", so match by custom_id, never by position."},
-  {"id": "cs-14", "topic": "cost-and-speed", "lesson": "batch-processing", "type": "match-pair",
-   "prompt": "Match each batch result type to its meaning.",
-   "pairs": [{"left": "succeeded", "right": "The answer is there"}, {"left": "errored", "right": "Failed, not billed"}, {"left": "expired", "right": "Not reached within 24 hours"}, {"left": "canceled", "right": "You canceled it first"}],
-   "explanation": "Only succeeded requests are billed; retry the others."},
-  {"id": "cs-15", "topic": "cost-and-speed", "lesson": "streaming", "type": "ordering",
-   "prompt": "Put a stream's events in the documented order.",
-   "items": [{"id": "s3", "text": "message_delta"}, {"id": "s1", "text": "message_start"}, {"id": "s4", "text": "message_stop"}, {"id": "s2", "text": "content_block_start, deltas, content_block_stop"}],
-   "answer": ["s1", "s2", "s3", "s4"],
-   "explanation": "message_start, then each content block, then message_delta with the stop reason, then message_stop."},
-  {"id": "cs-16", "topic": "cost-and-speed", "lesson": "streaming", "type": "single-choice",
-   "prompt": "How does the café's loop keep working when it streams replies?",
-   "options": [{"id": "a", "text": "It rebuilds the message from the text pieces"}, {"id": "b", "text": "get_final_message() returns the same Message that create() returns"}, {"id": "c", "text": "Streaming can't be used with tools"}, {"id": "d", "text": "It sends a second, non-streaming request"}],
-   "answer": "b",
-   "explanation": "The loop reads the stop reason and tool_use blocks from the final message, exactly as before."},
-  {"id": "cs-17", "topic": "cost-and-speed", "lesson": "streaming", "type": "single-choice",
-   "prompt": "What does streaming change for the customer?",
-   "options": [{"id": "a", "text": "The reply costs less"}, {"id": "b", "text": "The first words appear sooner, while the rest is written"}, {"id": "c", "text": "Claude writes faster"}, {"id": "d", "text": "Tool calls are skipped"}],
-   "answer": "b",
-   "explanation": "The same tokens are generated and billed; streaming shortens the wait before something appears."}
+ {
+  "id": "cs-01",
+  "topic": "cost-and-speed",
+  "lesson": "agent-costs",
+  "type": "single-choice",
+  "prompt": "Why does a 30-step agent run cost far more than 10 times a 3-step run?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Later steps use a more expensive model"
+   },
+   {
+    "id": "b",
+    "text": "Each step resends the whole conversation so far, so later requests are bigger"
+   },
+   {
+    "id": "c",
+    "text": "The API charges extra after 10 steps"
+   },
+   {
+    "id": "d",
+    "text": "Tool calls are billed separately"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Step n sends everything from steps 1 to n again. Anthropic's guide: task cost grows with roughly the square of turn count."
+ },
+ {
+  "id": "cs-02",
+  "topic": "cost-and-speed",
+  "lesson": "agent-costs",
+  "type": "match-pair",
+  "prompt": "Match each model to its price per million input / output tokens (pricing page, December 2026).",
+  "pairs": [
+   {
+    "left": "Claude Opus 5.5",
+    "right": "$4 / $20"
+   },
+   {
+    "left": "Claude Sonnet 5.5",
+    "right": "$2 / $10"
+   },
+   {
+    "left": "Claude Haiku 5.5 (up to 100,000-token prompts)",
+    "right": "$0.10 / $0.50"
+   }
+  ],
+  "explanation": "Output costs five times the input price on all three. Check the pricing page before relying on these."
+ },
+ {
+  "id": "cs-03",
+  "topic": "cost-and-speed",
+  "lesson": "agent-costs",
+  "type": "single-choice",
+  "prompt": "Which number should the café compare when choosing between two models for the order assistant?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Price per token"
+   },
+   {
+    "id": "b",
+    "text": "Cost per request"
+   },
+   {
+    "id": "c",
+    "text": "Cost per finished task"
+   },
+   {
+    "id": "d",
+    "text": "Output tokens per reply"
+   }
+  ],
+  "answer": "c",
+  "explanation": "You pay for finished tasks. A cheaper model that needs more steps or retries can cost more per finished order."
+ },
+ {
+  "id": "cs-04",
+  "topic": "cost-and-speed",
+  "lesson": "prompt-caching",
+  "type": "ordering",
+  "prompt": "Put the parts of a request in the order the cache reads them as a prefix.",
+  "items": [
+   {
+    "id": "s2",
+    "text": "system"
+   },
+   {
+    "id": "s3",
+    "text": "messages"
+   },
+   {
+    "id": "s1",
+    "text": "tools"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "explanation": "\"Prompt caching covers the full prefix: tools, system, and messages (in that order)\"."
+ },
+ {
+  "id": "cs-05",
+  "topic": "cost-and-speed",
+  "lesson": "prompt-caching",
+  "type": "match-pair",
+  "prompt": "Match each cache operation to its price (as of December 2026).",
+  "pairs": [
+   {
+    "left": "5-minute cache write",
+    "right": "1.25 × the input price"
+   },
+   {
+    "left": "1-hour cache write",
+    "right": "2 × the input price"
+   },
+   {
+    "left": "Cache read on Opus 5.5",
+    "right": "0.05 × the input price"
+   }
+  ],
+  "explanation": "Writing costs a little more; reading costs much less, so a 5-minute cache pays off after one read."
+ },
+ {
+  "id": "cs-06",
+  "topic": "cost-and-speed",
+  "lesson": "prompt-caching",
+  "type": "multiple-choice",
+  "prompt": "Which changes stop the café's next request from hitting the cache? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Adding a timestamp to the start of the system prompt"
+   },
+   {
+    "id": "b",
+    "text": "Editing a tool's description"
+   },
+   {
+    "id": "c",
+    "text": "Changing tool_choice"
+   },
+   {
+    "id": "d",
+    "text": "Appending the customer's next message"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Any change before the breakpoint means a new prefix. Appending a new message at the end is how a conversation normally grows."
+ },
+ {
+  "id": "cs-07",
+  "topic": "cost-and-speed",
+  "lesson": "prompt-caching",
+  "type": "fill-blank",
+  "prompt": "To check that caching worked, look for a non-zero `____` in a reply's usage.",
+  "answer": [
+   "cache_read_input_tokens"
+  ],
+  "explanation": "cache_read_input_tokens counts tokens read from the cache; if it stays at zero, something is breaking the cache."
+ },
+ {
+  "id": "cs-08",
+  "topic": "cost-and-speed",
+  "lesson": "prompt-caching",
+  "type": "single-choice",
+  "prompt": "A prefix is shorter than the model's minimum cacheable length. What happens?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The request fails with a 400 error"
+   },
+   {
+    "id": "b",
+    "text": "It isn't cached, and no error is returned"
+   },
+   {
+    "id": "c",
+    "text": "The API pads it to the minimum"
+   },
+   {
+    "id": "d",
+    "text": "It is cached for one minute only"
+   }
+  ],
+  "answer": "b",
+  "explanation": "\"Shorter prompts cannot be cached, even if marked with cache_control\", and no error is returned."
+ },
+ {
+  "id": "cs-09",
+  "topic": "cost-and-speed",
+  "lesson": "cost-levers",
+  "type": "multiple-choice",
+  "prompt": "Which levers does Anthropic's cost guide count as lowering cost without lowering quality? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Prompt caching"
+   },
+   {
+    "id": "b",
+    "text": "Batch processing"
+   },
+   {
+    "id": "c",
+    "text": "Trimming tokens that never influence the answer"
+   },
+   {
+    "id": "d",
+    "text": "Switching to the smallest model"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Caching, token hygiene, batches and a prompt audit are the free wins. A smaller model is a trade-off to measure."
+ },
+ {
+  "id": "cs-10",
+  "topic": "cost-and-speed",
+  "lesson": "cost-levers",
+  "type": "single-choice",
+  "prompt": "What does the guide recommend before combining a small and a large model?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nothing; combining is always cheaper"
+   },
+   {
+    "id": "b",
+    "text": "Sweep effort on the model you use now"
+   },
+   {
+    "id": "c",
+    "text": "Turn off caching"
+   },
+   {
+    "id": "d",
+    "text": "Use batches for every request"
+   }
+  ],
+  "answer": "b",
+  "explanation": "\"Sweep effort on your own workload before you add a second model.\" A pairing must beat the single model's whole curve of score against spend."
+ },
+ {
+  "id": "cs-11",
+  "topic": "cost-and-speed",
+  "lesson": "cost-levers",
+  "type": "ordering",
+  "prompt": "Order the steps for measuring a cost change at the café.",
+  "items": [
+   {
+    "id": "s2",
+    "text": "Run them before and after the change, with the same limits"
+   },
+   {
+    "id": "s4",
+    "text": "Keep the change only if quality holds and cost per task drops"
+   },
+   {
+    "id": "s1",
+    "text": "Pick a fixed set of test conversations"
+   },
+   {
+    "id": "s3",
+    "text": "Compare pass rate and cost per finished task"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Benchmarks show the shape; only your own tasks, measured the same way before and after, show your result."
+ },
+ {
+  "id": "cs-12",
+  "topic": "cost-and-speed",
+  "lesson": "batch-processing",
+  "type": "single-choice",
+  "prompt": "What discount does the Message Batches API give?",
+  "options": [
+   {
+    "id": "a",
+    "text": "10% on output tokens"
+   },
+   {
+    "id": "b",
+    "text": "50% on both input and output tokens"
+   },
+   {
+    "id": "c",
+    "text": "Free for up to 100 requests"
+   },
+   {
+    "id": "d",
+    "text": "50% on input tokens only"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The pricing page: \"a 50 percent discount on both input and output tokens\"."
+ },
+ {
+  "id": "cs-13",
+  "topic": "cost-and-speed",
+  "lesson": "batch-processing",
+  "type": "single-choice",
+  "prompt": "Why does the café's collect() look each summary up by custom_id?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Results can be returned in any order"
+   },
+   {
+    "id": "b",
+    "text": "The API requires it for billing"
+   },
+   {
+    "id": "c",
+    "text": "custom_id is the review's text"
+   },
+   {
+    "id": "d",
+    "text": "Batches return only one result"
+   }
+  ],
+  "answer": "a",
+  "explanation": "\"Batch results can be returned in any order\", so match by custom_id, never by position."
+ },
+ {
+  "id": "cs-14",
+  "topic": "cost-and-speed",
+  "lesson": "batch-processing",
+  "type": "match-pair",
+  "prompt": "Match each batch result type to its meaning.",
+  "pairs": [
+   {
+    "left": "succeeded",
+    "right": "The answer is there"
+   },
+   {
+    "left": "errored",
+    "right": "Failed, not billed"
+   },
+   {
+    "left": "expired",
+    "right": "Not reached within 24 hours"
+   },
+   {
+    "left": "canceled",
+    "right": "You canceled it first"
+   }
+  ],
+  "explanation": "Only succeeded requests are billed; retry the others."
+ },
+ {
+  "id": "cs-15",
+  "topic": "cost-and-speed",
+  "lesson": "streaming",
+  "type": "ordering",
+  "prompt": "Put a stream's events in the documented order.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "message_delta"
+   },
+   {
+    "id": "s1",
+    "text": "message_start"
+   },
+   {
+    "id": "s4",
+    "text": "message_stop"
+   },
+   {
+    "id": "s2",
+    "text": "content_block_start, deltas, content_block_stop"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "message_start, then each content block, then message_delta with the stop reason, then message_stop."
+ },
+ {
+  "id": "cs-16",
+  "topic": "cost-and-speed",
+  "lesson": "streaming",
+  "type": "single-choice",
+  "prompt": "How does the café's loop keep working when it streams replies?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It rebuilds the message from the text pieces"
+   },
+   {
+    "id": "b",
+    "text": "get_final_message() returns the same Message that create() returns"
+   },
+   {
+    "id": "c",
+    "text": "Streaming can't be used with tools"
+   },
+   {
+    "id": "d",
+    "text": "It sends a second, non-streaming request"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The loop reads the stop reason and tool_use blocks from the final message, exactly as before."
+ },
+ {
+  "id": "cs-17",
+  "topic": "cost-and-speed",
+  "lesson": "streaming",
+  "type": "single-choice",
+  "prompt": "What does streaming change for the customer?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The reply costs less"
+   },
+   {
+    "id": "b",
+    "text": "The first words appear sooner, while the rest is written"
+   },
+   {
+    "id": "c",
+    "text": "Claude writes faster"
+   },
+   {
+    "id": "d",
+    "text": "Tool calls are skipped"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The same tokens are generated and billed; streaming shortens the wait before something appears."
+ }
 ]

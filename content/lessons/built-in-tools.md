@@ -1,13 +1,13 @@
 ---
-slug: server-tools
-title: "Server tools"
+slug: built-in-tools
+title: "Built-in tools"
 topic: tools
 kind: task
 summary: "Tools your code runs, tools Anthropic runs (web search, web fetch, code execution) and tools Anthropic defines for you to run, plus pause_turn."
 goal: "Tell client, server and Anthropic-schema tools apart, add web search to a request, read its result blocks and continue a turn that pauses."
 requires: [tool-use, tool-schemas]
 api: ["web_search", "server_tool_use", "pause_turn"]
-aliases: [client-vs-server-tools]
+aliases: [client-vs-server-tools, server-tools]
 tags: [server-tools, web-search, code-execution, pause-turn]
 related: [tool-use, the-agent-loop, sandboxes, research-agents]
 ---

@@ -1,83 +1,445 @@
 [
-  {"id": "dp-01", "topic": "deployment", "lesson": "agent-platforms", "type": "match-pair",
-   "prompt": "Match each way to run an agent with who runs its loop.",
-   "pairs": [{"left": "Your own loop", "right": "You write the loop yourself"}, {"left": "The Tool Runner", "right": "The API SDK runs a loop over your functions"}, {"left": "The Claude Agent SDK", "right": "Claude Code's loop, inside your program"}, {"left": "Managed Agents", "right": "Anthropic runs the loop and a sandbox"}],
-   "explanation": "The four options differ in who runs the loop and who hosts the tools; only Managed Agents runs on Anthropic's side."},
-  {"id": "dp-02", "topic": "deployment", "lesson": "agent-platforms", "type": "single-choice",
-   "prompt": "A catering quote takes a minute or more of planning. How should the café's website start it?",
-   "options": [{"id": "a", "text": "Inside the customer's web request, which waits for the answer"}, {"id": "b", "text": "In a background worker, telling the customer the quote will follow"}, {"id": "c", "text": "Only on a nightly schedule"}, {"id": "d", "text": "It can't be automated"}],
-   "answer": "b",
-   "explanation": "Long jobs belong in the background: the request returns at once and a worker runs the agent."},
-  {"id": "dp-03", "topic": "deployment", "lesson": "agent-platforms", "type": "single-choice",
-   "prompt": "Per Anthropic's pricing page, how is Managed Agents billed?",
-   "options": [{"id": "a", "text": "Tokens only"}, {"id": "b", "text": "Tokens and session runtime"}, {"id": "c", "text": "A monthly fee per agent"}, {"id": "d", "text": "Session runtime only"}],
-   "answer": "b",
-   "explanation": "Managed Agents is billed on tokens and session runtime; runtime counts only while a session is running."},
-  {"id": "dp-04", "topic": "deployment", "lesson": "claude-agent-sdk", "type": "single-choice",
-   "prompt": "In the Claude Agent SDK, what does `allowed_tools=[\"Read\", \"Grep\"]` do?",
-   "options": [{"id": "a", "text": "Makes Read and Grep the only tools Claude can use"}, {"id": "b", "text": "Approves Read and Grep without asking; other tools still exist"}, {"id": "c", "text": "Blocks Read and Grep"}, {"id": "d", "text": "Installs the two tools"}],
-   "answer": "b",
-   "explanation": "The reference says it auto-approves the listed tools and \"does not restrict Claude to only these tools.\""},
-  {"id": "dp-05", "topic": "deployment", "lesson": "claude-agent-sdk", "type": "multiple-choice",
-   "prompt": "Which settings together make the back-office agent read-only? Select all that apply.",
-   "options": [{"id": "a", "text": "allowed_tools for Read, Glob and Grep"}, {"id": "b", "text": "disallowed_tools for Bash, Write and Edit"}, {"id": "c", "text": "permission_mode=\"dontAsk\""}, {"id": "d", "text": "permission_mode=\"bypassPermissions\""}],
-   "answer": ["a", "b", "c"],
-   "explanation": "Approve the read tools, remove the writing ones, and deny anything else. bypassPermissions would approve unlisted tools."},
-  {"id": "dp-06", "topic": "deployment", "lesson": "claude-agent-sdk", "type": "fill-blank",
-   "prompt": "A hook that runs before every tool call is registered for the event called ____.",
-   "answer": ["PreToolUse"],
-   "explanation": "PreToolUse hooks receive the tool's name and input and can let the call through or deny it."},
-  {"id": "dp-07", "topic": "deployment", "lesson": "managed-agents", "type": "ordering",
-   "prompt": "Put the Managed Agents steps for the nightly report in order.",
-   "items": [{"id": "s3", "text": "Start a session that uses both"}, {"id": "s1", "text": "Create the agent once"}, {"id": "s4", "text": "Stream its events until it goes idle"}, {"id": "s2", "text": "Create the environment once"}],
-   "answer": ["s1", "s2", "s3", "s4"],
-   "explanation": "Agent and environment are created once and reused by ID; each run is a new session whose events you stream."},
-  {"id": "dp-08", "topic": "deployment", "lesson": "managed-agents", "type": "single-choice",
-   "prompt": "A Managed Agents session sends `session.status_idle` with `stop_reason.type` set to `requires_action`. What does it want?",
-   "options": [{"id": "a", "text": "Nothing; the task is done"}, {"id": "b", "text": "An answer to a tool call or a confirmation"}, {"id": "c", "text": "More budget"}, {"id": "d", "text": "A new environment"}],
-   "answer": "b",
-   "explanation": "requires_action means one or more tool calls are waiting for you, such as a custom tool result or a user.tool_confirmation."},
-  {"id": "dp-09", "topic": "deployment", "lesson": "managed-agents", "type": "fill-blank",
-   "prompt": "A Managed Agents ____ starts sessions on a cron schedule with an initial event.",
-   "answer": ["deployment", "scheduled deployment"],
-   "explanation": "Scheduled deployments let an agent start sessions autonomously on a cron expression and time zone."},
-  {"id": "dp-10", "topic": "deployment", "lesson": "resilience", "type": "single-choice",
-   "prompt": "The SDK has used up its retries on a 529 during the lunch rush. What should the café's agent do?",
-   "options": [{"id": "a", "text": "Retry in its own loop forever"}, {"id": "b", "text": "Hand over: tell the customer to order at the counter"}, {"id": "c", "text": "Crash and show the error"}, {"id": "d", "text": "Switch off the step limit"}],
-   "answer": "b",
-   "explanation": "The SDK already retried with backoff. After that, a polite hand-over beats a crash or a second retry loop."},
-  {"id": "dp-11", "topic": "deployment", "lesson": "resilience", "type": "multiple-choice",
-   "prompt": "Which does the SDK retry by default? Select all that apply.",
-   "options": [{"id": "a", "text": "429 rate limit errors"}, {"id": "b", "text": "529 overloaded errors"}, {"id": "c", "text": "Connection errors and timeouts"}, {"id": "d", "text": "401 authentication errors"}],
-   "answer": ["a", "b", "c"],
-   "explanation": "It retries connection errors, timeouts, 408, 409, 429 and 500 and above, by default twice. A 401 needs a fixed key, not a retry."},
-  {"id": "dp-12", "topic": "deployment", "lesson": "resilience", "type": "single-choice",
-   "prompt": "Why does the café key each order by its tool_use id?",
-   "options": [{"id": "a", "text": "To make orders cheaper"}, {"id": "b", "text": "So a repeated place_order call returns the first order instead of ordering twice"}, {"id": "c", "text": "Because the API requires it"}, {"id": "d", "text": "To speed up the stock check"}],
-   "answer": "b",
-   "explanation": "An idempotent tool has the same effect run once or twice, which matters after retries and restarts."},
-  {"id": "dp-13", "topic": "deployment", "lesson": "sessions-and-state", "type": "ordering",
-   "prompt": "Order the steps of saving a session file safely.",
-   "items": [{"id": "s2", "text": "Write everything to a temporary file"}, {"id": "s1", "text": "Turn the SDK's content blocks into plain data"}, {"id": "s3", "text": "Swap the temporary file in for the old one"}],
-   "answer": ["s1", "s2", "s3"],
-   "explanation": "Convert with to_dict(), write a temporary file, then replace: a crash leaves the old save or the new one, never half a file."},
-  {"id": "dp-14", "topic": "deployment", "lesson": "sessions-and-state", "type": "single-choice",
-   "prompt": "A saved session's last message is Claude's and contains a place_order tool call for 12 lattes. What state is it in?",
-   "options": [{"id": "a", "text": "Finished"}, {"id": "b", "text": "Paused: the call hasn't run, here waiting for approval"}, {"id": "c", "text": "Broken; delete it"}, {"id": "d", "text": "Waiting for the customer to type"}],
-   "answer": "b",
-   "explanation": "Unanswered tool calls at the end mean the session isn't finished; orders over 10 portions wait for the owner's yes."},
-  {"id": "dp-15", "topic": "deployment", "lesson": "versions-and-rollouts", "type": "match-pair",
-   "prompt": "Match each model lifecycle stage to what it means.",
-   "pairs": [{"left": "Active", "right": "Supported and recommended"}, {"left": "Legacy", "right": "No more updates; may be deprecated"}, {"left": "Deprecated", "right": "Works, with a replacement and a retirement date"}, {"left": "Retired", "right": "Requests fail"}],
-   "explanation": "From Anthropic's model deprecations page; a retired model returns a 404 not_found_error on the Claude API."},
-  {"id": "dp-16", "topic": "deployment", "lesson": "versions-and-rollouts", "type": "single-choice",
-   "prompt": "Can Anthropic change which model answers under the ID `claude-opus-5-5`?",
-   "options": [{"id": "a", "text": "Yes, it always points to the newest Opus"}, {"id": "b", "text": "No: every Claude model ID is a pinned snapshot"}, {"id": "c", "text": "Only on weekends"}, {"id": "d", "text": "Only for dated IDs"}],
-   "answer": "b",
-   "explanation": "The models overview says every Claude model ID is a pinned snapshot, including the dateless IDs from the 4.6 generation on."},
-  {"id": "dp-17", "topic": "deployment", "lesson": "versions-and-rollouts", "type": "multiple-choice",
-   "prompt": "Which belong in a safe rollout of a new agent version? Select all that apply.",
-   "options": [{"id": "a", "text": "Run the eval set first"}, {"id": "b", "text": "Send a small, stable share of customers to it"}, {"id": "c", "text": "Keep running sessions on the version they started with"}, {"id": "d", "text": "Switch every running conversation at once"}],
-   "answer": ["a", "b", "c"],
-   "explanation": "Gate on evals, canary to a stable share, and don't move conversations mid-way between versions."}
+ {
+  "id": "dp-01",
+  "topic": "deployment",
+  "lesson": "agent-platforms",
+  "type": "match-pair",
+  "prompt": "Match each way to run an agent with who runs its loop.",
+  "pairs": [
+   {
+    "left": "Your own loop",
+    "right": "You write the loop yourself"
+   },
+   {
+    "left": "The Tool Runner",
+    "right": "The API SDK runs a loop over your functions"
+   },
+   {
+    "left": "The Claude Agent SDK",
+    "right": "Claude Code's loop, inside your program"
+   },
+   {
+    "left": "Managed Agents",
+    "right": "Anthropic runs the loop and a sandbox"
+   }
+  ],
+  "explanation": "The four options differ in who runs the loop and who hosts the tools; only Managed Agents runs on Anthropic's side."
+ },
+ {
+  "id": "dp-02",
+  "topic": "deployment",
+  "lesson": "agent-platforms",
+  "type": "single-choice",
+  "prompt": "A catering quote takes a minute or more of planning. How should the café's website start it?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Inside the customer's web request, which waits for the answer"
+   },
+   {
+    "id": "b",
+    "text": "In a background worker, telling the customer the quote will follow"
+   },
+   {
+    "id": "c",
+    "text": "Only on a nightly schedule"
+   },
+   {
+    "id": "d",
+    "text": "It can't be automated"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Long jobs belong in the background: the request returns at once and a worker runs the agent."
+ },
+ {
+  "id": "dp-03",
+  "topic": "deployment",
+  "lesson": "agent-platforms",
+  "type": "single-choice",
+  "prompt": "Per Anthropic's pricing page, how is Managed Agents billed?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Tokens only"
+   },
+   {
+    "id": "b",
+    "text": "Tokens and session runtime"
+   },
+   {
+    "id": "c",
+    "text": "A monthly fee per agent"
+   },
+   {
+    "id": "d",
+    "text": "Session runtime only"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Managed Agents is billed on tokens and session runtime; runtime counts only while a session is running."
+ },
+ {
+  "id": "dp-04",
+  "topic": "deployment",
+  "lesson": "agent-frameworks",
+  "type": "single-choice",
+  "prompt": "In the Claude Agent SDK, what does `allowed_tools=[\"Read\", \"Grep\"]` do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Makes Read and Grep the only tools Claude can use"
+   },
+   {
+    "id": "b",
+    "text": "Approves Read and Grep without asking; other tools still exist"
+   },
+   {
+    "id": "c",
+    "text": "Blocks Read and Grep"
+   },
+   {
+    "id": "d",
+    "text": "Installs the two tools"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The reference says it auto-approves the listed tools and \"does not restrict Claude to only these tools.\""
+ },
+ {
+  "id": "dp-05",
+  "topic": "deployment",
+  "lesson": "agent-frameworks",
+  "type": "multiple-choice",
+  "prompt": "Which settings together make the back-office agent read-only? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "allowed_tools for Read, Glob and Grep"
+   },
+   {
+    "id": "b",
+    "text": "disallowed_tools for Bash, Write and Edit"
+   },
+   {
+    "id": "c",
+    "text": "permission_mode=\"dontAsk\""
+   },
+   {
+    "id": "d",
+    "text": "permission_mode=\"bypassPermissions\""
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Approve the read tools, remove the writing ones, and deny anything else. bypassPermissions would approve unlisted tools."
+ },
+ {
+  "id": "dp-06",
+  "topic": "deployment",
+  "lesson": "agent-frameworks",
+  "type": "fill-blank",
+  "prompt": "A hook that runs before every tool call is registered for the event called ____.",
+  "answer": [
+   "PreToolUse"
+  ],
+  "explanation": "PreToolUse hooks receive the tool's name and input and can let the call through or deny it."
+ },
+ {
+  "id": "dp-07",
+  "topic": "deployment",
+  "lesson": "managed-agents",
+  "type": "ordering",
+  "prompt": "Put the Managed Agents steps for the nightly report in order.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "Start a session that uses both"
+   },
+   {
+    "id": "s1",
+    "text": "Create the agent once"
+   },
+   {
+    "id": "s4",
+    "text": "Stream its events until it goes idle"
+   },
+   {
+    "id": "s2",
+    "text": "Create the environment once"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "Agent and environment are created once and reused by ID; each run is a new session whose events you stream."
+ },
+ {
+  "id": "dp-08",
+  "topic": "deployment",
+  "lesson": "managed-agents",
+  "type": "single-choice",
+  "prompt": "A Managed Agents session sends `session.status_idle` with `stop_reason.type` set to `requires_action`. What does it want?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nothing; the task is done"
+   },
+   {
+    "id": "b",
+    "text": "An answer to a tool call or a confirmation"
+   },
+   {
+    "id": "c",
+    "text": "More budget"
+   },
+   {
+    "id": "d",
+    "text": "A new environment"
+   }
+  ],
+  "answer": "b",
+  "explanation": "requires_action means one or more tool calls are waiting for you, such as a custom tool result or a user.tool_confirmation."
+ },
+ {
+  "id": "dp-09",
+  "topic": "deployment",
+  "lesson": "managed-agents",
+  "type": "fill-blank",
+  "prompt": "A Managed Agents ____ starts sessions on a cron schedule with an initial event.",
+  "answer": [
+   "deployment",
+   "scheduled deployment"
+  ],
+  "explanation": "Scheduled deployments let an agent start sessions autonomously on a cron expression and time zone."
+ },
+ {
+  "id": "dp-10",
+  "topic": "deployment",
+  "lesson": "resilience",
+  "type": "single-choice",
+  "prompt": "The SDK has used up its retries on a 529 during the lunch rush. What should the café's agent do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Retry in its own loop forever"
+   },
+   {
+    "id": "b",
+    "text": "Hand over: tell the customer to order at the counter"
+   },
+   {
+    "id": "c",
+    "text": "Crash and show the error"
+   },
+   {
+    "id": "d",
+    "text": "Switch off the step limit"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The SDK already retried with backoff. After that, a polite hand-over beats a crash or a second retry loop."
+ },
+ {
+  "id": "dp-11",
+  "topic": "deployment",
+  "lesson": "resilience",
+  "type": "multiple-choice",
+  "prompt": "Which does the SDK retry by default? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "429 rate limit errors"
+   },
+   {
+    "id": "b",
+    "text": "529 overloaded errors"
+   },
+   {
+    "id": "c",
+    "text": "Connection errors and timeouts"
+   },
+   {
+    "id": "d",
+    "text": "401 authentication errors"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "It retries connection errors, timeouts, 408, 409, 429 and 500 and above, by default twice. A 401 needs a fixed key, not a retry."
+ },
+ {
+  "id": "dp-12",
+  "topic": "deployment",
+  "lesson": "resilience",
+  "type": "single-choice",
+  "prompt": "Why does the café key each order by its tool_use id?",
+  "options": [
+   {
+    "id": "a",
+    "text": "To make orders cheaper"
+   },
+   {
+    "id": "b",
+    "text": "So a repeated place_order call returns the first order instead of ordering twice"
+   },
+   {
+    "id": "c",
+    "text": "Because the API requires it"
+   },
+   {
+    "id": "d",
+    "text": "To speed up the stock check"
+   }
+  ],
+  "answer": "b",
+  "explanation": "An idempotent tool has the same effect run once or twice, which matters after retries and restarts."
+ },
+ {
+  "id": "dp-13",
+  "topic": "deployment",
+  "lesson": "sessions-and-state",
+  "type": "ordering",
+  "prompt": "Order the steps of saving a session file safely.",
+  "items": [
+   {
+    "id": "s2",
+    "text": "Write everything to a temporary file"
+   },
+   {
+    "id": "s1",
+    "text": "Turn the SDK's content blocks into plain data"
+   },
+   {
+    "id": "s3",
+    "text": "Swap the temporary file in for the old one"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3"
+  ],
+  "explanation": "Convert with to_dict(), write a temporary file, then replace: a crash leaves the old save or the new one, never half a file."
+ },
+ {
+  "id": "dp-14",
+  "topic": "deployment",
+  "lesson": "sessions-and-state",
+  "type": "single-choice",
+  "prompt": "A saved session's last message is Claude's and contains a place_order tool call for 12 lattes. What state is it in?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Finished"
+   },
+   {
+    "id": "b",
+    "text": "Paused: the call hasn't run, here waiting for approval"
+   },
+   {
+    "id": "c",
+    "text": "Broken; delete it"
+   },
+   {
+    "id": "d",
+    "text": "Waiting for the customer to type"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Unanswered tool calls at the end mean the session isn't finished; orders over 10 portions wait for the owner's yes."
+ },
+ {
+  "id": "dp-15",
+  "topic": "deployment",
+  "lesson": "versions-and-rollouts",
+  "type": "match-pair",
+  "prompt": "Match each model lifecycle stage to what it means.",
+  "pairs": [
+   {
+    "left": "Active",
+    "right": "Supported and recommended"
+   },
+   {
+    "left": "Legacy",
+    "right": "No more updates; may be deprecated"
+   },
+   {
+    "left": "Deprecated",
+    "right": "Works, with a replacement and a retirement date"
+   },
+   {
+    "left": "Retired",
+    "right": "Requests fail"
+   }
+  ],
+  "explanation": "From Anthropic's model deprecations page; a retired model returns a 404 not_found_error on the Claude API."
+ },
+ {
+  "id": "dp-16",
+  "topic": "deployment",
+  "lesson": "versions-and-rollouts",
+  "type": "single-choice",
+  "prompt": "Can Anthropic change which model answers under the ID `claude-opus-5-5`?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Yes, it always points to the newest Opus"
+   },
+   {
+    "id": "b",
+    "text": "No: every Claude model ID is a pinned snapshot"
+   },
+   {
+    "id": "c",
+    "text": "Only on weekends"
+   },
+   {
+    "id": "d",
+    "text": "Only for dated IDs"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The models overview says every Claude model ID is a pinned snapshot, including the dateless IDs from the 4.6 generation on."
+ },
+ {
+  "id": "dp-17",
+  "topic": "deployment",
+  "lesson": "versions-and-rollouts",
+  "type": "multiple-choice",
+  "prompt": "Which belong in a safe rollout of a new agent version? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Run the eval set first"
+   },
+   {
+    "id": "b",
+    "text": "Send a small, stable share of customers to it"
+   },
+   {
+    "id": "c",
+    "text": "Keep running sessions on the version they started with"
+   },
+   {
+    "id": "d",
+    "text": "Switch every running conversation at once"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Gate on evals, canary to a stable share, and don't move conversations mid-way between versions."
+ }
 ]

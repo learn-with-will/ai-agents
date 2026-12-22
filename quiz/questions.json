@@ -31,11 +31,11 @@
     "topic": "agent-basics",
     "lesson": "ai-agents",
     "type": "single-choice",
-    "prompt": "Claude replies with a request to run `check_stock` for scones. Who actually runs the function?",
+    "prompt": "The model replies with a request to run `check_stock` for scones. Who actually runs the function?",
     "options": [
       {
         "id": "a",
-        "text": "Claude, on Anthropic's servers"
+        "text": "The model, on its provider's servers"
       },
       {
         "id": "b",
@@ -51,7 +51,7 @@
       }
     ],
     "answer": "b",
-    "explanation": "For tools you define, the model only asks. Your code runs the function and sends back the result: \"the model asks, you execute, you report back\"."
+    "explanation": "For tools you define, the model only asks. Your code runs the function and sends the result back."
   },
   {
     "id": "ag-03",
@@ -101,11 +101,11 @@
       },
       {
         "id": "s4",
-        "text": "Your code sends the result back to Claude"
+        "text": "Your code sends the result back to the model"
       },
       {
         "id": "s2",
-        "text": "Claude replies with a tool call"
+        "text": "The model replies with a tool call"
       }
     ],
     "answer": [
@@ -114,7 +114,7 @@
       "s3",
       "s4"
     ],
-    "explanation": "Decide, act, observe: the model asks for a tool, your code runs it, and the result goes back so the model can choose the next step."
+    "explanation": "The model asks for a tool, your code runs it, and the result goes back so the model can choose the next step."
   },
   {
     "id": "ag-05",
@@ -316,7 +316,7 @@
   },
   {
     "id": "api-01",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "api-access",
     "type": "single-choice",
     "prompt": "Your Python code calls `anthropic.Anthropic()` with no arguments. Where does the SDK get its credential?",
@@ -343,7 +343,7 @@
   },
   {
     "id": "api-02",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "api-access",
     "type": "multiple-choice",
     "prompt": "Which of these are good habits with an API key? Select all that apply.",
@@ -374,7 +374,7 @@
   },
   {
     "id": "api-03",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "api-access",
     "type": "single-choice",
     "prompt": "Both ANTHROPIC_API_KEY and an ant auth login sign-in exist. Which does the SDK use?",
@@ -401,7 +401,7 @@
   },
   {
     "id": "api-04",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "api-access",
     "type": "fill-blank",
     "prompt": "When usage reaches a spend limit you set yourself, requests fail with HTTP status ____.",
@@ -412,26 +412,26 @@
   },
   {
     "id": "api-05",
-    "topic": "claude-api",
-    "lesson": "messages-api",
+    "topic": "model-apis",
+    "lesson": "model-requests",
     "type": "multiple-choice",
-    "prompt": "Which fields must every Messages API request include? Select all that apply.",
+    "prompt": "Which three things does every version of the café's sign request send? Select all that apply.",
     "options": [
       {
         "id": "a",
-        "text": "model"
+        "text": "A model name"
       },
       {
         "id": "b",
-        "text": "max_tokens"
+        "text": "Instructions"
       },
       {
         "id": "c",
-        "text": "messages"
+        "text": "The user's message"
       },
       {
         "id": "d",
-        "text": "system"
+        "text": "A list of tools"
       }
     ],
     "answer": [
@@ -439,91 +439,91 @@
       "b",
       "c"
     ],
-    "explanation": "model, max_tokens and messages are required; system is optional."
+    "explanation": "All four scripts send a model name, instructions and a message. The field names differ by provider, and no tools are needed for a sign."
   },
   {
     "id": "api-06",
-    "topic": "claude-api",
-    "lesson": "messages-api",
+    "topic": "model-apis",
+    "lesson": "model-requests",
     "type": "single-choice",
-    "prompt": "Why does the course read the reply with a loop over `reply.content` instead of `reply.content[0].text`?",
+    "prompt": "Why is it risky to read the first item of a reply as the answer?",
     "options": [
       {
         "id": "a",
-        "text": "Loops are faster in Python"
+        "text": "Lists are slow in Python"
       },
       {
         "id": "b",
-        "text": "The first block can be a thinking block, which has no answer text"
+        "text": "The first item may be reasoning, not text"
       },
       {
         "id": "c",
-        "text": "content is a string, not a list"
+        "text": "A reply never has more than one item"
       },
       {
         "id": "d",
-        "text": "The SDK forbids indexing"
+        "text": "Providers return items in random order"
       }
     ],
     "answer": "b",
-    "explanation": "On current models a reply can start with a thinking block; keep only the blocks whose type is text."
+    "explanation": "A reply is a list of items and can begin with reasoning. Use the SDK's text shortcut, or keep only the text blocks."
   },
   {
     "id": "api-07",
-    "topic": "claude-api",
-    "lesson": "messages-api",
+    "topic": "model-apis",
+    "lesson": "model-requests",
     "type": "match-pair",
-    "prompt": "Match each stop_reason to what it means.",
+    "prompt": "Match each status to what it means.",
     "pairs": [
       {
-        "left": "end_turn",
-        "right": "The answer is complete"
+        "left": "completed (Gemini, OpenAI)",
+        "right": "The answer is finished"
       },
       {
-        "left": "max_tokens",
-        "right": "The reply was cut off at your cap"
+        "left": "incomplete (OpenAI)",
+        "right": "The reply ended early; read the reason"
       },
       {
-        "left": "tool_use",
-        "right": "Claude wants a tool run"
+        "left": "tool_use (Claude)",
+        "right": "The model wants a tool run"
       },
       {
-        "left": "refusal",
-        "right": "Claude declined the request"
+        "left": "max_tokens (Claude)",
+        "right": "The reply hit your length cap"
       }
     ],
-    "explanation": "Always check stop_reason before using the text: end_turn means a finished answer."
+    "explanation": "Each provider reports how a reply ended. Check it before you use the text."
   },
   {
     "id": "api-08",
-    "topic": "claude-api",
-    "lesson": "messages-api",
+    "topic": "model-apis",
+    "lesson": "model-requests",
     "type": "single-choice",
-    "prompt": "A reply prints one short line, yet `usage.output_tokens` is large. What is the likely reason?",
+    "prompt": "A reply prints one short line, but the count of written tokens is large. What is the likely reason?",
     "options": [
       {
         "id": "a",
-        "text": "The SDK counts characters, not tokens"
+        "text": "The SDK counts characters"
       },
       {
         "id": "b",
-        "text": "Hidden thinking is billed as output tokens"
+        "text": "Reasoning you don't see is counted as written tokens"
       },
       {
         "id": "c",
-        "text": "Input tokens are added to the output count"
+        "text": "Tokens read are added to tokens written"
       },
       {
         "id": "d",
-        "text": "It is a billing error"
+        "text": "The count is always rounded up"
       }
     ],
     "answer": "b",
-    "explanation": "You are billed for the full thinking process, even when the thinking text in the reply is empty."
+    "explanation": "Reasoning counts as written tokens, even when the reply doesn't show it."
   },
   {
     "id": "api-09",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "conversations",
     "type": "single-choice",
     "prompt": "A customer asks a follow-up question. What must the second request contain?",
@@ -550,7 +550,7 @@
   },
   {
     "id": "api-10",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "conversations",
     "type": "ordering",
     "prompt": "Put one turn of the chat loop in order.",
@@ -582,7 +582,7 @@
   },
   {
     "id": "api-11",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "conversations",
     "type": "single-choice",
     "prompt": "What happens if your request has two user messages in a row?",
@@ -609,8 +609,8 @@
   },
   {
     "id": "api-12",
-    "topic": "claude-api",
-    "lesson": "models-and-effort",
+    "topic": "model-apis",
+    "lesson": "model-choice",
     "type": "match-pair",
     "prompt": "Match each model to the job the docs describe it for.",
     "pairs": [
@@ -635,8 +635,8 @@
   },
   {
     "id": "api-13",
-    "topic": "claude-api",
-    "lesson": "models-and-effort",
+    "topic": "model-apis",
+    "lesson": "model-choice",
     "type": "single-choice",
     "prompt": "You send `thinking: {\"type\": \"disabled\"}` to claude-opus-5-5. What happens?",
     "options": [
@@ -662,8 +662,8 @@
   },
   {
     "id": "api-14",
-    "topic": "claude-api",
-    "lesson": "models-and-effort",
+    "topic": "model-apis",
+    "lesson": "model-choice",
     "type": "fill-blank",
     "prompt": "If you don't set effort, Claude Opus 5.5 runs at the ____ level.",
     "answer": [
@@ -673,8 +673,8 @@
   },
   {
     "id": "api-15",
-    "topic": "claude-api",
-    "lesson": "models-and-effort",
+    "topic": "model-apis",
+    "lesson": "model-choice",
     "type": "multiple-choice",
     "prompt": "Which of these do current models reject? Select all that apply.",
     "options": [
@@ -704,7 +704,7 @@
   },
   {
     "id": "api-16",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "a-request-that-fails",
     "type": "match-pair",
     "prompt": "Match each status to its usual cause.",
@@ -730,7 +730,7 @@
   },
   {
     "id": "api-17",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "a-request-that-fails",
     "type": "single-choice",
     "prompt": "A 529 OverloadedError happens at lunchtime. What has the SDK already done by default?",
@@ -757,7 +757,7 @@
   },
   {
     "id": "api-18",
-    "topic": "claude-api",
+    "topic": "model-apis",
     "lesson": "a-request-that-fails",
     "type": "single-choice",
     "prompt": "Code copied from an old tutorial uses `claude-3-5-sonnet-20241022`. What happens?",
@@ -1060,27 +1060,27 @@
     "topic": "tools",
     "lesson": "tool-use",
     "type": "multiple-choice",
-    "prompt": "Which three fields make up a basic tool definition? Select all that apply.",
+    "prompt": "What does a tool definition tell the model? Select all that apply.",
     "options": [
       {
         "id": "a",
-        "text": "name"
+        "text": "The tool's name"
       },
       {
         "id": "b",
-        "text": "description"
+        "text": "What the tool does"
       },
       {
         "id": "c",
-        "text": "input_schema"
+        "text": "The inputs it takes"
       },
       {
         "id": "d",
-        "text": "tool_use_id"
+        "text": "The Python code of the function"
       },
       {
         "id": "e",
-        "text": "stop_reason"
+        "text": "How many times it has been called"
       }
     ],
     "answer": [
@@ -1088,7 +1088,7 @@
       "b",
       "c"
     ],
-    "explanation": "A tool definition is a name, a description and an input schema, sent in the tools list."
+    "explanation": "A definition holds a name, a description and the inputs. The model never sees your function's code."
   },
   {
     "id": "tl-02",
@@ -1103,19 +1103,19 @@
       },
       {
         "id": "s1",
-        "text": "Your code sends the question and the tool definitions"
+        "text": "Your code sends the question and the tool definition"
       },
       {
         "id": "s5",
-        "text": "Claude replies with the answer"
+        "text": "The model replies with the answer"
       },
       {
         "id": "s2",
-        "text": "Claude replies with a tool_use block"
+        "text": "The model replies with a tool call"
       },
       {
         "id": "s4",
-        "text": "Your code sends a tool_result in a new request"
+        "text": "Your code sends the tool result in a new request"
       }
     ],
     "answer": [
@@ -1132,7 +1132,7 @@
     "topic": "tools",
     "lesson": "tool-use",
     "type": "single-choice",
-    "prompt": "What links a tool_result to the call it answers?",
+    "prompt": "What links a tool result to the call it answers?",
     "options": [
       {
         "id": "a",
@@ -1140,30 +1140,30 @@
       },
       {
         "id": "b",
-        "text": "Its tool_use_id, equal to the tool_use block's id"
+        "text": "The call's id"
       },
       {
         "id": "c",
-        "text": "The order of the tools list"
+        "text": "The order of the tool list"
       },
       {
         "id": "d",
-        "text": "The stop_reason"
+        "text": "The time it was sent"
       }
     ],
     "answer": "b",
-    "explanation": "Each tool_result names the id of the tool_use block it answers in tool_use_id."
+    "explanation": "Every tool call has an id, and the result carries the same id. The field's name differs by provider."
   },
   {
     "id": "tl-04",
     "topic": "tools",
     "lesson": "tool-use",
     "type": "single-choice",
-    "prompt": "A customer just says 'Hello!'. Why can next(...) fail in lesson 4.1's script?",
+    "prompt": "A customer just says 'Hello!'. Why can `first.tool_calls[0]` fail in lesson 4.1's script?",
     "options": [
       {
         "id": "a",
-        "text": "Claude may answer directly, so there is no tool_use block"
+        "text": "The model may answer directly, so the list is empty"
       },
       {
         "id": "b",
@@ -1171,15 +1171,15 @@
       },
       {
         "id": "c",
-        "text": "The API rejects greetings"
+        "text": "Providers reject greetings"
       },
       {
         "id": "d",
-        "text": "tool_choice defaults to none"
+        "text": "The menu is empty"
       }
     ],
     "answer": "a",
-    "explanation": "Claude decides whether to call a tool. With no tool_use block, stop_reason is end_turn and next(...) finds nothing."
+    "explanation": "The model decides whether to call a tool. With no call in the reply, the list is empty and reading its first entry raises an IndexError."
   },
   {
     "id": "tl-05",
@@ -1386,7 +1386,7 @@
   {
     "id": "tl-13",
     "topic": "tools",
-    "lesson": "server-tools",
+    "lesson": "built-in-tools",
     "type": "match-pair",
     "prompt": "Match each tool to who runs its code.",
     "pairs": [
@@ -1408,7 +1408,7 @@
   {
     "id": "tl-14",
     "topic": "tools",
-    "lesson": "server-tools",
+    "lesson": "built-in-tools",
     "type": "single-choice",
     "prompt": "A reply comes back with stop_reason pause_turn. What should your code do?",
     "options": [
@@ -1435,7 +1435,7 @@
   {
     "id": "tl-15",
     "topic": "tools",
-    "lesson": "server-tools",
+    "lesson": "built-in-tools",
     "type": "multiple-choice",
     "prompt": "Which statements about server tools are true? Select all that apply.",
     "options": [
@@ -1468,50 +1468,50 @@
     "topic": "agent-loop",
     "lesson": "the-agent-loop",
     "type": "single-choice",
-    "prompt": "The agent loop keeps going while the reply's stop_reason is…",
+    "prompt": "The café's agent loop keeps going while `reply.stop` is…",
     "options": [
       {
         "id": "a",
-        "text": "\"end_turn\""
+        "text": "\"answer\""
       },
       {
         "id": "b",
-        "text": "\"tool_use\""
+        "text": "\"tools\""
       },
       {
         "id": "c",
-        "text": "\"max_tokens\""
+        "text": "\"cut_off\""
       },
       {
         "id": "d",
-        "text": "\"refusal\""
+        "text": "\"refused\""
       }
     ],
     "answer": "b",
-    "explanation": "While stop_reason is \"tool_use\", run the tools and continue. Any other stop reason ends the loop."
+    "explanation": "\"tools\" means the model wants tools run. Any other value ends the loop."
   },
   {
     "id": "lp-02",
     "topic": "agent-loop",
     "lesson": "the-agent-loop",
     "type": "ordering",
-    "prompt": "Put one turn of the loop in order, as Anthropic's docs describe it.",
+    "prompt": "Put one turn of the agent loop in order.",
     "items": [
       {
         "id": "s3",
-        "text": "Run each tool and turn each output into a tool_result block"
+        "text": "Run every tool the reply asks for"
       },
       {
         "id": "s1",
-        "text": "Send the conversation and the tool list"
+        "text": "Send the conversation and the tool definitions"
       },
       {
         "id": "s4",
-        "text": "Add Claude's reply and a user message with all the results"
+        "text": "Add all the results to the conversation"
       },
       {
         "id": "s2",
-        "text": "The reply has stop_reason \"tool_use\" and tool_use blocks"
+        "text": "Add the model's reply, which holds tool calls"
       }
     ],
     "answer": [
@@ -1520,64 +1520,64 @@
       "s3",
       "s4"
     ],
-    "explanation": "Send, get tool calls, run them, send the results back, and repeat while the stop reason is tool_use."
+    "explanation": "Send, add the reply, run its tools, add the results, and repeat while the model asks for tools."
   },
   {
     "id": "lp-03",
     "topic": "agent-loop",
     "lesson": "the-agent-loop",
     "type": "single-choice",
-    "prompt": "Why does the café's loop append `response.content` instead of only Claude's text?",
+    "prompt": "Why does the loop add the model's whole reply to the conversation, not just its text?",
     "options": [
       {
         "id": "a",
-        "text": "It's shorter"
+        "text": "It is shorter"
       },
       {
         "id": "b",
-        "text": "Each tool_result points back to a tool_use block by id, and thinking blocks must go back unchanged"
+        "text": "Each result points back to a call in the reply, and reasoning items must go back unchanged"
       },
       {
         "id": "c",
-        "text": "The API ignores text blocks"
+        "text": "Models ignore text"
       },
       {
         "id": "d",
-        "text": "To make the reply look nicer"
+        "text": "It makes the output look nicer"
       }
     ],
     "answer": "b",
-    "explanation": "The next request must contain the tool_use blocks the results answer, and the docs say to pass thinking blocks back complete and unmodified."
+    "explanation": "Without the calls, the results would answer nothing. The hosted providers also want their reasoning items returned unchanged."
   },
   {
     "id": "lp-04",
     "topic": "agent-loop",
     "lesson": "the-agent-loop",
     "type": "multiple-choice",
-    "prompt": "Which of these make the API reject the next request with a 400 error? Select all that apply.",
+    "prompt": "Which of these are mistakes in an agent loop? Select all that apply.",
     "options": [
       {
         "id": "a",
-        "text": "A tool_use with no tool_result in the next user message"
+        "text": "Leaving one of the reply's tool calls without a result"
       },
       {
         "id": "b",
-        "text": "Text placed before the tool_result blocks in that message"
+        "text": "Keeping only the text of the reply"
       },
       {
         "id": "c",
-        "text": "Sending two tool_result blocks in one message"
+        "text": "Sending two results after a reply with two calls"
       },
       {
         "id": "d",
-        "text": "A tool_result whose content is plain text"
+        "text": "Sending a result that says the tool failed"
       }
     ],
     "answer": [
       "a",
       "b"
     ],
-    "explanation": "Every tool_use needs a tool_result immediately after, and results come first. Several results in one message is the correct shape; plain-text content is fine."
+    "explanation": "Every call needs a result, and the results need the calls they answer. Two results for two calls is correct, and a failed tool still needs a result."
   },
   {
     "id": "lp-05",
@@ -1745,7 +1745,7 @@
   {
     "id": "lp-12",
     "topic": "agent-loop",
-    "lesson": "tool-runner",
+    "lesson": "agent-runners",
     "type": "single-choice",
     "prompt": "With `@beta_tool`, where does the tool's description come from?",
     "options": [
@@ -1772,7 +1772,7 @@
   {
     "id": "lp-13",
     "topic": "agent-loop",
-    "lesson": "tool-runner",
+    "lesson": "agent-runners",
     "type": "single-choice",
     "prompt": "When do the docs say to use your own loop instead of the Tool Runner?",
     "options": [
@@ -1799,7 +1799,7 @@
   {
     "id": "lp-14",
     "topic": "agent-loop",
-    "lesson": "tool-runner",
+    "lesson": "agent-runners",
     "type": "fill-blank",
     "prompt": "The Tool Runner's setting for the step limit is `____`.",
     "answer": [
@@ -6655,7 +6655,7 @@
   {
     "id": "dp-04",
     "topic": "deployment",
-    "lesson": "claude-agent-sdk",
+    "lesson": "agent-frameworks",
     "type": "single-choice",
     "prompt": "In the Claude Agent SDK, what does `allowed_tools=[\"Read\", \"Grep\"]` do?",
     "options": [
@@ -6682,7 +6682,7 @@
   {
     "id": "dp-05",
     "topic": "deployment",
-    "lesson": "claude-agent-sdk",
+    "lesson": "agent-frameworks",
     "type": "multiple-choice",
     "prompt": "Which settings together make the back-office agent read-only? Select all that apply.",
     "options": [
@@ -6713,7 +6713,7 @@
   {
     "id": "dp-06",
     "topic": "deployment",
-    "lesson": "claude-agent-sdk",
+    "lesson": "agent-frameworks",
     "type": "fill-blank",
     "prompt": "A hook that runs before every tool call is registered for the event called ____.",
     "answer": [

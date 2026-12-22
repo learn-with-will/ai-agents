@@ -1,15 +1,15 @@
 ---
 slug: conversations
 title: "Conversations"
-topic: claude-api
+topic: model-apis
 kind: task
 summary: "Claude remembers nothing between requests: your code keeps the history and sends all of it every time, in alternating user and assistant turns."
 goal: "Build a small chat loop that keeps the conversation history, sends it with every request, and stores Claude's replies unchanged."
-requires: [messages-api]
+requires: [model-requests]
 api: ["messages=history", "role: assistant"]
 aliases: [roles-and-multi-turn, statelessness-and-history]
 tags: [conversations, history, multi-turn, stateless, python]
-related: [messages-api, the-agent-loop, context-window]
+related: [model-requests, the-agent-loop, context-window]
 ---
 ## Why you need it
 

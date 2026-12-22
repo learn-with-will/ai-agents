@@ -5,10 +5,10 @@ topic: mcp
 kind: concept
 summary: "MCP is one open standard for connecting AI apps to tools and data: hosts, clients and servers; tools, resources and prompts; stdio and Streamable HTTP."
 goal: "Explain what problem MCP solves, name its three roles and three server features, and pick the right transport for a local or a remote server."
-requires: [tool-use, server-tools]
+requires: [tool-use, built-in-tools]
 aliases: [what-is-mcp, mcp-architecture]
 tags: [mcp, protocol, tools, architecture]
-related: [mcp-servers, mcp-clients, tool-use, server-tools]
+related: [mcp-servers, mcp-clients, tool-use, built-in-tools]
 ---
 ## Why you need it
 

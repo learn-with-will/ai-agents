@@ -15,7 +15,7 @@
     "title": "Setup and Your First API Call",
     "lessons": [
       "api-access",
-      "messages-api",
+      "model-requests",
       "conversations"
     ]
   },
@@ -26,7 +26,7 @@
     "lessons": [
       "system-prompts",
       "examples-in-prompts",
-      "models-and-effort"
+      "model-choice"
     ]
   },
   {
@@ -45,7 +45,7 @@
     "title": "Tool Use Basics (Function Calling)",
     "lessons": [
       "tool-use",
-      "server-tools",
+      "built-in-tools",
       "tool-choice"
     ]
   },
@@ -57,7 +57,7 @@
       "the-agent-loop",
       "parallel-tool-calls",
       "loop-limits",
-      "tool-runner"
+      "agent-runners"
     ]
   },
   {

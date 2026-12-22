@@ -13,21 +13,22 @@ _What an agent is, how it differs from a workflow, and when one is worth buildin
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 1.1 | **AI agents** | `ai-agents` | Concept | The café wants customers to order by chat. A model on its own only writes text; an agent is a model with tools in a loop, where the model picks the next step and your code carries it out; the cycle (decide, act, observe) as a stepped diagram; what an agent is not. | `what-is-an-agent`, `the-agent-cycle` | L1 | ✅ |
+| 1.1 | **AI agents** | `ai-agents` | Concept | How OpenAI, Google Cloud, AWS and Anthropic each describe an agent and what the descriptions share; a model on its own only writes; tools; the loop as a stepped diagram; what isn't an agent. | `what-is-an-agent`, `the-agent-cycle` | L1 | ✅ |
 | 1.2 | **Workflows and agents** | `workflows-and-agents` | Concept | Three levels: one model call, a workflow (your code decides the steps), an agent (the model decides); the definitions in Anthropic's *Building effective agents*; one café job at each level. | `agents-vs-workflows` | L1 | ✅ |
 | 1.3 | **Agent trade-offs** | `agent-trade-offs` | Concept | What an agent costs (more tokens, more time, less predictable); four questions before building one (is the task open-ended, is it worth it, can the model do it, can mistakes be caught); café jobs that don't need an agent. | `when-to-use-agents` | L1 | ✅ |
 
-### 2. The Claude API
+### 2. Model APIs
 
-_Your first requests to Claude: access, messages, conversations, models and the errors you'll meet._
+_Your first requests to a model: access, requests, conversations, choosing a model, errors, and one interface for every provider._
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
 | 2.1 | **API access** | `api-access` | How-to | A Claude Console account; signing in with `ant auth login` or an API key in `ANTHROPIC_API_KEY` (never in code or Git); a virtual environment and the `anthropic` package; a spend limit so a runaway agent can't run up a bill. | `sdk-and-environment` | L2 | ✅ |
-| 2.2 | **The Messages API** | `messages-api` | How-to | One request: `model`, `max_tokens`, `system`, `messages`; the reply: content blocks, `stop_reason`, `usage` (the tokens you pay for); the café's first request. | `first-messages-call`, `anatomy-of-a-response` | L2 | ✅ |
+| 2.2 | **Model requests** | `model-requests` | How-to | The café's first request in the Gemini, OpenAI and Claude SDKs and on a local model with Ollama; what each calls the same field; reading the text, why the model stopped, and the tokens used. | `first-messages-call`, `anatomy-of-a-response`, `messages-api` | L2 | ✅ |
 | 2.3 | **Conversations** | `conversations` | How-to | The model remembers nothing between requests: your code sends the whole history each time; user and assistant turns; a small chat loop; the history only grows (chapter 8 deals with that). | `roles-and-multi-turn`, `statelessness-and-history` | L2, L7 | ✅ |
-| 2.4 | **Models and effort** | `models-and-effort` | Concept | Choosing a model (Opus, Sonnet, Haiku, Fable, as of December 2026) by capability, speed and price; adaptive thinking and the `effort` setting; why `temperature` and prefill are gone; pinning the model ID. | `steering-thinking-effort` | L3 | ✅ |
+| 2.4 | **Model choice** | `model-choice` | Concept | Choosing a model (Opus, Sonnet, Haiku, Fable, as of December 2026) by capability, speed and price; adaptive thinking and the `effort` setting; why `temperature` and prefill are gone; pinning the model ID. | `steering-thinking-effort`, `models-and-effort` | L3 | ✅ |
 | 2.5 | **A request that fails** | `a-request-that-fails` | Fix it | 401 (no key), 400 (a parameter the model rejects), 404 (a retired model ID), 429 and 529 (rate limit, overloaded), `stop_reason: "max_tokens"` (cut off); what the SDK already retries for you. | *(new)* |  | ✅ |
+| 2.6 | **Model adapters** | `model-adapters` | How-to | One small interface, reply(system, messages, tools), and one adapter per provider, so the rest of the course runs on any model. Our own code, not a standard. | *(new)* |  | ⬜ |
 
 ### 3. Prompts for agents
 
@@ -44,10 +45,10 @@ _How a model asks your code to run a function, and how to describe the tools it 
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 4.1 | **Tool use** | `tool-use` | How-to | A tool is a name, a description and an input schema; the round trip as a stepped diagram (request → `tool_use` → your code runs the function → `tool_result` → answer); the model never runs anything itself; the café's `get_menu`. | `defining-tools`, `the-tool-round-trip` | L5 | ✅ |
+| 4.1 | **Tool use** | `tool-use` | How-to | A tool is a name, a description and its inputs; the round trip by hand through the course's model interface; what each provider calls the call and the result. | `defining-tools`, `the-tool-round-trip` | L5 | ✅ |
 | 4.2 | **Tool schemas** | `tool-schemas` | How-to | JSON Schema in plain words (types, `required`, `enum`, a description per field); `strict: true` so inputs always match; reading inputs with `json.loads`, never string matching; `check_stock` and `place_order`. | `json-schema-fundamentals` | L4 | ✅ |
 | 4.3 | **Tool choice** | `tool-choice` | Concept | `auto` (the default), `none`, one call at a time; forcing a tool (`any`, `tool`) and why the newest models reject it with a 400: steer with the prompt and `strict` instead, or use structured outputs (chapter 7). | `tool-choice-configuration` | L5 | ✅ |
-| 4.4 | **Server tools** | `server-tools` | How-to | Tools your code runs vs. tools Anthropic runs (web search, web fetch, code execution) vs. tools Anthropic defines and you run (bash, text editor, memory); `pause_turn`; what each costs. | `client-vs-server-tools` | L5 | ✅ |
+| 4.4 | **Built-in tools** | `built-in-tools` | How-to | Tools your code runs vs. tools Anthropic runs (web search, web fetch, code execution) vs. tools Anthropic defines and you run (bash, text editor, memory); `pause_turn`; what each costs. | `client-vs-server-tools`, `server-tools` | L5 | ✅ |
 
 ### 5. The agent loop
 
@@ -55,10 +56,10 @@ _Tool calls turned into a loop with limits: the café's first working agent._
 
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
-| 5.1 | **The agent loop** | `the-agent-loop` | How-to | The round trip as a loop: call, run every tool asked for, send all results back, repeat until `end_turn`; the order assistant in about 25 lines; the two bugs that break it (a missing `tool_result`, results split over several messages). | `building-the-while-loop` | L6 | ✅ |
+| 5.1 | **The agent loop** | `the-agent-loop` | How-to | The round trip as a loop over the course's model interface; run it on any provider; why the reply goes back whole; the mistakes that break it. | `building-the-while-loop` | L6 | ✅ |
 | 5.2 | **Parallel tool calls** | `parallel-tool-calls` | How-to | Several `tool_use` blocks in one reply (stock for three items at once); one user message with every result; `is_error` for the one that failed. | `parallel-tool-calls` | L6 | ✅ |
 | 5.3 | **Loop limits** | `loop-limits` | How-to | A step limit, a time limit, a token budget (task budgets in brief); what the agent tells the customer when it hits one; stopping vs. handing over to a person. | `loop-limits-and-guardrails` | L6 | ✅ |
-| 5.4 | **The Tool Runner** | `tool-runner` | How-to | The SDK writes the loop for you: decorated Python functions, the runner, hooks for approvals and errors; when to keep your own loop (beta as of December 2026). | `sdk-tool-runner` | L6 | ✅ |
+| 5.4 | **Agent runners** | `agent-runners` | How-to | The SDK writes the loop for you: decorated Python functions, the runner, hooks for approvals and errors; when to keep your own loop (beta as of December 2026). | `sdk-tool-runner`, `tool-runner` | L6 | ✅ |
 | 5.5 | **Project: the café's order assistant** | `project-order-assistant` | Project | A terminal chat with a system prompt, `get_menu`, `check_stock` and `place_order` against a small in-memory shop, and a loop with limits; five test orders, including a sold-out item and one that isn't on the menu. | *(new)* |  | ✅ |
 
 ## Track: Building capable agents (intermediate)
@@ -227,7 +228,7 @@ _Where agents run, Anthropic's agent platforms, and keeping agents reliable over
 | # | Lesson | Slug | Kind | Content | Old bites | Old lessons | Status |
 |---|---|---|---|---|---|---|---|
 | 20.1 | **Agent platforms** | `agent-platforms` | Concept | Four ways to run an agent: your own loop, the Tool Runner, the Claude Agent SDK, Managed Agents (who runs the loop, who hosts the tools); on request, in the background or on a schedule; other frameworks in one paragraph. | `deployment-topologies` | L23 | ✅ |
-| 20.2 | **The Claude Agent SDK** | `claude-agent-sdk` | How-to | Claude Code's agent as a library: `query()`, built-in tools (read, edit, bash, search), permissions, hooks and subagents; a back-office agent that reads the café's sales files. | *(new)* |  | ✅ |
+| 20.2 | **Agent frameworks** | `agent-frameworks` | How-to | Claude Code's agent as a library: `query()`, built-in tools (read, edit, bash, search), permissions, hooks and subagents; a back-office agent that reads the café's sales files. | `claude-agent-sdk` |  | ✅ |
 | 20.3 | **Managed Agents** | `managed-agents` | How-to | Anthropic runs the loop and a sandbox: an agent, an environment, a session and its events; a scheduled run for the nightly report (beta as of December 2026). | *(new)* |  | ✅ |
 | 20.4 | **Resilience** | `resilience` | How-to | Timeouts, the SDK's own retries, rate limits and concurrency, overloaded errors at lunchtime, refusals and fallback models; tools that are safe to run twice. | `agent-resilience`, `concurrency-and-rate-limits` | L22, L23 | ✅ |
 | 20.5 | **Sessions and state** | `sessions-and-state` | How-to | Saving progress so an agent can resume after a crash or an approval that takes a day: what to store (messages, plan, tool results), where, and for how long. | `state-persistence-and-sessions` | L23 | ✅ |
@@ -248,11 +249,11 @@ _Agents that search, read and cite their sources: the course's final project._
 | Old | Slug | New lessons |
 |---|---|---|
 | L1 | `what-is-an-ai-agent` | ai-agents, workflows-and-agents, agent-trade-offs |
-| L2 | `setup-and-first-call` | api-access, messages-api, conversations |
-| L3 | `prompting-for-agents` | system-prompts, examples-in-prompts, models-and-effort |
+| L2 | `setup-and-first-call` | api-access, model-requests, conversations |
+| L3 | `prompting-for-agents` | system-prompts, examples-in-prompts, model-choice |
 | L4 | `structured-output` | structured-outputs, tool-schemas, output-validation |
-| L5 | `tool-use-basics` | tool-use, server-tools, tool-choice |
-| L6 | `the-agent-loop` | the-agent-loop, parallel-tool-calls, loop-limits, tool-runner |
+| L5 | `tool-use-basics` | tool-use, built-in-tools, tool-choice |
+| L6 | `the-agent-loop` | the-agent-loop, parallel-tool-calls, loop-limits, agent-runners |
 | L7 | `context-and-memory` | context-window, conversations, long-contexts, context-management |
 | L8 | `cost-latency-and-streaming` | agent-costs, cost-levers, streaming |
 | L9 | `designing-effective-tools` | tool-descriptions, tool-results |
@@ -272,4 +273,4 @@ _Agents that search, read and cite their sources: the course's final project._
 | L23 | `deploying-to-production` | resilience, sessions-and-state, agent-platforms, versions-and-rollouts |
 | L24 | `capstone-research-agent` | research-agents, citations, project-supplier-research-agent |
 
-**21 chapters, 81 lessons**, 81 written.
+**21 chapters, 82 lessons**, 81 written.

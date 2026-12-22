@@ -5,10 +5,10 @@ topic: mcp
 kind: task
 summary: "Use MCP servers from your own agent: connect with the Python SDK, hand chosen tools to Claude, try the API's MCP connector, and decide which servers to trust."
 goal: "Connect the café's agent to an MCP server, give Claude only the tools it needs, call a remote server through the MCP connector, and judge a server's trust."
-requires: [mcp-servers, tool-runner]
+requires: [mcp-servers, agent-runners]
 api: ["mcp.Client", "async_mcp_tool", "mcp_servers"]
 tags: [mcp, client, tool-runner, security]
-related: [mcp-servers, tool-runner, least-privilege, prompt-injection]
+related: [mcp-servers, agent-runners, least-privilege, prompt-injection]
 ---
 ## Why you need it
 

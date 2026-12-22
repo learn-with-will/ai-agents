@@ -1,6 +1,6 @@
 ---
-slug: claude-agent-sdk
-title: "The Claude Agent SDK"
+slug: agent-frameworks
+title: "Agent frameworks"
 topic: deployment
 kind: task
 summary: "Claude Code's agent as a Python library: query(), built-in file tools, permission rules, a hook, and a back-office agent that reads the café's sales files."
@@ -9,6 +9,7 @@ requires: [agent-platforms, least-privilege]
 api: ["query()", "ClaudeAgentOptions", "HookMatcher"]
 tags: [deployment, agent-sdk, permissions, hooks]
 related: [agent-platforms, managed-agents, least-privilege, human-approval]
+aliases: [claude-agent-sdk]
 ---
 ## Why you need it
 

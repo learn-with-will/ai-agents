@@ -1,15 +1,15 @@
 ---
 slug: a-request-that-fails
 title: "A request that fails"
-topic: claude-api
+topic: model-apis
 kind: troubleshoot
 summary: "Read Claude API errors by status code (401, 400, 404, 429, 529), know what the SDK already retries, and catch replies cut off at max_tokens."
 goal: "Tell the common Claude API errors apart by status and SDK exception, fix each cause, and handle a reply that stopped at max_tokens."
-requires: [messages-api, models-and-effort]
+requires: [model-requests, model-choice]
 api: ["anthropic.APIStatusError", "max_retries", "stop_reason"]
 aliases: []
 tags: [errors, troubleshooting, retries, rate-limits, python]
-related: [api-access, models-and-effort, resilience, loop-limits]
+related: [api-access, model-choice, resilience, loop-limits]
 ---
 ## What you see
 

@@ -1,50 +1,50 @@
 [
-  {
-    "term": "Defense in depth",
-    "aliases": [],
-    "definition": "Several independent safeguards (input, permissions, output, monitoring), so a problem that slips past one meets the next.",
-    "definedIn": "defense-in-depth"
-  },
-  {
-    "term": "Least privilege",
-    "aliases": [],
-    "definition": "Giving each agent, tool and credential only the access its job needs, and nothing more.",
-    "definedIn": "least-privilege"
-  },
-  {
-    "term": "Excessive agency",
-    "aliases": [],
-    "definition": "OWASP's name (LLM03:2026) for an LLM system with more tools, rights or autonomy than its job needs.",
-    "definedIn": "least-privilege"
-  },
-  {
-    "term": "Sandbox",
-    "aliases": [
-      "sandboxes"
-    ],
-    "definition": "A separate, restricted place to run code, with its own files, little or no network and a short life.",
-    "definedIn": "sandboxes"
-  },
-  {
-    "term": "Human approval",
-    "aliases": [],
-    "definition": "A person approving a risky action, such as a supplier order, before the agent's code carries it out.",
-    "definedIn": "human-approval"
-  },
-  {
-    "term": "Permission mode",
-    "aliases": [
-      "permission modes"
-    ],
-    "definition": "In the Claude Agent SDK, the default way tool calls are approved, such as default, dontAsk, acceptEdits or bypassPermissions.",
-    "definedIn": "human-approval"
-  },
-  {
-    "term": "can_use_tool",
-    "aliases": [
-      "canUseTool"
-    ],
-    "definition": "The Claude Agent SDK callback that asks your code, and through it a person, whether a tool call may run.",
-    "definedIn": "human-approval"
-  }
+ {
+  "term": "Defense in depth",
+  "aliases": [],
+  "definition": "Several independent safeguards (input, permissions, output, monitoring), so a problem that slips past one meets the next.",
+  "definedIn": "defense-in-depth"
+ },
+ {
+  "term": "Least privilege",
+  "aliases": [],
+  "definition": "Giving each agent, tool and credential only the access its job needs, and nothing more.",
+  "definedIn": "least-privilege"
+ },
+ {
+  "term": "Excessive agency",
+  "aliases": [],
+  "definition": "OWASP's name (LLM03:2026) for an LLM system with more tools, rights or autonomy than its job needs.",
+  "definedIn": "least-privilege"
+ },
+ {
+  "term": "Sandbox",
+  "aliases": [
+   "sandboxes"
+  ],
+  "definition": "A separate, restricted place to run code, with its own files, little or no network and a short life.",
+  "definedIn": "sandboxes"
+ },
+ {
+  "term": "Human approval",
+  "aliases": [],
+  "definition": "A person approving a risky action, such as a supplier order, before the agent's code carries it out.",
+  "definedIn": "human-approval"
+ },
+ {
+  "term": "Permission mode",
+  "aliases": [
+   "permission modes"
+  ],
+  "definition": "In the Claude Agent SDK, the default way tool calls are approved, such as default, dontAsk, acceptEdits or bypassPermissions.",
+  "definedIn": "human-approval"
+ },
+ {
+  "term": "can_use_tool",
+  "aliases": [
+   "canUseTool"
+  ],
+  "definition": "The Claude Agent SDK callback that asks your code, and through it a person, whether a tool call may run.",
+  "definedIn": "human-approval"
+ }
 ]

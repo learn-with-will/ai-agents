@@ -8,7 +8,7 @@ goal: "Explain what makes an agent version, read the model lifecycle, and roll o
 requires: [sessions-and-state, agent-evals]
 aliases: [versioning-and-rollouts]
 tags: [deployment, versions, rollouts, models]
-related: [agent-evals, production-monitoring, managed-agents, models-and-effort]
+related: [agent-evals, production-monitoring, managed-agents, model-choice]
 ---
 ## Why you need it
 

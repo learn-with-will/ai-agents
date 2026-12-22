@@ -5,7 +5,7 @@ topic: agent-prompts
 kind: task
 summary: "Write the order assistant's system prompt: who it serves, its goal, what each tool is for, when to ask, and what it must never do."
 goal: "Write a system prompt for an agent that states its role, goal, tool rules, when to ask and its limits, and pass it with the system parameter."
-requires: [messages-api, conversations]
+requires: [model-requests, conversations]
 api: ["system"]
 aliases: [agent-system-prompts, explicit-instructions]
 tags: [system-prompt, prompting, instructions, agents]

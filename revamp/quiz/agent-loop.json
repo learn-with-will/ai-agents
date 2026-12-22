@@ -4,50 +4,50 @@
   "topic": "agent-loop",
   "lesson": "the-agent-loop",
   "type": "single-choice",
-  "prompt": "The agent loop keeps going while the reply's stop_reason is…",
+  "prompt": "The café's agent loop keeps going while `reply.stop` is…",
   "options": [
    {
     "id": "a",
-    "text": "\"end_turn\""
+    "text": "\"answer\""
    },
    {
     "id": "b",
-    "text": "\"tool_use\""
+    "text": "\"tools\""
    },
    {
     "id": "c",
-    "text": "\"max_tokens\""
+    "text": "\"cut_off\""
    },
    {
     "id": "d",
-    "text": "\"refusal\""
+    "text": "\"refused\""
    }
   ],
   "answer": "b",
-  "explanation": "While stop_reason is \"tool_use\", run the tools and continue. Any other stop reason ends the loop."
+  "explanation": "\"tools\" means the model wants tools run. Any other value ends the loop."
  },
  {
   "id": "lp-02",
   "topic": "agent-loop",
   "lesson": "the-agent-loop",
   "type": "ordering",
-  "prompt": "Put one turn of the loop in order, as Anthropic's docs describe it.",
+  "prompt": "Put one turn of the agent loop in order.",
   "items": [
    {
     "id": "s3",
-    "text": "Run each tool and turn each output into a tool_result block"
+    "text": "Run every tool the reply asks for"
    },
    {
     "id": "s1",
-    "text": "Send the conversation and the tool list"
+    "text": "Send the conversation and the tool definitions"
    },
    {
     "id": "s4",
-    "text": "Add Claude's reply and a user message with all the results"
+    "text": "Add all the results to the conversation"
    },
    {
     "id": "s2",
-    "text": "The reply has stop_reason \"tool_use\" and tool_use blocks"
+    "text": "Add the model's reply, which holds tool calls"
    }
   ],
   "answer": [
@@ -56,64 +56,64 @@
    "s3",
    "s4"
   ],
-  "explanation": "Send, get tool calls, run them, send the results back, and repeat while the stop reason is tool_use."
+  "explanation": "Send, add the reply, run its tools, add the results, and repeat while the model asks for tools."
  },
  {
   "id": "lp-03",
   "topic": "agent-loop",
   "lesson": "the-agent-loop",
   "type": "single-choice",
-  "prompt": "Why does the café's loop append `response.content` instead of only Claude's text?",
+  "prompt": "Why does the loop add the model's whole reply to the conversation, not just its text?",
   "options": [
    {
     "id": "a",
-    "text": "It's shorter"
+    "text": "It is shorter"
    },
    {
     "id": "b",
-    "text": "Each tool_result points back to a tool_use block by id, and thinking blocks must go back unchanged"
+    "text": "Each result points back to a call in the reply, and reasoning items must go back unchanged"
    },
    {
     "id": "c",
-    "text": "The API ignores text blocks"
+    "text": "Models ignore text"
    },
    {
     "id": "d",
-    "text": "To make the reply look nicer"
+    "text": "It makes the output look nicer"
    }
   ],
   "answer": "b",
-  "explanation": "The next request must contain the tool_use blocks the results answer, and the docs say to pass thinking blocks back complete and unmodified."
+  "explanation": "Without the calls, the results would answer nothing. The hosted providers also want their reasoning items returned unchanged."
  },
  {
   "id": "lp-04",
   "topic": "agent-loop",
   "lesson": "the-agent-loop",
   "type": "multiple-choice",
-  "prompt": "Which of these make the API reject the next request with a 400 error? Select all that apply.",
+  "prompt": "Which of these are mistakes in an agent loop? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "A tool_use with no tool_result in the next user message"
+    "text": "Leaving one of the reply's tool calls without a result"
    },
    {
     "id": "b",
-    "text": "Text placed before the tool_result blocks in that message"
+    "text": "Keeping only the text of the reply"
    },
    {
     "id": "c",
-    "text": "Sending two tool_result blocks in one message"
+    "text": "Sending two results after a reply with two calls"
    },
    {
     "id": "d",
-    "text": "A tool_result whose content is plain text"
+    "text": "Sending a result that says the tool failed"
    }
   ],
   "answer": [
    "a",
    "b"
   ],
-  "explanation": "Every tool_use needs a tool_result immediately after, and results come first. Several results in one message is the correct shape; plain-text content is fine."
+  "explanation": "Every call needs a result, and the results need the calls they answer. Two results for two calls is correct, and a failed tool still needs a result."
  },
  {
   "id": "lp-05",
@@ -281,7 +281,7 @@
  {
   "id": "lp-12",
   "topic": "agent-loop",
-  "lesson": "tool-runner",
+  "lesson": "agent-runners",
   "type": "single-choice",
   "prompt": "With `@beta_tool`, where does the tool's description come from?",
   "options": [
@@ -308,7 +308,7 @@
  {
   "id": "lp-13",
   "topic": "agent-loop",
-  "lesson": "tool-runner",
+  "lesson": "agent-runners",
   "type": "single-choice",
   "prompt": "When do the docs say to use your own loop instead of the Tool Runner?",
   "options": [
@@ -335,7 +335,7 @@
  {
   "id": "lp-14",
   "topic": "agent-loop",
-  "lesson": "tool-runner",
+  "lesson": "agent-runners",
   "type": "fill-blank",
   "prompt": "The Tool Runner's setting for the step limit is `____`.",
   "answer": [

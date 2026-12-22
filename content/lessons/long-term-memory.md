@@ -5,11 +5,11 @@ topic: memory
 kind: task
 summary: "Save a regular's usual order with consent and load it at the start of a chat, then give an agent Anthropic's memory tool: a folder of notes it manages."
 goal: "Store, load and delete a customer's usual order with consent, and run Anthropic's memory tool with the SDK's file-based helper and its path checks."
-requires: [agent-memory, tool-runner]
+requires: [agent-memory, agent-runners]
 api: ["memory_20250818", "BetaLocalFilesystemMemoryTool"]
 aliases: [episodic-memory-stores, semantic-memory-stores]
 tags: [memory, memory-tool, privacy, python]
-related: [agent-memory, context-management, tool-runner, retrieval-augmented-generation]
+related: [agent-memory, context-management, agent-runners, retrieval-augmented-generation]
 ---
 ## Why you need it
 

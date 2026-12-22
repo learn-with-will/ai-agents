@@ -1,14 +1,84 @@
 [
-  {"term": "MCP", "aliases": ["Model Context Protocol"], "definition": "An open standard that defines how an AI application discovers and uses tools and data offered by separate programs called MCP servers.", "definedIn": "the-model-context-protocol"},
-  {"term": "MCP host", "aliases": [], "definition": "The AI application (such as Claude Code or your own agent) that connects to MCP servers, running one MCP client per server.", "definedIn": "the-model-context-protocol"},
-  {"term": "MCP client", "aliases": [], "definition": "The part of a host that keeps a dedicated connection to one MCP server.", "definedIn": "the-model-context-protocol"},
-  {"term": "MCP server", "aliases": ["MCP servers"], "definition": "A program that offers tools, resources and prompts to AI applications through MCP.", "definedIn": "the-model-context-protocol"},
-  {"term": "JSON-RPC", "aliases": [], "definition": "A small standard for sending method calls as JSON messages; MCP's messages use JSON-RPC 2.0.", "definedIn": "the-model-context-protocol"},
-  {"term": "MCP resource", "aliases": [], "definition": "Read-only data an MCP server offers at an address (such as cafe://menu); the application decides when to read it.", "definedIn": "the-model-context-protocol"},
-  {"term": "MCP prompt", "aliases": [], "definition": "A ready-made instruction an MCP server offers, meant for a person to pick in their app.", "definedIn": "the-model-context-protocol"},
-  {"term": "stdio transport", "aliases": [], "definition": "The MCP transport where the client starts the server as a subprocess and they talk over its standard input and output.", "definedIn": "the-model-context-protocol"},
-  {"term": "Streamable HTTP", "aliases": [], "definition": "The MCP transport for servers on a network: each message is an HTTP POST to one endpoint. It replaced the older HTTP+SSE transport.", "definedIn": "the-model-context-protocol"},
-  {"term": "MCPServer", "aliases": ["FastMCP"], "definition": "The class in the MCP Python SDK (version 2) for building a server; version 1 called it FastMCP.", "definedIn": "mcp-servers"},
-  {"term": "Tool annotations", "aliases": ["read_only_hint"], "definition": "Hints an MCP server attaches to a tool, such as whether it only reads; clients must treat them as untrusted unless the server is trusted.", "definedIn": "mcp-servers"},
-  {"term": "MCP connector", "aliases": ["mcp_servers"], "definition": "A beta Claude API feature that connects the Messages API itself to a public HTTP MCP server and calls its tools.", "definedIn": "mcp-clients"}
+ {
+  "term": "MCP",
+  "aliases": [
+   "Model Context Protocol"
+  ],
+  "definition": "An open standard that defines how an AI application discovers and uses tools and data offered by separate programs called MCP servers.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
+  "term": "MCP host",
+  "aliases": [],
+  "definition": "The AI application (such as Claude Code or your own agent) that connects to MCP servers, running one MCP client per server.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
+  "term": "MCP client",
+  "aliases": [],
+  "definition": "The part of a host that keeps a dedicated connection to one MCP server.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
+  "term": "MCP server",
+  "aliases": [
+   "MCP servers"
+  ],
+  "definition": "A program that offers tools, resources and prompts to AI applications through MCP.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
+  "term": "JSON-RPC",
+  "aliases": [],
+  "definition": "A small standard for sending method calls as JSON messages; MCP's messages use JSON-RPC 2.0.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
+  "term": "MCP resource",
+  "aliases": [],
+  "definition": "Read-only data an MCP server offers at an address (such as cafe://menu); the application decides when to read it.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
+  "term": "MCP prompt",
+  "aliases": [],
+  "definition": "A ready-made instruction an MCP server offers, meant for a person to pick in their app.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
+  "term": "stdio transport",
+  "aliases": [],
+  "definition": "The MCP transport where the client starts the server as a subprocess and they talk over its standard input and output.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
+  "term": "Streamable HTTP",
+  "aliases": [],
+  "definition": "The MCP transport for servers on a network: each message is an HTTP POST to one endpoint. It replaced the older HTTP+SSE transport.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
+  "term": "MCPServer",
+  "aliases": [
+   "FastMCP"
+  ],
+  "definition": "The class in the MCP Python SDK (version 2) for building a server; version 1 called it FastMCP.",
+  "definedIn": "mcp-servers"
+ },
+ {
+  "term": "Tool annotations",
+  "aliases": [
+   "read_only_hint"
+  ],
+  "definition": "Hints an MCP server attaches to a tool, such as whether it only reads; clients must treat them as untrusted unless the server is trusted.",
+  "definedIn": "mcp-servers"
+ },
+ {
+  "term": "MCP connector",
+  "aliases": [
+   "mcp_servers"
+  ],
+  "definition": "A beta Claude API feature that connects the Messages API itself to a public HTTP MCP server and calls its tools.",
+  "definedIn": "mcp-clients"
+ }
 ]

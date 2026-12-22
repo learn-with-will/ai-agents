@@ -5,7 +5,7 @@ topic: workflows
 kind: task
 summary: "Sort each customer message with a small, fast model and send it to the prompt or agent made for that kind: orders, complaints, questions."
 goal: "Build a router that labels messages with Claude Haiku 5.5, checks the label in code, and sends each message to the handler made for it."
-requires: [prompt-chaining, models-and-effort]
+requires: [prompt-chaining, model-choice]
 api: ["claude-haiku-5-5", "thinking: disabled"]
 aliases: [routing-and-classification]
 tags: [workflows, routing, classification, haiku]

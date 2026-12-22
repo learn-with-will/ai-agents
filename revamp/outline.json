@@ -38,7 +38,7 @@
      "from": [
       1
      ],
-     "content": "The café wants customers to order by chat. A model on its own only writes text; an agent is a model with tools in a loop, where the model picks the next step and your code carries it out; the cycle (decide, act, observe) as a stepped diagram; what an agent is not."
+     "content": "How OpenAI, Google Cloud, AWS and Anthropic each describe an agent and what the descriptions share; a model on its own only writes; tools; the loop as a stepped diagram; what isn't an agent."
     },
     {
      "slug": "workflows-and-agents",
@@ -68,10 +68,10 @@
   },
   {
    "n": 2,
-   "id": "claude-api",
+   "id": "model-apis",
    "track": "foundations",
-   "title": "The Claude API",
-   "blurb": "Your first requests to Claude: access, messages, conversations, models and the errors you'll meet.",
+   "title": "Model APIs",
+   "blurb": "Your first requests to a model: access, requests, conversations, choosing a model, errors, and one interface for every provider.",
    "lessons": [
     {
      "slug": "api-access",
@@ -86,17 +86,18 @@
      "content": "A Claude Console account; signing in with `ant auth login` or an API key in `ANTHROPIC_API_KEY` (never in code or Git); a virtual environment and the `anthropic` package; a spend limit so a runaway agent can't run up a bill."
     },
     {
-     "slug": "messages-api",
-     "title": "The Messages API",
+     "slug": "model-requests",
+     "title": "Model requests",
      "kind": "task",
      "aliases": [
       "first-messages-call",
-      "anatomy-of-a-response"
+      "anatomy-of-a-response",
+      "messages-api"
      ],
      "from": [
       2
      ],
-     "content": "One request: `model`, `max_tokens`, `system`, `messages`; the reply: content blocks, `stop_reason`, `usage` (the tokens you pay for); the café's first request."
+     "content": "The café's first request in the Gemini, OpenAI and Claude SDKs and on a local model with Ollama; what each calls the same field; reading the text, why the model stopped, and the tokens used."
     },
     {
      "slug": "conversations",
@@ -113,11 +114,12 @@
      "content": "The model remembers nothing between requests: your code sends the whole history each time; user and assistant turns; a small chat loop; the history only grows (chapter 8 deals with that)."
     },
     {
-     "slug": "models-and-effort",
-     "title": "Models and effort",
+     "slug": "model-choice",
+     "title": "Model choice",
      "kind": "concept",
      "aliases": [
-      "steering-thinking-effort"
+      "steering-thinking-effort",
+      "models-and-effort"
      ],
      "from": [
       3
@@ -131,6 +133,14 @@
      "aliases": [],
      "from": [],
      "content": "401 (no key), 400 (a parameter the model rejects), 404 (a retired model ID), 429 and 529 (rate limit, overloaded), `stop_reason: \"max_tokens\"` (cut off); what the SDK already retries for you."
+    },
+    {
+     "slug": "model-adapters",
+     "title": "Model adapters",
+     "kind": "task",
+     "aliases": [],
+     "from": [],
+     "content": "One small interface, reply(system, messages, tools), and one adapter per provider, so the rest of the course runs on any model. Our own code, not a standard."
     }
    ]
   },
@@ -186,7 +196,7 @@
      "from": [
       5
      ],
-     "content": "A tool is a name, a description and an input schema; the round trip as a stepped diagram (request → `tool_use` → your code runs the function → `tool_result` → answer); the model never runs anything itself; the café's `get_menu`."
+     "content": "A tool is a name, a description and its inputs; the round trip by hand through the course's model interface; what each provider calls the call and the result."
     },
     {
      "slug": "tool-schemas",
@@ -213,11 +223,12 @@
      "content": "`auto` (the default), `none`, one call at a time; forcing a tool (`any`, `tool`) and why the newest models reject it with a 400: steer with the prompt and `strict` instead, or use structured outputs (chapter 7)."
     },
     {
-     "slug": "server-tools",
-     "title": "Server tools",
+     "slug": "built-in-tools",
+     "title": "Built-in tools",
      "kind": "task",
      "aliases": [
-      "client-vs-server-tools"
+      "client-vs-server-tools",
+      "server-tools"
      ],
      "from": [
       5
@@ -243,7 +254,7 @@
      "from": [
       6
      ],
-     "content": "The round trip as a loop: call, run every tool asked for, send all results back, repeat until `end_turn`; the order assistant in about 25 lines; the two bugs that break it (a missing `tool_result`, results split over several messages)."
+     "content": "The round trip as a loop over the course's model interface; run it on any provider; why the reply goes back whole; the mistakes that break it."
     },
     {
      "slug": "parallel-tool-calls",
@@ -268,11 +279,12 @@
      "content": "A step limit, a time limit, a token budget (task budgets in brief); what the agent tells the customer when it hits one; stopping vs. handing over to a person."
     },
     {
-     "slug": "tool-runner",
-     "title": "The Tool Runner",
+     "slug": "agent-runners",
+     "title": "Agent runners",
      "kind": "task",
      "aliases": [
-      "sdk-tool-runner"
+      "sdk-tool-runner",
+      "tool-runner"
      ],
      "from": [
       6
@@ -1060,10 +1072,12 @@
      "content": "Four ways to run an agent: your own loop, the Tool Runner, the Claude Agent SDK, Managed Agents (who runs the loop, who hosts the tools); on request, in the background or on a schedule; other frameworks in one paragraph."
     },
     {
-     "slug": "claude-agent-sdk",
-     "title": "The Claude Agent SDK",
+     "slug": "agent-frameworks",
+     "title": "Agent frameworks",
      "kind": "task",
-     "aliases": [],
+     "aliases": [
+      "claude-agent-sdk"
+     ],
      "from": [],
      "content": "Claude Code's agent as a library: `query()`, built-in tools (read, edit, bash, search), permissions, hooks and subagents; a back-office agent that reads the café's sales files."
     },
@@ -1179,7 +1193,7 @@
    "title": "Setup and Your First API Call",
    "lessons": [
     "api-access",
-    "messages-api",
+    "model-requests",
     "conversations"
    ]
   },
@@ -1190,7 +1204,7 @@
    "lessons": [
     "system-prompts",
     "examples-in-prompts",
-    "models-and-effort"
+    "model-choice"
    ]
   },
   {
@@ -1209,7 +1223,7 @@
    "title": "Tool Use Basics (Function Calling)",
    "lessons": [
     "tool-use",
-    "server-tools",
+    "built-in-tools",
     "tool-choice"
    ]
   },
@@ -1221,7 +1235,7 @@
     "the-agent-loop",
     "parallel-tool-calls",
     "loop-limits",
-    "tool-runner"
+    "agent-runners"
    ]
   },
   {
@@ -1409,5 +1423,12 @@
     "project-supplier-research-agent"
    ]
   }
- ]
+ ],
+ "renamed": {
+  "messages-api": "model-requests",
+  "models-and-effort": "model-choice",
+  "server-tools": "built-in-tools",
+  "tool-runner": "agent-runners",
+  "claude-agent-sdk": "agent-frameworks"
+ }
 }

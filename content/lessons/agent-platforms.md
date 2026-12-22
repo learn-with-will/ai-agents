@@ -5,10 +5,10 @@ topic: deployment
 kind: concept
 summary: "Four ways to run an agent (your own loop, Tool Runner, Agent SDK, Managed Agents) and three ways to start one: on request, in the background, on a schedule."
 goal: "Compare the four ways to run a Claude agent by who runs the loop and who hosts the tools, and pick one, with a way to start it, for each café job."
-requires: [tool-runner, sandboxes]
+requires: [agent-runners, sandboxes]
 aliases: [deployment-topologies]
 tags: [deployment, platforms, agent-sdk, managed-agents]
-related: [claude-agent-sdk, managed-agents, tool-runner, resilience]
+related: [agent-frameworks, managed-agents, agent-runners, resilience]
 ---
 ## Why you need it
 

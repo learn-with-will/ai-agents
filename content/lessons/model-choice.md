@@ -1,15 +1,15 @@
 ---
-slug: models-and-effort
-title: "Models and effort"
-topic: claude-api
+slug: model-choice
+title: "Model choice"
+topic: model-apis
 kind: concept
 summary: "Which Claude model to pick, how adaptive thinking and the effort setting decide how hard it thinks, and the old settings that are now rejected."
 goal: "Choose a Claude model for a job, set the effort level, explain adaptive thinking, and avoid the removed temperature and prefill settings."
-requires: [messages-api]
+requires: [model-requests]
 api: ["model", "output_config.effort"]
-aliases: [steering-thinking-effort]
+aliases: [steering-thinking-effort, models-and-effort]
 tags: [models, effort, thinking, model-id, versions]
-related: [messages-api, a-request-that-fails, cost-levers, versions-and-rollouts]
+related: [model-requests, a-request-that-fails, cost-levers, versions-and-rollouts]
 ---
 ## Why you need it
 

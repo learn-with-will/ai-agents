@@ -1,287 +1,287 @@
 [
-  {
-    "id": "so-01",
-    "topic": "structured-data",
-    "lesson": "structured-outputs",
-    "type": "single-choice",
-    "prompt": "How do structured outputs make Claude's reply match your schema?",
-    "options": [
-      {
-        "id": "a",
-        "text": "A stronger instruction in the system prompt"
-      },
-      {
-        "id": "b",
-        "text": "Constrained decoding: Claude can only write JSON that fits"
-      },
-      {
-        "id": "c",
-        "text": "Your code fixes the JSON afterwards"
-      },
-      {
-        "id": "d",
-        "text": "Claude retries until it fits"
-      }
-    ],
-    "answer": "b",
-    "explanation": "The docs describe constrained decoding: \"Always valid: No JSON parsing errors\"."
-  },
-  {
-    "id": "so-02",
-    "topic": "structured-data",
-    "lesson": "structured-outputs",
-    "type": "match-pair",
-    "prompt": "Match each feature to what it controls.",
-    "pairs": [
-      {
-        "left": "Structured outputs",
-        "right": "Claude's reply"
-      },
-      {
-        "left": "Strict tool use",
-        "right": "Tool inputs"
-      }
-    ],
-    "explanation": "The docs: JSON outputs control what Claude says; strict tool use validates how Claude calls your functions."
-  },
-  {
-    "id": "so-03",
-    "topic": "structured-data",
-    "lesson": "structured-outputs",
-    "type": "fill-blank",
-    "prompt": "With messages.parse, the validated object is in the response's `____` attribute.",
-    "answer": [
-      "parsed_output"
-    ],
-    "explanation": "parse() sends the schema, validates the reply and returns the model in parsed_output."
-  },
-  {
-    "id": "so-04",
-    "topic": "structured-data",
-    "lesson": "structured-outputs",
-    "type": "single-choice",
-    "prompt": "The Order model uses Field(ge=1) for quantity. What did the SDK send to the API?",
-    "options": [
-      {
-        "id": "a",
-        "text": "minimum: 1 in the schema"
-      },
-      {
-        "id": "b",
-        "text": "{minimum: 1} added to the field's description"
-      },
-      {
-        "id": "c",
-        "text": "Nothing about the limit"
-      },
-      {
-        "id": "d",
-        "text": "A 400 error"
-      }
-    ],
-    "answer": "b",
-    "explanation": "The API doesn't support number limits, so the SDK moves them into descriptions and checks them itself on the way back."
-  },
-  {
-    "id": "so-05",
-    "topic": "structured-data",
-    "lesson": "structured-outputs",
-    "type": "multiple-choice",
-    "prompt": "In SDK 2.18, which of these made messages.parse raise a Pydantic ValidationError in the course's runs? Select all that apply.",
-    "options": [
-      {
-        "id": "a",
-        "text": "A reply cut off at max_tokens"
-      },
-      {
-        "id": "b",
-        "text": "A refusal"
-      },
-      {
-        "id": "c",
-        "text": "A quantity of 0 against ge=1"
-      },
-      {
-        "id": "d",
-        "text": "A valid order"
-      }
-    ],
-    "answer": [
-      "a",
-      "b",
-      "c"
-    ],
-    "explanation": "Cut-off replies and refusals don't parse, and broken limits fail the SDK's own check. read_order catches ValidationError."
-  },
-  {
-    "id": "so-06",
-    "topic": "structured-data",
-    "lesson": "structured-outputs",
-    "type": "multiple-choice",
-    "prompt": "Which are NOT supported in structured-output schemas as of December 2026? Select all that apply.",
-    "options": [
-      {
-        "id": "a",
-        "text": "minimum and maximum"
-      },
-      {
-        "id": "b",
-        "text": "minLength and maxLength"
-      },
-      {
-        "id": "c",
-        "text": "required"
-      },
-      {
-        "id": "d",
-        "text": "oneOf"
-      }
-    ],
-    "answer": [
-      "a",
-      "b",
-      "d"
-    ],
-    "explanation": "The docs list numerical and string constraints, oneOf, not and recursive schemas as unsupported; required is supported."
-  },
-  {
-    "id": "so-07",
-    "topic": "structured-data",
-    "lesson": "structured-outputs",
-    "type": "single-choice",
-    "prompt": "Why is every Order field required, with `str | None` for the optional ones?",
-    "options": [
-      {
-        "id": "a",
-        "text": "To save tokens"
-      },
-      {
-        "id": "b",
-        "text": "So Claude says null instead of leaving a field out or inventing a value"
-      },
-      {
-        "id": "c",
-        "text": "Because Pydantic can't handle optional fields"
-      },
-      {
-        "id": "d",
-        "text": "To make the request faster"
-      }
-    ],
-    "answer": "b",
-    "explanation": "Required fields that allow null force an explicit \"not given\" rather than a missing field or a guess."
-  },
-  {
-    "id": "so-08",
-    "topic": "structured-data",
-    "lesson": "output-validation",
-    "type": "single-choice",
-    "prompt": "Which of these does a schema check catch?",
-    "options": [
-      {
-        "id": "a",
-        "text": "'croisant' instead of 'croissant'"
-      },
-      {
-        "id": "b",
-        "text": "400 croissants instead of 40"
-      },
-      {
-        "id": "c",
-        "text": "A quantity written as text"
-      },
-      {
-        "id": "d",
-        "text": "40 croissants when 12 are left"
-      }
-    ],
-    "answer": "c",
-    "explanation": "A schema checks types and fields. Menu items, sensible amounts and stock need checks in your own code."
-  },
-  {
-    "id": "so-09",
-    "topic": "structured-data",
-    "lesson": "output-validation",
-    "type": "ordering",
-    "prompt": "Order what read_checked_order does.",
-    "items": [
-      {
-        "id": "s3",
-        "text": "Send the problems back and ask once more"
-      },
-      {
-        "id": "s4",
-        "text": "Hand the order to a person if it is still wrong"
-      },
-      {
-        "id": "s1",
-        "text": "Ask Claude for an Order"
-      },
-      {
-        "id": "s2",
-        "text": "Check it against the menu and stock"
-      }
-    ],
-    "answer": [
-      "s1",
-      "s2",
-      "s3",
-      "s4"
-    ],
-    "explanation": "One try, checks, one retry with the problems spelled out, then a person."
-  },
-  {
-    "id": "so-10",
-    "topic": "structured-data",
-    "lesson": "output-validation",
-    "type": "single-choice",
-    "prompt": "Only 12 croissants are left and the customer asked for 40. What should the retry do?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Let Claude change the quantity to 12"
-      },
-      {
-        "id": "b",
-        "text": "Nothing a retry can fix: hand over to a person with the reason"
-      },
-      {
-        "id": "c",
-        "text": "Retry until it passes"
-      },
-      {
-        "id": "d",
-        "text": "Place 40 anyway"
-      }
-    ],
-    "answer": "b",
-    "explanation": "Not enough stock is a business decision, not a reading mistake. A person offers the customer 12."
-  },
-  {
-    "id": "so-11",
-    "topic": "structured-data",
-    "lesson": "output-validation",
-    "type": "single-choice",
-    "prompt": "Why does the retry message list the menu items?",
-    "options": [
-      {
-        "id": "a",
-        "text": "To advertise"
-      },
-      {
-        "id": "b",
-        "text": "So Claude can see what a valid item looks like and correct 'croisant'"
-      },
-      {
-        "id": "c",
-        "text": "Because the API requires it"
-      },
-      {
-        "id": "d",
-        "text": "To make the request longer"
-      }
-    ],
-    "answer": "b",
-    "explanation": "Feedback should say what's wrong and what's allowed, like actionable tool errors."
-  }
+ {
+  "id": "so-01",
+  "topic": "structured-data",
+  "lesson": "structured-outputs",
+  "type": "single-choice",
+  "prompt": "How do structured outputs make Claude's reply match your schema?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A stronger instruction in the system prompt"
+   },
+   {
+    "id": "b",
+    "text": "Constrained decoding: Claude can only write JSON that fits"
+   },
+   {
+    "id": "c",
+    "text": "Your code fixes the JSON afterwards"
+   },
+   {
+    "id": "d",
+    "text": "Claude retries until it fits"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The docs describe constrained decoding: \"Always valid: No JSON parsing errors\"."
+ },
+ {
+  "id": "so-02",
+  "topic": "structured-data",
+  "lesson": "structured-outputs",
+  "type": "match-pair",
+  "prompt": "Match each feature to what it controls.",
+  "pairs": [
+   {
+    "left": "Structured outputs",
+    "right": "Claude's reply"
+   },
+   {
+    "left": "Strict tool use",
+    "right": "Tool inputs"
+   }
+  ],
+  "explanation": "The docs: JSON outputs control what Claude says; strict tool use validates how Claude calls your functions."
+ },
+ {
+  "id": "so-03",
+  "topic": "structured-data",
+  "lesson": "structured-outputs",
+  "type": "fill-blank",
+  "prompt": "With messages.parse, the validated object is in the response's `____` attribute.",
+  "answer": [
+   "parsed_output"
+  ],
+  "explanation": "parse() sends the schema, validates the reply and returns the model in parsed_output."
+ },
+ {
+  "id": "so-04",
+  "topic": "structured-data",
+  "lesson": "structured-outputs",
+  "type": "single-choice",
+  "prompt": "The Order model uses Field(ge=1) for quantity. What did the SDK send to the API?",
+  "options": [
+   {
+    "id": "a",
+    "text": "minimum: 1 in the schema"
+   },
+   {
+    "id": "b",
+    "text": "{minimum: 1} added to the field's description"
+   },
+   {
+    "id": "c",
+    "text": "Nothing about the limit"
+   },
+   {
+    "id": "d",
+    "text": "A 400 error"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The API doesn't support number limits, so the SDK moves them into descriptions and checks them itself on the way back."
+ },
+ {
+  "id": "so-05",
+  "topic": "structured-data",
+  "lesson": "structured-outputs",
+  "type": "multiple-choice",
+  "prompt": "In SDK 2.18, which of these made messages.parse raise a Pydantic ValidationError in the course's runs? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "A reply cut off at max_tokens"
+   },
+   {
+    "id": "b",
+    "text": "A refusal"
+   },
+   {
+    "id": "c",
+    "text": "A quantity of 0 against ge=1"
+   },
+   {
+    "id": "d",
+    "text": "A valid order"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "Cut-off replies and refusals don't parse, and broken limits fail the SDK's own check. read_order catches ValidationError."
+ },
+ {
+  "id": "so-06",
+  "topic": "structured-data",
+  "lesson": "structured-outputs",
+  "type": "multiple-choice",
+  "prompt": "Which are NOT supported in structured-output schemas as of December 2026? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "minimum and maximum"
+   },
+   {
+    "id": "b",
+    "text": "minLength and maxLength"
+   },
+   {
+    "id": "c",
+    "text": "required"
+   },
+   {
+    "id": "d",
+    "text": "oneOf"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "d"
+  ],
+  "explanation": "The docs list numerical and string constraints, oneOf, not and recursive schemas as unsupported; required is supported."
+ },
+ {
+  "id": "so-07",
+  "topic": "structured-data",
+  "lesson": "structured-outputs",
+  "type": "single-choice",
+  "prompt": "Why is every Order field required, with `str | None` for the optional ones?",
+  "options": [
+   {
+    "id": "a",
+    "text": "To save tokens"
+   },
+   {
+    "id": "b",
+    "text": "So Claude says null instead of leaving a field out or inventing a value"
+   },
+   {
+    "id": "c",
+    "text": "Because Pydantic can't handle optional fields"
+   },
+   {
+    "id": "d",
+    "text": "To make the request faster"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Required fields that allow null force an explicit \"not given\" rather than a missing field or a guess."
+ },
+ {
+  "id": "so-08",
+  "topic": "structured-data",
+  "lesson": "output-validation",
+  "type": "single-choice",
+  "prompt": "Which of these does a schema check catch?",
+  "options": [
+   {
+    "id": "a",
+    "text": "'croisant' instead of 'croissant'"
+   },
+   {
+    "id": "b",
+    "text": "400 croissants instead of 40"
+   },
+   {
+    "id": "c",
+    "text": "A quantity written as text"
+   },
+   {
+    "id": "d",
+    "text": "40 croissants when 12 are left"
+   }
+  ],
+  "answer": "c",
+  "explanation": "A schema checks types and fields. Menu items, sensible amounts and stock need checks in your own code."
+ },
+ {
+  "id": "so-09",
+  "topic": "structured-data",
+  "lesson": "output-validation",
+  "type": "ordering",
+  "prompt": "Order what read_checked_order does.",
+  "items": [
+   {
+    "id": "s3",
+    "text": "Send the problems back and ask once more"
+   },
+   {
+    "id": "s4",
+    "text": "Hand the order to a person if it is still wrong"
+   },
+   {
+    "id": "s1",
+    "text": "Ask Claude for an Order"
+   },
+   {
+    "id": "s2",
+    "text": "Check it against the menu and stock"
+   }
+  ],
+  "answer": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "explanation": "One try, checks, one retry with the problems spelled out, then a person."
+ },
+ {
+  "id": "so-10",
+  "topic": "structured-data",
+  "lesson": "output-validation",
+  "type": "single-choice",
+  "prompt": "Only 12 croissants are left and the customer asked for 40. What should the retry do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Let Claude change the quantity to 12"
+   },
+   {
+    "id": "b",
+    "text": "Nothing a retry can fix: hand over to a person with the reason"
+   },
+   {
+    "id": "c",
+    "text": "Retry until it passes"
+   },
+   {
+    "id": "d",
+    "text": "Place 40 anyway"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Not enough stock is a business decision, not a reading mistake. A person offers the customer 12."
+ },
+ {
+  "id": "so-11",
+  "topic": "structured-data",
+  "lesson": "output-validation",
+  "type": "single-choice",
+  "prompt": "Why does the retry message list the menu items?",
+  "options": [
+   {
+    "id": "a",
+    "text": "To advertise"
+   },
+   {
+    "id": "b",
+    "text": "So Claude can see what a valid item looks like and correct 'croisant'"
+   },
+   {
+    "id": "c",
+    "text": "Because the API requires it"
+   },
+   {
+    "id": "d",
+    "text": "To make the request longer"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Feedback should say what's wrong and what's allowed, like actionable tool errors."
+ }
 ]

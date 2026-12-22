@@ -5,10 +5,10 @@ topic: guardrails
 kind: concept
 summary: "Code an agent writes should run where it can't do harm: a sandbox with its own files, little or no network and a short life, hosted by Anthropic or by you."
 goal: "Explain what a sandbox limits, compare the code execution tool, Managed Agents environments and your own containers, and choose network settings for each."
-requires: [server-tools, least-privilege]
+requires: [built-in-tools, least-privilege]
 aliases: [sandboxing-side-effects]
 tags: [security, sandbox, code-execution, managed-agents]
-related: [least-privilege, server-tools, managed-agents, data-exfiltration]
+related: [least-privilege, built-in-tools, managed-agents, data-exfiltration]
 ---
 ## Why you need it
 

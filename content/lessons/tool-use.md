@@ -3,90 +3,75 @@ slug: tool-use
 title: "Tool use"
 topic: tools
 kind: task
-summary: "Give Claude its first tool, get_menu, and run one round trip by hand: the request, the tool_use block, your function, the tool_result and the answer."
-goal: "Define a tool with a name, description and input schema, read Claude's tool_use block, run the function and send back a tool_result."
-requires: [messages-api, conversations]
-api: ["tools", "tool_use", "tool_result"]
+summary: "Give the model its first tool, get_menu, and run one round trip by hand: the request, the tool call, your function, the result and the answer."
+goal: "Define a tool with a name, a description and its inputs, read the model's tool call, run the function and send back the result."
+requires: [model-adapters, conversations]
+api: ["reply.tool_calls", "ToolResult"]
 aliases: [defining-tools, the-tool-round-trip]
 tags: [tool-use, function-calling, tools, round-trip]
-related: [tool-schemas, tool-choice, server-tools, the-agent-loop]
+related: [tool-schemas, tool-choice, built-in-tools, the-agent-loop]
 ---
 ## Why you need it
 
-> **Key idea:** a tool lets Claude **ask** your program for facts it can't know.
+A customer asks the order assistant: "What can I get for under €3?" The model knows what cafés
+usually sell, but it has never seen Corner Café's menu or prices. You could paste the menu
+into the instructions, but the menu changes. The café's program already has it, in `shop.MENU`. The
+model needs a way to ask for it.
 
-A customer asks the order assistant: "What can I get for under €3?" Claude knows what cafés
-usually sell, but not what Corner Café sells today or at what price. A system prompt can't fix
-that, because the menu changes. The café's program has the answer: `shop.MENU`. What's missing is
-a way for Claude to say "please look at the menu", and for the program to hand back what it finds.
-
-That is **tool use**, also called function calling. Anthropic's documentation sums up who decides:
-"Claude determines when to call a tool based on the user's request and the tool's description."
-This lesson runs one tool call from start to finish, by hand, so you see every piece. Lesson 5.1
-then puts the same steps in a loop.
+That is **tool use**. OpenAI and Google call it function calling, and "tool calling" means the same
+thing. This lesson runs one tool call by hand so you can see every piece. Lesson 5.1 puts the same
+steps in a loop.
 
 ## A tool definition
 
-> **Key idea:** a tool definition has three parts: a **name**, a **description** and an input schema.
+> **Tool definition:** the description of one tool that you send with a request: its name, what it
+> does, and the inputs it takes.
 
-> **Tool definition:** the description of one tool that you send in the `tools` list of a request:
-> its name, what it does, and the inputs it takes.
-
-The café's first tool needs no inputs, just "give me the menu":
+The café's first tool needs no inputs:
 
 ```python
-GET_MENU: ToolParam = {
+GET_MENU: Tool = {
     "name": "get_menu",
     "description": "List every item on today's menu with its price in euros.",
-    "input_schema": {"type": "object", "properties": {}},
+    "parameters": {"type": "object", "properties": {}, "required": [],
+                   "additionalProperties": False},
 }
 ```
 
-| Field | What it's for |
-|---|---|
-| `name` | how Claude refers to the tool; letters, digits, `_` and `-` only |
-| `description` | what the tool does and when to use it |
-| `input_schema` | the inputs, as a JSON Schema object (lesson 4.2) |
+The model never sees your Python function. It sees this definition, so the description is what it uses
+to decide whether the tool fits. Chapter 6 is about writing good ones.
 
-Claude never sees your Python function, only this definition. Anthropic's tool documentation calls
-the description "by far the most important factor in tool performance". This one is a single
-sentence; chapter 6 makes descriptions much better.
+`parameters` describes the inputs in a format called JSON Schema. Here it says "an object with nothing
+in it". Lesson 4.2 adds real inputs.
 
 ## The round trip
 
 > **Key idea:** one tool call takes **two** requests.
 
-Here is the whole exchange for "What can I get for under €3?":
+> **Tool call:** the model's request to run one tool, with the tool's name, the inputs and an id.
+
+> **Tool result:** what your function returned, sent back with the id of the call it answers.
 
 ```sequence
 @steps
 actor app: Your code | first_tool.py @primary
-actor model: Claude | the model @neutral
+actor model: Model | decides what it needs @neutral
 app -> model: the question and the get_menu definition
-= Request 1 carries the tool list next to the messages.
-model --> app: tool_use: get_menu
-= stop_reason is "tool_use": Claude asks for the menu instead of answering.
-note app: runs shop.MENU itself | your function @amber
-= Claude can't run code. Your program does the work.
-app -> model: tool_result with the menu
+= Request 1 carries the tool definition next to the message.
+model --> app: tool call: get_menu
+= The model asks for the menu instead of answering.
+note app: reads shop.MENU | your function @amber
+= Your program does the work.
+app -> model: tool result: the menu
 = Request 2 repeats the conversation and adds the result.
 model --> app: the answer
-= stop_reason is "end_turn": the answer is ready.
+= The model has what it needs and replies to the customer.
 ```
-
-The two new kinds of block:
-
-> **tool_use block:** a block in Claude's reply that asks your code to run one tool. It holds an
-> `id`, the tool's `name` and its `input`.
-
-> **tool_result block:** a block in the next user message that answers one `tool_use`, linked to
-> it by `tool_use_id`, with the tool's output as `content`.
 
 ## Try it
 
-You need the API access from lesson 2.1. First, the café's shop: the menu, today's stock and the
-orders taken so far, all kept in memory so that no database is needed. Every tool in this course
-works on it. Save it as `cafe/shop.py`, next to an empty `cafe/__init__.py`:
+First, the café's shop. It keeps the menu, today's stock and the orders in memory, so you don't need a
+database. Save it as `cafe/shop.py`, next to the files from lesson 2.6:
 
 ```python
 # cafe/shop.py
@@ -111,87 +96,100 @@ def place(item: str, quantity: int) -> dict:
     return order
 ```
 
-`place` takes the items out of stock and records the order with its total. Now the script that
-asks the question, runs the tool, and asks again:
+`place` takes the items out of stock and records the order with its total. Now the script:
 
 ```python
 # cafe/first_tool.py (part 1 of 2)
 import json
-import anthropic
-from anthropic.types import MessageParam, ToolParam, ToolResultBlockParam
 from cafe import shop
+from cafe.config import get_model
+from cafe.model import Message, Tool, ToolResult
 
-client = anthropic.Anthropic()
-GET_MENU: ToolParam = {
+GET_MENU: Tool = {
     "name": "get_menu",
     "description": "List every item on today's menu with its price in euros.",
-    "input_schema": {"type": "object", "properties": {}},
+    "parameters": {"type": "object", "properties": {}, "required": [],
+                   "additionalProperties": False},
 }
-question: MessageParam = {"role": "user", "content": "What can I get for under €3?"}
+SYSTEM = "You answer customers of Corner Café."
+model = get_model()
+messages: list[Message] = ["What can I get for under €3?"]
 
-first = client.messages.create(
-    model="claude-opus-5-5", max_tokens=16000,
-    tools=[GET_MENU], messages=[question],
-)
-print("stop_reason:", first.stop_reason)
-call = next(b for b in first.content if b.type == "tool_use")
-print("Claude asks for:", call.name, call.input)
+first = model.reply(SYSTEM, messages, [GET_MENU])
+print("stop:", first.stop)
+call = first.tool_calls[0]
+print("the model asks for:", call.name, call.args)
 ```
 
-The first request sends the question with `tools=[GET_MENU]`. If Claude decides it needs the menu,
-the reply's `stop_reason` is `"tool_use"`, and one of its content blocks is the `tool_use` block.
-`next(...)` finds it. Now run the tool and answer:
+`get_model()` and `model.reply` are the course's own code from lesson 2.6, so this script runs on the
+provider you picked. The first reply holds the tool call. Now run the tool and send the result:
 
 ```python
 # cafe/first_tool.py (part 2 of 2)
-result: ToolResultBlockParam = {
-    "type": "tool_result", "tool_use_id": call.id, "content": json.dumps(shop.MENU),
-}
-second = client.messages.create(
-    model="claude-opus-5-5", max_tokens=16000, tools=[GET_MENU],
-    messages=[question,
-              {"role": "assistant", "content": first.content},
-              {"role": "user", "content": [result]}],
-)
-print("stop_reason:", second.stop_reason)
-print("".join(b.text for b in second.content if b.type == "text"))
+menu = json.dumps(shop.MENU)  # your code does the work
+messages += [first, [ToolResult(call, menu)]]
+second = model.reply(SYSTEM, messages, [GET_MENU])
+print("stop:", second.stop)
+print(second.text)
 ```
 
-The second request sends three messages: the question, Claude's whole first reply (with its
-`tool_use` block), and a user message with the `tool_result`. The `tool_use_id` is what ties the
-result to the call. The tools go along again, because the model keeps nothing between requests.
+The second request sends the question, the model's whole first reply and the result. The definition
+goes along again too, because the model keeps nothing between requests.
 
-Run it with `python -m cafe.first_tool` from the folder that holds `cafe/`. One run printed:
+Run it with `python -m cafe.first_tool`.
+
+This is a real run with `qwen3:8b` on Ollama:
 
 ```text
-stop_reason: tool_use
-Claude asks for: get_menu {}
-stop_reason: end_turn
-For under €3 you can have a tea (€2.20), a croissant (€2.60) or a scone (€2.80).
+stop: tools
+the model asks for: get_menu {}
+stop: answer
+Here are the items available for under €3:
+
+- **Tea**: €2.20
+- **Scone**: €2.80
+- **Croissant**: €2.60
+
+Let me know if you'd like more details! 😊
 ```
 
-The first three lines come from your code. The last is Claude's reply, and its wording will differ
-on another run. Then ask "What's your cheapest drink?" and "Hello!". A greeting may need no tool at all. Then the
-first `stop_reason` is `end_turn`, and the script stops with an error at `next(...)`: there's no
-`tool_use` block to find. Lesson 5.1 handles both cases with a loop.
+The prices are right because they came from your menu. The wording changes from run to run. The answer
+also offers scones, which are sold out: the menu doesn't say so, and the model can't know. Lesson 4.2
+adds a tool for the stock.
+
+Then change the question to "Hello!". A greeting may need no tool. In that case `first.tool_calls` is
+empty and `first.tool_calls[0]` fails with an `IndexError`. The loop in lesson 5.1 handles both cases.
+
+## Provider names
+
+The adapters from lesson 2.6 translate between the course's names and each provider's. You'll meet
+these in the providers' own docs:
+
+- Gemini calls the tool call a `function_call` and the result a `function_result`.
+- OpenAI and Ollama use `function_call` and `function_call_output`. The id is in `call_id`.
+- Claude uses `tool_use` and `tool_result`, and names the inputs `input_schema` where the others say
+  `parameters`.
 
 ## Common mistakes
 
-- **Expecting Claude to run the function.** It only sends a `tool_use` block. If your code doesn't
-  run the tool and send a `tool_result`, nothing happens.
-- **Sending only the result.** The second request needs the question, Claude's whole first reply
-  and the result, in that order.
-- **Losing the `tool_use_id`.** Every `tool_result` must name the `id` of the call it answers.
-- **Assuming a tool is always called.** Claude decides; a greeting gets a plain answer. Check
-  `stop_reason` before you look for a `tool_use` block.
+- Waiting for the model to run the function. It sends a tool call and stops there. Your code has to
+  run the tool and send the result.
+- Sending only the result. The second request also needs the question and the model's whole first
+  reply.
+- Losing the id. It ties each result to its call, which matters once a reply holds several calls.
+- Assuming a tool is always called. The model decides, so check before you read the first call.
 
 ## Recap
 
-- A tool definition is a name, a description and an input schema, sent in `tools`.
-- When Claude wants a tool, the reply's `stop_reason` is `"tool_use"` and it holds a `tool_use`
-  block with an `id`, a `name` and an `input`.
-- Your code runs the function and sends a `tool_result` with the same `tool_use_id`.
-- A tool call takes two requests; the second repeats the conversation and adds the result.
+- A tool definition holds a name, a description and the inputs.
+- When the model wants a tool, its reply holds a tool call with an id, a name and the inputs.
+- Your code runs the function and sends the result back with the same id.
+- That takes two requests, and the second repeats the conversation.
 
-**You now know how a single tool call works from start to finish.** Next, lesson 4.2 gives the
-assistant tools that take inputs, and makes sure those inputs are always valid.
+Next, lesson 4.2 gives the assistant tools that take inputs.
+
+Sources, checked 22 December 2026: function calling at
+[Google](https://ai.google.dev/gemini-api/docs/interactions/function-calling) and
+[OpenAI](https://developers.openai.com/api/docs/guides/function-calling), tool use at
+[Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works), tool
+calling at [Ollama](https://docs.ollama.com/capabilities/tool-calling).
