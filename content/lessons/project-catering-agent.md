@@ -137,10 +137,34 @@ With Ollama, set the context length to at least 16,000 tokens (lesson 2.1). The 
 This is a run with `qwen3:8b`:
 
 ```text
-@@try_catering@@
+  [tool] search_cafe_docs({'query': 'catering notes'}) -> [catering.md / Notice and minimum order] (similarity 0.72) [...]
+  [tool] catering_menu({}) -> {"vegan wrap": {"price": 6.5, "vegan": true, "main": true}, "chicken sandwich": {"price": 6.0, "vegan": false, "main": true}, "cheese sandwich": {"price": 5.5, "vegan": false, "main": true}, "fruit cu [...]
+  [tool] friday_stock({'item': 'vegan wrap'}) -> 6 portions of vegan wrap can be ready on Friday.
+  [tool] friday_stock({'item': 'lemonade'}) -> 60 portions of lemonade can be ready on Friday.
+  [tool] friday_stock({'item': 'chicken sandwich'}) -> 30 portions of chicken sandwich can be ready on Friday.
+  [tool] friday_stock({'item': 'cheese sandwich'}) -> 20 portions of cheese sandwich can be ready on Friday.
+  [tool] update_plan({'steps': [{'done': True, 'task': 'Check catering notes for minimum order, vegan options, and delivery'}, {'done': True, 'task': 'List catering items with prices and vegan status'}, {'done': True, 'task': 'Ver [...]
+Agent: For your lunch order of 40 guests (10 vegan) on Friday with delivery:
+**Quantities required:**
+- **Vegan wraps:** 10 (only 6 available; **4 more needed**)
+- **Chicken sandwiches:** 30 (stock sufficient)
+- **Lemonade:** 40 (stock sufficient)
+**Notes:**
+- Delivery is confirmed (order meets 20-person threshold).
+- Vegan wraps are the only vegan main option; ensure 10 portions are available.
+- Adjust order to include 4 additional vegan wraps if possible.
+Quote: {"guests":40,"vegan_guests":10,"lines":[{"item":"lemonade","quantity":40},{"item":"vegan wrap","quantity":10},{"item":"chicken sandwich","quantity":30}],"notes":["Delivery is confirmed (order meets 20-person threshold).","V [...]
+Total (by code): €345.00
+Problems:
+- Only 6 vegan wrap on Friday.
+Supplier order draft saved to supplier_order_draft.json
 ```
 
-@@cat_note@@
+This run passes all five points below. The code added up 10 × €6.50, 30 × €6.00 and 40 × €2.50, which is €345.00. The check found the shortage, and the draft for the supplier is in the file.
+
+Two things are still worth a look. The plan came last instead of first, as in lesson 12.1. And the agent writes that delivery "is confirmed", although nobody has confirmed anything. The café's notes only say that it delivers to groups of this size within 2 km, and nobody has asked where the customer is. A person should read the answer before it goes to the customer.
+
+In an earlier version, `item` was plain text, and the model wrote "Vegan wraps". The check knew no such item and reported a quote with no mains at all. Since the class lists the allowed names, the quote comes back with the right ones.
 
 Your run passes if all of these are true:
 

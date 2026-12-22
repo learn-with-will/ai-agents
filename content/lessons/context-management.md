@@ -116,48 +116,25 @@ for name, short in [("last 2", last_exchanges(messages, 2)), ("summary", summari
     print("Café:", take_turn(model, short, Limits(max_seconds=120)))
 ```
 
-With `qwen3:8b`, the summary was written by the same model:
+This is the end of a run with `qwen3:8b`, shortened. The same model wrote the summary:
 
 ```text
-  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
-  [tool] check_stock({'item': 'latte'}) -> 40 latte left.
-  [tool] check_stock({'item': 'scone'}) -> 0 scone left.
-  [tool] check_stock({'item': 'croissant'}) -> 12 croissant left.
-  [tool] place_order({'item': 'latte', 'quantity': 2}) -> {"id": 1, "item": "latte", "quantity": 2, "total": 7.0}
-  [tool] place_order({'quantity': 1, 'item': 'croissant'}) -> {"id": 2, "item": "croissant", "quantity": 1, "total": 2.6}
-  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
-  [tool] check_stock({'item': 'croissant'}) -> 11 croissant left.
-tokens read per request: [707, 961, 1133, 1293, 908, 1651, 1881, 2162, 1111, 1282, 1220, 1263, 1540]
-
 --- last 2
 The conversation so far:
 Customer: Is the croissant nut-free?
-Assistant: I can't check ingredients from here, sorry. Please ask the staff at the counter for information about allergens or ingredients.
+Assistant: I can't check ingredients from here, sorry. Please ask the staff [...]
 Customer: Twenty croissants for the office.
 (check_stock {'item': 'croissant'} returned: 11 croissant left.)
-Assistant: I can only provide 11 croissants at the moment. Would you like to proceed with that quantity, or would you like to adjust your order?
-  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
-Café: I can only confirm the cost for the available 11 croissants at this moment. Each croissant is €2.60, so 11 would be €28.60. Would you like to proceed with that quantity, or adjust your order?
+Assistant: I can only provide 11 croissants at the moment. Would you like to proceed [...]
+Café: I can only confirm the cost for the available 11 croissants at this moment. Each
+croissant is €2.60, so 11 would be €28.60. Would you like to proceed [...]
 
 --- summary
-Summary of the conversation so far:
-**Summary for Colleague:**
 **Existing Orders:**
 - **Order 1:** 2 lattes (€7.00)
 - **Order 2:** 1 croissant (€2.60)
 **Total:** €9.60
-
-**Pending Orders:**
-- Customer requested **20 croissants** for the office, but only **11 available**. Assistant asked if they want to proceed with 11 or adjust.
-
-**Open Questions:**
-1. **Croissant Nut-Free Inquiry:** Customer asked if the croissant is nut-free. Assistant cannot confirm and directed them to ask staff.
-2. **Mocha Substitution:** Customer asked for a mocha, which is unavailable. Assistant offered latte or flat white instead.
-
-**Customer Preferences:**
-- Substituted scone with croissant.
-- No preference for additional items beyond the initial order.
-
+[...]
 **Stock Status:**
 - Croissants: 11 remaining (after fulfilling pending order).
 Café: Your orders are:

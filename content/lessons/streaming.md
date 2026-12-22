@@ -88,10 +88,11 @@ Claude's package has a helper that hands you only the text. `flush=True` makes P
 Run the script for your provider. The Ollama version also measures the time:
 
 ```text
-@@try_stream@@
+A flat white is a creamy coffee beverage originating from Australia and New Zealand, crafted with a double shot of espresso and velvety steamed milk, resulting in a smooth, balanced texture. The milk is poured with precision to cr [...]
+first words after 4.1 s, finished after 5.3 s
 ```
 
-@@stream_note@@
+The first words arrived after 4.1 seconds, because this model reasons before it answers, and the script doesn't show the reasoning. From there on, the text appeared as it was written. With streaming, the wait for the first word depends mostly on how long the model thinks.
 
 Then set the reasoning effort lower (lesson 2.4) and measure again.
 

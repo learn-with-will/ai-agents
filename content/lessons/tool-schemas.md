@@ -52,7 +52,7 @@ Providers offer it in different ways:
 - Gemini has it as a tool choice, `validated`.
 - OpenAI has `"strict": true` on each tool. Every field must be required, and every object needs
   `"additionalProperties": false`.
-- Claude also has `"strict": true`. On its newest models (after 5.5), a call that can't be made to fit ends the
+- Claude also has `"strict": true`. On models newer than 5.5, a call that can't be made to fit ends the
   reply with the stop reason `schema_enforcement_failed`, and you must not run its calls. Our adapter
   reports that as `"other"`, so the loop stops.
 - Ollama's docs describe no strict mode for tools.

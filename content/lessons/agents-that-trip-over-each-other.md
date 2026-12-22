@@ -60,10 +60,10 @@ single `Limits` object among all of them.
 
 **Ask whether you need several agents.** If most of the work goes into coordination, one agent with good tools may be better.
 
-**Look for it in your own runs.** Run `try_subagents.py` from lesson 14.2 three times and write down each task that the lead agent gave its helpers. Do two of them overlap? Did "for 40 people"
-arrive in both? Then change the lead agent's instructions and compare.
+**Look for it in your own runs.** Run `try_subagents.py` from lesson 14.2 three times and write down each task
+that the lead agent gave its helpers. Do two of them overlap? Did "for 40 people" arrive in both? Then change the lead agent's instructions and compare.
 
-@@trip_note@@
+In the run shown in lesson 14.2, the two tasks didn't overlap. But neither of them mentioned the 40 people. The lead agent did the comparison itself, so it went well this time. A helper that had to judge whether there was enough would have been missing the number.
 
 ## Recap
 

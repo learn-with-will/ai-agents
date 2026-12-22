@@ -151,10 +151,13 @@ print("orders:", shop.ORDERS)
 With `qwen3:8b`:
 
 ```text
-@@try_resumable@@
+1. waiting for approval: call_qmzb1sow {'item': 'latte', 'quantity': 12}
+2. Your order of 12 lattes (€42.00 total) has been placed! Come by soon to pick them up. Let me know if you need anything else. ☕
+3. Your order (ID 1) for 12 lattes (€42.00 total) is on its way! Let me know if you need anything else. ☕
+orders: [{'id': 1, 'item': 'latte', 'quantity': 12, 'total': 42.0}]
 ```
 
-@@ses_note@@
+At step 1 the program stopped and waited for a yes. At step 2 it placed the order. Step 3 started again from the older file, so the same call ran a second time, and `run_once` returned the old result. The shop has one order, and that is the line to look at.
 
 ## Ready-made sessions
 

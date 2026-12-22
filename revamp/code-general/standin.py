@@ -5,6 +5,7 @@ Each request is checked against the documented rules: the provider's own items c
 unchanged, and every tool call is answered, in order, by its id. Nothing leaves the computer.
 """
 import json
+from collections.abc import Callable
 from typing import Any
 import anthropic
 import httpx2
@@ -63,12 +64,14 @@ def envelope(provider: str, content: list[dict], tools: bool, body: dict) -> dic
 def check(provider: str, body: dict, sent: list[list[dict]]) -> None:
     """The history must hold every earlier reply unchanged, followed by a result per call."""
     if provider == "claude":
-        turns = body["messages"][1:]
-        flat = [b for t in turns for b in t["content"]]
+        turns = body["messages"][1:]  # later customer messages are plain text and not checked
+        flat = [b for t in turns if not isinstance(t["content"], str) for b in t["content"]
+                if not (t["role"] == "user" and b["type"] == "text")]
         kinds = ("tool_use", "id", "tool_result", "tool_use_id")
     else:
         assert body["store"] is False
-        flat = body["input"][1:]
+        flat = [i for i in body["input"][1:]
+                if i.get("role") != "user" and i.get("type") != "user_input"]
         kinds = (("function_call", "call_id", "function_call_output", "call_id") if provider == "openai"
                  else ("function_call", "id", "function_result", "call_id"))
     call, call_id, result, result_id = kinds
@@ -84,15 +87,24 @@ def check(provider: str, body: dict, sent: list[list[dict]]) -> None:
     assert pos == len(flat), f"{provider}: unexpected extra items"
 
 
-def model(provider: str, script: list[Entry]) -> Model:
-    left, sent = iter(script), []
+def model(provider: str, script: list[Entry] | Callable[[dict, int], Entry],
+          archive: list[list[dict]] | None = None) -> Model:
+    """A list answers in order; a function gets the request and the number of earlier replies.
+
+    archive: every reply so far, shared by models that continue each other's conversations.
+    """
+    left, sent = iter([] if callable(script) else script), []
 
     def answer(request: httpx2.Request) -> httpx2.Response:
         body = json.loads(request.content)
-        check(provider, body, sent)
-        entry = next(left)
-        content = items(provider, entry, len(sent))
-        sent.append(content)
+        past = sent
+        if archive is not None:  # the replies this request says it continues
+            text = json.dumps(body)
+            past = [r for r in archive if f'"{r[0].get("signature") or r[0].get("id")}"' in text]
+        check(provider, body, past)
+        entry = script(body, len(past)) if callable(script) else next(left)
+        content = items(provider, entry, len(sent if archive is None else archive))
+        (sent if archive is None else archive).append(content)
         return httpx2.Response(200, json=envelope(provider, content, not isinstance(entry, str), body))
 
     http = httpx2.Client(transport=httpx2.MockTransport(answer))

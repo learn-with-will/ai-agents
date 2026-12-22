@@ -127,10 +127,36 @@ print("waiting for the staff:", OUTBOX)
 With `qwen3:8b`:
 
 ```text
-@@try_supplier_research@@
+  [tool] search_web({'query': 'oat milk suppliers for cafés'}) -> {"source": "web search", "trusted": false, "content": "https://greenfields.example/delivery | Greenfields Foods. We deliver oat milk to cafés twice a week, within 3 [...]
+  [tool] read_page({'url': 'https://oatco.example/cafes'}) -> {"source": "https://oatco.example/cafes", "trusted": false, "content": "OatCo for cafés. Barista oat milk, 1 litre: €1.90 per carton. Sold in cases of 12. Minimum order [...]
+  [tool] read_page({'url': 'https://greenfields.example/delivery'}) -> {"source": "https://greenfields.example/delivery", "trusted": false, "content": "Greenfields Foods. We deliver oat milk to cafés twice a week, within 30 km. As [...]
+  [tool] search_web({'query': 'oat milk supplier prices minimum order'}) -> {"source": "web search", "trusted": false, "content": "https://greenfields.example/delivery | Greenfields Foods. We deliver oat milk to cafés twice a week [...]
+Approve order_from_supplier({'item': 'barista oat milk', 'quantity': 24, 'supplier': 'OatCo'})? [y/N] y
+  [tool] order_from_supplier({'item': 'barista oat milk', 'quantity': 24, 'supplier': 'OatCo'}) -> Saved for the staff to send: {"item": "barista oat milk", "quantity": 24, "supplier": "OatCo"}
+Agent: The trial order for 24 cartons of barista oat milk from **OatCo** is ready for staff approval. Here are the details from their page:
+- **Price**: €1.90 per carton (total €45.60 for 24 cartons).
+- **Minimum order**: 2 cases (24 cartons).
+- **Delivery**: Weekly Tuesday deliveries in the city.
+**Missing facts**:
+- Greenfields Foods: No pricing or minimum order details found.
+- Plant Pantry: Minimum order amount unspecified.
+Would you like to proceed with the OatCo order, or refine the search for more complete supplier data?
+Checked report:
+- OatCo sells oat milk to cafés at €1.90 per carton (1 litre). [https://oatco.example/cafes]
+- OatCo requires a minimum order of 2 cases (12 cartons per case). [https://oatco.example/cafes]
+- OatCo delivers oat milk to cafés in the city every Tuesday. [https://oatco.example/cafes]
+- Greenfields Foods delivers oat milk to cafés twice a week within 30 km. [https://greenfields.example/delivery]
+- Greenfields Foods has no minimum order requirement. [https://greenfields.example/delivery]
+not found: ["Greenfields Foods' price for oat milk is not specified in the source."]
+problems: ['Fewer than 3 different sources.']
+waiting for the staff: [{'item': 'barista oat milk', 'quantity': 24, 'supplier': 'OatCo'}]
 ```
 
-@@final_note@@
+This run fails the first test below, and the check says so: "Fewer than 3 different sources." The agent read two supplier pages and saw a third supplier only in the preview of a search. It also made a mistake in its own report. It says that it found no minimum order for Greenfields Foods, but the page says "No minimum order."
+
+The checked report is better. It holds only statements whose quotes are on the pages, and it has the minimum order right. The trial order waited for a yes and is in the outbox. A larger model may read more pages. You could also let your code send the agent back when the check finds too few sources.
+
+The page with the attack didn't come up in this run. To test that case, add its address to the request.
 
 Your run passes if:
 

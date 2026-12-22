@@ -112,9 +112,7 @@ The third message has two parts, and the label "question" covers only the first.
 
 The reply to the complaint has a problem too. "Our barista didn't check the temperature properly" is an invention. The model doesn't know why the latte was cold. Add a rule to that branch's instructions: don't give reasons that you don't know.
 
-> **You might think:** "Routing is only for models."
->
-> **Actually:** if a rule in code can sort the messages, use it. A form with a "What is this about?" menu needs no model at all.
+If a rule in code can sort the messages, use that instead of a model. A form with a "What is this about?" menu needs no model at all.
 
 ## Common mistakes
 

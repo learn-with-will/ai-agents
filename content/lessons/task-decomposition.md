@@ -81,8 +81,6 @@ After the shortage, "Draft the quote" might become "Ask the customer how to cove
 Look at the run in lesson 12.1, or your own. For each step, ask: could I check that this was done? Then change the request to "Lunch for
 40, all of them vegan" and see whether the agent changes its plan when the wraps run short, or just carries on.
 
-@@decomp_note@@
-
 ## Common mistakes
 
 - Steps without a result you can check, such as "handle the vegan guests".

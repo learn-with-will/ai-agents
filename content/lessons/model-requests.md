@@ -193,7 +193,7 @@ Then try these:
 
 - A request holds a model name, instructions and the user's message. The names differ by provider.
 - A reply is a list of items, and the text may not come first.
-- `status` or `stop_reason` tells you whether the answer is finished, cut off.
+- `status` or `stop_reason` tells you whether the answer is finished or was cut off.
 - Tokens read and written are both counted, including reasoning you don't see.
 
 Next, lesson 2.3 turns one request into a conversation.

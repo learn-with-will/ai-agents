@@ -48,7 +48,7 @@ At the café:
 |---|---|
 | Order assistant, with approval and tracing | own loop |
 | Questions about sales files | a framework |
-| Report every evening, no computer of ours | a hosted service |
+| Long jobs with files and programs, no server of ours | a hosted service |
 
 > **You might think:** "A bigger platform makes a smarter agent."
 >

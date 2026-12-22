@@ -98,10 +98,14 @@ print("invented:", check_quotes(CitedAnswer(claims=[invented], not_found=[]), so
 With `qwen3:8b`:
 
 ```text
-@@try_cited@@
+- The croissant is not safe for a nut allergy.
+  [allergens.md / Croissant] "Since December 2026 our croissants come from a new bakery that also uses almonds, so they may contain traces of nuts."
+not found: []
+problems: ["no such quote in 'none': 'No information about cost is provided in any of the sources.'"]
+invented: ["no such quote in 'allergens.md / Scone': 'Made without any nuts.'"]
 ```
 
-@@cit_note@@
+The statement about nuts is backed by a real quote from the right section. The model handled the price badly. The allergen sheet doesn't contain it, so it belongs under "not found". Instead, the model wrote a statement with a sentence of its own as the quote. The check found no such quote and left the statement out. The last line shows the same for the statement we made up.
 
 ## Citations from the provider
 

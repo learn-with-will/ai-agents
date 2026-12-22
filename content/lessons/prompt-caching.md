@@ -123,10 +123,12 @@ for title, prompt in [("first time", LONG_PROMPT), ("same beginning", LONG_PROMP
 ```
 
 ```text
-@@try_prefix@@
+first time           5.7 s  (6659 read, 200 written)
+same beginning       2.0 s  (6659 read, 129 written)
+changed beginning    5.9 s  (6668 read, 161 written)
 ```
 
-@@prefix_note@@
+The second request had the same beginning, and Ollama could reuse it. It took about a third of the time. In the third, one line at the top was new, and everything after it had to be read again. The written tokens differ a little between runs, so small differences in time mean nothing.
 
 ## What breaks the cache
 

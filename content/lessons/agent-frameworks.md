@@ -212,10 +212,12 @@ print(ask("How many lattes did we sell on 7 December 2026?"))
 With `qwen3:8b`:
 
 ```text
-@@try_office@@
+  [tool] list_days({}) -> 2026-12-07
+  [tool] portions_sold({'day': '2026-12-07', 'item': 'latte'}) -> 2
+We sold 2 lattes on 7 December 2026.
 ```
 
-@@office_note@@
+The agent first asked which days have a file, then called the function that counts. The number comes from code.
 
 Install what you need with `pip install langgraph`, `openai-agents`, `google-adk` or `claude-agent-sdk`. We checked the other three against their packages. We didn't run them with their providers' models.
 

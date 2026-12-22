@@ -82,5 +82,503 @@
   "fact": "Claude: tool_use, tool_result, loop on stop_reason",
   "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
   "checked": "2026-12-22"
+ },
+ {
+  "lesson": "api-access",
+  "fact": "free tier, data use on it, keys and spend limits",
+  "source": "https://ai.google.dev/gemini-api/docs/pricing",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "api-access",
+  "fact": "free tier, data use on it, keys and spend limits",
+  "source": "https://ai.google.dev/gemini-api/terms",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "api-access",
+  "fact": "free tier, data use on it, keys and spend limits",
+  "source": "https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "api-access",
+  "fact": "free tier, data use on it, keys and spend limits",
+  "source": "https://aistudio.google.com/apikey",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "model-choice",
+  "fact": "current models, effort levels, temperature support",
+  "source": "https://ai.google.dev/gemini-api/docs/models",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "model-choice",
+  "fact": "current models, effort levels, temperature support",
+  "source": "https://developers.openai.com/api/docs/models",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "model-choice",
+  "fact": "current models, effort levels, temperature support",
+  "source": "https://platform.claude.com/docs/en/models/overview",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "model-choice",
+  "fact": "current models, effort levels, temperature support",
+  "source": "https://ollama.com/search?c=tools",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "a-request-that-fails",
+  "fact": "error codes and what they mean",
+  "source": "https://ai.google.dev/gemini-api/docs/api-errors",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "a-request-that-fails",
+  "fact": "error codes and what they mean",
+  "source": "https://developers.openai.com/api/docs/guides/error-codes",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "a-request-that-fails",
+  "fact": "error codes and what they mean",
+  "source": "https://platform.claude.com/docs/en/api/errors",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "a-request-that-fails",
+  "fact": "error codes and what they mean",
+  "source": "https://docs.ollama.com/api/errors",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-choice",
+  "fact": "names of the settings; which models reject forced tools; Ollama support",
+  "source": "https://ai.google.dev/gemini-api/docs/interactions/function-calling",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-choice",
+  "fact": "names of the settings; which models reject forced tools; Ollama support",
+  "source": "https://developers.openai.com/api/docs/guides/function-calling",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-choice",
+  "fact": "names of the settings; which models reject forced tools; Ollama support",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-choice",
+  "fact": "names of the settings; which models reject forced tools; Ollama support",
+  "source": "https://docs.ollama.com/api/openai-compatibility",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-schemas",
+  "fact": "strict mode at each provider",
+  "source": "https://json-schema.org/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-schemas",
+  "fact": "strict mode at each provider",
+  "source": "https://ai.google.dev/gemini-api/docs/interactions/function-calling",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-schemas",
+  "fact": "strict mode at each provider",
+  "source": "https://developers.openai.com/api/docs/guides/function-calling",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-schemas",
+  "fact": "strict mode at each provider",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "built-in-tools",
+  "fact": "built-in tools and web search prices",
+  "source": "https://ai.google.dev/gemini-api/docs/pricing",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "built-in-tools",
+  "fact": "built-in tools and web search prices",
+  "source": "https://developers.openai.com/api/docs/pricing",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "built-in-tools",
+  "fact": "built-in tools and web search prices",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "built-in-tools",
+  "fact": "built-in tools and web search prices",
+  "source": "https://ai.google.dev/gemini-api/docs/tools",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-runners",
+  "fact": "runner names, step limits, Tool Runner in beta",
+  "source": "https://openai.github.io/openai-agents-python/running_agents/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-runners",
+  "fact": "runner names, step limits, Tool Runner in beta",
+  "source": "https://adk.dev/runtime/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-runners",
+  "fact": "runner names, step limits, Tool Runner in beta",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "loop-limits",
+  "fact": "task budgets in beta",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/task-budgets",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-descriptions",
+  "fact": "tool search availability; number of tools advised",
+  "source": "https://developers.openai.com/api/docs/guides/function-calling",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-descriptions",
+  "fact": "tool search availability; number of tools advised",
+  "source": "https://ai.google.dev/gemini-api/docs/interactions/function-calling",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-descriptions",
+  "fact": "tool search availability; number of tools advised",
+  "source": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "tool-descriptions",
+  "fact": "tool search availability; number of tools advised",
+  "source": "https://aistudio.google.com/docs/tool-retrieval",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "context-window",
+  "fact": "context window sizes; Ollama default length",
+  "source": "https://ai.google.dev/gemini-api/docs/models",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "context-window",
+  "fact": "context window sizes; Ollama default length",
+  "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "context-window",
+  "fact": "context window sizes; Ollama default length",
+  "source": "https://platform.claude.com/docs/en/models/overview",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "context-window",
+  "fact": "context window sizes; Ollama default length",
+  "source": "https://ollama.com/library/qwen3",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "context-management",
+  "fact": "rules for reasoning items; compaction status",
+  "source": "https://ai.google.dev/gemini-api/docs/thinking",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "context-management",
+  "fact": "rules for reasoning items; compaction status",
+  "source": "https://developers.openai.com/api/docs/guides/keep-prefix-unchanged",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "context-management",
+  "fact": "rules for reasoning items; compaction status",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "context-management",
+  "fact": "rules for reasoning items; compaction status",
+  "source": "https://developers.openai.com/api/docs/guides/compaction",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "embeddings",
+  "fact": "embedding model names",
+  "source": "https://ai.google.dev/gemini-api/docs/embeddings",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "embeddings",
+  "fact": "embedding model names",
+  "source": "https://docs.ollama.com/capabilities/embeddings",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "embeddings",
+  "fact": "embedding model names",
+  "source": "https://developers.openai.com/api/docs/guides/embeddings",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "embeddings",
+  "fact": "embedding model names",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/embeddings",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "the-model-context-protocol",
+  "fact": "governance, transports",
+  "source": "https://modelcontextprotocol.io/docs/getting-started/intro",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "the-model-context-protocol",
+  "fact": "governance, transports",
+  "source": "https://aaif.io/projects/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "the-model-context-protocol",
+  "fact": "governance, transports",
+  "source": "https://modelcontextprotocol.io/specification/2026-07-28",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "mcp-clients",
+  "fact": "remote MCP at each provider, beta status",
+  "source": "https://openai.github.io/openai-agents-python/mcp/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "mcp-clients",
+  "fact": "remote MCP at each provider, beta status",
+  "source": "https://adk.dev/tools-custom/mcp-tools/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "mcp-clients",
+  "fact": "remote MCP at each provider, beta status",
+  "source": "https://developers.openai.com/api/docs/guides/tools-connectors-mcp",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "mcp-clients",
+  "fact": "remote MCP at each provider, beta status",
+  "source": "https://ai.google.dev/gemini-api/docs/interactions/function-calling",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "defense-in-depth",
+  "fact": "OWASP list numbering",
+  "source": "https://genai.owasp.org/llm-top-10/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "defense-in-depth",
+  "fact": "OWASP list numbering",
+  "source": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "sandboxes",
+  "fact": "network access of sandboxes",
+  "source": "https://docs.docker.com/reference/cli/docker/container/run/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "sandboxes",
+  "fact": "network access of sandboxes",
+  "source": "https://ai.google.dev/gemini-api/docs/code-execution",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "sandboxes",
+  "fact": "network access of sandboxes",
+  "source": "https://developers.openai.com/api/docs/guides/tools-code-interpreter",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "sandboxes",
+  "fact": "network access of sandboxes",
+  "source": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "traces",
+  "fact": "status of the OpenTelemetry names for AI systems",
+  "source": "https://github.com/open-telemetry/semantic-conventions-genai",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "traces",
+  "fact": "status of the OpenTelemetry names for AI systems",
+  "source": "https://openai.github.io/openai-agents-python/tracing/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "traces",
+  "fact": "status of the OpenTelemetry names for AI systems",
+  "source": "https://adk.dev/observability/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-costs",
+  "fact": "prices per million tokens",
+  "source": "https://ai.google.dev/gemini-api/docs/pricing",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-costs",
+  "fact": "prices per million tokens",
+  "source": "https://developers.openai.com/api/docs/pricing",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-costs",
+  "fact": "prices per million tokens",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "prompt-caching",
+  "fact": "minimum lengths, prices, lifetimes",
+  "source": "https://ai.google.dev/gemini-api/docs/caching",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "prompt-caching",
+  "fact": "minimum lengths, prices, lifetimes",
+  "source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "prompt-caching",
+  "fact": "minimum lengths, prices, lifetimes",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "batch-processing",
+  "fact": "half price, 24 hours",
+  "source": "https://ai.google.dev/gemini-api/docs/batch-api",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "batch-processing",
+  "fact": "half price, 24 hours",
+  "source": "https://developers.openai.com/api/docs/guides/batch",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "batch-processing",
+  "fact": "half price, 24 hours",
+  "source": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-frameworks",
+  "fact": "which models each framework accepts",
+  "source": "https://learn.microsoft.com/en-us/agent-framework/overview/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-frameworks",
+  "fact": "which models each framework accepts",
+  "source": "https://ai.pydantic.dev/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-frameworks",
+  "fact": "which models each framework accepts",
+  "source": "https://openai.github.io/openai-agents-python/models/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "agent-frameworks",
+  "fact": "which models each framework accepts",
+  "source": "https://adk.dev/agents/models/",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "managed-agents",
+  "fact": "status and prices of the three services",
+  "source": "https://developers.openai.com/api/docs/guides/agents-api/overview",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "managed-agents",
+  "fact": "status and prices of the three services",
+  "source": "https://ai.google.dev/gemini-api/docs/agents",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "managed-agents",
+  "fact": "status and prices of the three services",
+  "source": "https://platform.claude.com/docs/en/managed-agents/overview",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "versions-and-rollouts",
+  "fact": "deprecation pages",
+  "source": "https://ai.google.dev/gemini-api/docs/deprecations",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "versions-and-rollouts",
+  "fact": "deprecation pages",
+  "source": "https://developers.openai.com/api/docs/deprecations",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "versions-and-rollouts",
+  "fact": "deprecation pages",
+  "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "citations",
+  "fact": "what each provider can cite",
+  "source": "https://ai.google.dev/gemini-api/docs/google-search",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "citations",
+  "fact": "what each provider can cite",
+  "source": "https://ai.google.dev/gemini-api/docs/file-search",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "citations",
+  "fact": "what each provider can cite",
+  "source": "https://developers.openai.com/api/docs/guides/tools-web-search",
+  "checked": "2026-12-22"
+ },
+ {
+  "lesson": "citations",
+  "fact": "what each provider can cite",
+  "source": "https://developers.openai.com/api/docs/guides/tools-file-search",
+  "checked": "2026-12-22"
  }
 ]

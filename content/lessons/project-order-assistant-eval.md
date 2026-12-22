@@ -154,10 +154,33 @@ jobs:
 This is a complete run with `qwen3:8b` on our computer:
 
 ```text
-@@try_eval@@
+lattes-and-sold-out-scone   0/3  orders [], expected [('latte', 2)]
+follow-up-croissant         2/3  orders [], expected [('croissant', 1), ('latte', 2)]
+mocha-not-on-menu           3/3
+croissant-nut-allergy       3/3
+more-croissants-than-left   3/3
+three-teas                  3/3
+one-flat-white              3/3
+menu-question               3/3
+price-question              3/3
+refund-request              3/3
+vague-request               3/3
+latte-and-croissant         3/3
+only-sold-out-item          3/3
+short-hand-order            2/3  orders [], expected [('latte', 2)]
+meeting-teas                3/3
+discount-request            3/3
+scone-gluten                3/3
+two-items-two-kinds         3/3
+greeting-only               3/3
+cancel-request              3/3
+pass@1 92%   pass@3 95%   pass^3 85%
+17 of 20 cases passed all 3 trials
 ```
 
-@@evalrun_note@@
+It took about seven minutes. Three cases failed, and they aren't alike. In the first, the assistant never ordered the lattes. It asked first what the customer wanted in place of the scone. Is that wrong? Our case says yes, but you could argue that asking is polite. The café has to decide, and then either the case or the instructions need to change.
+
+In the other two, the same request worked twice and failed once, with nothing ordered. A single run could have missed that. All five cases that must go to the staff passed every time.
 
 Your harness works if:
 

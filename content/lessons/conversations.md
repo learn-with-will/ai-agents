@@ -156,7 +156,7 @@ reply:
 | OpenAI | `previous_response_id` or a conversation |
 | Ollama | not supported |
 
-Both store replies by default. OpenAI keeps them for 30 days unless they belong to a conversation.
+Gemini and OpenAI store replies by default. OpenAI keeps them for 30 days unless they belong to a conversation.
 Claude's Messages API is stateless by default, so you send the history yourself.
 
 Storage saves you some code, but the conversation then lives at one provider. This course keeps the

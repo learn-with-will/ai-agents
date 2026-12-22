@@ -23,11 +23,11 @@ answer in words only. **Tool choice** is the setting for that.
 
 ## The options
 
-| You want | Gemini | OpenAI | Claude |
-|---|---|---|---|
-| The model decides | `auto` | `auto` | `auto` |
-| No tool calls | `none` | `none` | `none` |
-| At least one call | `any` | `required` | `any` |
+| You want | Setting |
+|---|---|
+| The model decides | `auto` at all three |
+| No tool calls | `none` at all three |
+| At least one call | `any` at Gemini and Claude, `required` at OpenAI |
 
 `auto` is the default at all three when you send tools. You can also name the one tool that must be called.
 Ollama's list of supported settings marks `tool_choice` as missing, so with a local model you steer with

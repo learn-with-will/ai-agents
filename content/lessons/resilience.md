@@ -138,10 +138,14 @@ print(run_loop(SYSTEM, TOOLS, run_tool, ["Two teas, please."], Limits(max_second
 With `qwen3:8b` as the backup:
 
 ```text
-@@try_resilient@@
+  [gave up on a model that is down] APIConnectionError
+  [tool] check_stock({'item': 'tea'}) -> 60 tea left.
+  [tool] place_order({'item': 'tea', 'quantity': 2}) -> {"id": 1, "item": "tea", "quantity": 2, "total": 4.4}
+Your order of 2 teas has been confirmed. Total: 4.40€.
+Remaining stock: 58 teas left.
 ```
 
-@@res_note@@
+The first model gave up after its own retries, and the backup took the order. The customer notices only the delay.
 
 ## Common mistakes
 

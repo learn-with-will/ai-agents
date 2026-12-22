@@ -83,10 +83,23 @@ print("tokens the lead read per request:",
 With `qwen3:8b` as the lead agent and as the helpers:
 
 ```text
-@@try_subagents@@
+  [helper starts] Check the menu and stock for available coffee options and their quantities.
+  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
+  [tool] check_stock({'item': 'latte'}) -> 40 latte left.
+  [tool] check_stock({'item': 'flat white'}) -> 40 flat white left.
+  [tool] delegate({'task': 'Check the menu and stock for available coffee options and their quantities.'}) -> Latte: 40 portions left.   [...]
+  [helper starts] Check the menu and stock for available pastry options and their quantities.
+  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
+  [tool] check_stock({'item': 'scone'}) -> 0 scone left.
+  [tool] check_stock({'item': 'croissant'}) -> 12 croissant left.
+  [tool] delegate({'task': 'Check the menu and stock for available pastry options and their quantities.'}) -> scone: 0 left.   [...]
+The coffee options (latte and flat white) have exactly 40 portions available, which matches your request. However, only 12 croissants are in stock for pastries, falling short of the 40 needed.
+tokens the lead read per request: [216, 931]
 ```
 
-@@sub_note@@
+The lead agent gave each helper its own half: coffee and pastry. The helpers made six tool calls between them, and the lead agent read none of those results. It saw only the two reports, so its second request had 931 tokens. The first had 216. The answer is nearly right. There are 12 croissants for 40 people, and the lattes and flat whites would cover them twice, since there are 40 of each.
+
+In our first try, the helper's instructions didn't mention `get_menu`. The lead agent asked for "coffee", the helper checked the stock of "coffee", and reported that there was none. Now the helper reads the menu first.
 
 Then compare with a single agent. Run the same question with `LOOKUP_TOOLS` directly, and count the requests and tokens. For a question this small, the
 single agent usually wins.

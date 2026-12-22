@@ -17,7 +17,7 @@ A customer asks for an oat latte. Nothing comes back for a long time, and then t
 shows the same call again and again:
 
 ```text
-[tool] check_stock({'item': 'oat latte'}) -> Error
+  [tool] check_stock({'item': 'oat latte'}) -> Error
   [tool] check_stock({'item': 'oat latte'}) -> Error
   [tool] check_stock({'item': 'oat latte'}) -> Error
   [tool] check_stock({'item': 'oat latte'}) -> Error
@@ -76,7 +76,7 @@ def guard_repeats(run_tool: RunTool, max_same: int = 2) -> RunTool:
     return guarded
 ```
 
-It wraps any tool function, so the loop stays the same. This script runs both versions:
+It wraps any tool function, so the loop stays the same. To try it, you need the stand-in:
 
 ```python
 # try_circles.py (part 1 of 2)
@@ -116,13 +116,13 @@ for title, run_tool in [("as it was", broken), ("with the guard", guard_repeats(
 With the guard:
 
 ```text
-[tool] check_stock({'item': 'oat latte'}) -> Error
+  [tool] check_stock({'item': 'oat latte'}) -> Error
   [tool] check_stock({'item': 'oat latte'}) -> Error
   [tool] check_stock({'item': 'oat latte'}) -> You already called check_stock with these inputs 2 times and the answer won't change. Use what you have, or tell the customer.
 Sorry, we don't have an oat latte.
 ```
 
-The third call never reaches the tool. The guard's answer tells the model what to do instead, and the stand-in follows it. A real model may need a clearer hint, so read a few runs. Don't use this guard for tools whose answer can change while the agent waits, such as the status of a delivery.
+The third call never reaches the tool. The guard's answer tells the model what to do instead, and the stand-in follows it. A real model may need a clearer hint, so read a few runs.
 
 **3. Give the agent a way out.** Add a sentence to the instructions, next to the rule it could get stuck on: "If a step can't be done after two
 tries, mark it as blocked, tell the customer what you found, and stop."
