@@ -17,6 +17,7 @@ class ToolCall:
 class ToolResult:
     call: ToolCall
     output: str
+    failed: bool = False
 
 
 @dataclass
@@ -31,7 +32,9 @@ class Reply:
 
 Message = str | Reply | list[ToolResult]  # user text, a model reply, or tool results
 Tool = dict[str, Any]  # name, description, parameters
+Schema = dict[str, Any]  # a JSON Schema for the answer (chapter 7)
 
 
 class Model(Protocol):
-    def reply(self, system: str, messages: list[Message], tools: list[Tool]) -> Reply: ...
+    def reply(self, system: str, messages: list[Message], tools: list[Tool],
+              schema: Schema | None = None) -> Reply: ...

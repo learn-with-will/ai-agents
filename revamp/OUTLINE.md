@@ -28,7 +28,7 @@ _Your first requests to a model: access, requests, conversations, choosing a mod
 | 2.3 | **Conversations** | `conversations` | How-to | The model remembers nothing between requests: your code sends the whole history each time; user and assistant turns; a small chat loop; the history only grows (chapter 8 deals with that). | `roles-and-multi-turn`, `statelessness-and-history` | L2, L7 | ✅ |
 | 2.4 | **Model choice** | `model-choice` | Concept | Choosing a model (Opus, Sonnet, Haiku, Fable, as of December 2026) by capability, speed and price; adaptive thinking and the `effort` setting; why `temperature` and prefill are gone; pinning the model ID. | `steering-thinking-effort`, `models-and-effort` | L3 | ✅ |
 | 2.5 | **A request that fails** | `a-request-that-fails` | Fix it | 401 (no key), 400 (a parameter the model rejects), 404 (a retired model ID), 429 and 529 (rate limit, overloaded), `stop_reason: "max_tokens"` (cut off); what the SDK already retries for you. | *(new)* |  | ✅ |
-| 2.6 | **Model adapters** | `model-adapters` | How-to | One small interface, reply(system, messages, tools), and one adapter per provider, so the rest of the course runs on any model. Our own code, not a standard. | *(new)* |  | ⬜ |
+| 2.6 | **Model adapters** | `model-adapters` | How-to | One small interface, reply(system, messages, tools), and one adapter per provider, so the rest of the course runs on any model. Our own code, not a standard. | *(new)* |  | ✅ |
 
 ### 3. Prompts for agents
 
@@ -273,4 +273,4 @@ _Agents that search, read and cite their sources: the course's final project._
 | L23 | `deploying-to-production` | resilience, sessions-and-state, agent-platforms, versions-and-rollouts |
 | L24 | `capstone-research-agent` | research-agents, citations, project-supplier-research-agent |
 
-**21 chapters, 82 lessons**, 81 written.
+**21 chapters, 82 lessons**, 82 written.

@@ -3,188 +3,219 @@ slug: agent-runners
 title: "Agent runners"
 topic: agent-loop
 kind: task
-summary: "Let the Python SDK write the agent loop: tools as decorated functions, schemas from type hints and docstrings, and a runner that loops for you."
-goal: "Rewrite the café's order assistant with the SDK's Tool Runner, read the schema it generates, and decide when to keep your own loop instead."
+summary: "Let an SDK run the agent loop: the same three functions in OpenAI's Agents SDK, Google's ADK and Anthropic's Tool Runner, and what you give up."
+goal: "Turn functions into tools with an agent SDK, run the café's order with its runner, and decide when to keep your own loop."
 requires: [the-agent-loop, loop-limits]
-api: ["@beta_tool", "beta.messages.tool_runner", "until_done()"]
+api: ["Runner", "tool_runner", "max_turns"]
 aliases: [sdk-tool-runner, tool-runner]
-tags: [agent-loop, tool-runner, sdk, python]
-related: [the-agent-loop, loop-limits, human-approval, agent-platforms]
+tags: [agent-loop, runner, agents-sdk, adk, python]
+related: [the-agent-loop, loop-limits, human-approval, agent-frameworks]
 ---
 ## Why you need it
 
-> **Key idea:** the loop you wrote is the **same** in every agent, so the SDK offers it ready-made.
+Lessons 5.1 to 5.3 built the loop by hand: send, check, run the tools, add the results, repeat, stop at a
+limit. Writing it once shows you how an agent works. In every new project, the loop looks nearly the same.
 
-Lessons 5.1 to 5.3 built the loop by hand: send, check the stop reason, run each tool, add the
-results, repeat, stop at a limit. Writing it once teaches you how agents work. Writing it in every
-project is repetitive, and every copy is a chance to get a detail wrong.
+So providers offer a finished version. You hand over the tools and the instructions, and their code runs the
+loop.
 
-Anthropic's Python SDK has a helper for exactly this, the **Tool Runner**. In the docs' words, it
-"handles the agentic loop, error wrapping, and type safety so you don't have to." As of December
-2026 it's a **beta** feature: it works, but its details may still change, so it lives under
-`client.beta`.
+> **Runner:** the part of an agent SDK that runs the agent loop for you.
+
+OpenAI's Agents SDK and Google's Agent Development Kit (ADK) both have a class named `Runner`. Anthropic's
+Python package has a Tool Runner, still in beta as of December 2026.
 
 ## Tools as functions
 
-> **Key idea:** with `@beta_tool`, the **function** is the tool definition.
-
-In lesson 4.2 each tool had two halves: a dictionary describing it (`TOOLS`) and code that runs it
-(`run_tool`). With the Tool Runner you write only the function, and the `@beta_tool` decorator
-builds the description from it. The docs: it "inspects the function arguments and docstring to derive
-the JSON schema for you."
+In lesson 4.2, each tool had two parts: a definition for the model and code that runs. With these packages
+you write an ordinary function, and they build the definition from it:
 
 ```python
-# cafe/runner_assistant.py (part 1 of 2)
-import json
-import anthropic
-from anthropic import beta_tool
-from cafe import shop
-
-client = anthropic.Anthropic()
+# cafe/tool_functions.py
+from cafe.tools import run_tool
 
 
-@beta_tool
 def get_menu() -> str:
     """List every item on today's menu with its price in euros."""
-    return json.dumps(shop.MENU)
+    return run_tool("get_menu", {})
 
 
-@beta_tool
 def check_stock(item: str) -> str:
     """How many portions of one menu item are left today.
 
     Args:
-        item: The menu item, for example "latte".
+        item: A menu item, for example "latte".
     """
-    if item.lower() not in shop.MENU:
-        return f"'{item}' is not on the menu."
-    return f"{shop.STOCK[item.lower()]} {item} left."
-```
+    return run_tool("check_stock", {"item": item})
 
-Three things feed the definition. The function's **name** becomes the tool's name. The first line of
-the **docstring** (the text in triple quotes) becomes its description. The **type hints** (`item:
-str`) and the `Args:` section become the input schema. Each tool returns a string; the docs say to
-encode structured data, like the menu, as a string first.
 
-## The runner
-
-> **Key idea:** `tool_runner` takes the same settings as `messages.create`, plus **functions**.
-
-The order tool works the same way, and the runner replaces the whole loop:
-
-```python
-# cafe/runner_assistant.py (part 2 of 2)
-@beta_tool
 def place_order(item: str, quantity: int) -> str:
     """Order a quantity of one menu item. Check stock first.
 
     Args:
-        item: The menu item, for example "latte".
-        quantity: How many portions to order.
+        item: A menu item, for example "latte".
+        quantity: How many, 1 or more.
     """
-    item = item.lower()
-    if item not in shop.MENU:
-        return f"'{item}' is not on the menu."
-    if quantity > shop.STOCK[item]:
-        return f"Only {shop.STOCK[item]} {item} left."
-    return json.dumps(shop.place(item, quantity))
+    return run_tool("place_order", {"item": item, "quantity": quantity})
+```
+
+The function's name becomes the tool's name. The text in triple quotes, the **docstring**, becomes the
+description. The type hints, such as `item: str`, become the schema. So the docstring matters: the model
+reads it.
+
+## Three runners
+
+The same three functions work in all three packages:
+
+```python
+# cafe/runner_openai.py
+from agents import Agent, Runner, function_tool
+from cafe.assistant import SYSTEM
+from cafe.tool_functions import check_stock, get_menu, place_order
+
+agent = Agent(
+    name="Order assistant", instructions=SYSTEM, model="gpt-6.2-sol",
+    tools=[function_tool(get_menu), function_tool(check_stock), function_tool(place_order)],
+)
+
+
+def ask(request: str) -> str:
+    result = Runner.run_sync(agent, request, max_turns=10)
+    return result.final_output
+```
+
+```python
+# cafe/runner_adk.py
+import asyncio
+from google.adk.agents import LlmAgent
+from google.adk.agents.run_config import RunConfig
+from google.adk.runners import InMemoryRunner
+from google.genai import types
+from cafe.assistant import SYSTEM
+from cafe.tool_functions import check_stock, get_menu, place_order
+
+agent = LlmAgent(name="order_assistant", model="gemini-helium", instruction=SYSTEM,
+                 tools=[get_menu, check_stock, place_order])
+
+
+async def ask_async(request: str) -> str:
+    runner = InMemoryRunner(agent=agent, app_name="cafe")
+    session = await runner.session_service.create_session(app_name="cafe", user_id="customer")
+    message = types.Content(role="user", parts=[types.Part(text=request)])
+    answer = ""
+    async for event in runner.run_async(user_id="customer", session_id=session.id,
+                                        new_message=message,
+                                        run_config=RunConfig(max_llm_calls=10)):
+        if event.is_final_response() and event.content:
+            answer = "".join(p.text or "" for p in event.content.parts or [])
+    return answer
+
+
+def ask(request: str) -> str:
+    return asyncio.run(ask_async(request))
+```
+
+```python
+# cafe/runner_claude.py
+import anthropic
+from anthropic import beta_tool
+from cafe.assistant import SYSTEM
+from cafe.tool_functions import check_stock, get_menu, place_order
+
+client = anthropic.Anthropic()
+
 
 def ask(request: str) -> str:
     runner = client.beta.messages.tool_runner(
-        model="claude-opus-5-5", max_tokens=16000, max_iterations=10,
-        system="You take orders for Corner Café. Never invent items or prices.",
-        tools=[get_menu, check_stock, place_order],
+        model="claude-opus-5-6", max_tokens=16000, max_iterations=10, system=SYSTEM,
+        tools=[beta_tool(get_menu), beta_tool(check_stock), beta_tool(place_order)],
         messages=[{"role": "user", "content": request}],
     )
     final = runner.until_done()
     return "".join(b.text for b in final.content if b.type == "text")
 ```
 
-`max_iterations=10` is the step limit from lesson 5.3; without it, the runner loops until Claude stops
-calling tools. `until_done()` runs the loop to the end and returns Claude's last reply. If a tool raises
-an exception, the runner catches it. Per the docs, it "returns the error to Claude as a tool result
-with `is_error: true`", just like `run_tools` in lesson 5.2.
+Install the one you want with `pip install openai-agents`, `pip install google-adk` or `pip install anthropic`.
+The ADK version is longer because ADK always works with sessions and events, even for a single question.
+
+Each has its own name for the step limit from lesson 5.3:
+
+| Package | Step limit |
+|---|---|
+| OpenAI Agents SDK | `max_turns` |
+| Google ADK | `max_llm_calls` |
+| Anthropic Tool Runner | `max_iterations` |
+
+You aren't tied to one provider's models. The Agents SDK and ADK both document how to use other models,
+including local ones. The Tool Runner works with Claude.
 
 ## Try it
 
-Run the same order as in lesson 5.1:
+Run your version with the order from lesson 5.1:
 
 ```bash
-python -c "from cafe.runner_assistant import ask; print(ask('Two lattes and a scone, please.'))"
+python -c "from cafe.runner_openai import ask; print(ask('Two lattes and a scone, please.'))"
 ```
 
-This was checked with the stand-in model used throughout the course, which plays Claude's part
-from a script and records every request the SDK sends. The script asked for the same three tool
-calls as in 5.1, and the runner behaved like your loop: three requests, both stock results returned
-together in the second, the order result in the third. The schema it generated for `check_stock`
-was:
+We ran all three with the same scripted replies. Each sent three requests, ran the two stock checks and the
+order, and returned the same answer as our own loop. We also ran the Agents SDK with `qwen3:8b` on Ollama and
+the message "One tea, please." It placed the order:
 
-```json
-{"name": "check_stock",
- "description": "How many portions of one menu item are left today.",
- "input_schema": {"type": "object", "additionalProperties": false,
-                  "properties": {"item": {"type": "string", "title": "Item",
-                                          "description": "The menu item, for example \"latte\"."}},
-                  "required": ["item"]}}
+```text
+Your order has been placed! 🍵
+**Item:** Tea
+**Quantity:** 1
+**Total:** 2.20 €
+
+Let me know if you need anything else! 😊
 ```
 
-The description is the docstring's first line, `item` is a required string because the function
-has no default for it, and its description comes from `Args:`. With a real key, the reply is
-Claude's own and can differ between runs.
-
-## Iterating step by step
-
-> **Key idea:** loop **over** the runner when you want to see or change each step.
-
-`until_done()` hides the steps. The runner is also an iterable: each pass of a `for` loop gives you
-the next message from Claude, after the runner has run any tools from the previous one.
+To do that, give the agent a model that points at Ollama:
 
 ```python
-# watching each step
-for message in runner:
-    calls = [b.name for b in message.content if b.type == "tool_use"]
-    print("Claude asked for:", calls or "nothing, final answer")
+# try_agents_ollama.py
+from agents import OpenAIResponsesModel, set_tracing_disabled
+from openai import AsyncOpenAI
+from cafe import runner_openai
+
+set_tracing_disabled(True)
+local = AsyncOpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
+runner_openai.agent.model = OpenAIResponsesModel(model="qwen3:8b", openai_client=local)
+print(runner_openai.ask("One tea, please."))
 ```
 
-You can `break` out at any point. The docs also show how to look at a tool's result before it's
-sent, with `generate_tool_call_response()`. And you can take over the message history, to retry a
-turn or add a message of your own.
+The first lines switch off tracing, which otherwise sends a record of each run to OpenAI (lesson 18.1).
 
-## Runner or your own loop
-
-> **Key idea:** use the runner by **default**; keep your own loop where you need control.
+## A runner or your own loop
 
 | Choose | When |
 |---|---|
-| The Tool Runner | tools are ordinary functions and the loop is standard |
-| Your own loop | approvals, custom logging, or deciding per call whether to run it |
+| A runner | your tools are plain functions and the standard loop is enough |
+| Your own loop | you want to see and control every step |
 
-That table follows the docs, which say: "When you need human-in-the-loop approval, custom logging,
-or conditional execution, use the manual loop instead." The café's order assistant could use either.
-This course keeps the hand-written loop for its projects, because later chapters add approvals
-(16.4) and tracing (18.1) inside it, and seeing every step helps there.
+A runner saves code and handles details such as parallel calls and failed tools. In return, you depend on the
+package, you have to learn its terms, and it can be harder to see what was sent to the model. When something
+goes wrong, knowing how the loop works helps you either way.
 
-The Tool Runner is not the **Claude Agent SDK**. The runner loops only over tools you write. The Agent
-SDK is a separate package with built-in tools for files and commands; lesson 20.2 covers it.
+This course keeps its own loop, because later chapters add approvals and tracing inside it. The packages have
+their own ways to do that, and lesson 20.2 compares them.
 
 ## Common mistakes
 
-- **Forgetting `max_iterations`.** Without it, the runner keeps going while Claude calls tools. Set a
-  limit, as with your own loop.
-- **Vague docstrings.** The docstring *is* the tool description Claude reads. "Does stock stuff" gives
-  Claude nothing to decide with; lesson 6.1 shows what to write.
-- **Returning a dict or a number.** Return a string; turn structured data into JSON text first.
-- **Using the runner where each call needs approval.** Write your own loop when a person must say yes
-  before some tools run.
+- Vague docstrings. "Does stock stuff" is all the model would know about the tool.
+- Relying on the default limit without knowing it. Set the step limit yourself.
+- Choosing a package before you know what you need. Start with your own loop, and switch when it gets in
+  your way.
 
 ## Recap
 
-- The Tool Runner (beta) is part of the `anthropic` SDK and writes the agent loop for you.
-- `@beta_tool` turns a function into a tool: name, docstring and type hints become the definition.
-- The runner (`tool_runner`, under `client.beta.messages`) takes the usual settings plus the
-  functions; `until_done()` returns the final reply, and a `for` loop shows each step.
-- A tool's exception goes back to Claude as a result with `is_error: true`.
-- Keep a hand-written loop when you need approvals, custom logging or per-call decisions.
+- A runner is a finished agent loop inside an SDK.
+- You write functions, and the package builds the tool definitions from names, docstrings and type hints.
+- OpenAI, Google and Anthropic each offer one. All three did the café's order with the same functions.
+- Set the step limit yourself.
+- Keep your own loop when you need to control every step.
 
-**You now know two ways to run the agent loop.** Next, project 5.5 puts chapters 3 to 5 together in
-the café's order assistant.
+Next, project 5.5 puts chapters 2 to 5 together.
+
+Sources, checked 22 December 2026: [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/running_agents/),
+[Google ADK](https://adk.dev/runtime/),
+[Anthropic Tool Runner](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner).

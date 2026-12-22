@@ -3,183 +3,136 @@ slug: parallel-tool-calls
 title: "Parallel tool calls"
 topic: agent-loop
 kind: task
-summary: "When one reply asks for several tools: run them (at the same time if they only read), report a failure with is_error, and send every result back together."
-goal: "Run several tool calls from one reply, safely in parallel when they only read, and return every result, including failures, in one user message."
+summary: "When one reply asks for several tools: run them together if they only read, report failures as results, and send everything back at once."
+goal: "Run several tool calls from one reply, side by side when they only read, and return a result for each one, including failures."
 requires: [the-agent-loop]
-api: ["tool_use", "is_error", "disable_parallel_tool_use"]
+api: ["run_tools", "ToolResult"]
 tags: [agent-loop, tool-use, parallel, errors]
 related: [the-agent-loop, loop-limits, tool-results, parallelization]
 ---
 ## Why you need it
 
-> **Key idea:** one reply can hold **several** tool calls, and each one needs an answer.
+For "Two lattes and a scone, please", the model may ask for two stock checks in the same reply. All the
+hosted providers in this course allow that, and so does Ollama. It saves a whole request, because both
+results go back together.
 
-In lesson 5.1, Claude's first reply to "Two lattes and a scone, please" held two `tool_use` blocks:
-a stock check for the lattes and one for the scones. The loop ran both, one after the other, and
-sent both results back. That's not an accident. Anthropic's documentation says: "By default, Claude
-may call multiple tools in a single response."
+It also raises three questions. May you run the calls at the same time? What if one of them fails? And how do
+the results go back?
 
-Several calls in one reply save whole round trips: two stock checks cost one request instead of
-two. But they raise three questions this lesson answers. Can you run the calls at the same time?
-What if one of them fails? And how must the results go back?
+> **Parallel tool calls:** several tool calls in one model reply.
 
-## Several calls in one reply
+## Which calls can run together
 
-> **Key idea:** the API leaves the **order** of execution to you.
-
-A reply with several calls is still one reply, with `stop_reason: "tool_use"` and a list of
-`tool_use` blocks, each with its own `id`. The docs are clear that the choice is yours: "The API
-doesn't prescribe an execution order: you can run the calls concurrently ..., sequentially in the
-order they appear, or in any combination that suits your tools."
-
-What decides it is what the tools *do*. The docs' rule of thumb: "Independent, read-only operations
-are usually safe to run in parallel for lower latency. Tools with side effects, shared state, or
-ordering requirements might be better run sequentially."
+The model only lists the calls. How you run them is up to you. Look at what each tool does:
 
 | Café tool | How to run it |
 |---|---|
-| `get_menu` | only reads: fine in parallel |
-| `check_stock` | only reads: fine in parallel |
-| `place_order` | changes stock: one at a time, in order |
+| `get_menu`, `check_stock` | they only read, so together is fine |
+| `place_order` | it changes the stock, so one at a time |
 
-Two orders running at the same time could both see "12 croissants left" and both take ten. One at a
-time, the second order sees the stock the first one left.
+Two orders running at the same moment could both see 12 croissants left, and both take ten. One after the
+other, the second order sees what the first one left.
 
 ## Running them
 
-> **Key idea:** a small helper runs read-only calls **together** and everything else in turn.
-
-This helper replaces the inner `for` loop of lesson 5.1. It turns a list of `tool_use` blocks into a
-list of `tool_result` blocks, in the same order:
+This helper replaces the inner loop from lesson 5.1. It takes the calls from a reply and returns the results
+in the same order:
 
 ```python
 # cafe/run_tools.py
 from concurrent.futures import ThreadPoolExecutor
-from anthropic.types import ToolResultBlockParam, ToolUseBlock
+from cafe.model import ToolCall, ToolResult
 from cafe.tools import run_tool
 
 READ_ONLY = {"get_menu", "check_stock"}
 
 
-def run_one(call: ToolUseBlock) -> ToolResultBlockParam:
+def run_one(call: ToolCall) -> ToolResult:
     try:
-        output = run_tool(call.name, call.input)
+        return ToolResult(call, run_tool(call.name, call.args))
     except Exception as error:
-        return {"type": "tool_result", "tool_use_id": call.id,
-                "content": f"{type(error).__name__}: {error}", "is_error": True}
-    return {"type": "tool_result", "tool_use_id": call.id, "content": output}
+        return ToolResult(call, f"{type(error).__name__}: {error}", failed=True)
 
 
-def run_tools(calls: list[ToolUseBlock]) -> list[ToolResultBlockParam]:
+def run_tools(calls: list[ToolCall]) -> list[ToolResult]:
     if all(call.name in READ_ONLY for call in calls):
         with ThreadPoolExecutor() as pool:
             return list(pool.map(run_one, calls))  # same order as the calls
     return [run_one(call) for call in calls]  # anything that changes data: one at a time
 ```
 
-`ThreadPoolExecutor` from Python's standard library runs functions side by side, and its `map`
-returns results in the order of the inputs. The café's tools are quick, so the gain is small here;
-it grows when each tool waits on a database or a web service. The rule is simple and cautious: if
-any call in the batch changes data, the whole batch runs one call at a time.
+`ThreadPoolExecutor` comes with Python and runs functions side by side. The rule is cautious: if any call in
+the reply changes data, all of them run one at a time. The café's tools are quick, so you won't notice a
+difference here. You will when each tool waits for a database or a web service.
 
-In the loop, the inner `for` becomes two lines:
+In the loop, the inner `for` becomes one line:
 
 ```python
-# cafe/assistant.py (the end of the loop)
-        calls = [b for b in response.content if b.type == "tool_use"]
-        messages.append({"role": "user", "content": run_tools(calls)})
+# cafe/limited_assistant.py (excerpt)
+        messages.append(run_tools(reply.tool_calls))
 ```
 
-## Failed calls
+## Calls that fail
 
-> **Key idea:** a failed call still gets a **result**, marked `is_error`.
+Every call needs a result, and that includes the ones that went wrong. `run_one` catches the exception and
+returns its text, marked as failed. Without a result, the next request is incomplete and a provider may
+reject it.
 
-`run_one` catches any exception and turns it into a result with `"is_error": True`. The docs ask for
-exactly that: "When a client tool fails or a call is invalid, send a `tool_result` block with
-`is_error` set to `true`." Leaving the failed call out isn't an option, because every `tool_use`
-needs its `tool_result` (lesson 5.1).
+If you decide not to run a call, say because the first order failed, still return a result that says so. The
+model can then try something else or tell the customer.
 
-Sometimes you decide not to run a call: say the first order in a batch failed, so you skip the
-second. The docs say to "still return a `tool_result` for it with `is_error: true` and a brief
-explanation." Claude then knows what happened and can try something else or tell the customer.
+`failed=True` becomes the field `is_error` for Gemini and Claude. OpenAI's format has no such field, so there
+the text has to make the problem clear. Write it that way for all of them. Lesson 6.2 shows how.
 
 ## Try it
 
-Run the helper directly on three read-only calls and one bad order (a quantity of `"two"`, text
-instead of a number). The IDs are made up for the test; in the loop they come from Claude:
+This script runs three calls without a model. The last one has a quantity in words:
 
 ```python
 # try_run_tools.py
-from anthropic.types import ToolUseBlock
+from cafe.model import ToolCall
 from cafe.run_tools import run_tools
 
 calls = [
-    ToolUseBlock(type="tool_use", id="toolu_a", name="check_stock", input={"item": "latte"}),
-    ToolUseBlock(type="tool_use", id="toolu_b", name="check_stock", input={"item": "croissant"}),
-    ToolUseBlock(type="tool_use", id="toolu_c", name="get_menu", input={}),
+    ToolCall("call_a", "check_stock", {"item": "latte"}),
+    ToolCall("call_b", "check_stock", {"item": "croissant"}),
+    ToolCall("call_c", "place_order", {"item": "latte", "quantity": "two"}),
 ]
 for result in run_tools(calls):
-    print(result)
-bad = ToolUseBlock(type="tool_use", id="toolu_d", name="place_order",
-                   input={"item": "latte", "quantity": "two"})
-print(run_tools([bad]))
+    print(result.call.id, result.failed, result.output)
 ```
-
-This runs without the API, so it costs nothing. Its output:
 
 ```text
-{'type': 'tool_result', 'tool_use_id': 'toolu_a', 'content': '40 latte left.'}
-{'type': 'tool_result', 'tool_use_id': 'toolu_b', 'content': '12 croissant left.'}
-{'type': 'tool_result', 'tool_use_id': 'toolu_c', 'content': '{"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}'}
-[{'type': 'tool_result', 'tool_use_id': 'toolu_d', 'content': "TypeError: '>' not supported between instances of 'str' and 'int'", 'is_error': True}]
+call_a False 40 latte left.
+call_b False 12 croissant left.
+call_c True TypeError: '<' not supported between instances of 'str' and 'int'
 ```
 
-The results come back in the order of the calls, each with its `tool_use_id`. The last one is a
-real Python error, marked `is_error`. It tells Claude *something* went wrong, but not clearly
-what. Lesson 4.2's `strict: true` stops a text quantity from reaching the tool at all, and lesson 6.2
-shows how to write errors Claude can act on.
+The results come back in the order of the calls, each tied to its call. The last one is a raw Python error.
+It tells the model that something failed and says nothing useful about how to fix it.
 
-## All results together
-
-> **Key idea:** every result from one reply goes back in **one** user message.
-
-The docs repeat this rule on several pages, because breaking it has a quiet cost. Sending a separate
-user message per result "teaches" Claude, in their words, "to avoid parallel calls". The correct
-shape is the one `run_tools` gives you: one list, one message.
-
-Sometimes you want the opposite: at most one call per reply, for example while you debug a tool. Set
-`disable_parallel_tool_use` inside `tool_choice`:
-
-```python
-# one call per reply
-response = client.messages.create(
-    model="claude-opus-5-5", max_tokens=16000, tools=TOOLS, messages=messages,
-    tool_choice={"type": "auto", "disable_parallel_tool_use": True},
-)
-```
-
-With `auto`, the docs say Claude then "calls at most one tool in each response", and can still
-answer in plain text. Lesson 4.3 covers the other `tool_choice` settings.
+Now replace the third call with a second stock check, add `time.sleep(1)` to `check_stock`, and time the
+script. Then remove `check_stock` from `READ_ONLY` and time it again.
 
 ## Common mistakes
 
-- **Running calls that change data in parallel.** Two orders at once can both see the same stock.
-  Run anything with side effects one at a time, in the order Claude asked.
-- **Dropping a failed call.** Every `tool_use` needs a `tool_result`; send the failure with
-  `is_error: true` instead of leaving it out.
-- **One message per result.** Put all results from a reply in one user message, or Claude makes
-  fewer parallel calls later in the conversation.
-- **Mixing up results.** Each result must carry the `tool_use_id` of the call it answers; don't rely
-  on position alone.
+- Running calls that change data at the same time. Two orders can then both take the last croissants.
+- Leaving out a failed call. Send a result that says what went wrong.
+- Sending the results in separate messages when they belong to one reply. Anthropic's docs warn that this
+  teaches the model to stop making parallel calls. Our adapter sends them together.
+- Matching results to calls by position alone. Use the id.
 
 ## Recap
 
-- Claude may ask for several tools in one reply; each `tool_use` has its own `id`.
-- You choose how to run them: read-only calls can run in parallel, calls that change data should run
-  one at a time.
-- A failed or skipped call still gets a `tool_result`, with `is_error: true` and a short reason.
-- All results from one reply go back together in one user message, results first.
-- `disable_parallel_tool_use: true` in `tool_choice` limits Claude to one call per reply.
+- One reply can hold several tool calls, and each needs its own result.
+- Calls that only read can run together. Calls that change data should run one at a time.
+- A failed or skipped call still gets a result that explains why.
+- All results from one reply go back together.
 
-**You now know how to handle replies with several tool calls.** Next, lesson 5.3 puts limits on the
-loop: steps, time and tokens.
+Next, lesson 5.3 puts limits on the loop.
+
+Sources, checked 22 December 2026: parallel calls at
+[Google](https://ai.google.dev/gemini-api/docs/interactions/function-calling),
+[OpenAI](https://developers.openai.com/api/docs/guides/function-calling),
+[Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) and
+[Ollama](https://docs.ollama.com/capabilities/tool-calling).

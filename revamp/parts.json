@@ -1,0 +1,11 @@
+{
+ "cafe/first_tool.py": ["menu = json.dumps"],
+ "cafe/model.py": ["@dataclass\nclass Reply"],
+ "cafe/gemini_model.py": ["        extra: dict"],
+ "cafe/openai_model.py": ["class OpenAIModel", "        extra: dict"],
+ "cafe/claude_model.py": ["        extra: dict"],
+ "cafe/prompts.py": ["\nEXAMPLES = "],
+ "cafe/tools.py": ["def run_tool"],
+ "cafe/limits.py": ["    def record"],
+ "cafe/order_assistant.py": ["def take_turn", "def main"]
+}

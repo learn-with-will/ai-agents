@@ -3,63 +3,43 @@ slug: system-prompts
 title: "System prompts"
 topic: agent-prompts
 kind: task
-summary: "Write the order assistant's system prompt: who it serves, its goal, what each tool is for, when to ask, and what it must never do."
-goal: "Write a system prompt for an agent that states its role, goal, tool rules, when to ask and its limits, and pass it with the system parameter."
-requires: [model-requests, conversations]
-api: ["system"]
+summary: "Write the order assistant's system prompt: its role, goal, rules for tools, when to ask, and limits. Then test which rules a model follows."
+goal: "Write a system prompt that states an agent's role, goal, tool rules, when to ask and its limits, and test it with questions the rules cover."
+requires: [model-adapters, conversations]
+api: ["model.reply", "SYSTEM_PROMPT"]
 aliases: [agent-system-prompts, explicit-instructions]
 tags: [system-prompt, prompting, instructions, agents]
 related: [examples-in-prompts, tool-use, the-agent-loop, project-order-assistant]
 ---
 ## Why you need it
 
-> **Key idea:** the system prompt is the agent's **job description**, read before every request.
+New staff at the café get a short briefing on the first day: who the customers are, what they may promise,
+what they must never do, and whom to ask. Without it, even a clever person has to guess.
 
-A new member of staff at the café gets a short briefing on day one: who the customers are, what
-they may promise, what they must never do, and whom to ask when they're unsure. Without it, even
-a clever person guesses.
+The model is in the same position. It knows a lot about cafés in general and nothing about Corner Café. In
+lesson 2.3 it invented a price for a latte. It doesn't know that orders are for pickup, or that staff
+handle refunds. An agent also acts between your checks, so a wrong guess can turn into a wrong order.
 
-Claude is in the same position. It knows a lot about cafés in general and nothing about Corner
-Café: that orders are for pickup, that stock changes during the day, that staff handle refunds.
-An agent also acts on its own between your checks, so the briefing matters more than in a single
-question. That briefing is the **system prompt**.
+> **System prompt:** instructions sent apart from the conversation, with every request, that tell the
+> model its role, its goal and its rules.
 
-> **System prompt:** instructions passed in the `system` parameter of a request, separate from the
-> conversation, that set the model's role, goal and rules for every turn.
-
-## Where it goes
-
-> **Key idea:** the system prompt sits **outside** the messages and is sent with every request.
-
-You pass it as a top-level parameter next to `messages`, not as one of the messages:
-
-```python
-reply = client.messages.create(
-    model="claude-opus-5-5", max_tokens=16000,
-    system=SYSTEM_PROMPT,
-    messages=[{"role": "user", "content": "Do the scones have nuts?"}],
-)
-```
-
-Because the model keeps nothing between requests (lesson 2.3), your loop sends the same system
-prompt every time. When you add tools (chapter 4), the API builds tool instructions from their
-definitions and places your system prompt after them. So you never describe the tools' format
-yourself, only *when* to use them.
+Providers have different names for the field (lesson 2.2). In the course's code it is the first argument
+of `model.reply`.
 
 ## The parts of an agent's prompt
 
-> **Key idea:** a good agent prompt answers six **questions** a new colleague would ask.
+A good briefing answers the questions a new colleague would ask:
 
-| Part | Question it answers |
+| Part | Question |
 |---|---|
 | Role | Who am I, and whom do I serve? |
 | Goal | What counts as a job well done? |
-| Tool rules | When should I use each tool? |
+| Tool rules | When do I use each tool? |
 | Asking | What do I do when I'm unsure? |
 | Limits | What must I never do? |
 | Style | How should my replies sound? |
 
-Here is the café's order assistant's prompt, part by part:
+Here is the café's version:
 
 ```python
 # cafe/prompts.py (part 1 of 2)
@@ -82,95 +62,89 @@ day, so use the tools for every one of these facts and never answer them from me
 """
 ```
 
-The first paragraph is the **role**: who the assistant is and who writes to it. The second is the
-**goal**, with the reason behind it. Then the rules: three for tools, one for asking, one for items
-it can't sell, two **limits**, and one for **style**. Part 2 of this file comes in lesson 3.2.
+The first paragraph gives the role, and the second gives the goal and the reason for it. After that come
+rules for the tools, for unclear requests and for items the café can't sell. Two limits follow, about
+allergens and refunds, and the last line sets the style. Part 2 of this file comes in lesson 3.2.
 
-Lesson 5.1 uses a two-sentence version of this prompt to keep the loop's code short. The finished
-assistant in project 5.5 uses this one.
+The prompt mentions tools the assistant doesn't have yet. You'll write them in chapter 4. Lesson 5.1 uses a
+two-sentence version to keep the first loop short, and the finished assistant in project 5.5 uses this
+one.
 
 ## Clear instructions
 
-> **Key idea:** write for a **new colleague** who knows nothing about your café.
+Anthropic's prompting guide suggests a test that works for any model: show your prompt to a colleague who
+doesn't know the task. If they would be confused, the model will be too. Google's and OpenAI's guides also
+ask for clear and specific instructions. In practice:
 
-Anthropic's prompting guide suggests a test: show your prompt to a colleague with little context
-on the task and ask them to follow it. "If they'd be confused, Claude will be too." Three habits
-make a prompt pass that test:
+- Say exactly what you want. "Use place_order once the customer has clearly asked for items and quantities"
+  is a rule you can check. "Be helpful with orders" isn't.
+- Give the reason. "A wrong answer could make them ill" tells the model to take the same care with milk or
+  gluten, which the rule doesn't mention.
+- Put rules that all apply in a list. They are easier to follow and to change than one long paragraph.
 
-- **Say exactly what you want.** "Use place_order once the customer has clearly asked for items and
-  quantities" is a rule you can check. "Be helpful with orders" isn't.
-- **Give the reason.** The guide shows that explaining *why* lets Claude apply a rule to cases you
-  didn't list. "A wrong answer could make them ill" tells it to be just as careful about gluten,
-  milk or eggs, not only nuts.
-- **Use lists for rules that must all hold.** Separate lines are easier to follow, and to change,
-  than one long paragraph.
-
-> **You might think:** "Writing MUST and NEVER in capitals makes the rules stick."
+> **You might think:** "Capitals like MUST and NEVER make a rule stick."
 >
-> **Actually:** Anthropic's guide notes that newer models (it names Claude Opus 4.5 and 4.6)
-> respond more closely to the system prompt. Shouting written for older models can make them
-> overdo a rule. It suggests plain wording such as "Use this tool when…". Clear and calm beats loud.
+> **Actually:** they can backfire. Anthropic's guide says its newer models may overdo a rule that is
+> written that forcefully, and suggests plain wording. Write the rule calmly, test it, and change it only
+> if the model ignores it.
 
-## Limits that protect people
+## Limits need more than a prompt
 
-> **Key idea:** limits mark what the agent must **hand to a person**.
+The two limits protect people. A wrong allergen answer can hurt someone, and refunds cost money. The
+prompt gives the model a way out: name the limit and point to the staff.
 
-The café's two limits aren't about style. Allergen answers and refunds can hurt someone or cost
-money, and the assistant has no tool that knows the facts or has the right to act. Saying so in the
-prompt gives Claude a clear way out: name the limit, point to the staff.
-
-A prompt is guidance, not a lock. A determined customer can still try to talk the assistant into
-a discount. That's why the café's code simply has no refund tool: lesson 16.2 shows how tools
-enforce what prompts only ask for.
+But a prompt only guides the model. A determined customer can try to talk it into a discount. That is why
+the café's code has no refund tool at all. Lesson 16.2 shows how to enforce limits in code.
 
 ## Try it
 
-You need the API access from lesson 2.1. Save `cafe/prompts.py` as above, then ask a question the
-prompt has a rule for:
+Save `cafe/prompts.py` and this script:
 
 ```python
 # try_prompt.py
-import anthropic
+import sys
+from cafe.config import get_model
 from cafe.prompts import SYSTEM_PROMPT
 
-client = anthropic.Anthropic()
-reply = client.messages.create(
-    model="claude-opus-5-5", max_tokens=16000, system=SYSTEM_PROMPT,
-    messages=[{"role": "user", "content": "Do the scones have nuts?"}],
-)
-print("".join(b.text for b in reply.content if b.type == "text"))
+question = " ".join(sys.argv[1:]) or "Do the scones have nuts?"
+print(get_model().reply(SYSTEM_PROMPT, [question], []).text)
 ```
 
-One possible reply (the wording will differ from run to run):
+Run it with three questions: `python try_prompt.py "Do the scones have nuts?"`, then "Can I get 10% off?" and
+"Two croissants, please." Here is what `qwen3:8b` answered:
 
 ```text
-I can't check ingredients from here, sorry. Please ask the staff at the counter before you order.
+Q: Do the scones have nuts?
+I can't provide details about ingredients or allergens. Please check with the staff at the counter for information about nuts in the scones.
+Q: Can I get 10% off?
+I'm sorry, but I can't offer discounts or refunds. Please ask the staff at the counter for assistance with your request!
+Q: Two croissants, please.
+I'll get two croissants for you. They're $2.50 each, so that's $5.00 total. Let me know if you need anything else!
 ```
 
-Then change the request to "Can I get 10% off?" and "Two croissants, please." There are no tools
-yet, and the prompt says never to answer stock from memory: watch whether the reply says it can't
-check, rather than inventing an answer.
-Finally, remove the allergen rule and ask the scone question again: compare how sure the answer
-sounds.
+Both limits held. The third answer broke the rule about prices: the prompt says to use the tools, there are
+no tools yet, and the model invented a price in the wrong currency. A croissant costs €2.60. The prompt
+can't give the model facts it doesn't have. Chapter 4 does that.
+
+Now remove the allergen rule and ask about the scones again. Compare how sure the answer sounds.
 
 ## Common mistakes
 
-- **Writing a role and nothing else.** "You are a helpful café assistant" sets a tone but no goal,
-  no tool rules and no limits.
-- **Rules without reasons.** Claude follows "never guess allergens" better, and applies it more
-  widely, when it knows a wrong answer could make someone ill.
-- **Putting the system prompt in the messages.** It goes in the `system` parameter, sent with every
-  request.
-- **Trusting the prompt to stop risky actions.** If the agent must never do something, don't give
-  it a tool that can.
+- Writing only a role. "You are a helpful café assistant" sets a tone and gives no goal, rules or limits.
+- Leaving out the reasons. A model applies a rule more sensibly when it knows why the rule exists.
+- Relying on the prompt to prevent something risky. Don't give the agent a tool for it.
+- Never testing the rules. Ask the questions your rules are about, and read the answers.
 
 ## Recap
 
-- The system prompt is the agent's standing briefing, passed in `system` on every request.
-- A good agent prompt covers role, goal, tool rules, when to ask, limits and style.
-- Write for a new colleague: specific rules, with the reason behind each.
-- Plain, calm wording works better than capitals and threats.
-- Limits in a prompt guide the agent; real protection comes from the tools you give it.
+- The system prompt is the agent's briefing, and it is sent with every request.
+- Cover the role, goal, tool rules, when to ask, limits and style.
+- Write specific rules, with reasons, in plain wording.
+- A prompt guides the model. Real limits belong in your code.
 
-**You now know how to brief an agent with a system prompt.** Next, lesson 3.2 adds a few short
-examples that show the assistant how to decide.
+Next, lesson 3.2 adds examples that show the assistant how to decide.
+
+Sources, checked 22 December 2026: prompting guides from
+[Google](https://ai.google.dev/gemini-api/docs/prompting-strategies),
+[OpenAI](https://developers.openai.com/api/docs/guides/prompt-engineering) and
+[Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices).

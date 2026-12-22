@@ -3,156 +3,145 @@ slug: tool-choice
 title: "Tool choice"
 topic: tools
 kind: concept
-summary: "What tool_choice controls: auto, none, one call at a time, and forcing a tool, which the newest Claude models reject with a 400 error."
-goal: "Choose between auto, none and one-call-at-a-time, explain why forcing a tool fails on the newest models, and steer tool use another way."
+summary: "Let the model decide, forbid tools or require one: what tool choice does at each provider, why some models refuse it, and what to do instead."
+goal: "Choose between letting the model decide, forbidding tools and requiring one, and steer tool use in ways that work with every provider."
 requires: [tool-use, tool-schemas]
-api: ["tool_choice", "disable_parallel_tool_use"]
+api: ["tool_choice"]
 aliases: [tool-choice-configuration]
 tags: [tool-choice, tool-use, forced-tool-use, parallel]
 related: [tool-schemas, parallel-tool-calls, structured-outputs, system-prompts]
 ---
 ## Why you need it
 
-> **Key idea:** by default **Claude** decides whether to call a tool; `tool_choice` is how you change that.
+Give the order assistant its three tools and say "Hello!". It answers without calling any of them. Say "Two
+teas, please" and it checks the stock. By default the model decides, and that is usually what you want.
 
-Give the order assistant its three tools and say "Hello!", and Claude answers without calling any.
-Say "Two teas, please", and it checks the stock first. That freedom is what makes it an agent
-(lesson 1.1), and most of the time it's what you want.
+Sometimes it isn't. One step of a program may make no sense without a tool call. Another may have to
+answer in words only. **Tool choice** is the setting for that.
 
-Sometimes you want a say. A step of your program may only make sense with a tool call, or you may
-want calls one at a time so you can approve each. The `tool_choice` parameter is the setting for
-this. It's also where one of the bigger changes in the newest models shows up, so older tutorials
-often get it wrong.
+> **Tool choice:** a request setting that says whether the model may, must or must not call tools.
 
-> **Tool choice:** the request parameter `tool_choice`, which sets whether Claude may, must or must
-> not call tools in its reply.
+## The options
 
-## The four options
+| You want | Gemini | OpenAI | Claude |
+|---|---|---|---|
+| The model decides | `auto` | `auto` | `auto` |
+| No tool calls | `none` | `none` | `none` |
+| At least one call | `any` | `required` | `any` |
 
-> **Key idea:** `auto` lets Claude **choose**; the other options take some of that choice away.
+`auto` is the default at all three when you send tools. You can also name the one tool that must be called.
+Ollama's list of supported settings marks `tool_choice` as missing, so with a local model you steer with
+instructions.
 
-Anthropic's documentation lists four types:
+`none` helps when the tools must stay in the request but this step shouldn't use them, for example when you
+want a closing summary in words.
 
-| `tool_choice` | Meaning |
-|---|---|
-| `{"type": "auto"}` | Claude decides; the default when you send tools |
-| `{"type": "none"}` | no tool calls; the default without tools |
-| `{"type": "any"}` | must call one of the tools |
-| `{"type": "tool", "name": "..."}` | must call this one tool |
-
-`any` and `tool` are **forced tool use**: the reply has to start with a tool call. On the models
-that accept them, the docs add two side effects. Claude writes no text before the call, even if you
-ask it to, and a forced call skips thinking, so the reply has no thinking block.
-
-`none` is useful when the tools must stay in the request but this turn shouldn't use them, for
-example when you want a final summary in plain words.
-
-## One call at a time
-
-> **Key idea:** `disable_parallel_tool_use` limits a reply to **one** tool call.
-
-By default one reply can ask for several tools at once: "Two lattes and a scone" can bring two
-`check_stock` calls in the same reply (lesson 5.2). To get at most one per reply, add
-`disable_parallel_tool_use` inside `tool_choice`, not as a separate parameter:
+Here is the third row in code, for a step that must use a tool:
 
 ```python
-# cafe/choice.py
-import anthropic
-from anthropic.types import MessageParam
+# cafe/choice_gemini.py
+from typing import Any
+from google import genai
 from cafe.tools import TOOLS
 
-client = anthropic.Anthropic()
-messages: list[MessageParam] = [{"role": "user", "content": "Two teas, please."}]
-
-# One tool call per reply at most; Claude still decides whether to call one.
-one_at_a_time = client.messages.create(
-    model="claude-opus-5-5", max_tokens=16000, tools=TOOLS, messages=messages,
-    tool_choice={"type": "auto", "disable_parallel_tool_use": True},
+tools: list[Any] = [{"type": "function", **t} for t in TOOLS]
+reply = genai.Client().interactions.create(
+    model="gemini-helium", input="Two teas, please.", tools=tools,
+    generation_config={"tool_choice": "any"},  # must call a tool
 )
-print("auto, one at a time:", one_at_a_time.stop_reason)
-
-try:  # forcing a tool: rejected by Opus 5.5
-    client.messages.create(
-        model="claude-opus-5-5", max_tokens=16000, tools=TOOLS, messages=messages,
-        tool_choice={"type": "tool", "name": "check_stock"},
-    )
-except anthropic.BadRequestError as err:
-    print("forced:", err.status_code, err.body)
+print([step.type for step in reply.steps or []])
 ```
 
-With `auto` plus `disable_parallel_tool_use`, Claude may still answer in plain text; it just won't
-ask for two tools in the same reply. That makes each step easy to log or approve, at the cost of
-more round trips. The second request in the file is the one older tutorials recommend.
+```python
+# cafe/choice_openai.py
+from openai import OpenAI
+from cafe.tools import TOOLS
 
-## Forced tool use on the newest models
-
-> **Key idea:** as of December 2026, the newest models **reject** `any` and `tool` with a 400 error.
-
-Anthropic's tool documentation is direct about it: on "Claude Fable 5.2, Claude Mythos 5.2, Claude
-Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.1, and Claude Mythos 5.1", "`any` and `tool` return a
-400 error". The API's error message, as its errors page gives it:
-
-```text
-tool_choice: type "tool" and "any" are not supported for this model.
+reply = OpenAI().responses.create(
+    model="gpt-6.2-sol", input="Two teas, please.",
+    tools=[{"type": "function", "strict": True, "name": t["name"],
+            "description": t["description"], "parameters": t["parameters"]} for t in TOOLS],
+    tool_choice="required",  # must call a tool
+)
+print([item.type for item in reply.output])
 ```
 
-In Python, the SDK raises `anthropic.BadRequestError`, so the second call in `choice.py` ends up in
-the `except` branch. Older models, such as Claude Opus 5 and Claude Haiku 5.5, still accept forced
-tool use. Code written for them breaks when you move it to Opus 5.5, which is one reason lesson
-20.6 pins model IDs and tests before switching.
+```python
+# cafe/choice_claude.py
+import anthropic
+from cafe.tools import TOOLS
 
-> **You might think:** "To make an agent always look something up first, force the tool."
+reply = anthropic.Anthropic().messages.create(
+    model="claude-haiku-5-5", max_tokens=16000,  # Opus 5.6 rejects "any" with a 400 error
+    messages=[{"role": "user", "content": "Two teas, please."}],
+    tools=[{"name": t["name"], "description": t["description"],
+            "input_schema": t["parameters"]} for t in TOOLS],
+    tool_choice={"type": "any"},  # must call a tool
+)
+print([block.type for block in reply.content])
+```
+
+The course's `Model` interface has no such setting. The café's assistant always uses `auto`, and as the next
+section shows, forcing a tool doesn't work everywhere.
+
+## Forcing a tool
+
+Making a model call a tool has limits:
+
+- Some models refuse. As of December 2026, Claude's newest models, among them Opus 5.6 and Sonnet 5.6,
+  reject `any` and a named tool with a 400 error. That is why the Claude tab uses Haiku 5.5.
+- The model must call something even when nothing fits. Ask a forced assistant "Are you open on Sunday?" and
+  you get a stock check nobody needed.
+- In a loop, a forced tool never lets the model finish, because it can't answer in words. Force a tool for one
+  request at most, and go back to `auto` after it.
+
+> **You might think:** "To be sure the agent checks the stock, force `check_stock`."
 >
-> **Actually:** on the current default model that request fails. The docs' replacement is `auto`
-> plus an instruction, with `strict: true` keeping the inputs valid.
+> **Actually:** check it in your own code. The café's `place_order` refuses an order when there isn't enough
+> stock, whatever the model did before. That works with every model.
 
 ## Steering without forcing
 
-> **Key idea:** the **prompt** and the schema do the job that forcing used to do.
+These work with every provider:
 
-The docs name three replacements, each for a different reason you might have forced a tool:
-
-| You wanted | Use instead |
+| You wanted | Do this |
 |---|---|
-| a tool call at this step | `auto` and a clear instruction to use the tool |
-| inputs that always fit the schema | `strict: true` on the tools (lesson 4.2) |
-| an answer in a fixed JSON shape | structured outputs (lesson 7.1) |
+| A tool before an answer | say so in the instructions |
+| Inputs that fit the schema | strict mode (lesson 4.2) |
+| An answer as JSON | structured outputs (lesson 7.1) |
 
-The first is what the café's system prompt already does: "Check stock with check_stock before you
-promise an item" (lesson 3.1). The docs also note that with `auto` and an instruction, Claude can
-think before the call and explain what it's doing, which forcing skips.
+The café's system prompt already does the first: "Check stock with check_stock before you promise an item."
 
-The third deserves a word. A popular trick was to force a "record_answer" tool just to get JSON
-back. Structured outputs do that directly, without a tool (lesson 7.1).
+The last row deserves a note. People used to define a tool only to get JSON back, and forced the model to
+call it. Structured outputs now do that directly.
 
-## The café's settings
+## One call at a time
 
-> **Key idea:** start with **`auto`** and change it only for a reason you can name.
+One reply can ask for several tools at once (lesson 5.2). You can limit it to one, for example when a person
+has to approve each step:
 
-- **The order assistant:** `auto`. Customers greet, ask and order, and only some of those need a
-  tool.
-- **An approval step:** `auto` with `disable_parallel_tool_use`, so each order can be checked
-  before the next call (chapter 16).
-- **The closing summary of a long task:** `none`, so the last reply is words only.
+- OpenAI: `parallel_tool_calls=False`.
+- Claude: `"disable_parallel_tool_use": True` inside `tool_choice`.
+- Others: run the calls one after another in your own code. That gives you the same control.
 
 ## Common mistakes
 
-- **Copying forced tool use from older code.** On Opus 5.5, Sonnet 5.5 and Fable 5.1 and 5.2,
-  `any` and `tool` return a 400 error.
-- **Putting `disable_parallel_tool_use` at the top level.** It belongs inside the `tool_choice`
-  object.
-- **Forcing a tool to get JSON.** Use structured outputs for a fixed answer shape.
-- **Shouting at the model instead.** A calm, specific instruction in the system prompt steers tool
-  use well; capitals and threats can make it overdo the tool.
+- Leaving a tool forced inside a loop. The agent can't finish.
+- Copying a forced tool choice to a newer model without testing it. The request may fail with a 400 error.
+- Forcing a tool to get JSON. Use structured outputs.
+- Using tool choice as a safety rule. Put rules that must hold in the tool's code.
 
 ## Recap
 
-- `tool_choice` has four types: `auto` (default with tools), `none`, `any` and `tool`.
-- `disable_parallel_tool_use: true`, inside `tool_choice`, limits a reply to one tool call.
-- Forced tool use (`any`, `tool`) returns a 400 error on Opus 5.5, Sonnet 5.5, Fable 5.1 and 5.2
-  and Mythos 5.1 and 5.2, as of December 2026.
-- Steer with `auto` plus an instruction, keep inputs valid with `strict: true`, and use structured
-  outputs for fixed JSON.
+- Tool choice sets whether the model may, must or must not call tools. The default is `auto`.
+- The names differ: "must" is `any` at Google and Anthropic, and `required` at OpenAI.
+- Some models reject forced tools, and Ollama doesn't support the setting.
+- Clear instructions, strict mode and checks in your code do the job in most cases.
 
-**You now know how much say `tool_choice` gives you, and what to use instead of forcing.** Next,
-lesson 4.4 meets tools that Anthropic runs for you.
+Next, lesson 4.4 looks at tools the provider runs for you.
+
+Sources, checked 22 December 2026: function calling at
+[Google](https://ai.google.dev/gemini-api/docs/interactions/function-calling) and
+[OpenAI](https://developers.openai.com/api/docs/guides/function-calling),
+[defining tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) at Anthropic,
+[Ollama's supported settings](https://docs.ollama.com/api/openai-compatibility).

@@ -3,7 +3,7 @@ import json
 from typing import Any
 import openai
 from openai.types.responses import Response
-from cafe.model import Message, Reply, Stop, Tool, ToolCall
+from cafe.model import Message, Reply, Schema, Stop, Tool, ToolCall
 
 
 def why_stopped(r: Response) -> Stop:
@@ -22,7 +22,8 @@ class OpenAIModel:
     def __init__(self, name: str, client: openai.OpenAI | None = None):
         self.name, self.client = name, client or openai.OpenAI()
 
-    def reply(self, system: str, messages: list[Message], tools: list[Tool]) -> Reply:
+    def reply(self, system: str, messages: list[Message], tools: list[Tool],
+              schema: Schema | None = None) -> Reply:
         history: list[Any] = []
         for m in messages:
             if isinstance(m, str):
@@ -32,11 +33,13 @@ class OpenAIModel:
             else:
                 history += [{"type": "function_call_output", "call_id": r.call.id,
                              "output": r.output} for r in m]
+        extra: dict[str, Any] = {} if schema is None else {"text": {"format": {
+            "type": "json_schema", "name": "answer", "strict": True, "schema": schema}}}
         r = self.client.responses.create(
             model=self.name, instructions=system, input=history, store=False,
             tools=[{"type": "function", "strict": True, "name": t["name"],
                     "description": t["description"], "parameters": t["parameters"]}
-                   for t in tools])
+                   for t in tools], **extra)
         calls = [ToolCall(i.call_id, i.name, json.loads(i.arguments)) for i in r.output
                  if i.type == "function_call"] if why_stopped(r) == "tools" else []
         return Reply(r.output_text, calls, why_stopped(r),

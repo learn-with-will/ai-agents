@@ -3,170 +3,167 @@ slug: built-in-tools
 title: "Built-in tools"
 topic: tools
 kind: task
-summary: "Tools your code runs, tools Anthropic runs (web search, web fetch, code execution) and tools Anthropic defines for you to run, plus pause_turn."
-goal: "Tell client, server and Anthropic-schema tools apart, add web search to a request, read its result blocks and continue a turn that pauses."
+summary: "Tools the provider runs for you, such as web search: how they differ from your own tools, what they cost, and when to write your own instead."
+goal: "Tell built-in tools from your own, switch on web search at a provider, handle its reply, and decide when to write a tool yourself."
 requires: [tool-use, tool-schemas]
-api: ["web_search", "server_tool_use", "pause_turn"]
+api: ["google_search", "web_search"]
 aliases: [client-vs-server-tools, server-tools]
-tags: [server-tools, web-search, code-execution, pause-turn]
+tags: [built-in-tools, web-search, code-execution, citations]
 related: [tool-use, the-agent-loop, sandboxes, research-agents]
 ---
 ## Why you need it
 
-> **Key idea:** some tools you **write**; others Anthropic runs for you.
+The café's owner asks which oat milks baristas recommend for latte art. The answer is on the web, and
+`cafe/shop.py` knows nothing about it. You could write a `search_web` tool: find a search service, get a key,
+fetch pages and clean them up. Or you can switch on a search tool that the provider already runs.
 
-The café's owner wants to know which oat milks baristas recommend for latte art. The answer is on
-the web, not in `shop.py`. You could write a `search_web` tool yourself: pick a search provider,
-get a key, fetch pages, clean the HTML. Or you can switch on a tool that Anthropic has already
-built and runs on its own servers.
+> **Built-in tool:** a tool that the model's provider defines and runs on its own servers.
 
-So far every tool in this chapter ran in your program. This lesson sorts tools by **where the code
-runs**, which decides who writes it, who pays for it and what your loop has to do.
+OpenAI and Google use this name. Anthropic calls them server tools.
 
-## Three kinds of tool
+## Who runs the tool
 
-> **Key idea:** the question is always "**who runs** the code?"
+With your own tools, the model asks and your code runs the function. A built-in tool never reaches your
+code. The provider runs it during the request, and the reply already contains what it found:
 
-Anthropic's documentation puts it in one line: "Tools differ primarily by where the code runs."
+```sequence
+@steps
+actor app: Your code | search.py @primary
+actor api: Provider | model and search tool @neutral
+app -> api: the question, with web search switched on
+= You only name the tool. There is no function to write.
+note api: searches, reads, may search again | all in one request @amber
+api --> app: the answer, with its sources
+= Your code gets the finished reply and has no result to send.
+```
 
-| Kind | Who defines it / who runs it |
+There is a middle kind too. OpenAI and Anthropic define some tools, such as a shell or a text editor, that
+your own code has to run. The model has been trained to use them, but you do the work and carry the risk
+(lesson 16.3).
+
+## What is available
+
+| Tool | What it does |
 |---|---|
-| Your own tools | you / your code (`get_menu`, `check_stock`) |
-| Anthropic-schema tools | Anthropic / your code (bash, text editor, memory) |
-| Server tools | Anthropic / Anthropic (web search, web fetch, code execution) |
+| Web search | finds current pages and answers with links |
+| Code execution | writes and runs code in the provider's sandbox |
+| File search | searches documents you uploaded |
 
-> **Client tool:** a tool whose calls your application runs and answers with a `tool_result`;
-> both your own tools and Anthropic-schema tools are client tools.
+Gemini and OpenAI have all three. Claude has the first two, and also a tool that reads a whole web page.
+Ollama can search the web only with an account and its cloud models. With a purely local model, you write
+such tools yourself.
 
-> **Server tool:** a tool that Anthropic runs on its own infrastructure; its result arrives in
-> Claude's reply, with no `tool_result` from you.
+## Web search in code
 
-**Anthropic-schema tools** sit in the middle. Anthropic publishes their definition and trains
-Claude on it, so you declare them by a dated `type` instead of writing a schema, for example
-`{"type": "memory_20250818", "name": "memory"}`. But they are still client tools: the memory tool's
-page says "Claude only requests memory operations. Your application runs each request against
-storage you control". The bash and text editor tools work the same way. Lesson 9.2 uses the memory
-tool.
+You add the tool by its type. The scripts print the kinds of items in the reply, then the answer:
 
-## Server tools
+```python
+# cafe/search_gemini.py
+from google import genai
 
-> **Key idea:** a server tool runs **inside** the request; you read what happened.
+reply = genai.Client().interactions.create(
+    model="gemini-helium",
+    input="Which oat milks do baristas recommend for latte art?",
+    tools=[{"type": "google_search"}],
+)
+print([step.type for step in reply.steps or []])
+print(reply.output_text)
+```
 
-Anthropic's server tools, as of December 2026, include:
+```python
+# cafe/search_openai.py
+from openai import OpenAI
 
-- **Web search:** searches the web and returns results with their sources.
-- **Web fetch:** reads the full text of a page or PDF whose address is already in the conversation.
-- **Code execution:** runs code in a sandbox (a closed-off container) that Anthropic hosts.
+reply = OpenAI().responses.create(
+    model="gpt-6.2-sol",
+    input="Which oat milks do baristas recommend for latte art?",
+    tools=[{"type": "web_search"}],
+)
+print([item.type for item in reply.output])
+print(reply.output_text)
+```
 
-You add one by its type, with no schema and no handler. Newer versions get new dated types: the
-web search page lists `web_search_20260209`, which added "dynamic filtering" (Claude writes code to
-filter results before they fill its context), and `web_search_20260318`, the newest version as of
-December 2026. Check the tool's page for the current one.
+```python
+# cafe/search_claude.py
+from typing import Any
+import anthropic
 
-When a server tool runs, Claude's reply contains a `server_tool_use` block (its `id` starts with
-`srvtoolu_`) and a result block such as `web_search_tool_result` right after it. The docs: "Unlike
-client `tool_use` blocks, you don't need to respond with a `tool_result`." The answer that follows
-can carry citations: links to the pages it used (lesson 21.2).
+client = anthropic.Anthropic()
+messages: list[Any] = [
+    {"role": "user", "content": "Which oat milks do baristas recommend for latte art?"}]
+text = ""
+for _ in range(5):
+    reply = client.messages.create(
+        model="claude-opus-5-6", max_tokens=16000, messages=messages,
+        tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": 3}],
+    )
+    print([block.type for block in reply.content])
+    text += "".join(b.text for b in reply.content if b.type == "text")
+    messages.append({"role": "assistant", "content": reply.content})
+    if reply.stop_reason != "pause_turn":  # paused: send it back to continue
+        break
+print(text)
+```
 
-## Costs
+The Claude version has a small loop, because a long search can **pause**. The reply then ends with the stop
+reason `pause_turn`. You send it back unchanged, and the model carries on.
 
-> **Key idea:** server tools can cost **more** than their tokens.
+The answers come with citations: links to the pages used. Google and OpenAI both have rules for showing
+them. OpenAI, for example, requires clickable links next to the text. Lesson 21.2 covers citations.
 
-Each tool's page has a "Usage and pricing" section, and they differ:
+## What it costs
 
-- **Web search** is charged per search, on top of the tokens, and its results count as input
-  tokens. `max_uses` caps the searches in one request.
-- **Web fetch** has "no additional charges beyond standard token costs", but a long page adds a lot
-  of tokens.
-- **Code execution** is free when web search or web fetch (version 20260209 or later) is in the
-  same request. On its own, it's billed by execution time, after a monthly free allowance.
+A built-in tool can cost money on top of the tokens. These were the prices for web search on 22 December
+2026:
 
-Check the current prices on each tool's page and in the pricing page before you switch a tool on
-for real customers. Chapter 19 looks at agent costs in detail.
+| Provider | Price |
+|---|---|
+| [Gemini](https://ai.google.dev/gemini-api/docs/pricing) | 5,000 searches a month free, then $14 per 1,000 |
+| [OpenAI](https://developers.openai.com/api/docs/pricing) | $10 per 1,000 |
+| [Claude](https://platform.claude.com/docs/en/about-claude/pricing) | $10 per 1,000 |
 
-## Pauses
+One question can trigger several searches, and each one counts. The pages found also count as tokens the
+model reads. Claude lets you cap the number with `max_uses`, as the code does.
 
-> **Key idea:** a long server-side turn can **pause**; you send it back to continue.
+## Built-in or your own
 
-A single request with a server tool can run several searches before replying. That loop runs on
-Anthropic's side, and it has an iteration limit. When it's hit, the reply comes back with
-`stop_reason: "pause_turn"` instead of `"end_turn"`.
+Use a built-in tool when it does what you need. You write less code, and the provider keeps it working. Write
+your own when:
 
-> **pause_turn:** a stop reason meaning a server-side tool loop paused before finishing; send the
-> reply back unchanged, with the same tools, to let Claude continue.
+- the data is yours, such as the café's stock;
+- you want the agent to run on any provider, because built-in tools differ and a local model has none;
+- you need to check or log every call before it happens.
 
-The docs' rules for continuing: pass the paused response back as it is, include the same tools,
-expect that it can pause again, and cap how many times you continue.
+The order assistant uses only its own tools. The research agent in chapter 21 puts web search behind one
+function, so that the provider can be swapped.
 
 ## Try it
 
-This function asks a question with web search switched on, and continues if the turn pauses:
+This lesson's scripts need a hosted provider, and a search may cost a cent or two. Run the one for your
+provider and look at the first line it prints. You'll see items such as `google_search_call` or
+`web_search_call` before the text. Then ask something the model surely knows, such as "What is a flat white?"
+Does it still search?
 
-```python
-# cafe/search.py
-import anthropic
-from anthropic.types import MessageParam, ToolUnionParam
-
-client = anthropic.Anthropic()
-WEB_SEARCH: ToolUnionParam = {
-    "type": "web_search_20260318", "name": "web_search", "max_uses": 3,
-}
-
-
-def search(question: str) -> str:
-    messages: list[MessageParam] = [{"role": "user", "content": question}]
-    text = ""
-    for _ in range(5):  # a paused turn can pause again; cap the continuations
-        response = client.messages.create(
-            model="claude-opus-5-5", max_tokens=16000,
-            tools=[WEB_SEARCH], messages=messages,
-        )
-        messages.append({"role": "assistant", "content": response.content})
-        print(response.stop_reason, [b.type for b in response.content])
-        text = "".join(b.text for b in response.content if b.type == "text")
-        if response.stop_reason != "pause_turn":
-            break
-    return text
-```
-
-On a pause, the paused reply is appended and the same request goes out again; the conversation
-now ends with Claude's own message, and Claude carries on from there. Any other stop reason ends
-the loop. `max_uses: 3` keeps the cost of one question small.
-
-Web search is billed per search, so running this costs a little more than the earlier lessons:
-`search("Which oat milks do baristas recommend for latte art?")`. The `print` line shows which
-blocks each reply contains. This is what it printed in a test where the turn paused once:
-
-```text
-pause_turn ['thinking', 'server_tool_use', 'web_search_tool_result']
-end_turn ['thinking', 'text']
-```
-
-In a real run, the number of searches, whether the turn pauses and the answer all depend on Claude
-and the web. The answer's text blocks may carry citations as well.
+We checked these scripts with scripted replies and the real packages, including a search that paused once.
+We didn't run live searches.
 
 ## Common mistakes
 
-- **Answering a server tool with a `tool_result`.** Server tools need nothing from you; only
-  client tools do.
-- **Treating `pause_turn` as the end.** The work isn't finished: send the reply back with the same
-  tools.
-- **Assuming Anthropic-schema tools run themselves.** Bash, text editor and memory calls are
-  executed by your code, like your own tools.
-- **Switching on web search without a limit.** Each search costs extra; set `max_uses`.
-- **Using an old tool version from a tutorial.** Server tools get new dated types; check the
-  tool's page for the current one.
+- Sending a tool result for a built-in tool. The provider has already run it.
+- Assuming every tool from a provider runs itself. A shell or text editor tool may be waiting for your code.
+- Forgetting the price per search. Cap it where you can, and watch the usage page.
+- Dropping the links. Readers need them to check the answer, and the provider's terms may require them.
 
 ## Recap
 
-- Tools differ by where the code runs: your tools and Anthropic-schema tools run in your program,
-  server tools run on Anthropic's side.
-- Server tools (web search, web fetch, code execution) are declared by a dated `type`; their calls
-  and results arrive as `server_tool_use` and result blocks, with no `tool_result` from you.
-- Server tools can add their own charges; read each tool's pricing section and cap web search with
-  `max_uses`.
-- `pause_turn` means the server-side loop paused: resend the reply with the same tools, a limited
-  number of times.
+- A built-in tool runs on the provider's servers, inside the request.
+- Common ones are web search, code execution and file search. What you get depends on the provider.
+- They can cost extra per use, on top of tokens.
+- Write your own tool for your own data, and when the agent should run on any provider.
 
-**You now know the three kinds of tool and how server tools fit into a request.** Next, lesson 5.1
-puts tool calls into the loop that turns the café's assistant into an agent.
+Next, chapter 5 puts tool calls into a loop.
+
+Sources, checked 22 December 2026: tools at
+[Google](https://ai.google.dev/gemini-api/docs/tools), [OpenAI](https://developers.openai.com/api/docs/guides/tools)
+and [Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview);
+[web search](https://docs.ollama.com/capabilities/web-search) at Ollama.

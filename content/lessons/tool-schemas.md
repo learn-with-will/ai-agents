@@ -3,109 +3,102 @@ slug: tool-schemas
 title: "Tool schemas"
 topic: tools
 kind: task
-summary: "Describe tool inputs with JSON Schema, turn on strict tool use so inputs always match, and write cafe/tools.py with the café's three tools."
-goal: "Write input schemas with types, required fields and descriptions, enable strict tool use, and dispatch tool calls to Python functions."
+summary: "Describe tool inputs with JSON Schema, see how providers enforce it with strict mode, and write cafe/tools.py with the café's three tools."
+goal: "Write tool schemas with types, required fields and descriptions, explain what strict mode does, and send tool calls to the right Python function."
 requires: [tool-use]
-api: ["input_schema", "strict"]
+api: ["parameters", "strict"]
 aliases: [json-schema-fundamentals]
 tags: [json-schema, strict, tool-use, tools]
 related: [tool-use, tool-choice, tool-descriptions, the-agent-loop]
 ---
 ## Why you need it
 
-> **Key idea:** a tool with inputs needs a **schema**, or your code gets whatever the model writes.
+`get_menu` from lesson 4.1 took no inputs. The next two tools do. `check_stock` needs an item, and
+`place_order` needs an item and a quantity. Your Python function expects the quantity to be a whole number,
+such as `2`. Unless you describe the inputs precisely, a call may arrive with `"two"`, or with no quantity
+at all.
 
-`get_menu` from lesson 4.1 took no inputs. The next two tools do. `check_stock` needs to know which
-item, and `place_order` needs an item and a quantity. Your Python function expects
-`quantity` to be a whole number like `2`. Without a precise description of the inputs, nothing
-stops a call from arriving with `"two"` or `"2"` instead, and your function fails at lunchtime.
-
-This lesson describes those inputs with JSON Schema, makes Claude stick to the description, and
-writes `cafe/tools.py`: the file the agent loop in lesson 5.1 imports.
+This lesson describes the inputs with JSON Schema and writes `cafe/tools.py`, the file the agent loop uses
+in lesson 5.1.
 
 ## JSON Schema
 
-> **Key idea:** JSON Schema is a standard way to **describe** the shape of JSON data.
+> **JSON Schema:** a [standard format](https://json-schema.org/) for describing what JSON data must look like,
+> itself written in JSON.
 
-> **JSON Schema:** a standard format, itself written in JSON, that describes what a piece of JSON
-> data must look like: its type, its fields and which of them are required.
-
-A tool's `input_schema` is always an object schema. These are the keywords you'll use most:
+The `parameters` of a tool are always an object. These are the keywords you'll need most:
 
 | Keyword | What it says |
 |---|---|
 | `type` | `object`, `string`, `integer`, `number`, `boolean`, `array` |
 | `properties` | the fields of an object, each with its own schema |
 | `required` | the fields that must be present |
-| `description` | what a field means, in words for Claude |
+| `description` | what a field means, in words for the model |
 | `enum` | the only values allowed |
 
-`place_order`'s input in these words: an object with an `item`, which is a string, and a
-`quantity`, which is an integer, and both are required. Each field also gets a `description`.
-Claude reads those descriptions when it fills in a call, so "A menu item, for example 'latte'"
-does real work.
+`place_order` takes an object with an `item`, which is a string, and a `quantity`, which is an integer. Both
+are required. The model reads the descriptions when it fills in a call, so "A menu item, for example
+'latte'" helps it choose a good value.
 
-## Strict tool use
+## Strict mode
 
-> **Key idea:** with `strict: true`, the inputs are **guaranteed** to match the schema.
+A schema alone is a strong hint, and a model can still get it wrong. Some providers can enforce it while
+the model writes the call.
 
-Without it, Anthropic's documentation warns, "Claude might return incompatible types (`"2"` instead
-of `2`) or omit required fields". With strict tool use, the API limits what the model can write
-to inputs that are valid against your schema.
+> **Strict mode:** a setting that makes a provider hold tool calls to the tool's schema.
 
-> **Strict tool use:** setting `strict: true` on a tool definition so that every call's input
-> follows its `input_schema` exactly.
+Providers offer it in different ways:
 
-Two things change in the definition: the tool gets `"strict": True`, and every object schema gets
-`"additionalProperties": False`, which strict mode requires. Strict mode also supports only part of
-JSON Schema: as of December 2026, number limits such as `minimum` and string limits such as
-`maxLength` aren't supported, and using one returns a 400 error. That's why `quantity`'s rule
-"1 or more" sits in its description, and the code still checks it.
+- Gemini has it as a tool choice, `validated`.
+- OpenAI has `"strict": true` on each tool. Every field must be required, and every object needs
+  `"additionalProperties": false`.
+- Claude also has `"strict": true`. On its newest models (after 5.5), a call that can't be made to fit ends the
+  reply with the stop reason `schema_enforcement_failed`, and you must not run its calls. Our adapter
+  reports that as `"other"`, so the loop stops.
+- Ollama's docs describe no strict mode for tools.
+
+The course's adapters turn `strict` on for OpenAI and Claude. That is why every schema below lists all its
+fields as required and sets `additionalProperties` to `False`.
 
 > **You might think:** "With strict mode, the inputs are correct."
 >
-> **Actually:** strict mode guarantees their *shape*, not their *sense*. `{"item": "lattes",
-> "quantity": 400}` is valid against the schema. Your function still checks that the item exists
-> and that the stock is there (lesson 7.2 goes further).
+> **Actually:** they have the right shape. `{"item": "lattes", "quantity": 400}` fits the schema, and the café
+> has no "lattes" and no 400 of anything. Your function still has to check.
 
-## Try it
+## The café's tools
 
-Here is the café's tool file. Part 1 holds the three definitions:
+The small helper `tool` builds a definition, so the parts that never change are written once:
 
 ```python
 # cafe/tools.py (part 1 of 2)
 import json
-from anthropic.types import ToolParam
+from typing import Any
 from cafe import shop
+from cafe.model import Tool
 
 ITEM = {"type": "string", "description": "A menu item, for example 'latte'."}
 
-TOOLS: list[ToolParam] = [
-    {"name": "get_menu", "strict": True,
-     "description": "List every item on today's menu with its price in euros.",
-     "input_schema": {"type": "object", "properties": {},
-                      "additionalProperties": False}},
-    {"name": "check_stock", "strict": True,
-     "description": "How many portions of one menu item are left today.",
-     "input_schema": {"type": "object", "properties": {"item": ITEM},
-                      "required": ["item"], "additionalProperties": False}},
-    {"name": "place_order", "strict": True,
-     "description": "Order a quantity of one menu item. Check stock first.",
-     "input_schema": {"type": "object",
-                      "properties": {"item": ITEM, "quantity": {
-                          "type": "integer", "description": "How many, 1 or more."}},
-                      "required": ["item", "quantity"],
-                      "additionalProperties": False}},
+
+def tool(name: str, description: str, **inputs: Any) -> Tool:
+    return {"name": name, "description": description, "parameters": {
+        "type": "object", "properties": inputs, "required": list(inputs),
+        "additionalProperties": False}}
+
+
+TOOLS = [
+    tool("get_menu", "List every item on today's menu with its price in euros."),
+    tool("check_stock", "How many portions of one menu item are left today.", item=ITEM),
+    tool("place_order", "Order a quantity of one menu item. Check stock first.", item=ITEM,
+         quantity={"type": "integer", "description": "How many, 1 or more."}),
 ]
 ```
 
-`ITEM` is shared, so both tools describe an item the same way. `item` is a plain string rather
-than an `enum` of today's menu, because the menu changes; `run_tool` checks it instead. Part 2
-runs a call:
+`item` is a plain string and not an `enum` of today's items, because the menu changes. `run_tool` checks it
+instead:
 
 ```python
 # cafe/tools.py (part 2 of 2)
-def run_tool(name: str, args: dict) -> str:
+def run_tool(name: str, args: dict[str, Any]) -> str:
     if name == "get_menu":
         return json.dumps(shop.MENU)
     item = args.get("item", "").lower()
@@ -122,17 +115,19 @@ def run_tool(name: str, args: dict) -> str:
     return f"Unknown tool {name}."
 ```
 
-`run_tool` is a **dispatcher**: it picks the function by the tool's `name` and passes the input.
-The SDK has already turned the input's JSON into a Python dictionary (`block.input`), so you read
-values by key. Never search the raw JSON text for them: the same values can be written with
-different spacing, key order or escaping, so only the parsed values are reliable.
+> **Dispatcher:** a function that picks the code to run from a tool call's name.
 
-Every answer is plain text that Claude can read, including the refusals: "not on the menu" and
-"Only 12 croissant left." are results, not crashes, so Claude can tell the customer. Try it
-without a model:
+Every answer is text the model can read, and that includes the refusals. "Only 12 croissant left." is a
+result, so the model can pass it on to the customer.
+
+## Try it
+
+You can test the tools without a model:
 
 ```python
+# try_tools.py
 from cafe.tools import run_tool
+
 print(run_tool("check_stock", {"item": "Croissant"}))
 print(run_tool("check_stock", {"item": "mocha"}))
 print(run_tool("place_order", {"item": "croissant", "quantity": 20}))
@@ -146,28 +141,28 @@ Only 12 croissant left.
 {"id": 1, "item": "croissant", "quantity": 2, "total": 5.2}
 ```
 
-To send the tools to Claude, pass `tools=TOOLS`. Lesson 5.1 does exactly that inside the loop.
+The first call works although the item has a capital letter, because `run_tool` lowercases it. The last one
+places a real order in `cafe/shop.py`.
 
 ## Common mistakes
 
-- **Leaving out `required`.** Without it every field is optional, and a call can arrive without
-  the quantity.
-- **Forgetting `additionalProperties: False` in strict mode.** Strict mode requires it on every
-  object.
-- **Using `minimum` or `maxLength` with strict mode.** They aren't supported there; put the rule in
-  the description and check it in code.
-- **Trusting valid input.** A valid `place_order` can still name an item you don't sell or a
-  quantity you can't make; the function must check.
-- **Raising exceptions for normal problems.** "Not on the menu" is an answer Claude can use; a
-  crash ends the conversation.
+- Leaving out `required`. Every field is then optional, and an order can arrive without a quantity.
+- Trusting input because it fits the schema. Check that the item exists and that there is enough of it.
+- Writing a rule only in the schema. Limits such as `minimum` aren't supported by every provider's strict
+  mode. Put the rule in the description and check it in code.
+- Raising an exception for a normal situation. "Not on the menu" is an answer the model can use.
 
 ## Recap
 
-- JSON Schema describes a tool's inputs: `type`, `properties`, `required`, `description`, `enum`.
-- `strict: true`, with `additionalProperties: False`, guarantees inputs match the schema.
-- Strict mode supports a subset of JSON Schema; numeric and length limits go in descriptions.
-- A dispatcher such as `run_tool` maps a tool name to code and reads inputs by key.
-- Valid shape isn't valid sense: functions still check items and stock.
+- JSON Schema describes a tool's inputs: types, fields, which ones are required, and what they mean.
+- Strict mode holds a call to its schema. Providers differ in how they offer it, and not all do.
+- The right shape can still hold wrong values, so your function checks them.
+- A dispatcher picks the function by the tool's name and returns text.
 
-**You now know how to define tools whose inputs your code can rely on.** Next, lesson 4.3 looks at
-how much say you have over *whether* Claude calls a tool.
+Next, lesson 4.3 looks at how much say you have over whether the model calls a tool.
+
+Sources, checked 22 December 2026: function calling at
+[Google](https://ai.google.dev/gemini-api/docs/interactions/function-calling) and
+[OpenAI](https://developers.openai.com/api/docs/guides/function-calling),
+[strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) at
+Anthropic, tool calling at [Ollama](https://docs.ollama.com/capabilities/tool-calling).

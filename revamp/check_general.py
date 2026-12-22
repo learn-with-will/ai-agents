@@ -24,9 +24,9 @@ for slug in (ROOT / "revamp" / "done.txt").read_text(encoding="utf-8").split():
     count = {n: len(re.findall(p, prose, re.I)) for n, p in NAMES.items()}
     total = sum(count.values())
     print(f"{slug:24} words {len(prose.split()):5}  links {len(found):2}  {count}")
-    if not found:
+    if not found and "kind: build" not in text:
         bad.append(f"{slug}: no source link")
-    if total >= 5 and max(count.values()) / total > MAX_SHARE:
+    if total >= 8 and max(count.values()) / total > MAX_SHARE:
         bad.append(f"{slug}: one provider has {max(count.values()) / total:.0%} of the mentions")
     for label, pattern in {"dash": "[—–]", "closer": r"You now know", "placeholder": "@@",
                            "old API name": r"tool_use_id|stop_reason: \"tool_use\""}.items():

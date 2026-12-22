@@ -3,29 +3,25 @@ slug: loop-limits
 title: "Loop limits"
 topic: agent-loop
 kind: task
-summary: "Stop an agent before it runs away: limits on steps, time and tokens, a clear hand-over message, and task budgets in brief."
-goal: "Add step, time and token limits to the café's agent loop, end every stop reason safely, and hand over to a person when a limit is hit."
+summary: "Stop an agent before it runs away: limits on steps, time and tokens, and a clear message for the customer when one is reached."
+goal: "Add step, time and token limits to an agent loop, accept only finished answers, and hand over to a person when a limit is reached."
 requires: [the-agent-loop, parallel-tool-calls]
-api: ["response.usage", "stop_reason", "task_budget"]
+api: ["Limits", "reply.stop"]
 aliases: [loop-limits-and-guardrails]
 tags: [agent-loop, limits, cost, safety]
 related: [the-agent-loop, agent-that-goes-in-circles, agent-costs, human-approval]
 ---
 ## Why you need it
 
-> **Key idea:** an agent decides how many steps to take, so **you** decide the maximum.
+A customer asks "Is there anything with scones?" The scones are sold out. A good run checks once and says so.
+A confused one checks again, and again, hoping for a different answer. Each check is another request, and the
+customer is waiting.
 
-A customer types "Is there anything with scones?" The scones are sold out. A well-behaved agent
-checks once and says so. A confused one might check again, and again, hoping for a different answer.
-Each check is another request, each request costs tokens, and the customer is waiting.
-
-Nothing in the API stops this for you. The model chooses whether to call another tool, and the loop
-keeps going while it does. Lesson 5.1 already capped the loop at ten requests. This lesson turns that
-one line into proper limits, and decides what the customer sees when one is hit.
+The model decides whether to call another tool, so the loop runs as long as the model wants. Lesson 5.1
+stopped it after ten requests. This lesson adds two more limits and decides what the customer sees when one
+is reached.
 
 ## Three limits
-
-> **Key idea:** limit **steps**, **time** and **tokens**; each catches a different problem.
 
 | Limit | What it catches |
 |---|---|
@@ -33,43 +29,38 @@ one line into proper limits, and decides what the customer sees when one is hit.
 | Time | slow tools, or a customer kept waiting |
 | Tokens | a run that is getting expensive |
 
-**Steps** are the simplest: count the requests. **Time** is wall-clock time since the run started,
-including the time your tools take. **Tokens** are what you pay for. Every reply has a `usage` field
-with `input_tokens` (what you sent, the whole conversation again) and `output_tokens` (what Claude
-wrote). Adding them up over the run gives its size.
+Steps are the number of requests. Time counts from the start of the run and includes the time your tools
+take. Tokens are what a hosted provider bills, added up over the whole run.
 
-None of these numbers comes from Anthropic. Pick them from what the job needs: a café order should
-take a handful of steps and a few seconds, so ten steps and a minute are generous.
+No provider tells you what the numbers should be. Take them from the job. A café order needs a few steps and
+several seconds, so ten steps and a minute are generous. With a slow local model, allow more time.
 
 ## The limits in code
-
-> **Key idea:** one small object **counts** the run and says when it has gone too far.
 
 ```python
 # cafe/limits.py (part 1 of 2)
 import time
 from dataclasses import dataclass, field
-from anthropic.types import Usage
+from cafe.model import Reply
 
 
 @dataclass
 class Limits:
     max_steps: int = 10
     max_seconds: float = 60.0
-    max_tokens: int = 200_000  # input + output, summed over the whole run
+    max_tokens: int = 200_000  # read + written, summed over the whole run
     started: float = field(default_factory=time.monotonic)
     steps: int = 0
     tokens: int = 0
 ```
 
-The first three fields are the limits; the last three count the run as it goes. Two methods do the
-work:
+The first three fields are the limits. The other three count the run. Two methods do the work:
 
 ```python
 # cafe/limits.py (part 2 of 2)
-    def record(self, usage: Usage) -> None:
+    def record(self, reply: Reply) -> None:
         self.steps += 1
-        self.tokens += usage.input_tokens + usage.output_tokens
+        self.tokens += reply.input_tokens + reply.output_tokens
 
     def exceeded(self) -> str | None:
         if self.steps >= self.max_steps:
@@ -81,111 +72,103 @@ work:
         return None
 ```
 
-`time.monotonic()` is a clock that only moves forward, which is what you want for measuring how long
-something took. The loop now runs while no limit is exceeded, and handles every stop reason:
+`time.monotonic()` is a clock that never jumps back, so it is safe for measuring how long something took. Now
+the loop runs until a limit is reached:
 
 ```python
-# cafe/limited_assistant.py (part 1 of 2)
-from anthropic.types import MessageParam
-from cafe.assistant import SYSTEM, client
+# cafe/limited_assistant.py
+from cafe.assistant import SYSTEM
+from cafe.config import get_model
 from cafe.limits import Limits
+from cafe.model import Message
 from cafe.run_tools import run_tools
 from cafe.tools import TOOLS
 
 HANDOVER = "Sorry, I couldn't finish that. A member of staff will help you."
-```
 
-It reuses the client and system prompt from lesson 5.1. Then the loop:
 
-```python
-# cafe/limited_assistant.py (part 2 of 2)
 def ask(request: str, limits: Limits) -> str:
-    messages: list[MessageParam] = [{"role": "user", "content": request}]
+    model = get_model()
+    messages: list[Message] = [request]
     while (reason := limits.exceeded()) is None:
-        response = client.messages.create(
-            model="claude-opus-5-5", max_tokens=16000,
-            system=SYSTEM, tools=TOOLS, messages=messages,
-        )
-        limits.record(response.usage)
-        messages.append({"role": "assistant", "content": response.content})
-        if response.stop_reason == "end_turn":
-            return "".join(b.text for b in response.content if b.type == "text")
-        if response.stop_reason != "tool_use":
-            print(f"  [stopped] stop_reason={response.stop_reason}")
-            return HANDOVER
-        calls = [b for b in response.content if b.type == "tool_use"]
-        messages.append({"role": "user", "content": run_tools(calls)})
-    print(f"  [stopped] {reason} after {limits.steps} steps")
+        reply = model.reply(SYSTEM, messages, TOOLS)
+        limits.record(reply)
+        messages.append(reply)
+        if reply.stop == "answer":
+            return reply.text
+        if reply.stop != "tools":
+            reason = f"reply {reply.stop}"
+            break
+        messages.append(run_tools(reply.tool_calls))
+    print(f"  [stopped] {reason} after {limits.steps} steps, {limits.tokens} tokens")
     return HANDOVER
 ```
 
-Two changes from lesson 5.1 matter besides the limits. Only `end_turn` counts as a finished answer
-now; `max_tokens` (the reply was cut off) and `refusal` hand over to a person instead of showing the
-customer half a sentence. And `run_tools` from lesson 5.2 runs the calls.
+There is one more change from lesson 5.1. Only `"answer"` counts as a finished reply. If the reply was cut
+off or refused, the customer gets a person instead of half a sentence.
 
 ## What the customer sees
 
-> **Key idea:** hitting a limit is a **normal** outcome, so plan the message.
+When a limit stops the loop, there is no answer to show. An error message or an empty line would leave the
+customer stuck. The café hands over politely and prints a line for the staff that says which limit it was.
 
-When a limit stops the loop, there's no answer from Claude to show. Returning an error or an empty
-string leaves the customer stuck. The café's choice is a polite hand-over to a person, plus a log
-line for staff saying which limit was hit.
-
-Other jobs choose differently. A research agent might return what it found so far; a nightly job
-might retry later. What matters is choosing on purpose, before the first runaway run.
+Other programs may do something else. A research agent could return what it has found so far, and a nightly job
+could try again later. Decide before it happens.
 
 ## Try it
 
-This run uses a stand-in model that asks for `check_stock` on scones every time, the "confused
-agent" from the start of the lesson. With `max_steps=3`, the loop stops after three requests:
+A real model rarely runs in circles on such a simple question. This script uses a stand-in that asks for
+the scone stock every time:
 
 ```python
 # try_limits.py
-from cafe.limited_assistant import ask
+from cafe import limited_assistant
 from cafe.limits import Limits
+from cafe.model import Reply, ToolCall
 
-print(ask("Is there anything with scones?", Limits(max_steps=3)))
+
+class Confused:
+    """Stands in for a model that checks the scones again and again."""
+
+    def reply(self, system, messages, tools, schema=None) -> Reply:
+        call = ToolCall("call_1", "check_stock", {"item": "scone"})
+        return Reply("", [call], "tools", 400, 20, [])
+
+
+limited_assistant.get_model = Confused
+print(limited_assistant.ask("Is there anything with scones?", Limits(max_steps=3)))
 ```
 
 ```text
-  [stopped] step limit after 3 steps
+  [stopped] step limit after 3 steps, 1260 tokens
 Sorry, I couldn't finish that. A member of staff will help you.
 ```
 
-Against the real API, Claude would normally check once and answer, so you won't easily see a
-limit hit. To try the time limit, set `max_seconds=0.1` and add `time.sleep(1)` to `check_stock`.
+The loop stopped after three requests. Then call `ask` with your real model and `Limits(max_seconds=0.1)`.
+The first request takes longer than that, so the run ends after it.
 
-## Task budgets
+## Limits the provider offers
 
-> **Key idea:** a task budget **tells** Claude its token allowance, so it can pace itself.
+Some providers can also limit or guide a run from their side. Gemini and OpenAI let you cap the length of a
+single reply, and Claude requires such a cap. Claude also has
+[task budgets](https://platform.claude.com/docs/en/build-with-claude/task-budgets), a beta feature that tells
+the model how many tokens it has for the whole loop. Anthropic describes it as a hint, so the model may go
+over.
 
-Your `Limits` stop the loop from outside; Claude doesn't know they exist. Anthropic also offers
-**task budgets**, a beta feature (as of December 2026) that tells the model how many tokens it has
-for the whole loop. In the docs' words, "The model receives a running countdown and uses it to
-prioritize work and finish gracefully as the budget is consumed."
-
-Two facts from the same page decide how to use it. It is "a soft hint, not a hard cap": Claude may go
-over it to finish an action. And the smallest budget accepted is 20,000 tokens. So a task budget
-complements your own limits rather than replacing them. It suits long jobs, such as the research
-agent in chapter 21, more than a short café order.
+None of these replaces your own limits. Your loop is the only place that sees the whole run.
 
 ## Common mistakes
 
-- **No limit at all.** `while True` around an agent is a bill with no ceiling. Every loop in this
-  course has a step limit at least.
-- **Treating every stop reason as success.** `max_tokens` means the reply was cut off, and `refusal`
-  means Claude declined. Neither is an answer to show the customer as it is.
-- **Showing the customer an error.** Decide what a stopped run returns: a hand-over, partial results
-  or a retry.
-- **Relying on a task budget as a cap.** It's advisory. Keep your own step, time and token limits.
+- Having no limit at all. With a hosted model, `while True` is a bill without an upper bound.
+- Treating every ending as a success. A reply that was cut off or refused isn't an answer.
+- Showing the customer a technical error. Choose a clear message ahead of time.
+- Setting the limits so tight that normal orders fail. Look at a few real runs first.
 
 ## Recap
 
-- Limit steps (requests), time (wall clock) and tokens (`usage.input_tokens` + `output_tokens`).
-- Choose the numbers from the job; they don't come from the API.
-- Only `end_turn` is a finished answer; handle `max_tokens` and `refusal` on purpose.
-- When a limit stops the loop, hand over clearly and log which limit it was.
-- Task budgets (beta) let Claude pace itself, but they're a hint, not a cap.
+- Limit the steps, the time and the tokens of every run.
+- Choose the numbers from the job, not from the provider.
+- Only a finished answer goes to the customer.
+- When a limit stops the run, hand over clearly and record which limit it was.
 
-**You now know how to keep the café's agent loop on a leash.** Next, lesson 5.4 lets the SDK write the
-loop for you with the Tool Runner.
+Next, lesson 5.4 looks at packages that write the loop for you.
