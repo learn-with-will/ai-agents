@@ -1,7 +1,7 @@
 """Copy tested code into the finished lessons.
 
 A python block whose first line is `# cafe/x.py` or `# x.py` gets that file from
-revamp/code-general. `(part n of m)` splits the file at the lines in PARTS. `(excerpt)` keeps the
+revamp/code. `(part n of m)` splits the file at the lines in PARTS. `(excerpt)` keeps the
 lesson's text but fails if those lines are not in the file.
 
     python revamp/sync_code.py          rewrite the lessons
@@ -13,7 +13,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CODE = ROOT / "revamp" / "code-general"
+CODE = ROOT / "revamp" / "code"
 # file -> the lines that start part 2, part 3, ...
 PARTS = json.loads((ROOT / "revamp" / "parts.json").read_text(encoding="utf-8"))
 BLOCK = re.compile(r"```python\n# ((?:cafe/)?\w+\.py)(?: \((?:part (\d) of (\d)|(excerpt))\))?\n(.*?)```", re.S)

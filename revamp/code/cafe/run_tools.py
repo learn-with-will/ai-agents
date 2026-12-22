@@ -1,21 +1,19 @@
 # cafe/run_tools.py
 from concurrent.futures import ThreadPoolExecutor
-from anthropic.types import ToolResultBlockParam, ToolUseBlock
+from cafe.model import ToolCall, ToolResult
 from cafe.tools import run_tool
 
 READ_ONLY = {"get_menu", "check_stock"}
 
 
-def run_one(call: ToolUseBlock) -> ToolResultBlockParam:
+def run_one(call: ToolCall) -> ToolResult:
     try:
-        output = run_tool(call.name, call.input)
+        return ToolResult(call, run_tool(call.name, call.args))
     except Exception as error:
-        return {"type": "tool_result", "tool_use_id": call.id,
-                "content": f"{type(error).__name__}: {error}", "is_error": True}
-    return {"type": "tool_result", "tool_use_id": call.id, "content": output}
+        return ToolResult(call, f"{type(error).__name__}: {error}", failed=True)
 
 
-def run_tools(calls: list[ToolUseBlock]) -> list[ToolResultBlockParam]:
+def run_tools(calls: list[ToolCall]) -> list[ToolResult]:
     if all(call.name in READ_ONLY for call in calls):
         with ThreadPoolExecutor() as pool:
             return list(pool.map(run_one, calls))  # same order as the calls

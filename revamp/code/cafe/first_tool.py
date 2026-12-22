@@ -1,33 +1,26 @@
 # cafe/first_tool.py
 import json
-import anthropic
-from anthropic.types import MessageParam, ToolParam, ToolResultBlockParam
 from cafe import shop
+from cafe.config import get_model
+from cafe.model import Message, Tool, ToolResult
 
-client = anthropic.Anthropic()
-GET_MENU: ToolParam = {
+GET_MENU: Tool = {
     "name": "get_menu",
     "description": "List every item on today's menu with its price in euros.",
-    "input_schema": {"type": "object", "properties": {}},
+    "parameters": {"type": "object", "properties": {}, "required": [],
+                   "additionalProperties": False},
 }
-question: MessageParam = {"role": "user", "content": "What can I get for under €3?"}
+SYSTEM = "You answer customers of Corner Café."
+model = get_model()
+messages: list[Message] = ["What can I get for under €3?"]
 
-first = client.messages.create(
-    model="claude-opus-5-5", max_tokens=16000,
-    tools=[GET_MENU], messages=[question],
-)
-print("stop_reason:", first.stop_reason)
-call = next(b for b in first.content if b.type == "tool_use")
-print("Claude asks for:", call.name, call.input)
+first = model.reply(SYSTEM, messages, [GET_MENU])
+print("stop:", first.stop)
+call = first.tool_calls[0]
+print("the model asks for:", call.name, call.args)
 
-result: ToolResultBlockParam = {
-    "type": "tool_result", "tool_use_id": call.id, "content": json.dumps(shop.MENU),
-}
-second = client.messages.create(
-    model="claude-opus-5-5", max_tokens=16000, tools=[GET_MENU],
-    messages=[question,
-              {"role": "assistant", "content": first.content},
-              {"role": "user", "content": [result]}],
-)
-print("stop_reason:", second.stop_reason)
-print("".join(b.text for b in second.content if b.type == "text"))
+menu = json.dumps(shop.MENU)  # your code does the work
+messages += [first, [ToolResult(call, menu)]]
+second = model.reply(SYSTEM, messages, [GET_MENU])
+print("stop:", second.stop)
+print(second.text)

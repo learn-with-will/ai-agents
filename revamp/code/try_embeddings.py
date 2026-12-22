@@ -1,3 +1,4 @@
+# try_embeddings.py
 from cafe.embed import embed, cosine
 
 question = "Can I get my coffee with oat milk?"

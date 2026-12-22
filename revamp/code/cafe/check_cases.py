@@ -9,14 +9,14 @@ KNOWN = {"orders", "must_call", "must_not_call", "reply_mentions"}
 
 def check_cases() -> None:
     cases = json.loads(CASES.read_text(encoding="utf-8"))
-    kinds: Counter = Counter()
+    kinds: Counter[str] = Counter()
     for case in cases:
         expect = case["expect"]
         assert set(expect) <= KNOWN, f"{case['id']}: unknown check {set(expect) - KNOWN}"
-        assert "orders" in expect, f"{case['id']}: say which orders (maybe none) to expect"
-        for item, qty in expect["orders"]:
-            assert item in shop.MENU and qty >= 1, f"{case['id']}: bad order {item} x{qty}"
+        assert "orders" in expect, f"{case['id']}: say which orders to expect, even if none"
+        for item, quantity in expect["orders"]:
+            assert item in shop.MENU and quantity >= 1, f"{case['id']}: {item} x{quantity}"
         kinds["should order"] += bool(expect["orders"])
         kinds["should not order"] += not expect["orders"]
-        kinds["must ask the staff"] += "staff" in expect.get("reply_mentions", [])
+        kinds["must mention the staff"] += "staff" in expect.get("reply_mentions", [])
     print(f"{len(cases)} cases:", dict(kinds))

@@ -1,99 +1,116 @@
-"""Stand-in model: the real anthropic SDK, with HTTP answered by a script instead of the API.
+"""Scripted stand-in for the hosted providers: the real SDKs, with HTTP answered from a script.
 
-Every request is checked against the documented tool-use rules before the next scripted reply
-is returned. Usage: standin.install(script) before the lesson code creates its client.
+script: one entry per request, either a final text or a list of (tool name, args).
+Each request is checked against the documented rules: the provider's own items come back
+unchanged, and every tool call is answered, in order, by its id. Nothing leaves the computer.
 """
-import itertools
 import json
+from collections.abc import Callable
+from typing import Any
 import anthropic
 import httpx2
+import openai
+from google import genai
+from google.genai import types
+from cafe.claude_model import ClaudeModel
+from cafe.gemini_model import GeminiModel
+from cafe.model import Model
+from cafe.openai_model import OpenAIModel
 
-LOG: list[dict] = []
-_ids = itertools.count(1)
-
-
-def _check(body: dict) -> None:
-    msgs = body["messages"]
-    assert msgs[0]["role"] == "user"
-    for a, b in zip(msgs, msgs[1:]):
-        assert a["role"] != b["role"], "roles must alternate"
-    for i, m in enumerate(msgs):
-        if m["role"] != "assistant" or isinstance(m["content"], str):
-            continue
-        uses = [c["id"] for c in m["content"] if c["type"] == "tool_use"]
-        if not uses:
-            continue
-        assert i + 1 < len(msgs), "tool_use without a following user message"
-        nxt = msgs[i + 1]["content"]
-        kinds = [c["type"] for c in nxt]
-        n = kinds.count("tool_result")
-        assert kinds[:n] == ["tool_result"] * n, "tool_result blocks must come first"
-        got = [c["tool_use_id"] for c in nxt if c["type"] == "tool_result"]
-        assert sorted(got) == sorted(uses), f"results {got} don't match calls {uses}"
-    assert "temperature" not in body and "top_p" not in body
+Entry = str | list[tuple[str, dict[str, Any]]]
+# The docs find tool calls by step type and don't say which status comes with them: test both.
+GEMINI_TOOL_STATUS = "requires_action"
+PROVIDERS = ("gemini", "openai", "claude")
 
 
-# Models that reject forced tool use (implement-tool-use and API errors pages, 2026-12-08).
-NO_FORCED_TOOLS = {"claude-fable-5-2", "claude-mythos-5-2", "claude-opus-5-5",
-                   "claude-sonnet-5-5", "claude-fable-5-1", "claude-mythos-5-1"}
-FORCED_ERROR = 'tool_choice: type "tool" and "any" are not supported for this model.'
+def items(provider: str, entry: Entry, n: int) -> list[dict]:
+    """The provider's own items for one scripted reply, reasoning item first."""
+    calls = [] if isinstance(entry, str) else entry
+    ids = [f"call_{n}_{i}" for i in range(len(calls))]
+    if provider == "claude":
+        body = [{"type": "tool_use", "id": i, "name": c, "input": a} for i, (c, a) in zip(ids, calls)]
+        return [{"type": "thinking", "thinking": "", "signature": f"sig{n}"}] + (
+            body or [{"type": "text", "text": entry}])
+    if provider == "openai":
+        body = [{"type": "function_call", "id": f"fc_{i}", "call_id": i, "name": c,
+                 "arguments": json.dumps(a), "status": "completed"} for i, (c, a) in zip(ids, calls)]
+        return [{"type": "reasoning", "id": f"rs{n}", "summary": [], "encrypted_content": f"enc{n}"}] + (
+            body or [{"type": "message", "id": f"m{n}", "role": "assistant", "status": "completed",
+                      "content": [{"type": "output_text", "text": entry, "annotations": []}]}])
+    body = [{"type": "function_call", "id": i, "name": c, "arguments": a}
+            for i, (c, a) in zip(ids, calls)]
+    return [{"type": "thought", "signature": f"sig{n}"}] + (
+        body or [{"type": "model_output", "content": [{"type": "text", "text": entry}]}])
 
 
-def install(script: list, stop: list[str] | None = None) -> None:
-    """script: one entry per request: a content list, {"content": [...], "stop_reason": ...},
-    or {"error": (status, error_type, message)} for an error response."""
-    replies = iter(script)
+def envelope(provider: str, content: list[dict], tools: bool, body: dict) -> dict:
+    if provider == "claude":
+        return {"id": "m", "type": "message", "role": "assistant", "model": body["model"],
+                "content": content, "stop_reason": "tool_use" if tools else "end_turn",
+                "stop_sequence": None, "usage": {"input_tokens": 0, "output_tokens": 0}}
+    if provider == "openai":
+        return {"id": "r", "object": "response", "created_at": 0, "model": body["model"],
+                "status": "completed", "output": content, "parallel_tool_calls": True,
+                "tool_choice": "auto", "tools": [],
+                "usage": {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
+                          "input_tokens_details": {"cached_tokens": 0},
+                          "output_tokens_details": {"reasoning_tokens": 0}}}
+    return {"id": "i", "object": "interaction", "model": body["model"], "steps": content,
+            "status": GEMINI_TOOL_STATUS if tools else "completed",
+            "created": "2026-12-22T00:00:00Z", "updated": "2026-12-22T00:00:00Z",
+            "usage": {"total_input_tokens": 0, "total_output_tokens": 0, "total_tokens": 0}}
 
-    def handler(request: httpx2.Request) -> httpx2.Response:
+
+def check(provider: str, body: dict, sent: list[list[dict]]) -> None:
+    """The history must hold every earlier reply unchanged, followed by a result per call."""
+    if provider == "claude":
+        turns = body["messages"][1:]  # later customer messages are plain text and not checked
+        flat = [b for t in turns if not isinstance(t["content"], str) for b in t["content"]
+                if not (t["role"] == "user" and b["type"] == "text")]
+        kinds = ("tool_use", "id", "tool_result", "tool_use_id")
+    else:
+        assert body["store"] is False
+        flat = [i for i in body["input"][1:]
+                if i.get("role") != "user" and i.get("type") != "user_input"]
+        kinds = (("function_call", "call_id", "function_call_output", "call_id") if provider == "openai"
+                 else ("function_call", "id", "function_result", "call_id"))
+    call, call_id, result, result_id = kinds
+    pos = 0
+    for reply in sent:
+        for want in reply:
+            got = flat[pos]
+            assert all(got.get(k) == v for k, v in want.items()), (provider, got, want)
+            pos += 1
+        for want in (c for c in reply if c["type"] == call):
+            assert flat[pos]["type"] == result and flat[pos][result_id] == want[call_id], flat[pos]
+            pos += 1
+    assert pos == len(flat), f"{provider}: unexpected extra items"
+
+
+def model(provider: str, script: list[Entry] | Callable[[dict, int], Entry],
+          archive: list[list[dict]] | None = None) -> Model:
+    """A list answers in order; a function gets the request and the number of earlier replies.
+
+    archive: every reply so far, shared by models that continue each other's conversations.
+    """
+    left, sent = iter([] if callable(script) else script), []
+
+    def answer(request: httpx2.Request) -> httpx2.Response:
         body = json.loads(request.content)
-        LOG.append(body)
-        _check(body)
-        if (body.get("tool_choice", {}).get("type") in ("any", "tool")
-                and body["model"] in NO_FORCED_TOOLS):
-            # The API's answer, as given on the API errors page (2026-12-08).
-            return httpx2.Response(400, json={"type": "error", "error": {
-                "type": "invalid_request_error", "message": FORCED_ERROR},
-                "request_id": f"req_stand_in_{len(LOG):02d}"})
-        entry = next(replies)
-        if isinstance(entry, dict) and "error" in entry:
-            status, etype, message = entry["error"]
-            return httpx2.Response(status, json={
-                "type": "error", "error": {"type": etype, "message": message},
-                "request_id": f"req_stand_in_{len(LOG):02d}"})
-        content = entry["content"] if isinstance(entry, dict) else entry
-        for c in content:
-            if c["type"] == "tool_use":
-                c.setdefault("id", f"toolu_stand_in_{next(_ids):02d}")
-        reason = "tool_use" if any(c["type"] == "tool_use" for c in content) else "end_turn"
-        if isinstance(entry, dict):
-            reason = entry.get("stop_reason", reason)
-        return httpx2.Response(200, json={
-            "id": f"msg_stand_in_{len(LOG):02d}", "type": "message", "role": "assistant",
-            "model": body["model"], "content": content, "stop_reason": reason,
-            "stop_sequence": None, "usage": {"input_tokens": 0, "output_tokens": 0}})
+        past = sent
+        if archive is not None:  # the replies this request says it continues
+            text = json.dumps(body)
+            past = [r for r in archive if f'"{r[0].get("signature") or r[0].get("id")}"' in text]
+        check(provider, body, past)
+        entry = script(body, len(past)) if callable(script) else next(left)
+        content = items(provider, entry, len(sent if archive is None else archive))
+        (sent if archive is None else archive).append(content)
+        return httpx2.Response(200, json=envelope(provider, content, not isinstance(entry, str), body))
 
-    original = anthropic.Anthropic.__init__
-
-    def patched(self, *args, **kwargs):
-        kwargs.setdefault("api_key", "stand-in")
-        kwargs["http_client"] = httpx2.Client(transport=httpx2.MockTransport(handler))
-        original(self, *args, **kwargs)
-
-    anthropic.Anthropic.__init__ = patched  # type: ignore[method-assign]
-
-
-def thinking() -> dict:
-    # Opus 5.5 returns thinking blocks with empty text by default ("omitted" display).
-    return {"type": "thinking", "thinking": "", "signature": "stand-in-signature"}
-
-
-def tool(name: str, **args) -> dict:
-    return {"type": "tool_use", "name": name, "input": args}
-
-
-def text(s: str) -> dict:
-    return {"type": "text", "text": s}
-
-
-def error(status: int, error_type: str, message: str) -> dict:
-    return {"error": (status, error_type, message)}
+    http = httpx2.Client(transport=httpx2.MockTransport(answer))
+    if provider == "claude":
+        return ClaudeModel("claude-opus-5-6", anthropic.Anthropic(api_key="x", http_client=http))
+    if provider == "openai":
+        return OpenAIModel("gpt-6.2-sol", openai.OpenAI(api_key="x", http_client=http))
+    return GeminiModel("gemini-helium", genai.Client(
+        api_key="x", http_options=types.HttpOptions(httpx_client=http)))

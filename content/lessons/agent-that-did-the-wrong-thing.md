@@ -25,10 +25,21 @@ The replies sound right. At the counter, the till shows two orders: one for two 
 Start from the wrong result and go back through the trace until you find the first wrong step. This is the conversation with `qwen3:8b` and the tools from lesson 4.2:
 
 ```text
-@@teas_before@@
+invoke_agent order_assistant
+  chat qwen3:8b in=701 out=171 stop=tools
+  execute_tool check_stock input={"item": "tea"} result=60 tea left.
+  execute_tool place_order input={"item": "tea", "quantity": 2} result={"id": 1, "item": "tea", "quantity": 2, "total": 4.4}
+  chat qwen3:8b in=914 out=153 stop=answer
+invoke_agent order_assistant
+  chat qwen3:8b in=823 out=948 stop=tools
+  execute_tool check_stock input={"item": "tea"} result=58 tea left.
+  execute_tool place_order input={"item": "tea", "quantity": 3} result={"id": 2, "item": "tea", "quantity": 3, "total": 6.6}
+  chat qwen3:8b in=1817 out=176 stop=answer
 ```
 
-@@teas_note@@
+The first task is fine: one check, one order for two. In the second, the model calls `place_order` with 3. That adds an order. It doesn't change the first one. This call is the first wrong step.
+
+We ran the conversation six times with these tools, and it never went right from start to finish. Three runs ended like this one. In the other three, the model confirmed an order without calling `place_order` at all: "Two teas are ordered, €2.20 in total." Its instructions contain an example with almost the same sentence (lesson 3.2). So one conversation can hide more than one mistake, and you should read several traces. We stopped a seventh run, because the model kept thinking for thousands of tokens about this one small change.
 
 Now ask why the model made that call. Check these causes in order:
 
@@ -86,7 +97,7 @@ def run_tool_v3(name: str, args: dict[str, Any]) -> str:
     return json.dumps(order)
 ```
 
-Then play the same conversation again:
+Then play the same conversation with the old tools and the new ones:
 
 ```python
 # try_corrections.py
@@ -111,10 +122,22 @@ for title, tools, run in [("before", TOOLS, run_tool), ("after", TOOLS_V3, run_t
 ```
 
 ```text
-@@teas_after@@
+invoke_agent order_assistant
+  chat qwen3:8b in=821 out=2410 stop=tools
+  execute_tool check_stock input={"item": "tea"} result=57 tea left.
+  chat qwen3:8b in=3246 out=307 stop=tools
+  execute_tool place_order input={"item": "tea", "quantity": 2} result={"id": 1, "item": "tea", "quantity": 2, "total": 4.4}
+  chat qwen3:8b in=3589 out=240 stop=answer
+invoke_agent order_assistant
+  chat qwen3:8b in=951 out=185 stop=tools
+  execute_tool change_order input={"order_id": 1, "quantity": 3} result={"id": 1, "item": "tea", "quantity": 3, "total": 6.6}
+  chat qwen3:8b in=1170 out=131 stop=answer
+teas ordered: 3
 ```
 
-@@teas_after_note@@
+This is the end of the script's output. In the second task, the model calls `change_order` with the id of the first order, and the shop has one order for three teas. In five more runs, the shop ended with three teas every time.
+
+The orders that were confirmed and never placed are a different mistake, and they need a protection of their own. Your code knows whether `place_order` ran. It can stop a reply that says "ordered" when no order was placed.
 
 **Keep it as a test.** Add the conversation to the cases from lesson 17.2, with three teas in total as the expected outcome. Before you can, the café has to decide what counts: one changed order, or a cancelled and a new one. That was the open question in lesson 17.2.
 

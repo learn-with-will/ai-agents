@@ -16,7 +16,7 @@ def check_stock(item: Item) -> str:
     """How many portions of one menu item are left today."""
     item = item.lower()
     if item not in shop.MENU:
-        return f"'{item}' is not on the menu."
+        return f"'{item}' is not on the menu. Items: {', '.join(shop.MENU)}."
     return f"{shop.STOCK[item]} {item} left."
 
 
@@ -28,7 +28,7 @@ def record_delivery(
     """Add delivered portions of one menu item to today's stock. Staff use only."""
     item = item.lower()
     if item not in shop.MENU:
-        return f"'{item}' is not on the menu."
+        return f"'{item}' is not on the menu. Items: {', '.join(shop.MENU)}."
     if quantity < 1:
         return "The quantity must be 1 or more."
     shop.STOCK[item] += quantity

@@ -1,3 +1,4 @@
+# try_index.py
 from cafe.index import load_index
 
 index = load_index()

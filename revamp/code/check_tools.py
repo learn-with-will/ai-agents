@@ -1,17 +1,20 @@
 # check_tools.py
 import re
-from anthropic.types import ToolParam
+from cafe.model import Tool
+from cafe.tools import TOOLS
+from cafe.tools_v2 import TOOLS_V2
 
 
-def check(tools: list[ToolParam]) -> None:
-    for tool in tools:
-        name, text = tool["name"], tool.get("description", "")
-        sentences = len(re.findall(r"[.!?](\s|$)", text))
+def check(tools: list[Tool]) -> None:
+    for t in tools:
+        sentences = len(re.findall(r"[.!?](\s|$)", t["description"]))
         if sentences < 3:
-            print(f"{name}: description has {sentences} sentence(s); aim for 3-4")
-        props = tool["input_schema"].get("properties") or {}
-        assert isinstance(props, dict)
-        for prop, schema in props.items():
-            if not isinstance(schema, dict) or "description" not in schema:
-                print(f"{name}.{prop}: no description")
+            print(f"{t['name']}: only {sentences} sentence(s)")
+        for name, schema in t["parameters"]["properties"].items():
+            if "description" not in schema:
+                print(f"{t['name']}.{name}: no description")
     print(f"checked {len(tools)} tools")
+
+
+check(TOOLS)
+check(TOOLS_V2)

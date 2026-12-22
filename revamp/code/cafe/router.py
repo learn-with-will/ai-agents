@@ -1,18 +1,38 @@
 # cafe/router.py
-from cafe.llm import client
+from collections.abc import Callable
+from typing import Literal
+from pydantic import BaseModel, ConfigDict
+from cafe.llm import complete, parse
 
-LABELS = ("order", "complaint", "question", "other")
-SORTER = ("You sort messages sent to Corner Café. Reply with one word: order, "
-          "complaint, question or other. order = wants to buy something now; "
+SORTER = ("You sort messages sent to Corner Café. order = wants to buy something now; "
           "complaint = unhappy with something that happened; question = asks for "
           "information; other = anything else.")
 
 
+class Sorted(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    label: Literal["order", "complaint", "question", "other"]
+
+
 def classify(message: str) -> str:
-    response = client.messages.create(
-        model="claude-haiku-5-5", max_tokens=10, system=SORTER,
-        messages=[{"role": "user", "content": message}],
-        thinking={"type": "disabled"}, output_config={"effort": "low"})
-    label = "".join(b.text for b in response.content if b.type == "text")
-    label = label.strip().lower().rstrip(".")
-    return label if label in LABELS else "other"
+    return parse(message, Sorted, SORTER, small=True).label
+
+
+def to_staff(message: str) -> str:
+    return "Thanks for your message. A member of staff will reply today."
+
+
+def answer_complaint(message: str) -> str:
+    return complete(message, "Reply to a café customer's complaint: apologise, name the "
+                    "problem, no promises of refunds, under 60 words.")
+
+
+ROUTES: dict[str, Callable[[str], str]] = {
+    "order": to_staff,  # the order assistant takes over here (project 5.5)
+    "question": to_staff,  # the knowledge assistant takes over here (lesson 10.5)
+    "complaint": answer_complaint, "other": to_staff}
+
+
+def handle(message: str) -> tuple[str, str]:
+    label = classify(message)
+    return label, ROUTES[label](message)

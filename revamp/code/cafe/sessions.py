@@ -1,27 +1,35 @@
 # cafe/sessions.py
 import json
-import pathlib
-import time
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+from cafe.model import Message, Reply, ToolCall, ToolResult
 
-SESSIONS = pathlib.Path("sessions")
-
-
-def as_plain(message: dict) -> dict:
-    content = message["content"]
-    if isinstance(content, str):
-        return message
-    return {"role": message["role"],
-            "content": [c if isinstance(c, dict) else c.to_dict() for c in content]}
+FOLDER = Path("sessions")
 
 
-def save(state: dict) -> None:
-    SESSIONS.mkdir(exist_ok=True)
-    state = {**state, "saved_at": time.time(),
-             "messages": [as_plain(m) for m in state["messages"]]}
-    tmp = SESSIONS / f"{state['id']}.tmp"
-    tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(SESSIONS / f"{state['id']}.json")  # the old file or the new one, never half
+def to_data(message: Message) -> Any:
+    if isinstance(message, list):
+        return [asdict(result) for result in message]
+    return asdict(message) if isinstance(message, Reply) else message
 
 
-def load(session_id: str) -> dict:
-    return json.loads((SESSIONS / f"{session_id}.json").read_text(encoding="utf-8"))
+def from_data(data: Any) -> Message:
+    if isinstance(data, str):
+        return data
+    if isinstance(data, list):
+        return [ToolResult(ToolCall(**d["call"]), d["output"], d["failed"]) for d in data]
+    return Reply(**{**data, "tool_calls": [ToolCall(**c) for c in data["tool_calls"]]})
+
+
+def save(session_id: str, status: str, approved: list[str], messages: list[Message]) -> None:
+    FOLDER.mkdir(exist_ok=True)
+    state = {"status": status, "approved": approved, "messages": [to_data(m) for m in messages]}
+    temporary = FOLDER / f"{session_id}.tmp"
+    temporary.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    temporary.replace(FOLDER / f"{session_id}.json")  # swap in one step
+
+
+def load(session_id: str) -> tuple[str, list[str], list[Message]]:
+    state = json.loads((FOLDER / f"{session_id}.json").read_text(encoding="utf-8"))
+    return state["status"], state["approved"], [from_data(m) for m in state["messages"]]

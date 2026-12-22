@@ -1,9 +1,9 @@
 # cafe/search_docs.py
 import numpy as np
-from anthropic.types import ToolParam
 from cafe.bm25 import BM25, rrf
 from cafe.embed import embed
 from cafe.index import DOCS, Chunk, split_sections
+from cafe.tools import tool
 
 CHUNKS = [c for f in sorted(DOCS.glob("*.md")) for c in split_sections(f)]
 TEXTS = [f"{c.title}\n{c.text}" for c in CHUNKS]
@@ -21,14 +21,11 @@ def hybrid_search(query: str, k: int = 3) -> list[tuple[float, Chunk]]:
     return [(round(float(similarity[i]), 3), CHUNKS[i]) for i in best]
 
 
-SEARCH_TOOL: ToolParam = {
-    "name": "search_cafe_docs", "strict": True,
-    "description": ("Search Corner Café's own documents: FAQ, allergen sheet, catering notes. "
-                    "Returns the 3 closest passages, which may not answer the question."),
-    "input_schema": {"type": "object", "additionalProperties": False, "required": ["query"],
-                     "properties": {"query": {"type": "string",
-                                              "description": "A few words, e.g. 'croissant nuts'."}}},
-}
+SEARCH_TOOL = tool(
+    "search_cafe_docs",
+    "Search Corner Café's own documents: FAQ, allergen sheet, catering notes. "
+    "Returns the 3 closest passages, which may not answer the question.",
+    query={"type": "string", "description": "A few words, e.g. 'croissant nuts'."})
 
 
 def run_search(query: str) -> str:

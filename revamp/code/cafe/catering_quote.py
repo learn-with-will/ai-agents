@@ -1,25 +1,28 @@
 # cafe/catering_quote.py
-import json
+from pydantic import BaseModel, ConfigDict, Field
 from cafe.catering import catering_menu
-from cafe.llm import complete
+from cafe.llm import complete, parse
 
-ORCHESTRATOR = ("You split a catering request for Corner Café into independent sub-tasks, "
-                "one per part of the request that needs its own answer. Reply with only a "
-                'JSON list like [{"task": "..."}], at most 4 items.')
-WORKER = "You handle one part of a catering quote for Corner Café. Use only this menu: "
+ORCHESTRATOR = ("You split a catering request for Corner Café into independent tasks for "
+                "colleagues who won't see the request. Put every number they need into the "
+                "task. Don't answer the tasks.")
+WORKER = ("You do one task for a catering quote at Corner Café. Answer in one or two plain "
+          "sentences, with items and quantities, no prices. Use only this menu: ")
 
 
-def plan_tasks(request: str) -> list[str]:
-    reply = complete(request, system=ORCHESTRATOR)
-    tasks = json.loads(reply)  # raises if the reply isn't JSON
-    if not isinstance(tasks, list) or not 1 <= len(tasks) <= 4:
-        raise ValueError(f"expected 1 to 4 tasks, got: {reply}")
-    return [str(t["task"]) for t in tasks]
+class Plan(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tasks: list[str] = Field(description="1 to 4 sub-tasks, each a complete sentence.")
+
 
 def quote(request: str) -> str:
-    tasks = plan_tasks(request)                                           # orchestrator
-    menu = catering_menu()
-    results = [complete(t, system=WORKER + menu, effort="low") for t in tasks]  # workers
+    tasks = parse(request, Plan, ORCHESTRATOR).tasks  # orchestrator
+    if not 1 <= len(tasks) <= 4:
+        raise ValueError(f"expected 1 to 4 tasks, got {len(tasks)}")
+    system = WORKER + catering_menu()
+    results = [complete(task, system, small=True) for task in tasks]  # workers
+    for task, result in zip(tasks, results):
+        print(f"* {task}\n  -> {result}")
     parts = "\n\n".join(f"Task: {t}\nResult: {r}" for t, r in zip(tasks, results))
-    return complete(f"Request: {request}\n\n{parts}\n\nWrite one short quote for the "
-                    "customer from these results.", system=WORKER + menu)  # synthesis
+    return complete(f"Request: {request}\n\n{parts}\n\nWrite one short quote for the customer "
+                    "from these results.", system)  # synthesis

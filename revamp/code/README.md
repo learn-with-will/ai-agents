@@ -1,11 +1,13 @@
-# Course code and checks
+# Course code
 
-`cafe/` is the café package exactly as the lessons show it. `standin.py` is the stand-in model:
-the real `anthropic` SDK with its HTTP answered by a script (`httpx2.MockTransport`), which also
-checks each request against the documented tool-use rules. `run_<lesson>.py` runs a lesson's code
-against it. No request reaches the Claude API, so nothing here costs money.
+The code shown in the lessons. Python 3.11 or later. Nothing here costs money or needs a key.
 
-    uv venv --python 3.14 .venv
-    uv pip install anthropic mcp claude-agent-sdk pydantic numpy opentelemetry-sdk pyright
-    .venv/Scripts/pyright cafe          # pythonVersion 3.10, see pyrightconfig.json
-    .venv/Scripts/python run_5_1.py
+- `python run_hosted.py gemini` (or `openai`, `claude`): 28 agent scripts through that provider's real
+  package, answered by `standin.py`. It checks that the provider's own items come back unchanged, that every
+  tool call gets its result, and that every schema fits the provider's rules.
+- `python run_samples.py`, `python run_5_4.py`: lessons 2.2, 4.1, 5.1 and the three runners of 5.4.
+- `bash live_all.sh OUT try_office ...`: scripts on a real local model (Ollama), one output file each.
+  `live.py` sends them to a test server on port 11435; set `LIVE_URL` for another.
+- `pyright`: types.
+- From the repo root: `python revamp/sync_code.py [--check]` copies this code into the lessons, and
+  `python revamp/check_general.py --links` checks provider balance, wording and source links.

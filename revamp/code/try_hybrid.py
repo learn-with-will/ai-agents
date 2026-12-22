@@ -1,3 +1,4 @@
+# try_hybrid.py
 import numpy as np
 from cafe.embed import embed
 from cafe.search_docs import CHUNKS, KEYWORDS, VECTORS, hybrid_search

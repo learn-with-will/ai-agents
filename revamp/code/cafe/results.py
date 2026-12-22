@@ -1,4 +1,4 @@
-# cafe/results.py (part 1 of 2)
+# cafe/results.py
 import difflib
 from cafe import shop
 
@@ -38,7 +38,7 @@ def place_order(item: str, quantity: int) -> str:
 
 def run_tool(name: str, args: dict) -> str:
     if name == "search_menu":
-        return search_menu(args["query"])
+        return search_menu(args.get("query", ""))
     if name == "place_order":
-        return place_order(args["item"], args["quantity"])
+        return place_order(args.get("item", ""), args.get("quantity", 0))
     raise ToolError(f"There is no tool called {name}.")

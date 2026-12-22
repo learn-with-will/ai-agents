@@ -1,18 +1,16 @@
 # cafe/review_agent.py
-from cafe.injection_screen import looks_injected
-from cafe.reviews import GET_REVIEWS, get_reviews
-from cafe.untrusted import POLICY, wrap_untrusted
+from typing import Any
+from cafe.untrusted import POLICY, looks_injected, wrap_untrusted
+from cafe.web_reviews import GET_REVIEWS, REVIEWS
 
 SYSTEM = ("You summarise Corner Café's customer reviews for the owner, in three short "
-          "sentences.\n" + POLICY)
-TOOLS = [GET_REVIEWS]  # read-only: this agent can't order, give discounts or send anything
+          "sentences." + POLICY)
+TOOLS = [GET_REVIEWS]  # it can read, and nothing else
 
 
-def run_review_tool(name: str, args: dict) -> str:
+def run_review_tool(name: str, args: dict[str, Any]) -> str:
     if name != "get_reviews":
         return f"The tool '{name}' isn't available here."
-    reviews = get_reviews()
-    if looks_injected(reviews):
-        return wrap_untrusted("website reviews", "Withheld: these reviews contain "
-                              "instructions aimed at the assistant. Tell the owner.")
-    return wrap_untrusted("website reviews", reviews)
+    kept = [r for r in REVIEWS if not looks_injected(r)]
+    held_back = len(REVIEWS) - len(kept)
+    return wrap_untrusted("website reviews", {"reviews": kept, "held back for the owner": held_back})

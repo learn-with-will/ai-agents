@@ -1,11 +1,15 @@
 # try_results.py
-from anthropic.types import ToolUseBlock
-from cafe.results import run_tool
+from cafe import shop
+from cafe.model import ToolCall
 from cafe.run_tools_v2 import run_one
 
-print(run_tool("search_menu", {"query": "crois"}))
-print(run_tool("search_menu", {"query": "flat whte"}))
-for args in [{"item": "flat whte", "quantity": 2}, {"item": "latte", "quantity": "two"},
-             {"item": "croissant", "quantity": 40}, {"item": "latte", "quantity": 2}]:
-    call = ToolUseBlock(type="tool_use", id="toolu_x", name="place_order", input=args)
-    print(run_one(call).get("content"))
+for name, args in [("search_menu", {"query": "crois"}),
+                   ("search_menu", {"query": "croissants"}),
+                   ("place_order", {"item": "flat whte", "quantity": 2}),
+                   ("place_order", {"item": "latte", "quantity": "two"}),
+                   ("place_order", {"item": "croissant", "quantity": 40}),
+                   ("place_order", {"item": "latte", "quantity": 2})]:
+    print(run_one(ToolCall("call_1", name, args)).output)
+
+shop.STOCK.clear()  # as if the stock system had gone down
+print(run_one(ToolCall("call_2", "place_order", {"item": "tea", "quantity": 1})).output)

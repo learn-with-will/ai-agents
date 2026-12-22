@@ -2,9 +2,9 @@
 
 Approved 22 December 2026, with the four recommendations.
 
-**Status, 22 December 2026.** Steps 0 to 2 are done on branch `revamp/general`: setup, outline, color
-and four sample lessons (1.1, 2.2, 4.1, 5.1), waiting for review. Nothing is published. Finished
-lessons are listed in `done.txt`; their code is in `code-general/`.
+**Status, 22 December 2026.** Steps 0 to 7 are done on branch `revamp/general`: all 82 lessons, the
+quiz (295 questions), the glossary (144 terms), README and authoring guide. The code is in `code/`.
+Nothing is published. Step 8 (publish, then update the portal card) waits for a yes.
 
 Found while testing: `qwen3:8b` through Ollama reports `completed` even when a length cap cut the reply
 off, and Gemini's docs find tool calls by step type, so the adapter does too.

@@ -1,19 +1,16 @@
 # cafe/run_tools_v2.py
-from anthropic.types import ToolResultBlockParam, ToolUseBlock
+from cafe.model import ToolCall, ToolResult
 from cafe.results import ToolError, run_tool
 
-BROKEN = ("The tool failed inside the café's system. Don't retry it; "
-          "tell the customer a member of staff will help.")
+BROKEN = ("The tool failed inside the café's system. Don't retry it. "
+          "Tell the customer a member of staff will help.")
 
 
-def run_one(call: ToolUseBlock) -> ToolResultBlockParam:
+def run_one(call: ToolCall) -> ToolResult:
     try:
-        text = run_tool(call.name, call.input)
+        return ToolResult(call, run_tool(call.name, call.args))
     except ToolError as problem:  # the model can fix this
-        text, failed = str(problem), True
-    except Exception:  # a bug or an outage: details go to your logs, not to Claude
-        text, failed = BROKEN, True
-    else:
-        failed = False
-    return {"type": "tool_result", "tool_use_id": call.id,
-            "content": text, "is_error": failed}
+        return ToolResult(call, f"Error: {problem}", failed=True)
+    except Exception as error:  # a bug or an outage: the details go to your log
+        print(f"  [log] {call.name}: {type(error).__name__}: {error}")
+        return ToolResult(call, f"Error: {BROKEN}", failed=True)

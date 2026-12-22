@@ -1,9 +1,10 @@
-# cafe/checked_order.py (part 1 of 2)
-from anthropic.types import MessageParam
+# cafe/checked_order.py
 from pydantic import ValidationError
 from cafe import shop
+from cafe.config import get_model
+from cafe.model import Message
 from cafe.order_model import Order
-from cafe.read_order import INSTRUCTIONS, client
+from cafe.read_order import INSTRUCTIONS
 
 
 def problems_in(order: Order) -> list[str]:
@@ -20,21 +21,18 @@ def problems_in(order: Order) -> list[str]:
 
 
 def read_checked_order(message: str) -> tuple[Order | None, list[str]]:
-    messages: list[MessageParam] = [{"role": "user", "content": message}]
+    model, messages = get_model(), list[Message]([message])
     problems: list[str] = []
     for _ in range(2):  # the first try and one retry
+        reply = model.reply(INSTRUCTIONS, messages, [], schema=Order.model_json_schema())
         try:
-            response = client.messages.parse(
-                model="claude-opus-5-5", max_tokens=16000, system=INSTRUCTIONS,
-                messages=messages, output_format=Order)
+            order = Order.model_validate_json(reply.text)
+            problems = problems_in(order)
         except ValidationError:
-            problems = ["The reply wasn't a complete, valid order."]
-            continue
-        order = response.parsed_output
-        problems = problems_in(order) if order else ["No order came back."]
-        if not problems:
+            order, problems = None, ["The reply wasn't a complete, valid order."]
+        if order and not problems:
             return order, []
-        messages.append({"role": "assistant", "content": response.content})
-        messages.append({"role": "user", "content": "That order can't go to the till: "
-                         + " ".join(problems) + " Reread my message and correct it."})
+        print("  [problems]", *problems)
+        messages += [reply, "That order can't go to the till: " + " ".join(problems)
+                     + " Reread my first message and correct the order."]
     return None, problems  # still wrong after one retry: a person takes over
