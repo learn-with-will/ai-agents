@@ -4,7 +4,7 @@
   "aliases": [
    "traces"
   ],
-  "definition": "The full record of one task through your system, made of nested, timed spans.",
+  "definition": "The record of one task from start to finish, made of timed steps.",
   "definedIn": "traces"
  },
  {
@@ -22,24 +22,9 @@
   "definedIn": "traces"
  },
  {
-  "term": "Tracer provider",
+  "term": "Monitoring",
   "aliases": [],
-  "definition": "The OpenTelemetry object that creates spans and passes them to an exporter; register it before the first call you want to trace.",
-  "definedIn": "traces"
- },
- {
-  "term": "Content mode",
-  "aliases": [
-   "metadata only",
-   "full content"
-  ],
-  "definition": "The Anthropic SDK setting that decides whether spans include prompts and replies; metadata only is the default.",
-  "definedIn": "traces"
- },
- {
-  "term": "Hand-over rate",
-  "aliases": [],
-  "definition": "The share of an agent's tasks that end by handing the customer to a person instead of answering.",
+  "definition": "Watching a few numbers over all runs, so that you notice when they change.",
   "definedIn": "production-monitoring"
  }
 ]

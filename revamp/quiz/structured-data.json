@@ -4,106 +4,122 @@
   "topic": "structured-data",
   "lesson": "structured-outputs",
   "type": "single-choice",
-  "prompt": "How do structured outputs make Claude's reply match your schema?",
+  "prompt": "What do structured outputs do?",
   "options": [
    {
     "id": "a",
-    "text": "A stronger instruction in the system prompt"
+    "text": "They make the model write longer answers"
    },
    {
     "id": "b",
-    "text": "Constrained decoding: Claude can only write JSON that fits"
+    "text": "They make the answer follow a JSON Schema that you send"
    },
    {
     "id": "c",
-    "text": "Your code fixes the JSON afterwards"
+    "text": "They translate the answer"
    },
    {
     "id": "d",
-    "text": "Claude retries until it fits"
+    "text": "They check whether the values are true"
    }
   ],
   "answer": "b",
-  "explanation": "The docs describe constrained decoding: \"Always valid: No JSON parsing errors\"."
+  "explanation": "The structure is right. Whether the values make sense is a separate question."
  },
  {
   "id": "so-02",
   "topic": "structured-data",
   "lesson": "structured-outputs",
   "type": "match-pair",
-  "prompt": "Match each feature to what it controls.",
+  "prompt": "Match each need to the feature.",
   "pairs": [
    {
-    "left": "Structured outputs",
-    "right": "Claude's reply"
+    "left": "Data from a text, for your code",
+    "right": "Structured outputs"
    },
    {
-    "left": "Strict tool use",
-    "right": "Tool inputs"
+    "left": "The model should do something",
+    "right": "A tool"
    }
   ],
-  "explanation": "The docs: JSON outputs control what Claude says; strict tool use validates how Claude calls your functions."
+  "explanation": "An agent often uses both."
  },
  {
   "id": "so-03",
   "topic": "structured-data",
   "lesson": "structured-outputs",
-  "type": "fill-blank",
-  "prompt": "With messages.parse, the validated object is in the response's `____` attribute.",
-  "answer": [
-   "parsed_output"
+  "type": "single-choice",
+  "prompt": "Why does read_order check the answer again with Pydantic?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Pydantic makes it faster"
+   },
+   {
+    "id": "b",
+    "text": "Providers don't enforce every rule of a schema"
+   },
+   {
+    "id": "c",
+    "text": "The answer is encrypted"
+   },
+   {
+    "id": "d",
+    "text": "It is only for show"
+   }
   ],
-  "explanation": "parse() sends the schema, validates the reply and returns the model in parsed_output."
+  "answer": "b",
+  "explanation": "Limits such as a minimum may only be a hint for the model, and a reply can also be cut off."
  },
  {
   "id": "so-04",
   "topic": "structured-data",
   "lesson": "structured-outputs",
   "type": "single-choice",
-  "prompt": "The Order model uses Field(ge=1) for quantity. What did the SDK send to the API?",
+  "prompt": "With a schema for orders, \"Do you have oat milk?\" became an order for one oat milk. What does that show?",
   "options": [
    {
     "id": "a",
-    "text": "minimum: 1 in the schema"
+    "text": "Structured outputs are broken"
    },
    {
     "id": "b",
-    "text": "{minimum: 1} added to the field's description"
+    "text": "A schema forces the shape, even when the text doesn't fit it"
    },
    {
     "id": "c",
-    "text": "Nothing about the limit"
+    "text": "The model can't read"
    },
    {
     "id": "d",
-    "text": "A 400 error"
+    "text": "The café sells oat milk"
    }
   ],
   "answer": "b",
-  "explanation": "The API doesn't support number limits, so the SDK moves them into descriptions and checks them itself on the way back."
+  "explanation": "The model had to fill in an order. Give it a way to say that there is none, or sort the messages first."
  },
  {
   "id": "so-05",
   "topic": "structured-data",
   "lesson": "structured-outputs",
   "type": "multiple-choice",
-  "prompt": "In SDK 2.18, which of these made messages.parse raise a Pydantic ValidationError in the course's runs? Select all that apply.",
+  "prompt": "When does read_order return None? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "A reply cut off at max_tokens"
+    "text": "The reply was cut off"
    },
    {
     "id": "b",
-    "text": "A refusal"
+    "text": "The model refused"
    },
    {
     "id": "c",
-    "text": "A quantity of 0 against ge=1"
+    "text": "The answer broke a rule of the class"
    },
    {
     "id": "d",
-    "text": "A valid order"
+    "text": "The customer gave no name"
    }
   ],
   "answer": [
@@ -111,65 +127,46 @@
    "b",
    "c"
   ],
-  "explanation": "Cut-off replies and refusals don't parse, and broken limits fail the SDK's own check. read_order catches ValidationError."
+  "explanation": "A missing name is allowed and becomes null."
  },
  {
   "id": "so-06",
   "topic": "structured-data",
   "lesson": "structured-outputs",
-  "type": "multiple-choice",
-  "prompt": "Which are NOT supported in structured-output schemas as of December 2026? Select all that apply.",
+  "type": "single-choice",
+  "prompt": "Why is every field required, with \"str | None\" for a name that may be missing?",
   "options": [
    {
     "id": "a",
-    "text": "minimum and maximum"
+    "text": "It saves tokens"
    },
    {
     "id": "b",
-    "text": "minLength and maxLength"
+    "text": "The model then writes null, and you can see that it is missing"
    },
    {
     "id": "c",
-    "text": "required"
+    "text": "Pydantic can't handle optional fields"
    },
    {
     "id": "d",
-    "text": "oneOf"
+    "text": "It is faster"
    }
   ],
-  "answer": [
-   "a",
-   "b",
-   "d"
-  ],
-  "explanation": "The docs list numerical and string constraints, oneOf, not and recursive schemas as unsupported; required is supported."
+  "answer": "b",
+  "explanation": "A visible null is better than a field that is sometimes there and sometimes not."
  },
  {
   "id": "so-07",
   "topic": "structured-data",
   "lesson": "structured-outputs",
-  "type": "single-choice",
-  "prompt": "Why is every Order field required, with `str | None` for the optional ones?",
-  "options": [
-   {
-    "id": "a",
-    "text": "To save tokens"
-   },
-   {
-    "id": "b",
-    "text": "So Claude says null instead of leaving a field out or inventing a value"
-   },
-   {
-    "id": "c",
-    "text": "Because Pydantic can't handle optional fields"
-   },
-   {
-    "id": "d",
-    "text": "To make the request faster"
-   }
+  "type": "fill-blank",
+  "prompt": "The Python library that describes the order as a class and checks values against it is called ____.",
+  "answer": [
+   "Pydantic",
+   "pydantic"
   ],
-  "answer": "b",
-  "explanation": "Required fields that allow null force an explicit \"not given\" rather than a missing field or a guess."
+  "explanation": "It produces the JSON Schema and checks the answer."
  },
  {
   "id": "so-08",
@@ -215,7 +212,7 @@
    },
    {
     "id": "s1",
-    "text": "Ask Claude for an Order"
+    "text": "Ask the model for an Order"
    },
    {
     "id": "s2",
@@ -239,7 +236,7 @@
   "options": [
    {
     "id": "a",
-    "text": "Let Claude change the quantity to 12"
+    "text": "Let the model change the quantity to 12"
    },
    {
     "id": "b",
@@ -270,7 +267,7 @@
    },
    {
     "id": "b",
-    "text": "So Claude can see what a valid item looks like and correct 'croisant'"
+    "text": "So the model can see what a valid item looks like and correct 'croisant'"
    },
    {
     "id": "c",

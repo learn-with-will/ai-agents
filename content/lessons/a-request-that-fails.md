@@ -96,9 +96,7 @@ It reads `status_code` and doesn't import a provider's package, so it works with
 **Handle a cut-off reply.** Check the status before you use the text. Then raise the cap, lower the
 reasoning effort or ask for a shorter answer.
 
-## Try it
-
-You can cause two real errors for free with Ollama. The script uses `OpenAIModel` from lesson 2.6, so save
+**Practice with a harmless error.** You can cause two real ones for free with Ollama. The script uses `OpenAIModel` from lesson 2.6, so save
 that file first or come back to this after the next lesson:
 
 ```python

@@ -14,7 +14,7 @@
  {
   "term": "Excessive agency",
   "aliases": [],
-  "definition": "OWASP's name (LLM03:2026) for an LLM system with more tools, rights or autonomy than its job needs.",
+  "definition": "OWASP's name for an AI application that has more tools, rights or freedom than its job needs.",
   "definedIn": "least-privilege"
  },
  {
@@ -26,25 +26,11 @@
   "definedIn": "sandboxes"
  },
  {
-  "term": "Human approval",
-  "aliases": [],
-  "definition": "A person approving a risky action, such as a supplier order, before the agent's code carries it out.",
-  "definedIn": "human-approval"
- },
- {
-  "term": "Permission mode",
+  "term": "Human in the loop",
   "aliases": [
-   "permission modes"
+   "human approval"
   ],
-  "definition": "In the Claude Agent SDK, the default way tool calls are approved, such as default, dontAsk, acceptEdits or bypassPermissions.",
-  "definedIn": "human-approval"
- },
- {
-  "term": "can_use_tool",
-  "aliases": [
-   "canUseTool"
-  ],
-  "definition": "The Claude Agent SDK callback that asks your code, and through it a person, whether a tool call may run.",
+  "definition": "A design in which a person has to decide at certain points before the agent may go on.",
   "definedIn": "human-approval"
  }
 ]

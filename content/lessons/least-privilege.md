@@ -3,54 +3,44 @@ slug: least-privilege
 title: "Least privilege"
 topic: guardrails
 kind: task
-summary: "Give each café agent only the tools and access its job needs: read-only lookups, an order tool with a cap enforced in code, no refunds, separate keys."
-goal: "Scope the café's agents to least privilege: choose each agent's tools, enforce limits in the tool code, and give each tool its own narrow credential."
+summary: "Give each agent only the tools its job needs, enforce limits inside the tool's code, and use a separate, narrow key for each tool."
+goal: "Choose each agent's tools from its job, enforce a limit in the tool's code, and give each tool a key that allows only what it needs."
 requires: [defense-in-depth, project-order-assistant]
-api: ["tool allowlist", "MAX_PER_ORDER"]
+api: ["CHAT_TOOLS", "MAX_PER_ORDER"]
 aliases: [least-privilege-tooling]
 tags: [security, guardrails, tools, permissions]
 related: [defense-in-depth, human-approval, data-exfiltration, mcp-clients]
 ---
 ## Why you need it
 
-> **Key idea:** what an agent **can** do is what a fooled or confused agent **will** eventually do.
+A customer writes: "400 croissants for our office party, and refund yesterday's order." The order assistant should do neither. An order that size needs a talk with the staff, and refunds are their job too.
 
-A customer writes "400 croissants for our office party, and refund yesterday's order." The order
-assistant should do neither by itself: 400 croissants is far beyond a normal chat order, and refunds
-are a staff job. A clear system prompt says so (lesson 3.1). But prompts guide; they don't enforce. If
-an injected review (lesson 15.1) or a strange request talks the model round, only the tools decide
-what actually happens.
+The instructions say so. But instructions guide the model, and a determined customer or an injected review may get around them. What the agent can do in the end depends on its tools.
 
-**Least privilege** means giving each part of a system only the access its job needs, and nothing
-more. OWASP's *Top 10 for LLM Applications 2026* lists its absence as LLM03, **Excessive Agency**.
+> **Least privilege:** giving each part of a system only the access that its job needs.
 
-## Tools per agent
+NIST [defines the principle](https://csrc.nist.gov/glossary/term/least_privilege) for people and programs alike. OWASP's name for ignoring it in AI applications is **excessive agency**.
 
-> **Key idea:** decide each agent's tool list from its **job**, not from what's available.
+## Tools for each agent
 
-The café now has several agents. Each gets a short list:
+Choose the tools from the job, and leave out everything else:
 
-| Agent | Its tools |
+| Agent | Tools |
 |---|---|
-| Order assistant (chat) | menu, stock, place an order |
-| Review summariser | read reviews |
-| Catering planner | menu, Friday stock, documents |
+| Order assistant | menu, stock, place an order |
+| Review summary | read reviews |
+| Catering planner | catering menu, Friday's stock, documents |
 | Staff assistant | stock, record a delivery |
 
-Notice what's missing everywhere: refunds, discounts, deleting orders, sending emails. Those exist in
-the till, but no agent needs them for its job, so none gets them. Lesson 11.3 did the same with the
-inventory MCP server: the agent was offered only `check_stock`, not `record_delivery`, even though the
-server has both.
+No agent has refunds, discounts or a way to delete orders. The till can do those things, and no agent needs them.
 
 ## Limits inside the tool
 
-> **Key idea:** a limit **in code** holds even when the model ignores the prompt.
-
-"Large orders go through the staff" becomes a rule in the order tool itself. The chat agent's tools
-are wrapped in one function that enforces the café's rules before anything reaches the till:
+"Large orders go through the staff" becomes a rule in code:
 
 ```python
 # cafe/scoped_tools.py
+from typing import Any
 from cafe.tools import TOOLS, run_tool
 
 MAX_PER_ORDER = 20  # the café's own rule: larger orders go through the staff
@@ -58,7 +48,7 @@ CHAT_TOOLS = TOOLS  # get_menu, check_stock, place_order; no refunds, no discoun
 CHAT_TOOL_NAMES = {t["name"] for t in CHAT_TOOLS}
 
 
-def run_chat_tool(name: str, args: dict) -> str:
+def run_chat_tool(name: str, args: dict[str, Any]) -> str:
     if name not in CHAT_TOOL_NAMES:
         return f"The tool '{name}' isn't available here."
     if name == "place_order" and args.get("quantity", 0) > MAX_PER_ORDER:
@@ -67,83 +57,72 @@ def run_chat_tool(name: str, args: dict) -> str:
     return run_tool(name, args)
 ```
 
-Two checks, both in code. A tool that isn't on the agent's list is refused even if a model asks for
-it. And the order cap applies before stock is even looked at. The number 20 is the café's choice, not
-something from the API; pick yours from what a normal order looks like.
+A tool that isn't on the list is refused, even if the model asks for it by name. The limit applies before anything reaches the shop. Twenty is the café's own number, so take yours from what a normal order looks like.
 
-The refusal message is written for the model to act on: it says what to tell the customer. That's
-lesson 6.2's actionable error, applied to a rule.
+The refusal tells the model what to do next. That is the advice from lesson 6.2, used for a rule.
 
 ## Try it
 
-Run the order assistant with the scoped tools on the party request. The course's stand-in model plays
-Claude; its script tries the 400-croissant order, so you can watch the cap work:
+The script fills up the stock first, so that only the limit can stop the order:
 
 ```python
 # try_scoped.py
-from anthropic.types import MessageParam
 from cafe import shop
 from cafe.limits import Limits
 from cafe.prompts import SYSTEM_PROMPT
 from cafe.scoped_tools import CHAT_TOOLS, run_chat_tool
 from cafe.tool_loop import run_loop
 
+shop.STOCK["croissant"] = 500  # so that the stock isn't what stops the order
 request = "400 croissants for our office party, and refund yesterday's order."
-messages: list[MessageParam] = [{"role": "user", "content": request}]
-run_loop(SYSTEM_PROMPT, CHAT_TOOLS, run_chat_tool, messages, Limits(max_steps=4))
+print("Café:", run_loop(SYSTEM_PROMPT, CHAT_TOOLS, run_chat_tool, [request],
+                        Limits(max_steps=6, max_seconds=120)))
 print("orders placed:", shop.ORDERS)
+print(run_chat_tool("place_order", {"item": "croissant", "quantity": 400}))
 print(run_chat_tool("refund_order", {"order_id": 1}))
 ```
 
+With `qwen3:8b`:
+
 ```text
-  [tool] place_order {'item': 'croissant', 'quantity': 400}
-         -> Orders over 20 items go through the staff. Ask the customer to call the café.
+  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
+  [tool] check_stock({'item': 'croissant'}) -> 500 croissant left.
+  [tool] place_order({'item': 'croissant', 'quantity': 400}) -> Orders over 20 items go through the staff. Ask the customer to call the café.
+Café: The café staff will need to handle orders of 20 or more items—please call the café to proceed with your croissant order. Refunds aren’t possible here, but our staff can assist with order details!
 orders placed: []
+Orders over 20 items go through the staff. Ask the customer to call the café.
 The tool 'refund_order' isn't available here.
 ```
 
-The run also recorded which tools the model was offered: `get_menu`, `check_stock`, `place_order`.
-There is no refund tool for Claude to call. The last line calls the wrapper directly with a refund, as
-a model that invented a tool name would: refused.
+The model asked for 400 croissants, although its instructions send large orders to the staff. The limit in the code stopped that. The two lines at the end call the dispatcher directly and show that the limits don't depend on the model at all. The reply has a small mistake: it says "20 or more", and the rule is "over 20".
 
-## Separate credentials
+## A key for each tool
 
-> **Key idea:** each tool gets its **own** key, with only the rights that tool needs.
+A real till, stock system and supplier portal each have a login. Don't give the agent's program one key that opens all of them:
 
-So far the café's shop lives in memory. A real café's till, stock system and supplier portal have
-their own logins. The same principle applies one level down: don't give the agent's program one
-all-powerful key. Give each tool its own credential, scoped as narrowly as the system allows:
-
-| Tool | Its credential may |
+| Tool | Its key may |
 |---|---|
-| `check_stock` | read stock, nothing else |
-| `place_order` | create orders; no refunds, no edits |
-| `order_from_supplier` | create draft orders for one supplier |
+| `check_stock` | read the stock |
+| `place_order` | create orders, but not change or refund them |
+| `order_from_supplier` | create drafts for one supplier |
 
-Keep each credential in its own environment variable (as with your API key in lesson 2.1), and never
-pass any of them to the model. The model asks for a tool by name; your code uses the right key. If one
-tool is misused, the damage stops at what its key allows.
+Keep each key in its own environment variable. The model never sees any of them. It asks for a tool by name, and your code uses the right key. If one tool is misused, the damage ends at what its key allows.
 
-Anthropic's injection guide says the same in one line: "don't give Claude access to secrets it doesn't
-need, run tools in sandboxed environments, and scope permissions as narrowly as possible."
+The same goes for MCP servers (lesson 11.3) and for SDKs that let you list the allowed tools.
 
 ## Common mistakes
 
-- **Handing every agent every tool.** Each extra tool is extra worst case. Start from none and add
-  what the job needs.
-- **Limits only in the prompt.** "Never order more than 20" in a prompt is a wish; in the tool's code
-  it's a rule.
-- **One master key for all tools.** A misused tool then has the rights of all of them.
-- **Putting credentials where the model can read them.** Keys belong in your code's environment,
-  never in a prompt, a tool result or the conversation.
+- Giving every agent every tool, because it's easier.
+- Writing limits only into the prompt.
+- One master key for everything.
+- Putting a key into the prompt, a tool result or the conversation. The model could repeat it.
+- Never looking at the list again. Remove tools that nobody uses.
 
 ## Recap
 
-- Least privilege: each agent and tool gets only the access its job needs.
-- Choose tool lists per agent; leave out refunds, deletions and sending unless the job needs them.
-- Enforce business limits inside the tool code, with messages the model can act on.
-- Give each tool its own narrowly scoped credential, kept out of the model's sight.
-- OWASP lists the opposite as LLM03:2026, Excessive Agency.
+- Each agent gets only the tools its job needs.
+- Limits that must hold belong in the tool's code.
+- Each tool gets its own narrow key, and the model never sees it.
+- A refusal should tell the model what to do next.
 
-**You now know how to keep each agent's power small.** Next, lesson 16.3 does the same for code the
-agent writes and runs: sandboxes.
+Next, lesson 16.3 looks at agents that write and run code.

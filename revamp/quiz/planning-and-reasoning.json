@@ -47,7 +47,7 @@
    },
    {
     "id": "d",
-    "text": "Claude can't send small changes"
+    "text": "The model can't send small changes"
    }
   ],
   "answer": "b",
@@ -70,6 +70,33 @@
    }
   ],
   "explanation": "The tool result keeps the plan in front of the model; the file is for people and for recovery."
+ },
+ {
+  "id": "pl-14",
+  "topic": "planning-and-reasoning",
+  "lesson": "planning",
+  "type": "single-choice",
+  "prompt": "The agent answered, but its plan file still showed one step undone. What does the plan give you here?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Nothing"
+   },
+   {
+    "id": "b",
+    "text": "You can see which check was skipped"
+   },
+   {
+    "id": "c",
+    "text": "A guarantee of a right answer"
+   },
+   {
+    "id": "d",
+    "text": "A cheaper run"
+   }
+  ],
+  "answer": "b",
+  "explanation": "That happened in our run. Without the plan, the missing stock check would have been easy to overlook."
  },
  {
   "id": "pl-04",
@@ -161,22 +188,22 @@
   "topic": "planning-and-reasoning",
   "lesson": "the-react-pattern",
   "type": "match-pair",
-  "prompt": "Match each ReAct part to where it lives in the Messages API today.",
+  "prompt": "Match each part of ReAct to where it is today.",
   "pairs": [
    {
     "left": "Thought",
-    "right": "Thinking blocks"
+    "right": "The model's reasoning"
    },
    {
-    "left": "Act",
-    "right": "A tool_use block"
+    "left": "Action",
+    "right": "A tool call"
    },
    {
     "left": "Observation",
-    "right": "A tool_result block"
+    "right": "A tool result"
    }
   ],
-  "explanation": "Native tool use gives actions and observations a structured place; thinking can appear between tool calls."
+  "explanation": "The old format wrote all three as text in the prompt."
  },
  {
   "id": "pl-08",
@@ -246,7 +273,7 @@
   "options": [
    {
     "id": "a",
-    "text": "Asks Claude whether it is sure"
+    "text": "Asks the model whether it is sure"
    },
    {
     "id": "b",
@@ -268,13 +295,28 @@
   "id": "pl-11",
   "topic": "planning-and-reasoning",
   "lesson": "agent-that-goes-in-circles",
-  "type": "fill-blank",
-  "prompt": "The café's wrapper that counts identical tool calls and answers for the tool past a limit is called guard_____.",
-  "answer": [
-   "repeats",
-   "guard_repeats"
+  "type": "single-choice",
+  "prompt": "What does guard_repeats do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It stops the program"
+   },
+   {
+    "id": "b",
+    "text": "After a few identical calls, it answers instead of the tool"
+   },
+   {
+    "id": "c",
+    "text": "It repeats failed calls"
+   },
+   {
+    "id": "d",
+    "text": "It makes the model smaller"
+   }
   ],
-  "explanation": "guard_repeats wraps any tool function and stops identical calls after max_same."
+  "answer": "b",
+  "explanation": "The answer tells the model that nothing will change and what to do instead."
  },
  {
   "id": "pl-12",
@@ -312,26 +354,26 @@
   "topic": "planning-and-reasoning",
   "lesson": "agent-that-goes-in-circles",
   "type": "single-choice",
-  "prompt": "The effort docs describe the low level as suited to which tasks?",
+  "prompt": "For which tool would a guard against repeats be wrong?",
   "options": [
    {
     "id": "a",
-    "text": "The hardest reasoning"
+    "text": "get_menu"
    },
    {
     "id": "b",
-    "text": "Simpler tasks that need the best speed and lowest costs"
+    "text": "A tool that asks for the status of a delivery"
    },
    {
     "id": "c",
-    "text": "Only image tasks"
+    "text": "check_quote with the same quote"
    },
    {
     "id": "d",
-    "text": "Long research reports"
+    "text": "catering_menu"
    }
   ],
   "answer": "b",
-  "explanation": "Low effort is 'Most efficient', for simpler tasks that need the best speed and lowest costs, such as subagents."
+  "explanation": "The answer can change from one minute to the next, so asking again can be right."
  }
 ]

@@ -27,7 +27,7 @@ class Reply:
     stop: Stop
     input_tokens: int
     output_tokens: int
-    raw: list[Any]  # the provider's own items, sent back unchanged
+    raw: list[dict[str, Any]]  # the provider's own items, sent back unchanged
 
 
 Message = str | Reply | list[ToolResult]  # user text, a model reply, or tool results

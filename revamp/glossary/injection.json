@@ -1,8 +1,10 @@
 [
  {
   "term": "Prompt injection",
-  "aliases": [],
-  "definition": "Text that tries to change what a model does, placed where the model will read it by someone who isn't the operator.",
+  "aliases": [
+   "injection"
+  ],
+  "definition": "Text that tries to change what a model does, placed where the model will read it by someone who has no right to give it instructions.",
   "definedIn": "prompt-injection"
  },
  {
@@ -46,7 +48,7 @@
  {
   "term": "Injection screen",
   "aliases": [],
-  "definition": "A small model call that checks content for instructions aimed at the assistant before the main agent sees it.",
+  "definition": "A small model call that checks a text for instructions aimed at the assistant before the main agent sees it.",
   "definedIn": "injection-defenses"
  }
 ]

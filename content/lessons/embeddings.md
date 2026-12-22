@@ -3,78 +3,61 @@ slug: embeddings
 title: "Embeddings"
 topic: retrieval
 kind: task
-summary: "Turn text into embeddings with a free local model, compare them with cosine similarity, and see real scores for the café's FAQ."
-goal: "Embed the café's sentences with a local model, compare them with cosine similarity, and explain why queries and documents need the same model."
+summary: "Turn text into numbers with a free local model, compare meanings with cosine similarity, and read the scores correctly."
+goal: "Embed the café's sentences with a local model, compare them with cosine similarity, and explain why both sides need the same model."
 requires: [retrieval-augmented-generation]
-api: ["fastembed.TextEmbedding", "cosine similarity"]
+api: ["TextEmbedding", "cosine"]
 aliases: [vector-embeddings, similarity-metrics]
 tags: [rag, embeddings, similarity, python]
 related: [retrieval-augmented-generation, chunks-and-indexes, hybrid-search]
 ---
 ## Why you need it
 
-> **Key idea:** to search by **meaning**, text has to become numbers a computer can compare.
+A customer asks "Can I get my coffee with oat milk?" The FAQ says "Every coffee can be made with whole milk, skimmed milk
+or oat milk." The two sentences share only a few words, but they are about the same thing. If the customer had written
+"dairy-free", a search for that word would find nothing.
 
-A customer asks "Can I get my coffee with oat milk?" The FAQ says "Every coffee can be made with
-whole milk, skimmed milk or oat milk." The two sentences share only a couple of words, yet they're
-clearly about the same thing. Searching for exact words would half-work here and fail completely
-for "dairy-free".
+To search by meaning, you need a way to compare meanings.
 
-Retrieval needs a way to measure how close two texts are in meaning. That's what embeddings give
-you, and this lesson computes real ones for the café, on your own computer, for free.
+> **Embedding:** a list of numbers that a model produces for a piece of text, so that texts with similar meanings get
+> similar lists.
 
-> **Embedding:** a list of numbers that a model produces for a piece of text, arranged so that texts
-> with similar meanings get similar lists.
+## How it works
 
-## Numbers for meaning
+An embedding model does one job: it reads a text and returns a list of numbers of a fixed length, called a vector. The
+model in this lesson returns 384 numbers, whether the text is three words or a paragraph. No single number stands for
+"milk". The meaning is spread over all of them.
 
-> **Key idea:** an embedding places text as a **point**, and similar meanings land close together.
+> **Cosine similarity:** a number that says how closely two vectors point in the same direction. It is 1 when they point
+> the same way, and lower when they don't.
 
-An **embedding model** is a model trained for one job: reading a text and returning a fixed-length
-list of numbers, called a **vector**. The model used here returns 384 numbers for any text, whether
-it's three words or a paragraph. No single number means "milk" or "coffee"; the meaning is in the
-whole pattern.
-
-The useful property is the one in the definition: two texts about the same thing get vectors that
-point in nearly the same direction. So "close in meaning" becomes "close in numbers", which a
-computer can measure exactly.
-
-## Cosine similarity
-
-> **Key idea:** cosine similarity measures how closely two vectors **point** the same way.
-
-**Cosine similarity** compares the directions of two vectors. It's 1 when they point the same way,
-and gets smaller as they point apart. You compute it by multiplying the vectors number by number,
-adding up the products (the **dot product**), and dividing by the two vectors' lengths.
-
-Many embedding models, including the one here, return vectors of length 1. Then the division does
-nothing, and the dot product alone *is* the cosine similarity. Claude's documentation says the same
-of the vectors from Voyage AI: they "are normalized to length 1", so dot product and cosine
-similarity give the same result. Lesson 10.3 relies on this to compare a question with every chunk
-in one step.
+To calculate it, multiply the two lists number by number, add up the results (the dot product), and divide by the lengths
+of the two vectors. Many models return vectors of length 1. Then you can skip the division.
 
 ## Where embeddings come from
 
-> **Key idea:** Claude doesn't make embeddings; you use a **separate** embedding model.
+An embedding model is separate from the model that writes answers, and you can combine any two:
 
-Claude's documentation is explicit: "Anthropic does not offer its own embedding model." It names
-Voyage AI as one provider and walks through its models, while advising you to "assess a variety of
-embeddings vendors". A hosted service like that needs an account and is billed by use.
+| Source | Example |
+|---|---|
+| [Google](https://ai.google.dev/gemini-api/docs/embeddings) | `gemini-embedding-2` |
+| [Ollama](https://docs.ollama.com/capabilities/embeddings) | `embeddinggemma`, on your computer |
+| [OpenAI](https://developers.openai.com/api/docs/guides/embeddings) | `text-embedding-3-small` |
+| [Voyage AI](https://platform.claude.com/docs/en/build-with-claude/embeddings) | `voyage-4`; Anthropic has no model of its own and describes this one |
 
-This course uses a free model that runs on your computer instead: **BAAI/bge-small-en-v1.5**,
-through the **fastembed** library (version 0.9.1 as of December 2026). fastembed's own model list
-gives its licence as MIT, its download as 0.067 GB, and its vectors as 384 numbers long. It's small
-and English-only, which suits the café.
+This course uses [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), a small open model for English.
+It runs on your computer through the `fastembed` package, so it costs nothing and works with whichever model you picked in
+chapter 2:
 
 ```bash
 pip install fastembed
 ```
 
-The first run downloads the model; after that it works offline.
+The first run downloads the model, about 70 MB. After that it works without a connection.
 
 ## Try it
 
-`cafe/embed.py` wraps the model in two functions:
+Two functions are enough:
 
 ```python
 # cafe/embed.py
@@ -93,8 +76,8 @@ def cosine(a: np.ndarray, b: np.ndarray) -> float:
     return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
 ```
 
-`embed` takes a list of texts and returns one row per text. `@` is NumPy's dot product, and
-`np.linalg.norm` is a vector's length. Now compare a customer's question with four sentences from the FAQ:
+`embed` returns one row of numbers per text. `@` is NumPy's sign for the dot product. Now compare a question with four
+sentences from the FAQ:
 
 ```python
 # try_embeddings.py
@@ -114,8 +97,6 @@ for s, v in zip(sentences, rest):
 print("length of a vector:", round(float((q @ q) ** 0.5), 3))
 ```
 
-Its output, from a real run:
-
 ```text
 384 numbers per text; first three: [0.021, -0.032, 0.004]
 0.760  Every coffee can be made with whole milk, skimmed milk or oat milk.
@@ -125,42 +106,33 @@ Its output, from a real run:
 length of a vector: 1.0
 ```
 
-The two oat-milk sentences come first, the payment and opening-hours sentences last: the order you'd
-choose yourself. Notice the scores, though. Unrelated sentences still score 0.4, not 0. The numbers
-only make sense *compared with each other* for the same model; 0.7 means nothing on its own.
+The two sentences about oat milk come first, as you would expect. Look at the other scores, though. Payment has nothing to
+do with oat milk and still gets 0.445. A score means something only next to other scores from the same model. Don't read
+0.7 as "70 percent relevant".
 
-Then try your own: put "dairy-free" in the question, or "Do you open on Sundays?".
+Now change the question to "Is there anything dairy-free?" and see which sentence wins.
 
-## One model for everything
+## One model for both sides
 
-> **Key idea:** a question and the documents must be embedded by the **same** model.
+Every embedding model arranges meanings in its own way. If you embed the documents with one model and the question with
+another, you still get a number, but it means nothing. So use the same model for both. If you change the model, embed all
+the documents again.
 
-Every embedding model arranges meanings in its own way. A vector from one model compared with a
-vector from another gives a number, but a meaningless one. So the model that embedded the café's
-documents must also embed every question, and changing models means embedding all the documents again.
-
-Some models also distinguish the two sides. Voyage AI's take an `input_type` of `"query"` or
-`"document"`. fastembed's description of bge-small-en-v1.5 says query and document prefixes are "not
-so necessary", so the café's code uses the same `embed` for both.
+Some models want to know whether a text is a question or a document. Read the model's page before you use it. The one here
+works without that.
 
 ## Common mistakes
 
-- **Mixing models.** Vectors from two different models can't be compared; re-embed everything when
-  you switch.
-- **Reading a score as a percentage.** 0.7 isn't "70% relevant". Scores only rank texts against each
-  other, for one model.
-- **Expecting exact words to win.** An embedding captures meaning, so an item code or a rare word may
-  rank lower than you'd think; lesson 10.4 adds keyword search for that.
-- **Embedding on every question.** Embed the documents once and store the vectors; only the question
-  needs embedding each time.
+- Comparing vectors from different models.
+- Reading a score as a percentage, or using the same cut-off for two models.
+- Expecting exact words to win. A product code or a rare word may rank low, and lesson 10.4 deals with that.
+- Embedding the documents again for every question. Do it once and store the result.
 
 ## Recap
 
-- An embedding is a list of numbers that places a text so similar meanings sit close together.
-- Cosine similarity compares the direction of two vectors; with length-1 vectors it equals the dot product.
-- Anthropic doesn't offer an embedding model; the course uses the free local bge-small-en-v1.5 via fastembed.
-- Similarity scores rank texts against each other; they aren't percentages.
-- Queries and documents must be embedded with the same model.
+- An embedding is a list of numbers in which similar meanings are close together.
+- Cosine similarity compares two of them. Use it to rank texts, not as a percentage.
+- Embedding models are separate from the model that writes answers. The one in this course is free and runs locally.
+- Use the same model for the questions and the documents.
 
-**You now know how to turn the café's text into comparable numbers.** Next, lesson 10.3 splits the
-documents into chunks and builds a searchable index.
+Next, lesson 10.3 splits the documents and searches them.

@@ -3,40 +3,28 @@ slug: prompt-chaining
 title: "Prompt chaining"
 topic: workflows
 kind: task
-summary: "Split a job into fixed steps, one model call each, with checks in code between them: the café's weekly newsletter as a chain with gates."
-goal: "Build a prompt chain where each model call does one easier job, check each result with code (a gate), and retry or stop when a check fails."
-requires: [workflows-and-agents, model-requests, model-choice]
-api: ["complete()", "output_config.effort"]
+summary: "Split a job with fixed steps into several model calls, with checks in code between them: the café's weekly newsletter as a chain."
+goal: "Build a chain in which each model call does one easier job, check each result in code, and retry once or stop when a check fails."
+requires: [workflows-and-agents, structured-outputs]
+api: ["complete()", "parse()"]
 tags: [workflows, prompt-chaining, gates, newsletter]
 related: [workflows-and-agents, routing, evaluator-optimizer, self-correction]
 ---
 ## Why you need it
 
-> **Key idea:** one prompt doing four jobs does each of them **worse**.
+Every Monday the café sends a newsletter with the new item, the week's special and any event. You could ask a model for all of it at once. Usually
+that works. When it doesn't, the special is missing or the text is twice as long as it should be, and you have to start again from the beginning.
 
-Every Monday the café's owner sends a newsletter: the new menu item, the week's special, any event.
-Asking a model for the whole thing in one go ("write our newsletter from these notes, three
-sections, mention the special, under 200 words") usually works. When it doesn't, you can't tell which
-part failed, and you can't fix one part without rerunning everything.
+The steps of this job never change, so your code can run them one at a time and check each result.
 
-The first workflow pattern in Anthropic's *Building effective agents* (lesson 1.2) handles this:
-**prompt chaining**. The steps are known in advance, so your code runs them in order, one model
-call per step, and checks each result before the next step starts.
+> **Prompt chaining:** a workflow in which each model call works on the result of the one before, in an order that your code sets.
+
+The name and the other patterns in this chapter come from Anthropic's
+[Building effective agents](https://www.anthropic.com/engineering/building-effective-agents). They work with any model.
 
 ## The pattern
 
-> **Key idea:** each call gets an **easier** job, and code checks the hand-offs.
-
-The guide defines it: "Prompt chaining decomposes a task into a sequence of steps, where each LLM
-call processes the output of the previous one. You can add programmatic checks (see 'gate' in the
-diagram below) on any intermediate steps to ensure that the process is still on track."
-
-A **gate** is one of those checks: ordinary code that decides whether the chain may continue. The
-guide says when chaining fits: when "the task can be easily and cleanly decomposed into fixed
-subtasks", and it names the price: "The main goal is to trade off latency for higher accuracy, by
-making each LLM call an easier task." Its own examples include "Writing an outline of a document,
-checking that the outline meets certain criteria, then writing the document based on the outline."
-That's the café's newsletter.
+> **Gate:** a check in code between two steps that decides whether the chain may continue.
 
 ```flow
 @steps
@@ -44,143 +32,143 @@ notes: This week's news @primary
 outline: Call 1 | outline, 3 sections
 gate1: Gate | 3 sections, has the special @amber
 draft: Call 2 | the newsletter
-gate2: Gate | under 200 words @amber
+gate2: Gate | under 150 words @amber
 done: Newsletter @green
 notes -> outline
 = Step 1 writes only an outline.
 outline -> gate1
-= Code checks the outline; one retry with the problems if it fails.
+= Code checks the outline. One retry if it fails.
 gate1 -> draft: passed
 = Step 2 writes the newsletter from the outline.
 draft -> gate2
 gate2 -> done: passed
-= Code counts the words; a third call shortens it only if needed.
+= Code counts the words. A third call shortens it only if needed.
 ```
+
+Each call has an easier job than the whole. In return you make more calls, and they run one after another, so it takes longer.
 
 ## A helper for one call
 
-> **Key idea:** workflows make many **single** calls, so wrap one call in a function.
-
-Every pattern in this chapter sends one prompt and wants one text back. This helper does that, and
-refuses to return a reply that was cut off:
+Every pattern in this chapter sends single requests. Two small functions save repeating the details:
 
 ```python
 # cafe/llm.py
-from typing import Literal
-import anthropic
+from typing import TypeVar
+from pydantic import BaseModel
+from cafe.config import get_model
 
-client = anthropic.Anthropic()
-Effort = Literal["low", "medium", "high", "xhigh", "max"]
+T = TypeVar("T", bound=BaseModel)
 
 
-def complete(prompt: str, system: str = "", model: str = "claude-opus-5-5",
-             effort: Effort = "medium", max_tokens: int = 4000) -> str:
-    """One model call: a prompt in, the reply's text out."""
-    response = client.messages.create(
-        model=model, max_tokens=max_tokens, system=system,
-        messages=[{"role": "user", "content": prompt}],
-        output_config={"effort": effort})
-    if response.stop_reason != "end_turn":
-        raise RuntimeError(f"stopped early: {response.stop_reason}")
-    return "".join(b.text for b in response.content if b.type == "text")
+def complete(prompt: str, system: str = "Be brief.", small: bool = False) -> str:
+    """One request: a prompt in, the finished text out."""
+    reply = get_model(small).reply(system, [prompt], [])
+    if reply.stop != "answer":
+        raise RuntimeError(f"no finished answer: {reply.stop}")
+    return reply.text.strip()
+
+
+def parse(prompt: str, kind: type[T], system: str = "Be brief.", small: bool = False) -> T:
+    """One request: a prompt in, an object of your Pydantic class out."""
+    reply = get_model(small).reply(system, [prompt], [], schema=kind.model_json_schema())
+    if reply.stop != "answer":
+        raise RuntimeError(f"no finished answer: {reply.stop}")
+    return kind.model_validate_json(reply.text)
 ```
 
-`effort` defaults to `"medium"`, which is Claude Opus 5.5's own default (lesson 2.4); later lessons
-lower it for small jobs.
+`complete` returns text and refuses a reply that was cut off. `parse` returns an object of a Pydantic class (lesson 7.1). `small=True` picks the
+smaller model from `config.py`, for easy jobs.
 
-## The steps and the gates
-
-> **Key idea:** a gate is plain **code**, so it's fast, free and never argues.
+## The chain
 
 ```python
-# cafe/newsletter.py
+# cafe/newsletter.py (part 1 of 2)
 from cafe.llm import complete
 
 WRITER = "You write Corner Café's weekly email newsletter: warm, plain, no exclamation marks."
 
 
 def outline(news: str) -> str:
-    return complete(f"Write an outline for this week's newsletter: exactly three "
-                    f"sections, one line each, starting with '- '.\n\nNews:\n{news}",
-                    system=WRITER)
+    return complete("Write an outline for this week's newsletter: exactly three sections, "
+                    f"one line each, starting with '- '. Nothing else.\n\nNews:\n{news}", WRITER)
 
 
 def outline_problems(text: str, special: str) -> list[str]:
-    lines = [l for l in text.splitlines() if l.startswith("- ")]
-    problems = []
-    if len(lines) != 3:
-        problems.append(f"needs 3 sections, has {len(lines)}")
+    lines = [line for line in text.splitlines() if line.startswith("- ")]
+    problems = [] if len(lines) == 3 else [f"needs 3 sections, has {len(lines)}"]
     if special.lower() not in text.lower():
         problems.append(f"doesn't mention the special, {special}")
     return problems
 ```
 
-The chain runs the steps in order. A failed gate gets one retry, with the problems added to the
-prompt; a second failure stops the chain instead of sending a bad newsletter:
+The chain puts the steps and the gates together:
 
 ```python
-# cafe/newsletter_chain.py
-from cafe.llm import complete
-from cafe.newsletter import WRITER, outline, outline_problems
-
-
+# cafe/newsletter.py (part 2 of 2)
 def newsletter(news: str, special: str) -> str:
-    plan = outline(news)                             # step 1: outline
-    problems = outline_problems(plan, special)       # gate: plain code
+    plan = outline(news)  # step 1
+    problems = outline_problems(plan, special)  # gate
+    print("gate 1:", problems or "passed")
     if problems:
-        plan = outline(news + "\nFix these: " + "; ".join(problems))
-        if outline_problems(plan, special):
-            raise ValueError(f"outline still fails: {outline_problems(plan, special)}")
-    draft = complete(f"Write the newsletter from this outline, under 200 words."
-                     f"\n\nOutline:\n{plan}\n\nNews:\n{news}", system=WRITER)  # step 2
-    if len(draft.split()) > 200:                     # gate: plain code
-        draft = complete(f"Shorten this to under 200 words:\n\n{draft}",
-                         system=WRITER)              # step 3, only if needed
+        plan = outline(f"{news}\nFix these: {'; '.join(problems)}")
+        if problems := outline_problems(plan, special):
+            raise ValueError(f"the outline still fails: {problems}")
+    draft = complete(f"Write the newsletter from this outline, under 150 words.\n\n{plan}"
+                     f"\n\nNews:\n{news}", WRITER)  # step 2
+    print("gate 2:", len(draft.split()), "words")  # gate
+    if len(draft.split()) > 150:
+        draft = complete(f"Shorten this to under 150 words:\n\n{draft}", WRITER)
     return draft
 ```
+
+The gates are plain code, so they cost nothing and always give the same answer. If the outline fails, the chain asks once more and names the
+problems. If it fails again, the program stops. A missing newsletter is better than a wrong one.
 
 ## Try it
 
 ```python
 # try_newsletter.py
-from cafe.newsletter_chain import newsletter
+from cafe.newsletter import newsletter
 
-news = "Vegan wrap is new. Special: pumpkin scones. Live music Friday. Holiday hours."
+news = "Vegan wrap is new. Special: pumpkin scones. Live music on Friday at 18:00."
 print(newsletter(news, "pumpkin scones"))
 ```
 
-One run with the stand-in model, scripted so that the first outline forgets the special and the first
-draft is too long. The gate results and request list come from the café's code:
+With `qwen3:8b`:
 
 ```text
-gate: ["doesn't mention the special, pumpkin scones"]
-gate: passed
-requests: 4 | final draft words: 180
-1 Write an outline for this week's newsletter: exactly three sections, o
-2 Write an outline for this week's newsletter: exactly three sections, o
-3 Write the newsletter from this outline, under 200 words.  Outline: - N
-4 Shorten this to under 200 words:  word word word word word word word w
+gate 1: passed
+gate 2: 77 words
+Hi there,
+
+We’re excited to share a few updates. Our new vegan wrap is now available—crafted with fresh ingredients and free from animal products.
+
+This week’s special is pumpkin scones, baked to perfection and ideal with a cup of coffee.
+
+Join us Friday at 18:00 for live music. The session is free and open to all.
+
+Thank you for being part of our community. We look forward to seeing you soon.
+
+Warm regards,
+The Corner Café Team
 ```
 
-The chain made four calls instead of one: that's the latency the guide trades for accuracy. On a
-good week it makes two, because both gates pass the first time.
+Both gates passed, and the text has the right length. Read it as the café's owner would, though. "The session is free and open to all" isn't in the news. The model made it up. Gates only find what they check for, so a person should read the newsletter before it goes out.
+
+Now remove the special from the news and run it again. The first gate should catch that.
 
 ## Common mistakes
 
-- **Chaining a job that isn't fixed.** If the steps depend on what you find, use an agent or routing
-  instead (lesson 13.2).
-- **Gates that use a model when code would do.** Counting sections and words is code's job.
-- **Retrying forever.** One retry with the problems named, then stop and tell a person.
-- **Passing more than the next step needs.** Each call should get its input and nothing else, so it
-  stays an easy job.
+- Chaining a job whose steps change from one time to the next. Use routing (lesson 13.2) or an agent.
+- Asking a model to check something code can count.
+- Retrying without an end. Once is enough, and then a person should look.
+- Passing everything along. Give each call only what its own step needs.
 
 ## Recap
 
-- Prompt chaining runs fixed steps in order, each model call working on the last one's output.
-- Gates are checks in code between steps; a failed gate retries once or stops the chain.
-- Chaining trades latency (more calls) for accuracy (easier calls), in the guide's own words.
-- A small `complete()` helper wraps one call and refuses replies that were cut off.
-- Use it when the steps are known in advance; otherwise, look at the next patterns.
+- Prompt chaining runs fixed steps in order, and each call works on the last result.
+- Gates check the results in code. A failed gate leads to one retry or stops the chain.
+- You trade time for calls that are easier to get right and easier to fix.
+- Use it when you know the steps in advance.
 
-**You now know how to chain prompts with gates.** Next, lesson 13.2 sends each message down the
-branch made for it: routing.
+Next, lesson 13.2 sends each message to the right place.

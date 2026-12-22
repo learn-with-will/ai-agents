@@ -4,50 +4,50 @@
   "topic": "tool-design",
   "lesson": "tool-descriptions",
   "type": "single-choice",
-  "prompt": "According to Anthropic's tool docs, what is \"by far the most important factor in tool performance\"?",
+  "prompt": "What does the model know about a tool?",
   "options": [
    {
     "id": "a",
-    "text": "The length of the tool's name"
+    "text": "Its Python code"
    },
    {
     "id": "b",
-    "text": "Detailed descriptions"
+    "text": "Its name, its description and its inputs"
    },
    {
     "id": "c",
-    "text": "The number of parameters"
+    "text": "How often it was used"
    },
    {
     "id": "d",
-    "text": "Using the Tool Runner"
+    "text": "Who wrote it"
    }
   ],
   "answer": "b",
-  "explanation": "The define-tools page says to provide extremely detailed descriptions: by far the most important factor."
+  "explanation": "The description is what the model uses to decide whether and how to call the tool."
  },
  {
   "id": "td-02",
   "topic": "tool-design",
   "lesson": "tool-descriptions",
   "type": "multiple-choice",
-  "prompt": "Which belong in a tool description, per the docs? Select all that apply.",
+  "prompt": "What belongs in a tool description? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "What the tool does"
+    "text": "What the tool does and returns"
    },
    {
     "id": "b",
-    "text": "When to use it, and when not to"
+    "text": "When to use it and when not to"
    },
    {
     "id": "c",
-    "text": "What each parameter means"
+    "text": "What it can't do"
    },
    {
     "id": "d",
-    "text": "The Python code that runs it"
+    "text": "The Python code"
    }
   ],
   "answer": [
@@ -55,19 +55,34 @@
    "b",
    "c"
   ],
-  "explanation": "Claude never sees your code. The description covers what, when (and when not), parameters and caveats."
+  "explanation": "Write it as you would explain the tool to a new colleague."
  },
  {
   "id": "td-03",
   "topic": "tool-design",
   "lesson": "tool-descriptions",
-  "type": "fill-blank",
-  "prompt": "The docs suggest at least ____ to 4 sentences for each tool description.",
-  "answer": [
-   "3",
-   "three"
+  "type": "single-choice",
+  "prompt": "How many tools do Google and OpenAI suggest at most at one time?",
+  "options": [
+   {
+    "id": "a",
+    "text": "2"
+   },
+   {
+    "id": "b",
+    "text": "About 20"
+   },
+   {
+    "id": "c",
+    "text": "About 500"
+   },
+   {
+    "id": "d",
+    "text": "There is no advice"
+   }
   ],
-  "explanation": "\"Aim for at least 3–4 sentences for each tool description, more if the tool is complex.\""
+  "answer": "b",
+  "explanation": "Google says 10 to 20 active tools, and OpenAI fewer than 20 at the start of a turn."
  },
  {
   "id": "td-04",
@@ -90,7 +105,7 @@
    },
    {
     "id": "d",
-    "text": "Tell Claude to call get_menu first"
+    "text": "Tell the model to call get_menu first"
    }
   ],
   "answer": "b",
@@ -101,80 +116,76 @@
   "topic": "tool-design",
   "lesson": "tool-descriptions",
   "type": "single-choice",
-  "prompt": "Which input name follows the engineering post's advice?",
+  "prompt": "The model looked up \"croissants\" and the shop only knew \"croissant\". What fixed it?",
   "options": [
    {
     "id": "a",
-    "text": "user"
+    "text": "A larger model"
    },
    {
     "id": "b",
-    "text": "data"
+    "text": "A search tool that takes part of a name, with an example in its description"
    },
    {
     "id": "c",
-    "text": "user_id"
+    "text": "A longer system prompt"
    },
    {
     "id": "d",
-    "text": "x"
+    "text": "Removing croissants from the menu"
    }
   ],
-  "answer": "c",
-  "explanation": "\"Instead of a parameter named user, try a parameter named user_id.\" Unambiguous names leave less to guess."
+  "answer": "b",
+  "explanation": "With the new tool, the same model searched for \"crois\" and found the item."
  },
  {
   "id": "td-06",
   "topic": "tool-design",
   "lesson": "tool-descriptions",
   "type": "single-choice",
-  "prompt": "An agent has 200 tools. What does the tool search tool with defer_loading do?",
+  "prompt": "An agent has 200 tools. What does tool search do?",
   "options": [
    {
     "id": "a",
-    "text": "Deletes unused tools"
+    "text": "It deletes unused tools"
    },
    {
     "id": "b",
-    "text": "Loads only the tools Claude finds when it searches"
+    "text": "It loads the full definitions only of tools the model finds"
    },
    {
     "id": "c",
-    "text": "Runs all tools at once"
+    "text": "It runs all tools at once"
    },
    {
     "id": "d",
-    "text": "Splits the agent into 200 agents"
+    "text": "It renames the tools"
    }
   ],
   "answer": "b",
-  "explanation": "Deferred tools load only when Claude discovers them through search; at least one tool, usually the search tool, stays loaded."
+  "explanation": "Gemini, OpenAI and Claude all offer it for large sets of tools."
  },
  {
   "id": "td-07",
   "topic": "tool-design",
   "lesson": "tool-results",
   "type": "match-pair",
-  "prompt": "Match each tool result to how lesson 6.2 judges it.",
+  "prompt": "Match each tool result to its problem or strength.",
   "pairs": [
    {
-    "left": "A full database row with internal IDs",
-    "right": "Too much: wastes context"
+    "left": "A database row with internal ids",
+    "right": "Too much"
    },
    {
-    "left": "TypeError: '>' not supported",
-    "right": "Not actionable"
+    "left": "TypeError: '<' not supported",
+    "right": "No help for the model"
    },
    {
-    "left": "Only 12 croissant left. Ask the customer whether 12 will do.",
-    "right": "Actionable error"
-   },
-   {
-    "left": "croissant: €2.60, 12 left",
-    "right": "Short and labelled"
+    "left": "Only 12 croissant left. Ask whether 12 will do.",
+    "right": "Says what to do next"
    }
   ],
-  "explanation": "Return high-signal information, and errors that say what went wrong and what to try."
+  "explanation": "Return what the next step needs, and errors that say what to do."
  },
  {
   "id": "td-08",
@@ -185,7 +196,7 @@
   "options": [
    {
     "id": "a",
-    "text": "Nothing; Claude will guess"
+    "text": "Nothing; the model will guess"
    },
    {
     "id": "b",
@@ -208,15 +219,15 @@
   "topic": "tool-design",
   "lesson": "tool-results",
   "type": "single-choice",
-  "prompt": "place_order fails because of a bug in the café's code. What does run_tools_v2 send to Claude?",
+  "prompt": "The stock system is down. What should the model get as a result?",
   "options": [
    {
     "id": "a",
-    "text": "The full stack trace"
+    "text": "The complete Python error"
    },
    {
     "id": "b",
-    "text": "A plain instruction not to retry and to hand over to staff, with is_error"
+    "text": "A message not to try again and to hand over to the staff"
    },
    {
     "id": "c",
@@ -224,11 +235,11 @@
    },
    {
     "id": "d",
-    "text": "A made-up order number"
+    "text": "A made-up number"
    }
   ],
   "answer": "b",
-  "explanation": "Problems Claude can fix get a specific message; bugs and outages get a plain instruction, and the details stay in your logs."
+  "explanation": "The model can't fix this. The technical details go into your log."
  },
  {
   "id": "td-10",
@@ -251,7 +262,7 @@
    },
    {
     "id": "d",
-    "text": "Only if Claude asks"
+    "text": "Only if the model asks"
    }
   ],
   "answer": "b",

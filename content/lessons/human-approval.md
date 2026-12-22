@@ -3,210 +3,156 @@ slug: human-approval
 title: "Human approval"
 topic: guardrails
 kind: task
-summary: "Pause before risky actions: an approval gate in the café's loop asks a person, then runs or declines; plus the Agent SDK's permission modes and canUseTool."
-goal: "Add an approval gate to the café's agent loop for supplier orders, handle a yes and a no, and know where the Tool Runner and the Agent SDK fit."
+summary: "Pause before risky actions: a gate in the café's code asks a person, runs the tool after a clear yes, and tells the model about a no."
+goal: "Add an approval gate to an agent for supplier orders, handle a yes and a no, and choose which actions need a person at all."
 requires: [least-privilege, project-catering-agent]
-api: ["with_approval()", "can_use_tool", "permission_mode"]
+api: ["with_approval()", "RISKY"]
 aliases: [human-in-the-loop]
-tags: [security, guardrails, approval, agent-sdk]
+tags: [security, guardrails, approval, human-in-the-loop]
 related: [least-privilege, defense-in-depth, sessions-and-state, agent-frameworks]
 ---
 ## Why you need it
 
-> **Key idea:** some actions are worth a **pause**, because they cost money or can't be undone.
+The catering agent writes drafts of supplier orders and never sends them. Now the owner wants it to send them, as long as somebody on the staff agrees first.
 
-The catering agent from project 14.5 drafts supplier orders but never sends them. That was the right
-start. Now the owner wants the next step: let the agent place the supplier order, as long as someone
-on the staff says yes first. That's **human approval**, or human-in-the-loop: the agent proposes, a
-person decides, the code acts.
+> **Human in the loop:** a design in which a person has to decide at certain points before the agent may go on.
 
-Anthropic's *Building effective agents* describes agents that "pause for human feedback at checkpoints
-or when encountering blockers". This lesson builds that checkpoint for the café.
+## What to ask about
 
-## What to approve
-
-> **Key idea:** approve **actions**, not every step, or people stop reading.
-
-Asking about everything trains staff to click yes without looking. Ask only where a mistake is costly:
+If people have to approve everything, they soon click yes without reading. Ask only where a mistake would be expensive:
 
 | Ask before | Don't ask before |
 |---|---|
-| orders to suppliers (money) | reading the menu or stock |
-| messages to customers or suppliers | searching the café's documents |
+| spending money | reading the menu or the stock |
+| sending messages to people | searching documents |
 | anything that can't be undone | writing a plan or a draft |
 
-Least privilege (lesson 16.2) and approval work together. Tools that only read need neither; tools that
-act get a narrow scope **and**, when the stakes are high, a person.
+Least privilege comes first. A tool that no agent needs shouldn't exist. Approval is for tools that are needed and risky.
 
-## The approval gate
+## The gate
 
-> **Key idea:** the gate sits **between** the model's tool call and your code running it.
-
-The supplier tool is an ordinary tool. Its description says a person approves every order, so Claude
-can tell the customer that:
+The gate sits between the model's request and your code:
 
 ```python
-# cafe/approval.py
-import json
+# cafe/approval.py (part 1 of 2)
 from collections.abc import Callable
-from anthropic.types import ToolParam
+from typing import Any
+from cafe.tool_loop import RunTool
+from cafe.tools import tool
 
-RunTool = Callable[[str, dict], str]
-Ask = Callable[[str], str]
-SUPPLIER_ORDERS: list[dict] = []  # stands in for the supplier's inbox
-
-ORDER_FROM_SUPPLIER: ToolParam = {
-    "name": "order_from_supplier", "strict": True,
-    "description": ("Order catering items from the café's supplier for delivery on Friday. "
-                    "A member of staff must approve every supplier order."),
-    "input_schema": {"type": "object", "additionalProperties": False,
-                     "required": ["item", "quantity"],
-                     "properties": {"item": {"type": "string"}, "quantity": {"type": "integer"}}},
-}
+SUPPLIER_ORDERS: list[dict[str, Any]] = []  # stands in for the supplier's inbox
+ORDER_FROM_SUPPLIER = tool(
+    "order_from_supplier",
+    "Order catering items from the café's supplier for delivery on Friday. "
+    "A member of staff must approve every supplier order.",
+    item={"type": "string", "description": "A catering menu item."},
+    quantity={"type": "integer", "description": "How many portions."})
+RISKY = {"order_from_supplier"}  # a person must approve each of these calls
 
 
 def order_from_supplier(item: str, quantity: int) -> str:
     SUPPLIER_ORDERS.append({"item": item, "quantity": quantity})
-    return json.dumps({"sent": True, "item": item, "quantity": quantity})
+    return f"Sent to the supplier: {quantity} x {item}."
 ```
 
-The gate wraps any `run_tool` function, the same shape `run_loop` already takes. Risky tools wait for a
-yes; everything else runs as before:
+The gate itself takes a tool function and returns a careful version of it:
 
 ```python
-# cafe/approval_gate.py
-from cafe.approval import Ask, RunTool
-
-RISKY = {"order_from_supplier"}  # tools a person must approve, call by call
-
-
-def with_approval(run_tool: RunTool, ask: Ask = input) -> RunTool:
-    def guarded(name: str, args: dict) -> str:
+# cafe/approval.py (part 2 of 2)
+def with_approval(run_tool: RunTool, ask: Callable[[str], str] = input) -> RunTool:
+    def guarded(name: str, args: dict[str, Any]) -> str:
         if name not in RISKY:
             return run_tool(name, args)
-        answer = ask(f"Approve {name} {args}? [y/N] ")
+        answer = ask(f"Approve {name}({args})? [y/N] ")
         if answer.strip().lower() == "y":
             return run_tool(name, args)
-        return (f"Declined by staff: {name} {args}. Don't retry; tell the customer "
-                "a member of staff will follow up.")
+        return (f"A member of staff said no to {name}({args}). Don't try again. "
+                "Say that somebody will follow up.")
+
     return guarded
 ```
 
-Three details matter. The default is **no**: only an explicit `y` runs the tool. A refusal is still a
-tool result, so the loop stays valid (lesson 5.1) and Claude learns what happened. And the message
-says "don't retry", because an agent that rephrases the same order until someone says yes defeats the
-point.
+- Only a clear `y` runs the tool. Anything else counts as no.
+- A no is still a tool result, so the conversation continues normally and the model knows what happened.
+- The result says "don't try again". Otherwise an agent may rephrase its request until somebody gives in.
+- The person sees the real inputs, not the model's description of them.
+
+`with_approval` takes a tool function and returns another, like the guard from lesson 12.5. The loop doesn't change.
 
 ## Try it
 
-The `ask` argument lets a test answer instead of a person. Here the stand-in model's script asks for two
-supplier orders, and the "staff" answer yes, then no:
+In this script, answers prepared in advance stand in for the staff. The first is yes, the second no:
 
 ```python
 # try_approval.py
-from anthropic.types import MessageParam
-from cafe.approval import ORDER_FROM_SUPPLIER, SUPPLIER_ORDERS, order_from_supplier
-from cafe.approval_gate import with_approval
+from cafe.approval import ORDER_FROM_SUPPLIER, SUPPLIER_ORDERS, order_from_supplier, with_approval
 from cafe.limits import Limits
 from cafe.tool_loop import run_loop
 
 answers = iter(["y", "n"])
+
+
 def staff(question: str) -> str:
-    print(question + (answer := next(answers)))
+    answer = next(answers, "n")
+    print(question + answer)
     return answer
 
-def run(name: str, args: dict) -> str:
-    return order_from_supplier(args["item"], args["quantity"])
 
-task: list[MessageParam] = [{"role": "user", "content": "Order what Friday is short of."}]
-run_loop("You order catering supplies for Corner Café.", [ORDER_FROM_SUPPLIER],
-         with_approval(run, ask=staff), task, Limits(max_steps=5))
-print("supplier received:", SUPPLIER_ORDERS)
+run = with_approval(lambda name, args: order_from_supplier(**args), ask=staff)
+task = "For Friday we are short of 4 vegan wraps and 100 lemonades. Please order them."
+print(run_loop("You order catering supplies for Corner Café.", [ORDER_FROM_SUPPLIER], run, [task],
+               Limits(max_steps=5, max_seconds=120)))
+print("the supplier got:", SUPPLIER_ORDERS)
 ```
+
+With `qwen3:8b`:
 
 ```text
-Approve order_from_supplier {'item': 'vegan wrap', 'quantity': 4}? [y/N] y
-  [tool] order_from_supplier {'item': 'vegan wrap', 'quantity': 4}
-         -> {"sent": true, "item": "vegan wrap", "quantity": 4}
-Approve order_from_supplier {'item': 'lemonade', 'quantity': 100}? [y/N] n
-  [tool] order_from_supplier {'item': 'lemonade', 'quantity': 100}
-         -> Declined by staff: order_from_supplier {'item': 'lemonade', 'quantity': 100}. Don't retry; tell the customer a member of staff will follow up.
-supplier received: [{'item': 'vegan wrap', 'quantity': 4}]
+Approve order_from_supplier({'items': [{'item': 'vegan wrap', 'quantity': 4}, {'item': 'lemonade', 'quantity': 100}]})? [y/N] y
+  [tool] order_from_supplier({'items': [{'item': 'vegan wrap', 'quantity': 4}, {'item': 'lemonade', 'quantity': 100}]}) -> Error: order_from_supplier() got an unexpected keyword argument 'items'. Did you mean 'item'?
+Approve order_from_supplier({'item': 'vegan wrap', 'quantity': 4})? [y/N] n
+  [tool] order_from_supplier({'item': 'vegan wrap', 'quantity': 4}) -> A member of staff said no to order_from_supplier({'item': 'vegan wrap', 'quantity': 4}). Don't try again. Say that somebody will follow up.
+Approve order_from_supplier({'item': 'lemonade', 'quantity': 100})? [y/N] n
+  [tool] order_from_supplier({'item': 'lemonade', 'quantity': 100}) -> A member of staff said no to order_from_supplier({'item': 'lemonade', 'quantity': 100}). Don't try again. Say that somebody will follow up.
+The staff has noted the order requests and will follow up with the supplier regarding the vegan wraps and lemonades. No further action is needed at this time.
+the supplier got: []
 ```
 
-The supplier's inbox holds only the approved order. Without `ask=staff`, the gate uses `input()` and
-waits for a real person at the terminal.
+The first call had the wrong inputs. The person said yes, and the tool only returned an error. The model then asked again with the right inputs, and this time the person said no to both. Nothing was ordered. The first yes counted for exactly one call, and the corrected calls needed a new one. A better gate would check the inputs before it bothers anybody.
 
-## Waiting
+Leave out `ask=staff`, and the program asks you.
 
-> **Key idea:** a person may take **hours** to answer; the agent shouldn't sit in memory that long.
+## When nobody answers right away
 
-`input()` blocks until someone types. That's fine in a terminal, not on a server where the owner
-answers tomorrow. Then the agent saves its conversation and the pending call, stops, and resumes when
-the answer arrives. Lesson 20.5 builds that. The Agent SDK's docs give the same advice for long waits:
-use a `PreToolUse` hook that returns a "defer" decision "so the process can exit and resume later from
-the persisted session".
+`input()` waits at the terminal. On a server, the owner may answer tomorrow. The agent shouldn't sit in memory until then. It saves the conversation and the open call, stops, and continues when the answer arrives. Lesson 20.5 builds that.
 
-## The Tool Runner and the Agent SDK
+## In agent SDKs
 
-> **Key idea:** helpers that run the loop for you need their **own** approval mechanism.
+The SDKs have this built in, under different names:
 
-The Tool Runner's docs are direct: "When you need human-in-the-loop approval, custom logging, or
-conditional execution, use the manual loop instead." That's why the café's projects keep their own loop.
-
-The Claude Agent SDK has approvals built in. A **permission mode** sets the default behaviour, and a
-`can_use_tool` callback asks a person when no rule has decided:
-
-| Permission mode | Behaviour (Agent SDK docs) |
+| SDK | How a tool asks for approval |
 |---|---|
-| `default` | calls that need approval go to your callback |
-| `dontAsk` | anything that would prompt is denied |
-| `acceptEdits` | file edits in your folders are approved |
-| `bypassPermissions` | calls are approved, with a few exceptions |
+| [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/human_in_the_loop/) | `needs_approval` on a tool; the run pauses and can be resumed |
+| [Google ADK](https://adk.dev/tools-custom/confirmation/) | `require_confirmation` on a tool |
+| [LangGraph](https://docs.langchain.com/oss/python/langgraph/interrupts) | `interrupt()` in a step of the graph |
+| [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/user-input) | a `can_use_tool` function |
 
-```python
-# cafe/sdk_approval.py
-from claude_agent_sdk import ClaudeAgentOptions
-from claude_agent_sdk.types import (PermissionResultAllow, PermissionResultDeny,
-                                    ToolPermissionContext)
-
-
-async def can_use_tool(tool_name: str, input_data: dict, context: ToolPermissionContext,
-                       ) -> PermissionResultAllow | PermissionResultDeny:
-    answer = input(f"Allow {tool_name} {input_data}? [y/N] ")
-    if answer.strip().lower() == "y":
-        return PermissionResultAllow(updated_input=input_data)
-    return PermissionResultDeny(message="A member of staff said no.")
-
-
-OPTIONS = ClaudeAgentOptions(
-    allowed_tools=["Read", "Grep"],  # these run without asking
-    can_use_tool=can_use_tool,       # everything else waits for a person
-)
-```
-
-This type-checks against `claude-agent-sdk` 0.2.190 but wasn't run: the Agent SDK needs an account.
-In Python, the docs' full example also sends the prompt as a stream and adds a small hook to keep the
-stream open; lesson 20.2 covers the SDK itself. One warning from the docs: "Auto-approved tools never
-reach `canUseTool`", so tools in `allowed_tools`, or any mode that approves calls, skip your callback.
+Read how each one treats tools that you have allowed in advance. They usually don't ask again.
 
 ## Common mistakes
 
-- **Approving every step.** People stop reading; ask only before costly or irreversible actions.
-- **Defaulting to yes.** Treat anything but an explicit yes as no.
-- **Letting the agent retry a declined action.** Say so in the refusal, and count retries in your
-  limits.
-- **Pre-approving the tool you meant to gate.** In the Agent SDK, a tool in `allowed_tools` never
-  reaches `can_use_tool`.
+- Asking about every step.
+- Treating silence or an unclear answer as yes.
+- Showing the person a summary written by the model. Show the tool and its inputs.
+- Letting the agent repeat a request that was refused.
+- Forgetting that approval can be tricked too. A supplier's name may be right and the quantity wrong.
 
 ## Recap
 
-- Human approval puts a person between a risky tool call and its effect.
-- Gate actions that cost money, send messages or can't be undone, not every step.
-- `with_approval` wraps `run_tool`: only an explicit yes runs the call; a no becomes a tool result.
-- Long waits need saved state and a resume (lesson 20.5), not a blocked process.
-- The Tool Runner's docs send approvals to your own loop; the Agent SDK has permission modes and
-  `can_use_tool`.
+- A person decides before actions that cost money, reach other people or can't be undone.
+- The gate runs the tool only after a clear yes.
+- A no goes back to the model as a result, with the request not to try again.
+- Long waits need a saved conversation.
+- Agent SDKs offer the same idea under different names.
 
-**You now have the full set of guardrails.** Next, chapter 17 asks how you know the agent works at
-all, starting with lesson 17.1 on testing agents.
+Next, chapter 17 asks how you know that the agent works.

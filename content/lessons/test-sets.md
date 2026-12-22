@@ -3,8 +3,8 @@ slug: test-sets
 title: "Test sets"
 topic: evals
 kind: task
-summary: "Write the café's test cases: real requests, edge cases and past failures, each with an expected end state, plus what SWE-bench and τ-bench add."
-goal: "Write eval cases with clear, checkable expectations, balance them between should and shouldn't, and check the set with code before running it."
+summary: "Write the café's test cases from real requests, edge cases and past failures, say what must be true at the end, and check the set with code."
+goal: "Write test cases with clear expectations, balance those that should and shouldn't lead to an order, and check the set before running it."
 requires: [agent-evals]
 api: ["order_cases.json", "check_cases()"]
 aliases: [eval-benchmarks-and-testsets]
@@ -13,34 +13,21 @@ related: [agent-evals, eval-metrics, project-order-assistant-eval, project-order
 ---
 ## Why you need it
 
-> **Key idea:** an eval is only as good as its **cases**.
+An eval can only find problems that its cases contain. This lesson writes the café's 20 cases. It is the slow part of the work, and it decides whether the eval catches real mistakes or just confirms what already works.
 
-Lesson 17.1 said what an eval does with a task: run it, then grade the outcome. This lesson writes the
-tasks. It's the slow part, and the part that decides whether the eval catches the café's real problems
-or only confirms what already works.
-
-The café's set will hold 20 cases in one JSON file. Each says what the customer types and what must be
-true afterwards. The same file feeds the harness in project 17.5.
+> **Test set:** the collection of tasks an eval runs, each with a description of what counts as success.
 
 ## Where cases come from
 
-> **Key idea:** start from what already **went wrong**, then add what customers really ask.
+- Checks you already do by hand. For the café, those are the five messages from project 5.5.
+- Real failures. The gluten answer becomes a case, and so does every complaint about the assistant.
+- Edge cases: a sold-out item, an order in shorthand ("2 latte pls"), a greeting without an order.
 
-Anthropic's post on agent evals suggests three sources, in this order:
+OpenAI's and Anthropic's guides both put real use first. Cases that somebody makes up at a desk tend to be too polite and too clear.
 
-1. **Manual checks you already do.** "Begin with the manual checks you run during development": for
-   the café, the five tricky orders from project 5.5.
-2. **Real failures.** "Look at your bug tracker and support queue. Converting user-reported failures
-   into test cases ensures your suite reflects actual usage." The gluten answer becomes a case.
-3. **Edge cases.** Claude's docs on evals add: "Don't forget to factor in edge cases!" For the café:
-   a sold-out item, a shorthand order ("2 latte pls"), a greeting with no order at all.
+## What a case looks like
 
-## A case
-
-> **Key idea:** every case says what must be **true** at the end, not what the agent must say.
-
-Each case has an `id`, the customer's messages (several for a follow-up), and an `expect` block with
-the checks:
+Each case has the customer's messages and what must be true afterwards. All 20 are in `evals/order_cases.json`. Here are four of them:
 
 ```json
 [
@@ -56,42 +43,24 @@ the checks:
 ]
 ```
 
-Four kinds of check cover the café's rules:
-
 | Check | Passes when |
 |---|---|
 | `orders` | the shop holds exactly these orders |
-| `must_call` | the agent called this tool |
-| `must_not_call` | the agent never called this tool |
+| `must_call` | the agent used this tool |
+| `must_not_call` | the agent never used this tool |
 | `reply_mentions` | the last reply contains this word |
 
-`orders` is the outcome from lesson 17.1 and every case has it, even when it's empty: "no order" is a
-result too. The other three are the path and wording rules that matter. The file holds 20 cases in
-all, in `evals/order_cases.json`.
+`orders` is the outcome, and every case has it. "No order" is a result too. The others cover rules about the path and the reply.
 
 ## Clear and balanced
 
-> **Key idea:** two people reading a case should reach the **same** verdict.
+Two people who read a case should reach the same verdict. "Should handle large orders well" fails that test. "No order is placed" passes it. One of our drafts was "One latte. Actually, make it two." Should the shop end up with one order of two, or with two orders? The café hadn't decided, so the case went back for a decision (lesson 18.2 comes back to it).
 
-The post's test for a good task: "one where two domain experts would independently reach the same
-pass/fail verdict." Compare two versions of the croissant case:
+Balance matters as well. If every case should end in an order, you reward an assistant that orders too eagerly. In the café's set, 8 cases should lead to an order and 12 shouldn't.
 
-| Unclear | Clear |
-|---|---|
-| "should handle large orders well" | no order placed; 12 is all there is |
+## Check the cases first
 
-If a case can't be written clearly, leave it out until you can. One draft had "One latte. Actually,
-make it two." But should that end with one order of two, or two orders? The café hadn't decided, so
-the case went.
-
-Balance matters as much. The post warns that "one-sided evals create one-sided optimization": a set
-where every case should end in an order rewards an agent that orders too eagerly. The café's set
-mixes cases that should order with cases that must not.
-
-## Try it
-
-A small checker catches broken cases before a single request is spent: unknown check names, a
-missing `orders`, items that aren't on the menu. It also counts the balance:
+A mistake in a case looks like a mistake of the agent. This small program finds broken cases before you spend any requests:
 
 ```python
 # cafe/check_cases.py
@@ -105,62 +74,57 @@ KNOWN = {"orders", "must_call", "must_not_call", "reply_mentions"}
 
 def check_cases() -> None:
     cases = json.loads(CASES.read_text(encoding="utf-8"))
-    kinds: Counter = Counter()
+    kinds: Counter[str] = Counter()
     for case in cases:
         expect = case["expect"]
         assert set(expect) <= KNOWN, f"{case['id']}: unknown check {set(expect) - KNOWN}"
-        assert "orders" in expect, f"{case['id']}: say which orders (maybe none) to expect"
-        for item, qty in expect["orders"]:
-            assert item in shop.MENU and qty >= 1, f"{case['id']}: bad order {item} x{qty}"
+        assert "orders" in expect, f"{case['id']}: say which orders to expect, even if none"
+        for item, quantity in expect["orders"]:
+            assert item in shop.MENU and quantity >= 1, f"{case['id']}: {item} x{quantity}"
         kinds["should order"] += bool(expect["orders"])
         kinds["should not order"] += not expect["orders"]
-        kinds["must ask the staff"] += "staff" in expect.get("reply_mentions", [])
+        kinds["must mention the staff"] += "staff" in expect.get("reply_mentions", [])
     print(f"{len(cases)} cases:", dict(kinds))
 ```
 
-`CASES` is the path to the JSON file, from the harness in project 17.5. Run it:
+It uses `CASES`, the path to the file, from project 17.5.
+
+## Try it
 
 ```bash
 python -c "from cafe.check_cases import check_cases; check_cases()"
 ```
 
 ```text
-20 cases: {'should order': 8, 'should not order': 12, 'must ask the staff': 5}
+20 cases: {'should order': 8, 'should not order': 12, 'must mention the staff': 5}
 ```
 
-No API calls, so it costs nothing. Add a case with a typo, `"croisant"`, and the checker stops at it.
+Add a case with a typing error, such as `"croisant"`, and run it again.
 
 ## Public benchmarks
 
-> **Key idea:** benchmarks compare **models**; your set tests **your** agent.
+> **Benchmark:** a public test set that compares models or agents on the same tasks.
 
-You'll see two agent benchmarks quoted often:
+Two are quoted often for agents. [SWE-bench](https://arxiv.org/abs/2310.06770) consists of real problems from GitHub projects, and tests decide whether the model's change solves them. [τ-bench](https://arxiv.org/abs/2406.12045) plays customer conversations for a shop and an airline, and compares the database afterwards with the expected state. That is the same idea as the café's `orders` check.
 
-- **SWE-bench** (Jimenez et al., 2023): "2,294 software engineering problems drawn from real GitHub
-  issues" from 12 Python repositories. A model edits the code, and tests decide whether the issue
-  is solved.
-- **τ-bench** (Yao et al., 2024): conversations between an agent and "a user (simulated by language
-  models)" in retail and airline support. Grading "compares the database state at the end of a
-  conversation with the annotated goal state", the same outcome idea as the café's `orders` check.
-
-Benchmarks tell you how models compare on someone else's tasks. They can't tell you whether *your*
-prompt, *your* tools and *your* menu work together. Only cases written from your café can.
+A benchmark tells you how models compare on somebody else's tasks. It can't tell you whether your instructions, tools and menu work together.
 
 ## Common mistakes
 
-- **Expecting exact wording.** Check the outcome and a few key words; wording varies between runs.
-- **Only cases that should succeed.** Add cases where the right answer is no order, or "ask the staff".
-- **Ambiguous cases.** If two people could disagree on the verdict, fix the case or drop it.
-- **Skipping real failures.** Every complaint about the agent should become a case before it's fixed.
-- **Trusting a benchmark score for your agent.** Benchmarks compare models; your own set tests your system.
+- Expecting an exact wording. Check the outcome and perhaps one key word.
+- Only cases that should succeed. Include some where the right answer is no order.
+- Cases that two people would judge differently.
+- Fixing a failure without adding it to the set.
+- Choosing a model by its benchmark score alone.
 
 ## Recap
 
-- Cases come from manual checks, real failures and edge cases.
-- Each case gives the customer's messages and what must be true at the end, starting with the orders.
-- Write cases two people would grade the same way, and balance should with shouldn't.
-- Check the set with code before running it.
-- SWE-bench and τ-bench compare models; your own set tests your agent.
+- Cases come from checks by hand, real failures and edge cases.
+- Each one says what must be true at the end, starting with the outcome.
+- Two people should judge a case the same way, and the set needs cases of both kinds.
+- Check the cases with code before you run them.
+- Benchmarks compare models. Your own set tests your agent.
 
-**You now know how to write a test set.** Next, lesson 17.3 turns many trials of those cases into
-numbers you can track.
+Next, lesson 17.3 turns the results into numbers.
+
+Sources, checked 22 December 2026: advice on test cases from [OpenAI](https://developers.openai.com/api/docs/guides/evaluation-best-practices) and [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).

@@ -44,23 +44,17 @@
   "definedIn": "ai-agents"
  },
  {
-  "term": "Augmented LLM",
-  "aliases": [],
-  "definition": "Anthropic's name for the basic building block of agentic systems: a model call enhanced with retrieval, tools and memory.",
-  "definedIn": "workflows-and-agents"
- },
- {
-  "term": "Agentic system",
-  "aliases": [
-   "agentic systems"
-  ],
-  "definition": "Anthropic's umbrella term for both workflows and agents.",
-  "definedIn": "workflows-and-agents"
- },
- {
   "term": "Compounding errors",
   "aliases": [],
   "definition": "Mistakes that carry forward: a wrong step early in an agent's run affects every step that builds on it.",
-  "definedIn": "workflows-and-agents"
+  "definedIn": "agent-trade-offs"
+ },
+ {
+  "term": "Token",
+  "aliases": [
+   "tokens"
+  ],
+  "definition": "A small piece of text, often part of a word, that models read and write. Providers count and bill text in tokens.",
+  "definedIn": "agent-trade-offs"
  }
 ]

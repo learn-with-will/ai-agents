@@ -3,179 +3,210 @@ slug: context-management
 title: "Context management"
 topic: context
 kind: task
-summary: "Keep an agent's context small: trim history at safe points, let the API clear old tool results, and summarize long conversations with compaction."
-goal: "Trim a conversation without breaking tool pairs, turn on the API's tool result clearing, and choose between trimming, clearing and compaction."
+summary: "Shorten a long conversation safely: why cutting messages breaks it on newer models, and how to start fresh with recent turns or a summary."
+goal: "Explain why editing old messages can fail, start a new conversation from recent exchanges or a summary, and choose between the two."
 requires: [long-contexts, parallel-tool-calls]
-api: ["context_management", "clear_tool_uses_20250919", "compaction"]
+api: ["last_exchanges", "summarized"]
 aliases: [context-management-tactics, memory-compaction]
-tags: [context, context-editing, compaction, python]
+tags: [context, compaction, summary, python]
 related: [long-contexts, context-window, long-term-memory, prompt-caching]
 ---
 ## Why you need it
 
-> **Key idea:** if nothing ever leaves the context, the agent gets **slower**, dearer and less sharp.
+The tablet at the counter runs the order assistant all day. By the evening, every request carries stock checks and
+menus from the morning. That is slow, it costs money with a hosted model, and it may lower the quality (lesson 8.2).
 
-The counter tablet runs the order assistant all day for the staff. Lesson 8.2 showed what piles up:
-stock checks for orders long gone, menus from the morning, thinking from finished tasks. Each request
-resends all of it, so the day's last requests are the biggest, the most expensive and, by Anthropic's
-account of context rot, not the most accurate.
+Something has to go. The question is how to remove it without breaking the conversation.
 
-Managing context means deciding what leaves. There are three ways, and they combine:
+## Why you can't just delete messages
 
-| Way | Who does it |
+It looks easy: `messages[-6:]` keeps the last six entries. Two things can go wrong.
+
+The first is a tool call without its result, or a result without its call. A cut between the two leaves half of the
+pair, and the provider rejects the request.
+
+The second is newer and less obvious. The reasoning items in earlier replies belong to the exact conversation that
+came before them. If you change that earlier part, the items no longer match:
+
+| Provider | What its docs say |
 |---|---|
-| Trimming: drop old turns | your code |
-| Clearing: remove old tool results | the API, by your rules |
-| Compaction: replace old turns with a summary | the API (beta) or your code |
+| [Gemini](https://ai.google.dev/gemini-api/docs/thinking) | don't remove or change thought blocks |
+| [OpenAI](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged) | newer models drop reasoning items after a changed part |
+| [Claude](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking) | on newer models, the request can fail with a 400 error |
 
-## Trimming
+So treat a conversation as something you only add to. When it gets too long, start a new one.
 
-> **Key idea:** cut only where a **customer** message starts, never inside a tool round trip.
+## Start fresh with a short version
 
-The simplest move is to keep only the last few customer messages and everything after them. The
-catch is where you cut. A `tool_result` must directly follow its `tool_use` (lesson 5.1), and the
-conversation must start with a user message. Cut in the wrong place and the next request fails.
-
-The safe places are the customer's own messages: user messages whose content is plain text. Tool
-results are also user messages, but their content is a list of blocks.
+A new conversation can open with a short version of the old one, as plain text. There are no old reasoning items in
+it and no half pairs, so it works with every provider:
 
 ```python
-# cafe/trim.py
-from anthropic.types import MessageParam
+# cafe/fresh_start.py (part 1 of 2)
+from cafe.model import Message, Model, Reply
+
+SUMMARY = ("Summarize this conversation between a customer and Corner Café's assistant so "
+           "that a colleague can take over. Keep orders with their numbers, items and "
+           "totals, open questions and what the customer prefers. Leave out small talk.")
 
 
-def customer_turns(messages: list[MessageParam]) -> list[int]:
-    """Positions of the customer's own messages (not tool results)."""
-    return [i for i, m in enumerate(messages)
-            if m["role"] == "user" and isinstance(m["content"], str)]
-
-
-def trim(messages: list[MessageParam], keep: int) -> list[MessageParam]:
-    """Keep the last `keep` customer messages and everything after them."""
-    starts = customer_turns(messages)
-    if len(starts) <= keep:
-        return messages
-    return messages[starts[-keep]:]
+def as_text(messages: list[Message]) -> str:
+    """The conversation as plain text, without the provider's own items."""
+    lines: list[str] = []
+    for m in messages:
+        if isinstance(m, str):
+            lines.append(f"Customer: {m}")
+        elif isinstance(m, Reply):
+            lines += [f"Assistant: {m.text}"] if m.text else []
+        else:
+            lines += [f"({r.call.name} {r.call.args} returned: {r.output})" for r in m]
+    return "\n".join(lines)
 ```
 
-Every cut starts at a customer message, so it never separates a tool call from its result, and the
-trimmed list still begins with a user turn. Trimming forgets: anything the customer said before the
-cut is gone. That's fine for the counter tablet, where each order stands alone, and wrong for a long
-task where early facts matter. There, summarize instead.
+That text can become the first message of a new conversation, whole or as a summary:
+
+```python
+# cafe/fresh_start.py (part 2 of 2)
+def last_exchanges(messages: list[Message], keep: int) -> list[Message]:
+    """A new conversation that starts with the last few exchanges as text."""
+    starts = [i for i, m in enumerate(messages) if isinstance(m, str)]
+    recent = messages[starts[-keep]:] if len(starts) > keep else messages
+    return ["The conversation so far:\n" + as_text(recent)]
+
+
+def summarized(model: Model, messages: list[Message]) -> list[Message]:
+    """A new conversation that starts with a summary of the old one."""
+    reply = model.reply(SUMMARY, [as_text(messages)], [])
+    return ["Summary of the conversation so far:\n" + reply.text]
+```
+
+`last_exchanges` keeps the last few exchanges word for word and forgets the rest. It's quick and free.
+`summarized` asks the model for a summary, which costs one more request and can keep facts from the whole
+conversation.
+
+> **Compaction:** replacing the older part of a conversation with a summary, so that the agent can continue with a
+> smaller context.
+
+Do this between two customer messages. In the middle of a turn, the agent may still need the results it just got.
 
 ## Try it
 
-Run `trim` on the conversation from project 5.5. It held 19 messages at the end, with the customer's
-five messages at positions 0, 6, 10, 14 and 16:
+This script plays the five orders from project 5.5, shortens the conversation in both ways, and then asks the
+assistant what was ordered:
 
 ```python
-# try_trim.py
-from cafe.trim import customer_turns, trim
+# try_context.py
+from cafe.config import get_model
+from cafe.fresh_start import last_exchanges, summarized
+from cafe.limits import Limits
+from cafe.model import Message, Reply
+from cafe.order_assistant import take_turn
 
-# messages: the conversation list from project 5.5, after the five test orders
-print("customer turns at:", customer_turns(messages))
-short = trim(messages, keep=2)
-print(len(short), "messages; first:", short[0]["content"])
-print([m["role"] for m in short])
+ORDERS = ["Two lattes and a scone, please.", "Yes, one croissant.", "A mocha, please.",
+          "Is the croissant nut-free?", "Twenty croissants for the office."]
+model, messages = get_model(), list[Message]()
+for order in ORDERS:
+    messages.append(order)
+    take_turn(model, messages, Limits(max_seconds=120))
+replies = [m for m in messages if isinstance(m, Reply)]
+print("tokens read per request:", [r.input_tokens for r in replies])
+for name, short in [("last 2", last_exchanges(messages, 2)), ("summary", summarized(model, messages))]:
+    print(f"\n--- {name}\n{short[0]}")
+    short.append("What did I order, and what did it cost?")
+    print("Café:", take_turn(model, short, Limits(max_seconds=120)))
 ```
 
-The output, from a run of the project's conversation:
+With `qwen3:8b`, the summary was written by the same model:
 
 ```text
-customer turns at: [0, 6, 10, 14, 16]
-5 messages; first: Is the croissant nut-free?
-['user', 'assistant', 'user', 'assistant', 'user']
+  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
+  [tool] check_stock({'item': 'latte'}) -> 40 latte left.
+  [tool] check_stock({'item': 'scone'}) -> 0 scone left.
+  [tool] check_stock({'item': 'croissant'}) -> 12 croissant left.
+  [tool] place_order({'item': 'latte', 'quantity': 2}) -> {"id": 1, "item": "latte", "quantity": 2, "total": 7.0}
+  [tool] place_order({'quantity': 1, 'item': 'croissant'}) -> {"id": 2, "item": "croissant", "quantity": 1, "total": 2.6}
+  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
+  [tool] check_stock({'item': 'croissant'}) -> 11 croissant left.
+tokens read per request: [707, 961, 1133, 1293, 908, 1651, 1881, 2162, 1111, 1282, 1220, 1263, 1540]
+
+--- last 2
+The conversation so far:
+Customer: Is the croissant nut-free?
+Assistant: I can't check ingredients from here, sorry. Please ask the staff at the counter for information about allergens or ingredients.
+Customer: Twenty croissants for the office.
+(check_stock {'item': 'croissant'} returned: 11 croissant left.)
+Assistant: I can only provide 11 croissants at the moment. Would you like to proceed with that quantity, or would you like to adjust your order?
+  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
+Café: I can only confirm the cost for the available 11 croissants at this moment. Each croissant is €2.60, so 11 would be €28.60. Would you like to proceed with that quantity, or adjust your order?
+
+--- summary
+Summary of the conversation so far:
+**Summary for Colleague:**
+**Existing Orders:**
+- **Order 1:** 2 lattes (€7.00)
+- **Order 2:** 1 croissant (€2.60)
+**Total:** €9.60
+
+**Pending Orders:**
+- Customer requested **20 croissants** for the office, but only **11 available**. Assistant asked if they want to proceed with 11 or adjust.
+
+**Open Questions:**
+1. **Croissant Nut-Free Inquiry:** Customer asked if the croissant is nut-free. Assistant cannot confirm and directed them to ask staff.
+2. **Mocha Substitution:** Customer asked for a mocha, which is unavailable. Assistant offered latte or flat white instead.
+
+**Customer Preferences:**
+- Substituted scone with croissant.
+- No preference for additional items beyond the initial order.
+
+**Stock Status:**
+- Croissants: 11 remaining (after fulfilling pending order).
+Café: Your orders are:
+- 2 lattes (€7.00)
+- 1 croissant (€2.60)
+Total: €9.60. See you soon! ☕🥐
 ```
 
-The last two customer messages and their replies remain: 5 messages instead of 19, and a valid
-conversation. To use it, call `trim` on the list before each request, or trim once when a count from
-`count_tokens` (lesson 8.1) passes a limit you choose.
+With only the last two exchanges, the assistant had no trace of the earlier orders. It didn't say so. It talked about 11 croissants that nobody had ordered. With the summary, it named both orders and the right total. Summaries aren't perfect either. This one says that the 11 croissants are what remains "after fulfilling pending order", but the 20 croissants were never ordered.
 
-## Clearing tool results
+## Compaction by the provider
 
-> **Key idea:** **context editing** lets the API drop old tool results for you, by rules you set.
+OpenAI and Anthropic can do this for you. You set a threshold or ask for it, and the provider writes the summary and
+keeps its own reasoning items valid:
 
-Anthropic's API can do a gentler kind of trimming on the server: remove old tool results but keep
-the rest of the conversation. The feature is called **context editing**, and as of December 2026 it
-is in beta, so it uses the `client.beta` client and a beta header. Per the docs, the API "clears the
-oldest tool results in chronological order" and "replaces each cleared result with placeholder
-text", so Claude knows something was removed.
+- [OpenAI compaction](https://developers.openai.com/api/docs/guides/compaction): set `compact_threshold` in
+  `context_management`.
+- [Claude compaction](https://platform.claude.com/docs/en/build-with-claude/compaction): on demand or at a threshold,
+  both in beta in December 2026.
 
-```python
-# cafe/edited_request.py
-import anthropic
-from anthropic.types.beta import BetaMessage, BetaMessageParam
-from cafe.prompts import SYSTEM_PROMPT_WITH_EXAMPLES
-from cafe.tools import TOOLS
+Claude's API can also remove
+[old tool results](https://platform.claude.com/docs/en/build-with-claude/context-editing) by rules you set. These
+features save you work, but they tie the conversation to one provider. Our version works with all four.
 
-client = anthropic.Anthropic()
+## Which one to use
 
-
-def create(messages: list[BetaMessageParam]) -> BetaMessage:
-    return client.beta.messages.create(
-        model="claude-opus-5-5", max_tokens=16000,
-        system=SYSTEM_PROMPT_WITH_EXAMPLES, tools=TOOLS, messages=messages,
-        betas=["context-management-2025-06-27"],
-        context_management={"edits": [{
-            "type": "clear_tool_uses_20250919",
-            "trigger": {"type": "input_tokens", "value": 30_000},
-            "keep": {"type": "tool_uses", "value": 3},
-            "exclude_tools": ["place_order"],
-        }]},
-    )
-```
-
-Three settings shape it. The docs give their defaults:
-
-| Setting | Default |
+| Situation | What to do |
 |---|---|
-| `trigger`: when clearing starts | 100,000 input tokens |
-| `keep`: recent tool uses to keep | 3 |
-| `exclude_tools`: never cleared | none |
+| A new customer | start an empty conversation |
+| A long chat where only the last part matters | keep the last exchanges |
+| A long task where early facts matter | write a summary |
+| Facts that must never be lost | store them outside (chapter 9) |
 
-The café clears earlier, at 30,000 tokens (a number chosen for the café, not from the docs), and never
-clears `place_order` results, which say what was actually ordered. Two more options exist:
-`clear_tool_inputs` also removes the tool calls' inputs, and `clear_at_least` sets a minimum to clear.
-That matters because, per the docs, clearing "invalidates cached prompt prefixes" (chapter 19), so a
-clear should be worth it.
-
-## Compaction
-
-> **Key idea:** compaction replaces old turns with a **summary** instead of dropping them.
-
-When early details matter, summarize them. The compaction page describes it: "Compaction replaces the
-older turns of a conversation with a summary that Claude writes on the server, so you need no
-summarization code of your own." As of December 2026 it's in beta, in two forms:
-
-- **Compaction on demand** (beta header `compact-2026-09-04`): you ask for a summary when you decide,
-  then send it back in place of the turns it covers. The docs recommend it "wherever it is available".
-- **Compaction at a token threshold** (beta header `compact-2026-01-12`): the API summarizes inside an
-  ordinary request when the input reaches your trigger; by default "compaction starts at 150,000 input
-  tokens".
-
-Anthropic's engineering article on context engineering calls compaction "the first lever" for long
-tasks, and calls tool result clearing "one of the safest lightest touch forms of compaction". For the
-café's counter tablet, trimming and clearing are enough; the research agent in chapter 21 is where
-summaries earn their keep.
+For the counter tablet, the first row solves most of the problem. Nobody needs the morning's orders in the afternoon,
+because `shop.ORDERS` has them.
 
 ## Common mistakes
 
-- **Cutting inside a tool round trip.** A `tool_result` without its `tool_use` makes the next request
-  fail. Cut only at customer messages.
-- **Clearing results you still need.** Exclude tools whose results record decisions, like
-  `place_order`.
-- **Clearing a little, often.** Each clear invalidates the prompt cache; use `clear_at_least` so a
-  clear is worth it.
-- **Trusting a summary with exact values.** A summary can drop details. Keep exact facts (an order, a
-  total) in tool results you never clear, or in memory (chapter 9).
+- Cutting the list at a fixed position. You may separate a tool call from its result.
+- Editing old messages and leaving the replies after them in place. Newer models drop the reasoning or reject the
+  request.
+- Trusting a summary with exact numbers. Read totals and order numbers from your database.
+- Summarizing after every message. Each summary costs a request and loses a little. Do it when a limit is near.
 
 ## Recap
 
-- Three ways to shrink context: trim old turns, clear old tool results, compact old turns into a summary.
-- Trim only at customer messages, so tool calls and results stay together.
-- Context editing (beta) clears the oldest tool results by your `trigger`, `keep` and `exclude_tools`.
-- Compaction (beta) summarizes old turns on the server, on demand or at a token threshold.
-- Clearing breaks the prompt cache, so clear in large enough steps.
+- Don't delete or edit parts of a running conversation. Add to it, or start a new one.
+- A new conversation can open with the last exchanges as text, or with a summary.
+- Compaction means replacing older turns with a summary. Some providers offer it as a feature.
+- Do it between turns, and keep exact facts in your own storage.
 
-**You now know how to keep an agent's context small and useful.** Next, chapter 9 looks at what an
-agent should remember between conversations, starting with lesson 9.1.
+Next, chapter 9 looks at what an agent should remember between conversations.

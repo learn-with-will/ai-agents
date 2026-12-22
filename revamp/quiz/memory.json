@@ -12,7 +12,7 @@
    },
    {
     "id": "b",
-    "text": "Each chat starts a new messages list and Claude keeps nothing between requests"
+    "text": "Each chat starts a new messages list and the model keeps nothing between requests"
    },
    {
     "id": "c",
@@ -138,7 +138,7 @@
    },
    {
     "id": "d",
-    "text": "Asks Claude to decide"
+    "text": "Asks the model to decide"
    }
   ],
   "answer": "b",
@@ -157,7 +157,7 @@
    },
    {
     "id": "b",
-    "text": "Claude can't read the system prompt"
+    "text": "The model can't read the system prompt"
    },
    {
     "id": "c",
@@ -169,45 +169,61 @@
    }
   ],
   "answer": "a",
-  "explanation": "A saved usual order can be stale (Sam switched to tea). Telling Claude to offer it and confirm keeps a wrong memory from becoming a wrong order."
+  "explanation": "A saved usual order can be stale (Sam switched to tea). Telling the model to offer it and confirm keeps a wrong memory from becoming a wrong order."
  },
  {
   "id": "mem-08",
   "topic": "memory",
   "lesson": "long-term-memory",
-  "type": "fill-blank",
-  "prompt": "The memory tool is added to a request with `{\"type\": \"____\", \"name\": \"memory\"}`.",
-  "answer": [
-   "memory_20250818"
+  "type": "single-choice",
+  "prompt": "How do the agent's notes from one conversation reach the next?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The model remembers them"
+   },
+   {
+    "id": "b",
+    "text": "They are files, and the agent reads them with a tool"
+   },
+   {
+    "id": "c",
+    "text": "The provider sends them"
+   },
+   {
+    "id": "d",
+    "text": "They are in the training data"
+   }
   ],
-  "explanation": "It's an Anthropic-defined client tool: you add it to tools without a schema, and your code runs each command."
+  "answer": "b",
+  "explanation": "The folder is the only connection between the two conversations."
  },
  {
   "id": "mem-09",
   "topic": "memory",
   "lesson": "long-term-memory",
   "type": "single-choice",
-  "prompt": "Claude asks the memory tool to create `/memories/../secrets.txt`. What should a correct backend do?",
+  "prompt": "The model asks to write the note ../cafe/shop.py. What should happen?",
   "options": [
    {
     "id": "a",
-    "text": "Create the file, since Claude asked"
+    "text": "The file is written"
    },
    {
     "id": "b",
-    "text": "Refuse it, because the path escapes the memory folder"
+    "text": "The code refuses, because the path leaves the folder"
    },
    {
     "id": "c",
-    "text": "Create it in the current folder instead"
+    "text": "The model is stopped"
    },
    {
     "id": "d",
-    "text": "Ignore the call and send no result"
+    "text": "The file gets a new name"
    }
   ],
   "answer": "b",
-  "explanation": "Every path must stay inside /memories. The SDK's file-based backend refused this one with an error result; a backend you write must check paths itself."
+  "explanation": "The model chooses the name, so your code has to check where it leads."
  },
  {
   "id": "mem-10",

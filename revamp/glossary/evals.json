@@ -2,11 +2,9 @@
  {
   "term": "Eval",
   "aliases": [
-   "evals",
-   "evaluation",
-   "evaluations"
+   "evals"
   ],
-  "definition": "A repeatable test of an agent: a set of tasks, run the same way every time, with graders that say pass or fail.",
+  "definition": "A test of an AI system that runs the same tasks in the same way every time and checks the results.",
   "definedIn": "agent-evals"
  },
  {
@@ -42,14 +40,6 @@
   "definedIn": "agent-evals"
  },
  {
-  "term": "Capability eval",
-  "aliases": [
-   "capability evals"
-  ],
-  "definition": "An eval of tasks the agent struggles with, expected to start at a low pass rate, used to measure improvement.",
-  "definedIn": "agent-evals"
- },
- {
   "term": "SWE-bench",
   "aliases": [],
   "definition": "A benchmark of real GitHub issues in Python repositories, graded by running each repository's tests after the model's fix.",
@@ -61,6 +51,22 @@
    "tau-bench"
   ],
   "definition": "A benchmark where an agent serves a simulated customer in retail or airline support, graded by comparing the final database state with a goal state.",
+  "definedIn": "test-sets"
+ },
+ {
+  "term": "Test set",
+  "aliases": [
+   "test sets"
+  ],
+  "definition": "The collection of tasks an eval runs, each with a description of what counts as success.",
+  "definedIn": "test-sets"
+ },
+ {
+  "term": "Benchmark",
+  "aliases": [
+   "benchmarks"
+  ],
+  "definition": "A public test set that compares models or agents on the same tasks.",
   "definedIn": "test-sets"
  },
  {
@@ -100,9 +106,9 @@
   "definedIn": "llm-as-a-judge"
  },
  {
-  "term": "Self-enhancement bias",
+  "term": "Calibration",
   "aliases": [],
-  "definition": "A judge's tendency to favour answers produced by its own model.",
+  "definition": "Comparing a judge with human grades and adjusting it until the two agree well enough.",
   "definedIn": "llm-as-a-judge"
  }
 ]

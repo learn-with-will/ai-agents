@@ -3,163 +3,143 @@ slug: context-window
 title: "The context window"
 topic: context
 kind: concept
-summary: "Everything Claude reads in one request, from the system prompt to every tool result, has to fit in its context window, and an agent fills it fast."
-goal: "Explain what counts toward the context window, how fast an agent's requests grow, what happens at the limit, and how to count tokens before sending."
+summary: "Everything a model reads and writes in one request has to fit in its context window, and an agent fills it a little more with every step."
+goal: "Explain what counts toward the context window, measure how fast an agent's requests grow, and count tokens before and after a request."
 requires: [conversations, project-order-assistant]
-api: ["messages.count_tokens", "usage.input_tokens"]
+api: ["reply.input_tokens", "count_tokens"]
 aliases: [context-window-mechanics]
 tags: [context, tokens, context-window, agents]
 related: [long-contexts, context-management, agent-costs, conversations]
 ---
 ## Why you need it
 
-> **Key idea:** every request carries the **whole** conversation, and that has a size limit.
+In project 5.5, the order assistant handled five customer messages. Behind them were more than ten requests to the model,
+and each one carried everything before it: the instructions, the tool definitions, every message, every tool
+call and every result.
 
-In project 5.5, the order assistant handled five customer messages. Behind them were ten requests
-to Claude, and each one carried everything before it: the system prompt, the tool definitions, every
-message, every tool call and every tool result. Nothing is dropped along the way (lesson 2.3).
+For five messages that's fine. The café wants the same assistant on a tablet at the counter, open all day. At
+some point the conversation no longer fits.
 
-That's fine for five messages. But the café wants the same assistant on a tablet at the counter, open
-all day. Sooner or later the question is no longer "what does Claude know?" but "how much can Claude
-read at once?" That limit is the **context window**, and agents reach it faster than chats do.
+> **Context window:** the most tokens a model can handle in one request, counting what it reads and what it
+> writes.
 
-## The context window
-
-> **Key idea:** the context window is the model's **working memory** for one request.
-
-> **Context window:** everything a model can read while it writes one reply, including the reply
-> itself, measured in tokens.
-
-Anthropic's documentation defines it as "all the text a language model can reference when
-generating a response, including the response itself." It adds that this is not what the model
-learned in training; it's "a 'working memory' for the model." What Claude knows about the café comes
-only from what's in this window.
-
-The size is set by the model. As of December 2026, the context-windows page lists a 1M-token window
-(a million tokens) for the current models, including Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5, and
-says: "Other Claude models have a 200k-token context window." One request to a 1M-token model can
-also generate up to 128k output tokens.
+Providers also call this the context length. It works like short-term memory: the model can only use what is in
+it, plus what it learned in training.
 
 ## What counts
 
-> **Key idea:** **everything** in the request counts, not only the messages.
-
-The docs list it in one sentence: "Everything in the request counts toward the context window: the
-system prompt, every message in `messages` (including tool results, images, and documents), and your
-tool definitions. The output Claude generates for the turn, including its extended thinking, counts
-too."
-
-For the café's assistant, that means:
+Everything in the request counts, and so does the reply:
 
 | Part | Grows during a chat? |
 |---|---|
-| System prompt and examples | no: the same every time |
+| Instructions and examples | no |
 | Tool definitions | no, unless you add tools |
 | Customer messages and replies | yes, every turn |
-| Tool calls and tool results | yes, every step |
-| Claude's thinking | yes: Opus 5.5 keeps earlier thinking blocks |
+| Tool calls and results | yes, every step |
+| The model's reasoning | yes, when it is sent back |
 
-The last row comes from the same page: on Claude Opus 4.5 and later Opus models, among others, "the
-API keeps previous thinking blocks by default", and they "count toward the context window like any
-other input tokens".
+## How large it is
 
-## How fast an agent grows
+The model sets the limit. These are the models used in this course, on 22 December 2026:
 
-> **Key idea:** an agent's requests grow with every **step**, not just every message.
+| Model | Context window |
+|---|---|
+| `gemini-helium` | [1M tokens](https://ai.google.dev/gemini-api/docs/models) |
+| `gpt-6.2-sol` | [1.05M tokens](https://developers.openai.com/api/docs/models/gpt-6.2-sol) |
+| `claude-opus-5-6` | [1M tokens](https://platform.claude.com/docs/en/models/overview) |
+| `qwen3:8b` | [40K tokens](https://ollama.com/library/qwen3) |
 
-Here is the session from project 5.5, measured. These are characters of JSON, not tokens (counting
-tokens needs the API), but they show the shape. The system prompt with its examples is 1,805
-characters and the tool definitions are 875; both are sent unchanged every time. The messages grow:
+A local model rarely gets its full window, because a larger one needs more memory. On a graphics card with less
+than 24 GB, Ollama gives a model [about 4,000 tokens](https://docs.ollama.com/context-length) unless you raise the
+setting (lesson 2.1).
 
-```text
-request  1:  1 messages,    64 chars of messages,    0 of them tool results
-request  2:  3 messages,   583 chars of messages,  175 of them tool results
-request  5:  9 messages,  1677 chars of messages,  457 of them tool results
-request 10: 19 messages,  3194 chars of messages,  710 of them tool results
-```
+## How fast an agent fills it
 
-Five customer messages became ten requests, and the tenth carried nineteen messages. A chat without
-tools would have sent five requests, each with fewer messages. A busy day at the counter, or a
-research agent reading web pages (chapter 21), grows far faster, because one tool result can be
-longer than this whole session.
-
-## The limit
-
-> **Key idea:** a request that doesn't **fit** fails, and a reply that runs out of room stops.
-
-The docs describe two cases:
-
-- **The input alone is too big.** "If the input alone already exceeds the model's context window,
-  the API returns a 400 `invalid_request_error` ('prompt is too long') on every model."
-- **The reply runs out of room.** On Claude 4.5 models and newer, a request whose input plus
-  `max_tokens` is bigger than the window is still accepted. If the reply then reaches the limit, it
-  ends with a stop reason you met in lesson 2.2:
+We ran the five messages from project 5.5 again and printed the tokens read by each request, with `qwen3:8b`:
 
 ```text
-model_context_window_exceeded
+[707, 961, 1133, 1293, 908, 1651, 1881, 2162, 1111, 1282, 1220, 1263, 1540]
 ```
 
-Long before either happens, size costs money and time: you pay for every input token on every
-request (chapter 19), and lesson 8.2 shows that answers can get worse as the window fills.
+That is thirteen requests for five messages. Each group of requests grows, because every step adds a tool call and its result. The number drops when the customer writes something new. This model's reasoning from earlier turns is then left out of the request. Other models and providers keep more of it, so measure your own agent.
+
+A research agent that reads web pages (chapter 21) grows much faster, because one page can be longer than this
+whole conversation.
+
+## What happens at the limit
+
+- Hosted models usually reject a request that is too long with an error. Claude, for example, returns a 400
+  error that says the prompt is too long.
+- If the request fits but the reply runs out of room, the reply is cut off. Check the status (lesson 2.2).
+- Ollama can cut off the start of the conversation instead, depending on how you call it. Then the model may lose
+  the instructions, and you see strange behavior and no error.
+
+Size also costs money and time long before you reach the limit. And answers can get worse, which is the subject
+of lesson 8.2.
 
 ## Counting tokens
 
-> **Key idea:** you can **count** a request's tokens before you send it, for free.
-
-The Messages API has a token-counting endpoint that takes the same inputs as a request (system
-prompt, tools, messages) and returns the number of input tokens. The docs say it is "free to use but
-subject to requests per minute rate limits", and that the count "is an **estimate**" that may differ
-"by a small amount" from the real request.
+After a request, the count is in the reply (`input_tokens` in our `Reply`). Hosted providers can also count before
+you send anything:
 
 ```python
-# cafe/count.py
+# cafe/count_gemini.py
+from google import genai
+from cafe.prompts import SYSTEM_PROMPT
+
+result = genai.Client().models.count_tokens(model="gemini-helium", contents=SYSTEM_PROMPT)
+print(result.total_tokens)
+```
+
+```python
+# cafe/count_openai.py
+from openai import OpenAI
+from cafe.prompts import SYSTEM_PROMPT
+
+result = OpenAI().responses.input_tokens.count(
+    model="gpt-6.2-sol", instructions=SYSTEM_PROMPT, input="Two lattes, please.")
+print(result.input_tokens)
+```
+
+```python
+# cafe/count_claude.py
 import anthropic
-from anthropic.types import MessageParam
-from cafe.prompts import SYSTEM_PROMPT_WITH_EXAMPLES
-from cafe.tools import TOOLS
+from cafe.prompts import SYSTEM_PROMPT
 
-client = anthropic.Anthropic()
-
-
-def count_tokens(messages: list[MessageParam]) -> int:
-    result = client.messages.count_tokens(
-        model="claude-opus-5-5",
-        system=SYSTEM_PROMPT_WITH_EXAMPLES,
-        tools=TOOLS,
-        messages=messages,
-    )
-    return result.input_tokens
+result = anthropic.Anthropic().messages.count_tokens(
+    model="claude-opus-5-6", system=SYSTEM_PROMPT,
+    messages=[{"role": "user", "content": "Two lattes, please."}])
+print(result.input_tokens)
 ```
 
-This course doesn't call the API, so it shows no counts of its own. The docs' own example counts
-the system prompt "You are a scientist" plus the message "Hello, Claude" and gets back:
+The same text gives different counts at different providers, because each splits text into tokens in its own way.
+Ollama has no such call that works with every model, so use the count in the reply.
 
-```text
-{ "input_tokens": 14 }
-```
+## Try it
 
-You don't always need to ask: every reply already reports what its request used in `usage` (lesson
-2.2). Counting first is for deciding *before* you send, for example to trim a long history (lesson
-8.3) or pick a model.
+Add `print(reply.input_tokens)` after the request in `take_turn` (project 5.5) and have a longer chat. Watch how
+much each tool call adds. Then ask for the whole menu a few times and see what repeated results do to the number.
 
 ## Common mistakes
 
-- **Counting only the messages.** The system prompt, the tool definitions and Claude's kept thinking
-  count too, on every request.
-- **Assuming a big window means no limit.** An agent that reads long tool results can fill even a
-  1M-token window, and pays for every token it resends.
-- **Guessing token counts from characters.** Characters show the trend; for real numbers, use
-  `count_tokens` or the reply's `usage`.
-- **Hard-coding a window size.** Sizes differ by model and change with new models; check the docs (or
-  the Models API) for the model you use.
+- Counting only the messages. Instructions, tool definitions and reasoning count too, on every request.
+- Assuming a large window has no limit. An agent that reads long documents can fill it, and you pay for the
+  tokens each time.
+- Estimating tokens from the number of characters when it matters. Use the provider's count.
+- Leaving Ollama at its default. A few tool calls can fill 4,000 tokens.
 
 ## Recap
 
-- The context window is everything the model reads for one reply, including the reply: its working memory.
-- As of December 2026, current Claude models have a 1M-token window; others have 200k.
-- System prompt, tool definitions, messages, tool results, output and kept thinking all count.
-- An agent's requests grow with every step, because each one resends the whole history.
-- `count_tokens` estimates a request's size for free before you send it.
+- The context window is the most a model can handle in one request, reply included.
+- Instructions, tools, messages, results and reasoning all count.
+- An agent's requests grow with every step.
+- Hosted models have large windows. A local model is limited by your computer's memory.
+- The reply tells you how many tokens it used, and hosted providers can count before you send.
 
-**You now know what fills the context window and how to measure it.** Next, lesson 8.2 shows why a
-fuller window can mean worse answers, even before you reach the limit.
+Next, lesson 8.2 shows why a fuller window can mean worse answers.
+
+Sources, checked 22 December 2026: counting tokens at
+[Google](https://ai.google.dev/gemini-api/docs/tokens),
+[OpenAI](https://developers.openai.com/api/docs/guides/token-counting) and
+[Anthropic](https://platform.claude.com/docs/en/build-with-claude/token-counting);
+[context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) at Anthropic.

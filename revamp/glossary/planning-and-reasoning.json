@@ -1,10 +1,8 @@
 [
  {
   "term": "Plan tool",
-  "aliases": [
-   "update_plan"
-  ],
-  "definition": "A tool the agent calls to write down its whole plan as steps, and again to tick steps off or change the plan.",
+  "aliases": [],
+  "definition": "A tool with which the agent writes down its plan as a list of steps and marks them as done.",
   "definedIn": "planning"
  },
  {

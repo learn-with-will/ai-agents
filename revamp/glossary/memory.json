@@ -20,15 +20,7 @@
  {
   "term": "Procedural memory",
   "aliases": [],
-  "definition": "Knowledge of how to act; for a Claude agent, mostly its system prompt, tool descriptions and code.",
-  "definedIn": "agent-memory"
- },
- {
-  "term": "Memory tool",
-  "aliases": [
-   "memory_20250818"
-  ],
-  "definition": "An Anthropic-defined client tool that lets Claude view, create, edit and delete notes under /memories; your code runs each command against storage you control.",
+  "definition": "Knowledge of how to do things. For an agent, that is mostly its instructions, its tools and your code.",
   "definedIn": "agent-memory"
  }
 ]

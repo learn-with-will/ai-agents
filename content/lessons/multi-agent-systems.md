@@ -3,8 +3,8 @@ slug: multi-agent-systems
 title: "Multi-agent systems"
 topic: multi-agent
 kind: concept
-summary: "Several agents, each with its own context: when splitting the work helps, what it costs in tokens, and when one agent is the better choice."
-goal: "Explain what a multi-agent system is, name the jobs where it helps and the ones where it doesn't, and weigh its token cost with Anthropic's own figures."
+summary: "Several agents, each with its own conversation: two common shapes, when splitting a job helps, what it costs, and when one agent is better."
+goal: "Explain what a multi-agent system is, name two ways to arrange one, and weigh its cost against what it gives for a certain job."
 requires: [orchestrator-workers, context-window]
 aliases: [why-multi-agent]
 tags: [multi-agent, subagents, architecture, cost]
@@ -12,121 +12,76 @@ related: [subagents, agent-communication, agents-that-trip-over-each-other, orch
 ---
 ## Why you need it
 
-> **Key idea:** one agent has **one** context window; some jobs need more room than that.
+A catering request can need a lot: the menu, the stock of every item, recipes and allergens from the documents, quantities, prices and an order for the
+supplier. One agent can do all of it, but every result ends up in the same conversation. By the end, the details that matter are buried under stock lists
+(chapter 8).
 
-The café now gets catering requests: "lunch for 40 on Friday, 10 vegan, under €400". Answering
-well means reading the menu, checking stock for every item, looking up recipes and allergens in the
-café's documents, working out quantities and prices, and drafting a supplier order for what's
-missing. One agent can do all of that, but every tool result piles up in the same conversation
-(chapter 8). By the end, the details that matter are buried under pages of stock lists.
+You could split the job between several agents. This lesson looks at when that helps, and when it only costs more.
 
-A **multi-agent system** splits the job between several agents, each with its own conversation.
-This lesson explains when that is worth it, and when it only multiplies the bill.
+> **Multi-agent system:** several agents, each with its own instructions, tools and conversation, working on one job.
 
-## Several agents
+## Two shapes
 
-> **Key idea:** a multi-agent system is agents **handing** work to other agents.
+[OpenAI's guide to agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) describes two common ones:
 
-> **Multi-agent system:** several agents (each a model with tools in a loop) working on one job,
-> usually a **lead agent** that splits the work and **subagents** that each do a part.
+| Shape | How it works |
+|---|---|
+| Manager | one agent stays in charge and calls the others like tools |
+| Handoff | an agent passes the conversation to another, which takes over |
 
-The most common shape is the one from lesson 13.4, orchestrator and workers, with agents as the
-workers. Anthropic's Research feature, described in its engineering post *How we built our
-multi-agent research system* (June 2025), works that way: "a lead agent coordinates the process
-while delegating to specialized subagents that operate in parallel."
+In the first shape, the helpers are often called **subagents**, and the agent in charge the lead agent or orchestrator. Google's ADK and other frameworks
+offer both shapes. Lesson 14.2 builds the first and lesson 14.3 explains the second.
 
-What changes compared with one agent is the **context**. Each subagent starts with a fresh
-conversation that holds only its task, does its own tool calls, and returns a short result. The lead
-agent never sees the subagent's tool results, only its summary.
+## What it gives you
 
-## What it buys
+Each helper starts with an empty conversation that holds only its task. It makes its own tool calls and returns a short report. The lead agent reads the
+report and never sees the raw results, so its own conversation stays small.
 
-> **Key idea:** separate contexts let more work happen **without** crowding one window.
+The helpers can also have different tools and instructions, and they can work at the same time. A helper that only reads documents can't place an order by
+mistake.
 
-The post names two benefits. The first is **compression**: "Subagents facilitate compression by
-operating in parallel with their own context windows, exploring different aspects of the question
-simultaneously before condensing the most important tokens for the lead research agent."
-
-The second is **separation of concerns**: each subagent has "distinct tools, prompts, and
-exploration trajectories", so one subagent's dead end doesn't steer the others.
-
-For the café, that could mean one subagent for the menu and stock, one for the café's documents
-(recipes, allergens) and one for supplier prices. The lead agent gets three short reports instead
-of dozens of raw tool results.
-
-On its own research evaluation, Anthropic reports that a multi-agent system (Claude Opus 4 leading,
-Claude Sonnet 4 subagents) "outperformed single-agent Claude Opus 4 by 90.2%". That figure is for
-research questions that split into many independent directions, measured on their internal test,
-with 2025 models. It's evidence that the approach can help, not a promise for your job.
+Anthropic described its own research system in
+[an article from 2025](https://www.anthropic.com/engineering/multi-agent-research-system): a lead agent with several helpers beat a single agent by 90.2
+percent on the company's internal test. That test consisted of research questions with many independent parts, and it used the models of that time.
 
 ## What it costs
 
-> **Key idea:** more agents means many more **tokens**.
+The same article reports that, in Anthropic's data, agents used about 4 times as many tokens as a chat, and multi-agent systems about 15 times as many.
+Every helper has its own instructions, its own tool definitions and its own growing conversation.
 
-The same post is just as clear about the price: "agents typically use about 4× more tokens than chat
-interactions, and multi-agent systems use about 15× more tokens than chats." Every subagent has its
-own system prompt, its own tool definitions and its own growing conversation, and the lead agent
-pays again to read their reports.
+There is also more that can go wrong. A [study of multi-agent failures](https://arxiv.org/abs/2503.13657) looked at more than 1,600 runs of seven
+frameworks. It found that the gains over simpler set-ups were often small, and sorted the failures into 14 kinds, from unclear roles to agents that
+misunderstood each other. Lesson 14.4 looks at some of them.
 
-| Setup | Tokens, per Anthropic's data |
-|---|---|
-| A chat | the baseline |
-| One agent | about 4 times a chat |
-| A multi-agent system | about 15 times a chat |
-
-So the post's conclusion is economic: "multi-agent systems require tasks where the value of the task
-is high enough to pay for the increased performance." A catering order worth hundreds of euros may
-qualify; a single latte order never does.
-
-> **You might think:** "More agents means better results."
+> **You might think:** "More agents give better results."
 >
-> **Actually:** more agents means more tokens and more coordination. Anthropic's post found it pays
-> off for broad research with independent parts, and says other domains "are not a good fit for
-> multi-agent systems today".
+> **Actually:** often they don't. OpenAI's guide recommends getting the most out of a single agent first, and splitting it when it stops following
+> complicated instructions or keeps picking the wrong tool.
 
-## When one agent is better
+## One agent or several
 
-> **Key idea:** if the parts **depend** on each other, keep them in one agent.
-
-The post is specific about where multi-agent systems struggle: "some domains that require all
-agents to share the same context or involve many dependencies between agents are not a good fit".
-It gives coding as an example, which "involve[s] fewer truly parallelizable tasks than research",
-and adds that "LLM agents are not yet great at coordinating and delegating to other agents in real
-time."
-
-Apply that to the café:
-
-| Job | One agent or several? |
+| Job | Choice |
 |---|---|
-| Taking one customer's order | one: every step depends on the last |
-| Catering for 40, many lookups | several can help: lookups are independent |
-| Nightly sales report | neither: plain code (lesson 1.3) |
+| Taking one customer's order | one agent, because every step depends on the last |
+| Catering with many separate lookups | several may help |
+| Nightly sales report | no agent, just code |
 
-A useful test is to write the subtasks down. If you can describe each one so that a helper could do
-it without asking about the others, splitting may help. If each step needs the previous step's
-result, it doesn't.
+Write the parts down. Could a helper do each one without asking about the others? Then splitting may help. If each part needs the result of the one before,
+keep them together.
 
 ## Common mistakes
 
-- **Starting with several agents.** Build one agent first, measure where it struggles, then split
-  only the part that benefits.
-- **Ignoring the token bill.** Anthropic's figure of about 15 times a chat is a warning; set limits
-  per subagent and measure cost per task (chapter 19).
-- **Splitting tightly linked steps.** Steps that each need the last one's result belong in one
-  agent, or in a workflow.
-- **Treating published numbers as yours.** The 90.2% gain is from one company's research test with
-  specific models; measure on your own tasks (chapter 17).
+- Starting with several agents. Build one, find out where it struggles, and split that part.
+- Ignoring the cost. Measure tokens per job, for all agents together.
+- Splitting steps that depend on each other.
+- Taking published numbers as a promise. They describe somebody else's task and models.
 
 ## Recap
 
-- A multi-agent system has a lead agent that splits the work and subagents that each do a part in
-  their own context.
-- Separate contexts compress the work: the lead reads short reports, not every tool result.
-- Anthropic's data: agents use about 4 times the tokens of a chat, multi-agent systems about 15
-  times.
-- They suit valuable jobs with independent parts, like broad research; not jobs where every step
-  depends on the last.
-- Build one agent first and split only where it clearly helps.
+- In a multi-agent system, several agents with their own conversations share a job.
+- A manager calls helpers like tools. In a handoff, another agent takes over the conversation.
+- Separate conversations keep each one small and focused.
+- They cost more tokens and bring new kinds of mistakes.
+- Start with one agent, and split only where it clearly helps.
 
-**You now know when several agents beat one.** Next, lesson 14.2 builds the café's first subagent:
-a helper the lead agent can hand a lookup to.
+Next, lesson 14.2 builds the café's first subagent.

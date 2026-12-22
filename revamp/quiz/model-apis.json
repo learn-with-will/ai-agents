@@ -3,51 +3,46 @@
   "id": "api-01",
   "topic": "model-apis",
   "lesson": "api-access",
-  "type": "single-choice",
-  "prompt": "Your Python code calls `anthropic.Anthropic()` with no arguments. Where does the SDK get its credential?",
-  "options": [
+  "type": "match-pair",
+  "prompt": "Match each option to what it costs to start.",
+  "pairs": [
    {
-    "id": "a",
-    "text": "From a file called key.txt next to the code"
+    "left": "Gemini",
+    "right": "A free tier with limits"
    },
    {
-    "id": "b",
-    "text": "From ANTHROPIC_API_KEY, or else from an ant auth login sign-in"
+    "left": "Ollama",
+    "right": "Free, but needs a capable computer"
    },
    {
-    "id": "c",
-    "text": "From your claude.ai chat subscription"
-   },
-   {
-    "id": "d",
-    "text": "It asks you to type the key every time"
+    "left": "OpenAI and Claude",
+    "right": "Pay for what you use"
    }
   ],
-  "answer": "b",
-  "explanation": "The SDK reads ANTHROPIC_API_KEY if it is set; otherwise it uses the sign-in from ant auth login. A chat subscription doesn't cover the API."
+  "explanation": "Prices and free tiers change, so check the provider's page."
  },
  {
   "id": "api-02",
   "topic": "model-apis",
   "lesson": "api-access",
   "type": "multiple-choice",
-  "prompt": "Which of these are good habits with an API key? Select all that apply.",
+  "prompt": "Which are good habits with an API key? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "Keep it in an environment variable or a secrets manager"
+    "text": "Keep it in an environment variable"
    },
    {
     "id": "b",
-    "text": "Write it into the .py file so it's never lost"
+    "text": "Write it into the .py file so it is never lost"
    },
    {
     "id": "c",
-    "text": "Give each project its own key"
+    "text": "Use a separate key for each project"
    },
    {
     "id": "d",
-    "text": "Remove a leaked key in the Console and create a new one"
+    "text": "Delete a leaked key and create a new one"
    }
   ],
   "answer": [
@@ -55,45 +50,61 @@
    "c",
    "d"
   ],
-  "explanation": "A key in code travels with the code. Separate keys per project make one easy to remove, and removing a leaked key is what stops others using it."
+  "explanation": "A key in your code gets shared along with the code. Separate keys are easy to remove one by one."
  },
  {
   "id": "api-03",
   "topic": "model-apis",
   "lesson": "api-access",
   "type": "single-choice",
-  "prompt": "Both ANTHROPIC_API_KEY and an ant auth login sign-in exist. Which does the SDK use?",
+  "prompt": "What should you know before you send customer data on Gemini's free tier?",
   "options": [
    {
     "id": "a",
-    "text": "The sign-in, because it is newer"
+    "text": "Nothing, it works like the paid tier"
    },
    {
     "id": "b",
-    "text": "The API key"
+    "text": "Google may use the data to improve its products, and people may read it"
    },
    {
     "id": "c",
-    "text": "Neither; it raises an error"
+    "text": "The data is deleted after one minute"
    },
    {
     "id": "d",
-    "text": "It alternates between them"
+    "text": "It only works in English"
    }
   ],
   "answer": "b",
-  "explanation": "The docs: if ANTHROPIC_API_KEY is set, the SDK and the CLI use it and don't look for a CLI sign-in."
+  "explanation": "The terms for unpaid use allow this. Use a paid plan or a local model for private data."
  },
  {
   "id": "api-04",
   "topic": "model-apis",
   "lesson": "api-access",
-  "type": "fill-blank",
-  "prompt": "When usage reaches a spend limit you set yourself, requests fail with HTTP status ____.",
-  "answer": [
-   "400"
+  "type": "single-choice",
+  "prompt": "Why set a spend limit before you write an agent's loop?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The packages need one to start"
+   },
+   {
+    "id": "b",
+    "text": "A bug in a loop can send far more requests than you planned"
+   },
+   {
+    "id": "c",
+    "text": "It makes requests faster"
+   },
+   {
+    "id": "d",
+    "text": "It turns on the free tier"
+   }
   ],
-  "explanation": "A self-set spend limit returns 400 with a message that starts 'You have reached your specified API usage limits'."
+  "answer": "b",
+  "explanation": "An agent sends requests in a loop. A limit caps the damage of a mistake."
  },
  {
   "id": "api-05",
@@ -211,27 +222,27 @@
   "topic": "model-apis",
   "lesson": "conversations",
   "type": "single-choice",
-  "prompt": "A customer asks a follow-up question. What must the second request contain?",
+  "prompt": "A customer asks a follow-up question. What does the second request have to contain, if you keep the history yourself?",
   "options": [
    {
     "id": "a",
-    "text": "Only the new question; the API remembers the rest"
+    "text": "Only the new question"
    },
    {
     "id": "b",
-    "text": "The whole history: the first question, Claude's reply, and the new question"
+    "text": "The first question, the model's reply and the new question"
    },
    {
     "id": "c",
-    "text": "Only Claude's last reply"
+    "text": "Only the model's last reply"
    },
    {
     "id": "d",
-    "text": "A conversation ID from the first reply"
+    "text": "The customer's name"
    }
   ],
   "answer": "b",
-  "explanation": "By default the Messages API is stateless, so your code sends the full history with each request."
+  "explanation": "The model keeps nothing between requests, so your code sends the whole history each time."
  },
  {
   "id": "api-10",
@@ -241,20 +252,20 @@
   "prompt": "Put one turn of the chat loop in order.",
   "items": [
    {
-    "id": "s2",
-    "text": "Send the whole history to Claude"
-   },
-   {
     "id": "s4",
-    "text": "Print the text of the reply"
-   },
-   {
-    "id": "s1",
-    "text": "Append the customer's message to the history"
+    "text": "Show the text of the reply"
    },
    {
     "id": "s3",
-    "text": "Append Claude's whole reply to the history"
+    "text": "Add the model's whole reply to the history"
+   },
+   {
+    "id": "s1",
+    "text": "Add the customer's message to the history"
+   },
+   {
+    "id": "s2",
+    "text": "Send the whole history"
    }
   ],
   "answer": [
@@ -263,129 +274,142 @@
    "s3",
    "s4"
   ],
-  "explanation": "User turn in, send everything, store the reply unchanged, then show its text."
+  "explanation": "The whole reply goes into the history, not only its text."
  },
  {
   "id": "api-11",
   "topic": "model-apis",
   "lesson": "conversations",
   "type": "single-choice",
-  "prompt": "What happens if your request has two user messages in a row?",
+  "prompt": "Without tools, the café's chat names a price for a latte. What is most likely true?",
   "options": [
    {
     "id": "a",
-    "text": "The API rejects it with 400"
+    "text": "The model looked it up on the web"
    },
    {
     "id": "b",
-    "text": "They are combined into a single turn"
+    "text": "The model made up something that sounds right"
    },
    {
     "id": "c",
-    "text": "Claude answers both separately"
+    "text": "The price comes from cafe/shop.py"
    },
    {
     "id": "d",
-    "text": "The second one is ignored"
+    "text": "The provider stores the café's menu"
    }
   ],
   "answer": "b",
-  "explanation": "The API reference says consecutive user or assistant turns are combined into a single turn."
+  "explanation": "Nobody gave the model a menu. In our run it named a price in dollars, although a latte costs €3.50."
  },
  {
   "id": "api-12",
   "topic": "model-apis",
   "lesson": "model-choice",
-  "type": "match-pair",
-  "prompt": "Match each model to the job the docs describe it for.",
-  "pairs": [
+  "type": "single-choice",
+  "prompt": "How should you choose a model for the café's assistant?",
+  "options": [
    {
-    "left": "Claude Fable 5.2",
-    "right": "Demanding reasoning and long agentic work"
+    "id": "a",
+    "text": "Take the one with the best public ranking"
    },
    {
-    "left": "Claude Opus 5.5",
-    "right": "Long-running agentic coding and knowledge work"
+    "id": "b",
+    "text": "Test a few on your own cases and compare quality, speed and price"
    },
    {
-    "left": "Claude Sonnet 5.5",
-    "right": "The best mix of speed and intelligence"
+    "id": "c",
+    "text": "Always take the largest"
    },
    {
-    "left": "Claude Haiku 5.5",
-    "right": "High-volume, fast jobs such as routing"
+    "id": "d",
+    "text": "Take the newest"
    }
   ],
-  "explanation": "Anthropic suggests starting with Opus 5.5 for most workloads (as of December 2026)."
+  "answer": "b",
+  "explanation": "Rankings don't include your task. Start in the middle and move up or down after testing."
  },
  {
   "id": "api-13",
   "topic": "model-apis",
   "lesson": "model-choice",
   "type": "single-choice",
-  "prompt": "You send `thinking: {\"type\": \"disabled\"}` to claude-opus-5-5. What happens?",
+  "prompt": "What does the reasoning effort setting do?",
   "options": [
    {
     "id": "a",
-    "text": "Claude answers without thinking"
+    "text": "It sets how long the visible answer is"
    },
    {
     "id": "b",
-    "text": "The request fails with a 400 error"
+    "text": "It tells the model how much to reason before it answers"
    },
    {
     "id": "c",
-    "text": "The setting is ignored silently"
+    "text": "It changes the model's version"
    },
    {
     "id": "d",
-    "text": "Thinking is disabled only at low effort"
+    "text": "It limits the number of tools"
    }
   ],
   "answer": "b",
-  "explanation": "On Opus 5.5 adaptive thinking is always on and can't be turned off; lower the effort instead."
+  "explanation": "More reasoning can help with hard problems. It takes time and counts as written tokens."
  },
  {
   "id": "api-14",
   "topic": "model-apis",
   "lesson": "model-choice",
-  "type": "fill-blank",
-  "prompt": "If you don't set effort, Claude Opus 5.5 runs at the ____ level.",
-  "answer": [
-   "medium"
+  "type": "single-choice",
+  "prompt": "You used effort \"medium\" at one provider and switch to another. What should you do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Keep \"medium\", it means the same everywhere"
+   },
+   {
+    "id": "b",
+    "text": "Test the level again on your own task"
+   },
+   {
+    "id": "c",
+    "text": "Always use the highest level"
+   },
+   {
+    "id": "d",
+    "text": "Remove the setting"
+   }
   ],
-  "explanation": "Opus 5.5's default effort is medium, one level lower than earlier Opus models."
+  "answer": "b",
+  "explanation": "Level names differ, and the same name doesn't mean the same amount of reasoning."
  },
  {
   "id": "api-15",
   "topic": "model-apis",
   "lesson": "model-choice",
-  "type": "multiple-choice",
-  "prompt": "Which of these do current models reject? Select all that apply.",
+  "type": "single-choice",
+  "prompt": "An old tutorial sets temperature to 0 to make an agent reliable. What is true today?",
   "options": [
    {
     "id": "a",
-    "text": "temperature"
+    "text": "It guarantees correct answers"
    },
    {
     "id": "b",
-    "text": "top_p"
+    "text": "Many current models ignore or reject it, and it never made answers correct"
    },
    {
     "id": "c",
-    "text": "output_config.effort"
+    "text": "It is required by all providers"
    },
    {
     "id": "d",
-    "text": "A prefill (a final assistant message to continue)"
+    "text": "It lowers the price"
    }
   ],
-  "answer": [
-   "a",
-   "b",
-   "d"
-  ],
-  "explanation": "API version 2026-10-21 removed temperature, top_p and top_k; a prefill returns 400 on models after Claude 4.5. Effort is the current control."
+  "answer": "b",
+  "explanation": "A low temperature makes replies more alike. They can all be wrong in the same way."
  },
  {
   "id": "api-16",
@@ -396,37 +420,37 @@
   "pairs": [
    {
     "left": "401",
-    "right": "A missing, bad or expired credential"
+    "right": "The key is missing, wrong or expired"
    },
    {
     "left": "404",
-    "right": "A wrong or retired model ID"
+    "right": "The model name is wrong or the model is retired"
    },
    {
     "left": "429",
-    "right": "Too many requests, or the spend cap"
+    "right": "You reached a limit"
    },
    {
-    "left": "529",
-    "right": "The API is overloaded for everyone"
+    "left": "500 and above",
+    "right": "A problem on the provider's side"
    }
   ],
-  "explanation": "Read the status first; each one has its own SDK exception class."
+  "explanation": "Read the status first. It tells you where to look."
  },
  {
   "id": "api-17",
   "topic": "model-apis",
   "lesson": "a-request-that-fails",
   "type": "single-choice",
-  "prompt": "A 529 OverloadedError happens at lunchtime. What has the SDK already done by default?",
+  "prompt": "A request fails with status 503. What have the packages from Google, OpenAI and Anthropic already done?",
   "options": [
    {
     "id": "a",
-    "text": "Nothing; you must write a retry loop"
+    "text": "Nothing"
    },
    {
     "id": "b",
-    "text": "Retried up to two more times with backoff"
+    "text": "Repeated the request a few times, waiting longer each time"
    },
    {
     "id": "c",
@@ -434,37 +458,122 @@
    },
    {
     "id": "d",
-    "text": "Waited one hour"
+    "text": "Deleted the conversation"
    }
   ],
   "answer": "b",
-  "explanation": "The SDK retries 408, 409, 429 and 5xx errors up to two times by default (three attempts), using retry-after or backoff."
+  "explanation": "They retry limits and server problems by themselves, so you don't need a retry loop around them."
  },
  {
   "id": "api-18",
   "topic": "model-apis",
   "lesson": "a-request-that-fails",
   "type": "single-choice",
-  "prompt": "Code copied from an old tutorial uses `claude-3-5-sonnet-20241022`. What happens?",
+  "prompt": "You get a 429 because your credit is used up. What helps?",
   "options": [
    {
     "id": "a",
-    "text": "It works, but slowly"
+    "text": "Waiting a few seconds"
    },
    {
     "id": "b",
-    "text": "It fails with 404, because the model is retired"
+    "text": "Sending the request again and again"
    },
    {
     "id": "c",
-    "text": "It is redirected to the newest model"
+    "text": "Adding credit or raising the limit"
    },
    {
     "id": "d",
-    "text": "It fails with 401"
+    "text": "Using a shorter prompt"
+   }
+  ],
+  "answer": "c",
+  "explanation": "429 covers several kinds of limits. Waiting helps only against too many requests in a short time."
+ },
+ {
+  "id": "api-19",
+  "topic": "model-apis",
+  "lesson": "model-adapters",
+  "type": "single-choice",
+  "prompt": "What is an adapter in the course's code?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A standard that all providers follow"
+   },
+   {
+    "id": "b",
+    "text": "Code that translates between our own terms and one provider's format"
+   },
+   {
+    "id": "c",
+    "text": "A tool that the model can call"
+   },
+   {
+    "id": "d",
+    "text": "A model that runs locally"
    }
   ],
   "answer": "b",
-  "explanation": "Requests to retired models fail with 404 not_found_error. That model retired on 28 October 2025."
+  "explanation": "Each provider gets one adapter. The rest of the program only knows our own terms."
+ },
+ {
+  "id": "api-20",
+  "topic": "model-apis",
+  "lesson": "model-adapters",
+  "type": "single-choice",
+  "prompt": "Why does a Reply keep the provider's own items in raw?",
+  "options": [
+   {
+    "id": "a",
+    "text": "To show them to the customer"
+   },
+   {
+    "id": "b",
+    "text": "They go back unchanged with the next request"
+   },
+   {
+    "id": "c",
+    "text": "To count the tokens"
+   },
+   {
+    "id": "d",
+    "text": "To make files smaller"
+   }
+  ],
+  "answer": "b",
+  "explanation": "Providers want their reasoning items and tool calls returned as they were."
+ },
+ {
+  "id": "api-21",
+  "topic": "model-apis",
+  "lesson": "model-adapters",
+  "type": "multiple-choice",
+  "prompt": "Which are limits of a shared interface? Select all that apply.",
+  "options": [
+   {
+    "id": "a",
+    "text": "Features that only some providers have don't fit in"
+   },
+   {
+    "id": "b",
+    "text": "The models still behave differently"
+   },
+   {
+    "id": "c",
+    "text": "A conversation can't move to another provider halfway"
+   },
+   {
+    "id": "d",
+    "text": "It works only with paid models"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "explanation": "The interface hides the formats, not the differences between models. Local models work too."
  }
 ]

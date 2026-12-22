@@ -16,7 +16,7 @@
    },
    {
     "id": "c",
-    "text": "Claude learns the stock by heart"
+    "text": "The model learns the stock by heart"
    },
    {
     "id": "d",
@@ -31,11 +31,11 @@
   "topic": "mcp",
   "lesson": "the-model-context-protocol",
   "type": "match-pair",
-  "prompt": "Match each MCP role to the café example.",
+  "prompt": "Match each MCP role to an example.",
   "pairs": [
    {
     "left": "Host",
-    "right": "Claude Code or the café's own agent"
+    "right": "A chat app or your own agent"
    },
    {
     "left": "Client",
@@ -46,7 +46,7 @@
     "right": "The café's inventory program"
    }
   ],
-  "explanation": "Hosts are the AI applications, clients are connectors inside a host (one per server), and servers provide the context and capabilities."
+  "explanation": "A host has one client for each server."
  },
  {
   "id": "mcp-03",
@@ -75,19 +75,19 @@
   "topic": "mcp",
   "lesson": "the-model-context-protocol",
   "type": "single-choice",
-  "prompt": "To Claude, how does a tool from an MCP server look?",
+  "prompt": "How does a tool from an MCP server look to the model?",
   "options": [
    {
     "id": "a",
-    "text": "Like any other tool: a name, a description and an input schema"
+    "text": "Like any other tool: a name, a description and inputs"
    },
    {
     "id": "b",
-    "text": "Like a special MCP message Claude must parse"
+    "text": "Like a special MCP message"
    },
    {
     "id": "c",
-    "text": "Like a resource it reads"
+    "text": "Like a web page"
    },
    {
     "id": "d",
@@ -95,26 +95,26 @@
    }
   ],
   "answer": "a",
-  "explanation": "MCP changes how the host finds and runs tools, not how the model uses them: Claude still calls them with tool_use and gets tool_result back."
+  "explanation": "MCP sits between the application and the tool. For the model, nothing changes."
  },
  {
   "id": "mcp-05",
   "topic": "mcp",
   "lesson": "the-model-context-protocol",
   "type": "multiple-choice",
-  "prompt": "Which transports should a new MCP server use (as of December 2026)? Select all that apply.",
+  "prompt": "Which ways to connect should a new server use? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "stdio, for a server on the user's own computer"
+    "text": "stdio, on the same computer"
    },
    {
     "id": "b",
-    "text": "Streamable HTTP, for a server on a network"
+    "text": "Streamable HTTP, over a network"
    },
    {
     "id": "c",
-    "text": "HTTP+SSE, the 2024-11-05 transport"
+    "text": "HTTP with SSE"
    },
    {
     "id": "d",
@@ -125,7 +125,7 @@
    "a",
    "b"
   ],
-  "explanation": "The spec defines stdio and Streamable HTTP. Streamable HTTP replaced the HTTP+SSE transport, which Claude Code's docs call deprecated."
+  "explanation": "Streamable HTTP replaced HTTP with SSE in 2025."
  },
  {
   "id": "mcp-06",
@@ -171,7 +171,7 @@
    },
    {
     "id": "c",
-    "text": "Claude can't read English"
+    "text": "The model can't read English"
    },
    {
     "id": "d",
@@ -225,23 +225,23 @@
   "topic": "mcp",
   "lesson": "mcp-servers",
   "type": "ordering",
-  "prompt": "Put the steps of building and using the café's inventory server in order.",
+  "prompt": "Put the steps for the inventory server in order.",
   "items": [
    {
+    "id": "s4",
+    "text": "Add it to an application"
+   },
+   {
     "id": "s3",
-    "text": "Test it with the SDK's Client or MCP Inspector"
+    "text": "Test it with a client or the Inspector"
    },
    {
     "id": "s1",
     "text": "Create an MCPServer"
    },
    {
-    "id": "s4",
-    "text": "Add it to Claude Code with claude mcp add"
-   },
-   {
     "id": "s2",
-    "text": "Decorate functions with @mcp.tool(), @mcp.resource() and @mcp.prompt()"
+    "text": "Turn functions into tools, a resource and a prompt"
    }
   ],
   "answer": [
@@ -250,18 +250,18 @@
    "s3",
    "s4"
   ],
-  "explanation": "Build the server, give it features, test it on its own, then connect it to a host."
+  "explanation": "Test the server on its own before you connect it."
  },
  {
   "id": "mcp-11",
   "topic": "mcp",
   "lesson": "mcp-clients",
   "type": "single-choice",
-  "prompt": "The inventory server offers check_stock and record_delivery. Why does the stock-question agent pass only check_stock to Claude?",
+  "prompt": "The inventory server offers check_stock and record_delivery. Why does the stock-question agent pass only check_stock to the model?",
   "options": [
    {
     "id": "a",
-    "text": "Claude can only handle one tool"
+    "text": "The model can only handle one tool"
    },
    {
     "id": "b",
@@ -284,68 +284,84 @@
   "topic": "mcp",
   "lesson": "mcp-clients",
   "type": "multiple-choice",
-  "prompt": "Which statements about the API's MCP connector are true (as of December 2026)? Select all that apply.",
+  "prompt": "What is true when the provider connects to an MCP server for you? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "It is in beta"
+    "text": "The server has to be reachable on the internet"
    },
    {
     "id": "b",
-    "text": "It supports tool calls only"
+    "text": "You can name the tools it may use"
    },
    {
     "id": "c",
-    "text": "The server must be publicly exposed through HTTP"
+    "text": "It can start a server on your computer"
    },
    {
     "id": "d",
-    "text": "It can launch a local stdio server"
+    "text": "Your code needs no loop"
    }
   ],
   "answer": [
    "a",
    "b",
-   "c"
+   "d"
   ],
-  "explanation": "The connector page lists it as beta, supports only tool calls, and needs a public HTTP server; local stdio servers can't be connected."
+  "explanation": "For servers on your own computer, your program has to be the client."
  },
  {
   "id": "mcp-13",
   "topic": "mcp",
   "lesson": "mcp-clients",
-  "type": "fill-blank",
-  "prompt": "The Anthropic SDK helper that turns an MCP tool into a Tool Runner tool is `____`.",
-  "answer": [
-   "async_mcp_tool"
+  "type": "single-choice",
+  "prompt": "The agent asked for \"scones\" and was told that it isn't on the menu. After one change on the server, it corrected itself. What changed?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The model"
+   },
+   {
+    "id": "b",
+    "text": "The error message now lists the items"
+   },
+   {
+    "id": "c",
+    "text": "The price"
+   },
+   {
+    "id": "d",
+    "text": "The transport"
+   }
   ],
-  "explanation": "async_mcp_tool, from anthropic.lib.tools.mcp (installed with anthropic[mcp]), forwards Claude's calls to the MCP server."
+  "answer": "b",
+  "explanation": "A useful error helps every program that uses the server."
  },
  {
   "id": "mcp-14",
   "topic": "mcp",
   "lesson": "mcp-clients",
   "type": "single-choice",
-  "prompt": "Which is a real risk of connecting an MCP server that fetches web pages?",
+  "prompt": "What is a real risk of an MCP server that reads web pages?",
   "options": [
    {
     "id": "a",
-    "text": "Its results can carry instructions that end up in Claude's context (prompt injection)"
+    "text": "Its results can carry instructions for your agent"
    },
    {
     "id": "b",
-    "text": "It makes Claude forget its system prompt"
+    "text": "The model forgets its name"
    },
    {
     "id": "c",
-    "text": "It disables the step limit"
+    "text": "The step limit stops working"
    },
    {
     "id": "d",
-    "text": "It doubles the price of every token"
+    "text": "Tokens cost twice as much"
    }
   ],
   "answer": "a",
-  "explanation": "Claude Code's docs warn that servers fetching external content can expose you to prompt injection risk. Chapter 15 covers it."
+  "explanation": "Chapter 15 covers this. It is called prompt injection."
  }
 ]

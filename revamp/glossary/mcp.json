@@ -9,8 +9,10 @@
  },
  {
   "term": "MCP host",
-  "aliases": [],
-  "definition": "The AI application (such as Claude Code or your own agent) that connects to MCP servers, running one MCP client per server.",
+  "aliases": [
+   "host"
+  ],
+  "definition": "The AI application that connects to MCP servers, such as a chat app, a code editor or your own agent.",
   "definedIn": "the-model-context-protocol"
  },
  {
@@ -58,6 +60,12 @@
   "definedIn": "the-model-context-protocol"
  },
  {
+  "term": "Transport",
+  "aliases": [],
+  "definition": "The way messages travel between an MCP client and a server: stdio or Streamable HTTP.",
+  "definedIn": "the-model-context-protocol"
+ },
+ {
   "term": "MCPServer",
   "aliases": [
    "FastMCP"
@@ -72,13 +80,5 @@
   ],
   "definition": "Hints an MCP server attaches to a tool, such as whether it only reads; clients must treat them as untrusted unless the server is trusted.",
   "definedIn": "mcp-servers"
- },
- {
-  "term": "MCP connector",
-  "aliases": [
-   "mcp_servers"
-  ],
-  "definition": "A beta Claude API feature that connects the Messages API itself to a public HTTP MCP server and calls its tools.",
-  "definedIn": "mcp-clients"
  }
 ]

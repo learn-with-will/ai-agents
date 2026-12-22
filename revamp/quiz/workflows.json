@@ -31,7 +31,7 @@
   "topic": "workflows",
   "lesson": "prompt-chaining",
   "type": "single-choice",
-  "prompt": "What does prompt chaining trade, according to Anthropic's guide?",
+  "prompt": "What do you trade when you split a job into a chain?",
   "options": [
    {
     "id": "a",
@@ -39,19 +39,19 @@
    },
    {
     "id": "b",
-    "text": "Latency for higher accuracy, by making each call an easier task"
+    "text": "Time, for calls that are easier to get right"
    },
    {
     "id": "c",
-    "text": "Cost for privacy"
+    "text": "Privacy for cost"
    },
    {
     "id": "d",
-    "text": "Tools for prompts"
+    "text": "Nothing"
    }
   ],
   "answer": "b",
-  "explanation": "More calls take longer, but each one does an easier job."
+  "explanation": "More calls take longer, and each one has an easier job."
  },
  {
   "id": "wf-03",
@@ -86,69 +86,112 @@
   "explanation": "Each call does one job, and code checks each result before the next step."
  },
  {
+  "id": "wf-15",
+  "topic": "workflows",
+  "lesson": "prompt-chaining",
+  "type": "single-choice",
+  "prompt": "The newsletter passed both gates and still said that the concert is free, which nobody had mentioned. Why?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The gates were broken"
+   },
+   {
+    "id": "b",
+    "text": "Gates only find what they check for"
+   },
+   {
+    "id": "c",
+    "text": "The model was too large"
+   },
+   {
+    "id": "d",
+    "text": "The outline was missing"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The gates checked the sections and the length. A person should read the newsletter before it goes out."
+ },
+ {
   "id": "wf-04",
   "topic": "workflows",
   "lesson": "routing",
   "type": "single-choice",
-  "prompt": "Why does the café sort messages with Claude Haiku 5.5?",
+  "prompt": "Why does the café sort messages with a small model?",
   "options": [
    {
     "id": "a",
-    "text": "It's the only model that can classify"
+    "text": "Large models can't sort"
    },
    {
     "id": "b",
-    "text": "Sorting is a small job run on every message, and Haiku is the fastest, cheapest fit"
+    "text": "Sorting is easy and runs on every message"
    },
    {
     "id": "c",
-    "text": "Opus can't return one word"
+    "text": "Small models are always better"
    },
    {
     "id": "d",
-    "text": "Routing requires Haiku"
+    "text": "It is required for routing"
    }
   ],
   "answer": "b",
-  "explanation": "The models overview lists Haiku 5.5 for high-volume, latency-sensitive tasks such as classification and routing."
+  "explanation": "Keep the larger model for writing the replies."
  },
  {
   "id": "wf-05",
   "topic": "workflows",
   "lesson": "routing",
   "type": "single-choice",
-  "prompt": "The sorter replies 'unclear'. What does classify() return?",
+  "prompt": "Where does a message go that fits none of the labels?",
   "options": [
    {
     "id": "a",
-    "text": "unclear"
+    "text": "It is deleted"
    },
    {
     "id": "b",
-    "text": "order"
+    "text": "To \"other\", and from there to a person"
    },
    {
     "id": "c",
-    "text": "other"
+    "text": "To the order assistant"
    },
    {
     "id": "d",
-    "text": "an error"
+    "text": "To a random branch"
    }
   ],
-  "answer": "c",
-  "explanation": "Only known labels are accepted; anything else becomes 'other' and goes to a person."
+  "answer": "b",
+  "explanation": "Something will always arrive that fits nothing."
  },
  {
   "id": "wf-06",
   "topic": "workflows",
   "lesson": "routing",
-  "type": "fill-blank",
-  "prompt": "To turn thinking off for the router, the request sends thinking={\"type\": \"____\"}.",
-  "answer": [
-   "disabled"
+  "type": "single-choice",
+  "prompt": "\"Do you sell gift cards? Also my tea was cold!\" was labelled \"question\". What is the problem?",
+  "options": [
+   {
+    "id": "a",
+    "text": "None"
+   },
+   {
+    "id": "b",
+    "text": "The complaint gets lost"
+   },
+   {
+    "id": "c",
+    "text": "The model is too slow"
+   },
+   {
+    "id": "d",
+    "text": "The label is misspelled"
+   }
   ],
-  "explanation": "Claude Haiku 5.5 accepts thinking disabled at effort high or below."
+  "answer": "b",
+  "explanation": "One label per message drops the second part. Decide what should happen with mixed messages."
  },
  {
   "id": "wf-07",
@@ -173,27 +216,27 @@
   "topic": "workflows",
   "lesson": "parallelization",
   "type": "single-choice",
-  "prompt": "What does asyncio.gather return?",
+  "prompt": "Three checks run at the same time with a hosted model. How long do they take?",
   "options": [
    {
     "id": "a",
-    "text": "The first result to finish"
+    "text": "Three times as long as one"
    },
    {
     "id": "b",
-    "text": "All the results, in the order the calls were passed in"
+    "text": "About as long as the slowest one"
    },
    {
     "id": "c",
-    "text": "Only errors"
+    "text": "Exactly one second"
    },
    {
     "id": "d",
-    "text": "A random result"
+    "text": "As long as the fastest one"
    }
   ],
   "answer": "b",
-  "explanation": "That's why zip(CHECKS, answers) pairs each check with its answer."
+  "explanation": "On a single graphics card at home, they take turns, so you gain little."
  },
  {
   "id": "wf-09",
@@ -227,31 +270,31 @@
   "topic": "workflows",
   "lesson": "orchestrator-workers",
   "type": "multiple-choice",
-  "prompt": "Which checks does plan_tasks() make on the orchestrator's reply? Select all that apply.",
+  "prompt": "What does the café do with the orchestrator's plan before using it? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "It must be valid JSON"
+    "text": "It gets a fixed form from a schema"
    },
    {
     "id": "b",
-    "text": "It must be a list"
+    "text": "It must contain 1 to 4 tasks"
    },
    {
     "id": "c",
-    "text": "It must have 1 to 4 tasks"
+    "text": "It is shown to the customer"
    },
    {
     "id": "d",
-    "text": "It must mention vegans"
+    "text": "Each task goes to a worker with the menu"
    }
   ],
   "answer": [
    "a",
    "b",
-   "c"
+   "d"
   ],
-  "explanation": "The plan is data: parse it, check its shape and cap its length before spending a call per task."
+  "explanation": "A plan is data that you check before you spend requests on it."
  },
  {
   "id": "wf-11",
@@ -280,27 +323,27 @@
   "topic": "workflows",
   "lesson": "evaluator-optimizer",
   "type": "single-choice",
-  "prompt": "What are the guide's two signs that evaluator-optimizer fits?",
+  "prompt": "When does this workflow fit?",
   "options": [
    {
     "id": "a",
-    "text": "The task is short and cheap"
+    "text": "For every text"
    },
    {
     "id": "b",
-    "text": "Human feedback clearly improves the response, and a model can give such feedback"
+    "text": "When criteria can be written down and feedback improves the result"
    },
    {
     "id": "c",
-    "text": "There is no clear criterion"
+    "text": "Only for code"
    },
    {
     "id": "d",
-    "text": "The writer is a small model"
+    "text": "When speed matters most"
    }
   ],
   "answer": "b",
-  "explanation": "Replies to bad reviews pass both tests."
+  "explanation": "Every round costs two more calls."
  },
  {
   "id": "wf-13",
@@ -333,11 +376,27 @@
   "id": "wf-14",
   "topic": "workflows",
   "lesson": "evaluator-optimizer",
-  "type": "fill-blank",
-  "prompt": "The evaluator answers ____ when every criterion is met.",
-  "answer": [
-   "PASS"
+  "type": "single-choice",
+  "prompt": "Why does the evaluator answer three yes-or-no questions instead of \"Is this good?\"",
+  "options": [
+   {
+    "id": "a",
+    "text": "It is shorter"
+   },
+   {
+    "id": "b",
+    "text": "Clear criteria give verdicts that code can turn into advice"
+   },
+   {
+    "id": "c",
+    "text": "Models can only say yes or no"
+   },
+   {
+    "id": "d",
+    "text": "It avoids structured outputs"
+   }
   ],
-  "explanation": "A fixed answer lets code read the result."
+  "answer": "b",
+  "explanation": "With an open question, the same model gave verdicts that nobody could use."
  }
 ]

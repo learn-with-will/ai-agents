@@ -125,7 +125,7 @@
   "pairs": [
    {
     "left": "Single model call",
-    "right": "Nobody: there is only one step"
+    "right": "Nobody, there is one step"
    },
    {
     "left": "Workflow",
@@ -136,7 +136,7 @@
     "right": "The model, while it runs"
    }
   ],
-  "explanation": "Anthropic separates workflows (\"predefined code paths\") from agents (models that \"dynamically direct their own processes and tool usage\")."
+  "explanation": "The levels differ in who decides the steps."
  },
  {
   "id": "ag-06",
@@ -169,39 +169,55 @@
   "id": "ag-07",
   "topic": "agent-basics",
   "lesson": "workflows-and-agents",
-  "type": "fill-blank",
-  "prompt": "Anthropic calls a model call enhanced with retrieval, tools and memory the ____ LLM.",
-  "answer": [
-   "augmented"
+  "type": "single-choice",
+  "prompt": "A task has well-defined steps that never change. What do Microsoft's and Anthropic's guides suggest?",
+  "options": [
+   {
+    "id": "a",
+    "text": "An agent, because it is the most advanced"
+   },
+   {
+    "id": "b",
+    "text": "A workflow or an ordinary function"
+   },
+   {
+    "id": "c",
+    "text": "Several agents"
+   },
+   {
+    "id": "d",
+    "text": "A larger model"
+   }
   ],
-  "explanation": "The augmented LLM is the basic building block of every level: single calls, workflows and agents."
+  "answer": "b",
+  "explanation": "Both advise the simplest solution that works. If you can write the steps down, let your code decide them."
  },
  {
   "id": "ag-08",
   "topic": "agent-basics",
   "lesson": "workflows-and-agents",
   "type": "single-choice",
-  "prompt": "What does Anthropic's guide recommend as the starting point?",
+  "prompt": "Is the word \"workflow\" used the same way everywhere?",
   "options": [
    {
     "id": "a",
-    "text": "Always build an agent so the system can grow"
+    "text": "Yes, there is an official definition"
    },
    {
     "id": "b",
-    "text": "The simplest solution possible, adding complexity only when needed"
+    "text": "No. OpenAI's guide also uses it for the steps an agent takes"
    },
    {
     "id": "c",
-    "text": "A multi-agent system for anything customer-facing"
+    "text": "Yes, it always means a graph"
    },
    {
     "id": "d",
-    "text": "A framework before writing any code"
+    "text": "No, it only exists at the café"
    }
   ],
   "answer": "b",
-  "explanation": "The guide recommends \"finding the simplest solution possible, and only increasing complexity when needed\", which may mean no agentic system at all."
+  "explanation": "In this course a workflow has a path set by your code. OpenAI's guide uses the word for any series of steps that reaches a goal."
  },
  {
   "id": "ag-09",

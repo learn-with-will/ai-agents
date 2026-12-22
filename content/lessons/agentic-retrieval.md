@@ -3,50 +3,36 @@ slug: agentic-retrieval
 title: "Agentic retrieval"
 topic: retrieval
 kind: task
-summary: "Give the order assistant a search_cafe_docs tool: Claude decides when to search, writes its own queries, searches again, and cites what it found."
-goal: "Add a search tool to the café's agent, write rules that keep answers tied to the passages, and run searches that Claude starts, repeats and cites."
+summary: "Give the assistant a search tool: the model decides when to search, writes its own query, and answers only from the passages it finds."
+goal: "Add a document search tool to the café's agent, write rules that tie answers to the passages, and decide when your code should search instead."
 requires: [hybrid-search, the-agent-loop]
-api: ["search_cafe_docs", "tool_result", "system prompt rules"]
+api: ["search_cafe_docs"]
 aliases: [rag-as-an-agent-tool]
 tags: [rag, agents, tool-use, retrieval]
 related: [retrieval-augmented-generation, hybrid-search, wrong-answers-from-retrieval, research-agents]
 ---
 ## Why you need it
 
-> **Key idea:** in an agent, **Claude** decides when the documents are needed.
+In lesson 10.1, the program searched before every question. For the order assistant that is wasteful. "Two lattes, please"
+needs no documents, and three random passages in the prompt only distract the model. The customer's own words are often a poor
+search query too. "Can my lad have the croissant, he's allergic to nuts?" is a long sentence about one fact.
 
-The classic pipeline from lesson 10.1 searches before every question. For the order assistant that's
-wasteful and sometimes harmful: "Two lattes, please" needs no documents, and stuffing three random
-passages into the prompt only adds noise. And a customer's exact words are often a poor search
-query: "Can my lad have the croissant, he's allergic to nuts?" is a long sentence about one fact.
+An agent already chooses its own steps. If search is one of its tools, it can decide when to search, write a short query, and
+search again if the first result doesn't help.
 
-An agent can do better, because it already chooses its own steps. Give it search as a **tool**, and
-it searches only when a question needs the documents, writes a short query of its own, and searches
-again if the first results don't answer.
-
-| Classic pipeline | Search as a tool |
-|---|---|
-| searches before every question | searches when needed |
-| uses the customer's words | writes its own query |
-| one search | as many as it takes, within limits |
+> **Agentic retrieval:** retrieval in which the model decides whether, when and what to search, using a search tool.
 
 ## The search tool
 
-> **Key idea:** the tool's description must say the results **may not** answer the question.
-
-The tool wraps `hybrid_search` from lesson 10.4. Its result gives each passage with its file,
-section and similarity, so Claude can tell where an answer comes from:
+The tool wraps the hybrid search from lesson 10.4:
 
 ```python
-# cafe/search_docs.py (the tool)
-SEARCH_TOOL: ToolParam = {
-    "name": "search_cafe_docs", "strict": True,
-    "description": ("Search Corner Café's own documents: FAQ, allergen sheet, catering notes. "
-                    "Returns the 3 closest passages, which may not answer the question."),
-    "input_schema": {"type": "object", "additionalProperties": False, "required": ["query"],
-                     "properties": {"query": {"type": "string",
-                                              "description": "A few words, e.g. 'croissant nuts'."}}},
-}
+# cafe/search_docs.py (part 2 of 2)
+SEARCH_TOOL = tool(
+    "search_cafe_docs",
+    "Search Corner Café's own documents: FAQ, allergen sheet, catering notes. "
+    "Returns the 3 closest passages, which may not answer the question.",
+    query={"type": "string", "description": "A few words, e.g. 'croissant nuts'."})
 
 
 def run_search(query: str) -> str:
@@ -54,23 +40,21 @@ def run_search(query: str) -> str:
                        for score, c in hybrid_search(query))
 ```
 
-"Which may not answer the question" is there on purpose. A search always returns its three closest
-passages, even when none of them is relevant, and Claude should treat them as candidates, not answers.
+Each passage comes with its file and heading, so the model can say where an answer comes from. The description warns that the
+passages "may not answer the question". A search always returns its three closest passages, even if none of them fits.
 
-## Rules in the system prompt
+## New rules
 
-> **Key idea:** tell the agent to answer **only** from the passages, and what to do when they don't help.
-
-Lesson 3.1's system prompt told the assistant it couldn't see allergens and must send those questions
-to the staff. Now it can read the allergen sheet, so that rule is replaced by two new ones:
+The instructions from lesson 3.1 say that the assistant can't see allergens. Now it can read the allergen sheet, so that rule
+has to go. Two new ones take its place:
 
 ```python
 # cafe/knowledge_assistant.py (part 1 of 2)
-from anthropic.types import MessageParam, ToolResultBlockParam
-from cafe.assistant import client
+from typing import Any
 from cafe.limits import Limits
 from cafe.prompts import SYSTEM_PROMPT
 from cafe.search_docs import SEARCH_TOOL, run_search
+from cafe.tool_loop import run_loop
 from cafe.tools import TOOLS, run_tool
 
 OLD_RULE = SYSTEM_PROMPT[SYSTEM_PROMPT.index("- You can't see"):SYSTEM_PROMPT.index("- You can't give")]
@@ -81,22 +65,23 @@ DOCS_RULES = """\
   to check with the staff. Never guess about allergens.
 """
 SYSTEM = SYSTEM_PROMPT.replace(OLD_RULE, DOCS_RULES)
-ALL_TOOLS = TOOLS + [SEARCH_TOOL]
-
-
-def run_any(name: str, args: dict) -> str:
-    return run_search(args["query"]) if name == "search_cafe_docs" else run_tool(name, args)
 ```
 
-The rest of the file is the loop from lesson 5.3 with `ALL_TOOLS`, the new `SYSTEM`, and `run_any`
-in place of `run_tool`. "Say which document you used" makes the answer checkable: a person reading the
-chat can see whether it came from the current allergen sheet. Chapter 21 goes further with citations.
+The old rule is replaced, not kept next to the new ones. Two rules that contradict each other leave the choice to the model.
+
+The rest passes the tools to the loop from lesson 9.2:
+
+```python
+# cafe/knowledge_assistant.py (part 2 of 2)
+def run_any(name: str, args: dict[str, Any]) -> str:
+    return run_search(args["query"]) if name == "search_cafe_docs" else run_tool(name, args)
+
+
+def ask(request: str) -> str:
+    return run_loop(SYSTEM, TOOLS + [SEARCH_TOOL], run_any, [request], Limits(max_seconds=120))
+```
 
 ## Try it
-
-This run uses the stand-in model that plays Claude's part from a script. The searches it asks for and
-the passages they return are real: `run_search` ran on the café's documents for each one. Claude's
-replies are examples of what it could say:
 
 ```python
 # try_knowledge.py
@@ -108,58 +93,52 @@ for question in ["Can I have a flat white without dairy? And is the croissant OK
     print("Café:", ask(question))
 ```
 
+With `qwen3:8b`:
+
 ```text
 You: Can I have a flat white without dairy? And is the croissant OK for my nut allergy?
-  [tool] search_cafe_docs {'query': 'dairy-free milk for coffee'}
-  [tool] search_cafe_docs {'query': 'croissant nuts'}
-Café: Yes: any coffee can be made with oat milk at no extra cost (our FAQ). But the croissant isn't safe for a nut allergy: our allergen sheet of 1 December says it may contain traces of nuts. Please check with the staff.
+  [tool] search_cafe_docs({'query': 'flat white dairy'}) -> [allergens.md / Flat white] (similarity 0.822) [...]
+  [tool] search_cafe_docs({'query': 'croissant nuts'}) -> [allergens.md / Croissant] (similarity 0.83) [...]
+Café: For your flat white, we can use oat milk instead of dairy milk (contains oats, may contain gluten). The croissant contains wheat, milk, and egg, and the new bakery uses almonds, so it may have traces of nuts. For nut allergi [...]
 You: Can I bring my dog inside?
-  [tool] search_cafe_docs {'query': 'dogs allowed'}
-  [tool] search_cafe_docs {'query': 'pets dog policy café'}
-Café: I couldn't find anything about dogs in our documents, sorry. Please ask the staff at the counter.
+  [tool] search_cafe_docs({'query': 'bring dog inside'}) -> [faq.md / Wi-Fi and seating] (similarity 0.594) [...]
+Café: The documents don't mention anything about bringing dogs inside. Please check with our staff for the latest policy — they can confirm if dogs are allowed and any conditions. 🐾
 ```
 
-The passages each search returned, from the same run:
+The model wrote its own short queries. The first question needed two, and it asked for both in one message. For the dog, the search returned the section about Wi-Fi and seating, and the model saw that this didn't answer the question.
 
-```text
-dairy-free milk for coffee:   faq.md / Milk and oat milk (0.761), catering.md / Vegan guests (0.699), allergens.md / Latte (0.697)
-croissant nuts:               allergens.md / Croissant (0.83), allergens.md / Scone (0.618), allergens.md / Tea (0.579)
-dogs allowed:                 faq.md / Wi-Fi and seating (0.574), allergens.md / Tea (0.568), allergens.md / Scone (0.536)
-pets dog policy café:         catering.md / Delivery and pick-up (0.554), catering.md / What we offer (0.617), faq.md / Opening hours (0.59)
-```
+Look closely at the end of the first answer. It suggests a vegan wrap or a fruit cup to somebody with a nut allergy. No document says that these are free of nuts. The model followed the search for the croissant and then added an idea of its own. That is why allergen questions still go to the staff, with or without retrieval.
 
-Three behaviours to notice. Two questions in one message became **two searches** in one reply, with
-short queries Claude wrote, not the customer's sentence (lesson 5.2 handles the parallel calls). For
-the dog, the first search found nothing relevant, so the agent **tried again** with other words. And
-when the second search didn't help either, it **said so** and sent the customer to the staff instead
-of stretching the Wi-Fi section into an answer.
+## When to search in code instead
 
-## How many searches
+| Your code searches every time | The model decides |
+|---|---|
+| nearly every question needs the documents | many messages need no documents |
+| you want the same steps every time | questions vary a lot |
+| the model is small and forgets to search | the model uses tools reliably |
 
-> **Key idea:** searching again is useful, and it needs a **limit**.
+Both can be right. A help page that answers questions about a manual can search every time. An order assistant shouldn't.
 
-Re-searching costs a round trip each time, and an agent that can't find something might keep trying
-new phrasings. The step limit from lesson 5.3 catches that. You can also say it in the prompt ("at
-most two searches per question") or in the tool's result when nothing scores well. Chapter 12 looks at
-agents that go in circles in general.
+Searching again also needs a limit. An agent that finds nothing may keep trying new words. The step limit from lesson 5.3
+stops it, and you can add a rule such as "search at most twice for one question".
 
 ## Common mistakes
 
-- **Searching with the customer's whole message.** Long, chatty queries dilute the meaning; let the
-  agent write short ones.
-- **Presenting results as answers.** A search always returns something; the tool description and the
-  prompt must say the passages may not answer.
-- **Keeping the old "can't see allergens" rule next to the new one.** Contradicting rules confuse the
-  model; replace the rule, don't add to it.
-- **No limit on re-searching.** Every search is another step; the loop's limits must cover it.
+- Presenting the results as answers. Say in the description that they may not fit.
+- Keeping an old rule that contradicts the new tool.
+- Not saying what to do when nothing fits. The model will then try to be helpful with what it has.
+- Letting the agent search without a limit.
 
 ## Recap
 
-- With search as a tool, the agent decides when to search and writes its own queries.
-- The tool returns passages with their source, and says they may not answer the question.
-- System prompt rules: answer only from the passages, name the document, say "I don't know" otherwise.
-- The agent can search several times, in parallel or one after another, within the loop's limits.
-- When nothing answers, the right reply is a hand-over to the staff.
+- With search as a tool, the model decides when to search and writes its own query.
+- The tool returns passages with their source and warns that they may not answer the question.
+- Tell the model to answer only from the passages, to name the document, and to say when it doesn't know.
+- If nearly every question needs a search, let your code do it.
 
-**You now know how to give the café's agent its own documents.** Next, lesson 10.6 takes apart three
-ways retrieval gives a wrong answer, and how to fix each.
+Next, lesson 10.6 takes apart three wrong answers.
+
+Sources, checked 22 December 2026: tool guidance at
+[Google](https://ai.google.dev/gemini-api/docs/interactions/function-calling) and
+[OpenAI](https://developers.openai.com/api/docs/guides/function-calling), and Anthropic on
+[context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents).

@@ -156,160 +156,168 @@
   "topic": "tools",
   "lesson": "tool-schemas",
   "type": "single-choice",
-  "prompt": "What does strict: true on a tool guarantee?",
+  "prompt": "What does strict mode for tools give you?",
   "options": [
    {
     "id": "a",
-    "text": "That the item exists on the menu"
+    "text": "Inputs that make sense"
    },
    {
     "id": "b",
-    "text": "That every call's input matches the input_schema"
+    "text": "Inputs held to the shape of the schema"
    },
    {
     "id": "c",
-    "text": "That Claude always calls the tool"
+    "text": "A tool call in every reply"
    },
    {
     "id": "d",
-    "text": "That the tool runs faster"
+    "text": "Faster tools"
    }
   ],
   "answer": "b",
-  "explanation": "Strict tool use guarantees the input's shape. Whether it makes sense (a real item, enough stock) is still your code's job."
+  "explanation": "The shape is right. Whether the item exists and there is enough stock is still your code's job."
  },
  {
   "id": "tl-07",
   "topic": "tools",
   "lesson": "tool-schemas",
-  "type": "multiple-choice",
-  "prompt": "With strict tool use, as of December 2026, which of these are NOT supported in the schema? Select all that apply.",
+  "type": "single-choice",
+  "prompt": "The quantity must be 1 or more. Where should that rule go?",
   "options": [
    {
     "id": "a",
-    "text": "minimum on a number"
+    "text": "Only in the schema, as a minimum"
    },
    {
     "id": "b",
-    "text": "maxLength on a string"
+    "text": "In the description, and checked in your code"
    },
    {
     "id": "c",
-    "text": "required"
+    "text": "Nowhere, the model knows"
    },
    {
     "id": "d",
-    "text": "additionalProperties: false"
+    "text": "In the tool's name"
    }
   ],
-  "answer": [
-   "a",
-   "b"
-  ],
-  "explanation": "Numeric and string-length limits aren't supported in strict mode; required is supported and additionalProperties must be false."
+  "answer": "b",
+  "explanation": "Not every provider's strict mode supports number limits, so tell the model and check it yourself."
  },
  {
   "id": "tl-08",
   "topic": "tools",
   "lesson": "tool-schemas",
-  "type": "fill-blank",
-  "prompt": "In strict mode, every object schema must set additionalProperties to ____.",
-  "answer": [
-   "false",
-   "False"
+  "type": "single-choice",
+  "prompt": "What does a dispatcher such as run_tool do?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It sends orders to the supplier"
+   },
+   {
+    "id": "b",
+    "text": "It picks the function by the tool's name and returns text"
+   },
+   {
+    "id": "c",
+    "text": "It writes the schema"
+   },
+   {
+    "id": "d",
+    "text": "It chooses the model"
+   }
   ],
-  "explanation": "Strict mode requires additionalProperties: false on objects."
+  "answer": "b",
+  "explanation": "The model asks for a tool by name, and the dispatcher runs the matching code."
  },
  {
   "id": "tl-09",
   "topic": "tools",
   "lesson": "tool-choice",
   "type": "single-choice",
-  "prompt": "Your code sends tool_choice {\"type\": \"any\"} to claude-opus-5-5. What happens?",
+  "prompt": "Why shouldn't a tool stay forced inside an agent's loop?",
   "options": [
    {
     "id": "a",
-    "text": "Claude must call one of the tools"
+    "text": "It costs extra"
    },
    {
     "id": "b",
-    "text": "Claude ignores the setting"
+    "text": "The model can never give its final answer in words"
    },
    {
     "id": "c",
-    "text": "The API returns a 400 error"
+    "text": "The tool runs twice"
    },
    {
     "id": "d",
-    "text": "Claude calls every tool once"
+    "text": "The loop gets a syntax error"
    }
   ],
-  "answer": "c",
-  "explanation": "As of December 2026, Opus 5.5, Sonnet 5.5, Fable 5.1 and 5.2 and Mythos 5.1 and 5.2 reject forced tool use with a 400 error."
+  "answer": "b",
+  "explanation": "With a forced call in every reply, the loop only ends at its limit."
  },
  {
   "id": "tl-10",
   "topic": "tools",
   "lesson": "tool-choice",
   "type": "match-pair",
-  "prompt": "Match each tool_choice type to its meaning.",
+  "prompt": "Match each wish to the setting.",
   "pairs": [
    {
-    "left": "auto",
-    "right": "Claude decides; the default with tools"
+    "left": "The model decides",
+    "right": "auto"
    },
    {
-    "left": "none",
-    "right": "No tool calls"
+    "left": "No tool calls",
+    "right": "none"
    },
    {
-    "left": "any",
-    "right": "Must call one of the tools"
-   },
-   {
-    "left": "tool",
-    "right": "Must call one named tool"
+    "left": "At least one tool call",
+    "right": "any or required"
    }
   ],
-  "explanation": "auto and none work on every model; any and tool are forced tool use."
+  "explanation": "\"Must\" is called any at Google and Anthropic, and required at OpenAI."
  },
  {
   "id": "tl-11",
   "topic": "tools",
   "lesson": "tool-choice",
   "type": "single-choice",
-  "prompt": "Where does disable_parallel_tool_use go?",
+  "prompt": "What makes sure that no order exceeds the stock, with any model?",
   "options": [
    {
     "id": "a",
-    "text": "At the top level of the request"
+    "text": "Forcing check_stock first"
    },
    {
     "id": "b",
-    "text": "Inside the tool_choice object"
+    "text": "A check inside place_order"
    },
    {
     "id": "c",
-    "text": "In each tool definition"
+    "text": "A sentence in capitals"
    },
    {
     "id": "d",
-    "text": "In the system prompt"
+    "text": "A higher effort level"
    }
   ],
   "answer": "b",
-  "explanation": "It is a field inside tool_choice, for example {\"type\": \"auto\", \"disable_parallel_tool_use\": true}."
+  "explanation": "Code in the tool holds whatever the model did before."
  },
  {
   "id": "tl-12",
   "topic": "tools",
   "lesson": "tool-choice",
   "type": "single-choice",
-  "prompt": "You used to force a 'record_answer' tool only to get JSON back. What does the documentation suggest now?",
+  "prompt": "You forced a tool only to get JSON back. What should you use now?",
   "options": [
    {
     "id": "a",
-    "text": "tool_choice any"
+    "text": "A longer prompt"
    },
    {
     "id": "b",
@@ -317,87 +325,92 @@
    },
    {
     "id": "c",
-    "text": "tool_choice none"
+    "text": "tool choice none"
    },
    {
     "id": "d",
-    "text": "Asking in capitals"
+    "text": "Two tools"
    }
   ],
   "answer": "b",
-  "explanation": "For a response in a fixed JSON shape, use structured outputs; for valid tool inputs, strict tool use."
+  "explanation": "Structured outputs give you an answer in a fixed form without a tool."
  },
  {
   "id": "tl-13",
   "topic": "tools",
   "lesson": "built-in-tools",
-  "type": "match-pair",
-  "prompt": "Match each tool to who runs its code.",
-  "pairs": [
+  "type": "single-choice",
+  "prompt": "Who runs a built-in tool such as web search?",
+  "options": [
    {
-    "left": "check_stock",
-    "right": "Your code: your own tool"
+    "id": "a",
+    "text": "Your code"
    },
    {
-    "left": "memory_20250818",
-    "right": "Your code: an Anthropic-schema tool"
+    "id": "b",
+    "text": "The provider, during the request"
    },
    {
-    "left": "web search",
-    "right": "Anthropic: a server tool"
+    "id": "c",
+    "text": "The customer's browser"
+   },
+   {
+    "id": "d",
+    "text": "Nobody"
    }
   ],
-  "explanation": "Anthropic-schema tools have a definition from Anthropic but run in your program; server tools run on Anthropic's side."
+  "answer": "b",
+  "explanation": "Your code only switches it on and reads the finished reply."
  },
  {
   "id": "tl-14",
   "topic": "tools",
   "lesson": "built-in-tools",
   "type": "single-choice",
-  "prompt": "A reply comes back with stop_reason pause_turn. What should your code do?",
+  "prompt": "When is it better to write your own tool?",
   "options": [
    {
     "id": "a",
-    "text": "Treat it as the final answer"
+    "text": "Never"
    },
    {
     "id": "b",
-    "text": "Send a tool_result for the server tool"
+    "text": "When the data is yours, or the agent should run on any provider"
    },
    {
     "id": "c",
-    "text": "Send the reply back unchanged with the same tools to continue"
+    "text": "When the tool should cost more"
    },
    {
     "id": "d",
-    "text": "Start a new conversation"
+    "text": "When you want less control"
    }
   ],
-  "answer": "c",
-  "explanation": "pause_turn means the server-side loop paused; pass the reply back as it is, with the same tools, a limited number of times."
+  "answer": "b",
+  "explanation": "Built-in tools differ between providers, and a local model has none."
  },
  {
   "id": "tl-15",
   "topic": "tools",
   "lesson": "built-in-tools",
   "type": "multiple-choice",
-  "prompt": "Which statements about server tools are true? Select all that apply.",
+  "prompt": "What is true about built-in web search? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "You don't send a tool_result for them"
+    "text": "It can cost extra for each search"
    },
    {
     "id": "b",
-    "text": "Web search can add a charge per search"
+    "text": "You don't send a tool result for it"
    },
    {
     "id": "c",
-    "text": "Their calls appear as server_tool_use blocks"
+    "text": "Its answers come with links to sources"
    },
    {
     "id": "d",
-    "text": "They run in your program"
+    "text": "It can read the café's stock"
    }
   ],
   "answer": [
@@ -405,6 +418,6 @@
    "b",
    "c"
   ],
-  "explanation": "Server tools run on Anthropic's infrastructure; their calls appear as server_tool_use blocks followed by result blocks."
+  "explanation": "Your own data needs your own tool."
  }
 ]

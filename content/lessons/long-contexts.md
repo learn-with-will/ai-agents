@@ -3,127 +3,117 @@ slug: long-contexts
 title: "Long contexts"
 topic: context
 kind: concept
-summary: "More context isn't automatically better: recall degrades as the window fills, so an agent should keep only the tokens that help with the task at hand."
-goal: "Explain context rot and the attention budget, spot what crowds an agent's context, and apply the rule of the smallest set of useful tokens."
+summary: "More context isn't automatically better: models can overlook things in long texts, so an agent should keep only what helps with the task."
+goal: "Explain why long contexts can make answers worse, spot what fills an agent's context, and decide what to keep, drop or store elsewhere."
 requires: [context-window]
 aliases: [context-bloat-and-degradation]
-tags: [context, context-rot, context-engineering, agents]
+tags: [context, context-rot, long-context, agents]
 related: [context-window, context-management, agent-memory, agentic-retrieval]
 ---
 ## Why you need it
 
-> **Key idea:** a window that **fits** isn't the same as a window that works well.
+The order assistant's conversation from lesson 8.1 still fits easily into a window of a million tokens. So why
+not keep everything?
 
-Lesson 8.1 measured the order assistant's requests: by the tenth request, nearly a quarter of the
-message text was old tool results, such as stock checks for orders already placed. All of it still
-fits easily in a 1M-token window. So why worry?
+Size has a cost besides the bill. A model can overlook something in a long context, well before the window is
+full. This lesson looks at the evidence and at what to keep.
 
-Because Anthropic's own documentation says size has a cost beyond the bill. Answers can get worse as
-the window fills, long before it's full. This lesson explains why, what crowds an agent's context,
-and the rule Anthropic gives for what to keep.
+## What research found
 
-## Context rot
+In [Lost in the Middle](https://arxiv.org/abs/2307.03172) (2023), researchers gave language models a question and
+several documents, only one of which held the answer. They moved that document around. The models did best when it
+came first or last, and clearly worse when it was in the middle. That included models built for long contexts.
 
-> **Key idea:** as the window fills, the model's **recall** of what's in it gets worse.
+The models in that study are old now, and newer ones handle long texts better. But the problem hasn't gone away.
+Anthropic's 2025 article on
+[context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) reports that
+as the number of tokens grows, models get worse at recalling what is in them. It says this appears in all models,
+in some more than in others.
 
-The context-windows page puts it in two sentences: "more context isn't automatically better. As token
-count grows, accuracy and recall degrade, a phenomenon known as *context rot*."
+> **Context rot:** the drop in a model's ability to find and use information as its context grows.
 
-> **Context rot:** the drop in a model's ability to find and use information in its context as the
-> amount of context grows.
+The article uses that name. It gives no size at which the effect starts, so don't look for a safe number. Test your
+own agent with long conversations.
 
-Anthropic's engineering article *Effective context engineering for AI agents* (September 2025)
-explains where the term comes from: "Studies on needle-in-a-haystack style benchmarking have
-uncovered the concept of context rot: as the number of tokens in the context window increases, the
-model's ability to accurately recall information from that context decreases." A
-needle-in-a-haystack test hides one fact in a long text and asks the model to find it.
-
-It also says how widespread it is: "While some models exhibit more gentle degradation than others,
-this characteristic emerges across all models." The compaction page says the same in plain words:
-"response quality degrades as a conversation grows."
-
-Neither page gives a size at which this starts, and this course doesn't either. The point is the
-direction: every token you add has to earn its place.
-
-> **You might think:** "A 1M-token window means I can keep everything and let the model sort it out."
+> **You might think:** "The window holds a million tokens, so I can put everything in."
 >
-> **Actually:** the window sets what *fits*, not what the model uses well. Anthropic's docs: "This
-> makes curating what's in context just as important as how much space is available."
+> **Actually:** the window tells you what fits. It doesn't tell you what the model will use well.
 
-## The attention budget
+## What fills the café's context
 
-> **Key idea:** each new token **spends** a little of the model's limited attention.
-
-The same article offers a picture for why this happens. Like people, who have limited working
-memory, models have "an 'attention budget' that they draw on when parsing large volumes of context.
-Every new token introduced depletes this budget by some amount."
-
-The reason lies in how these models are built. In a transformer (the design behind today's
-language models), every token can relate to every other token. The article notes this "results in n²
-pairwise relationships for n tokens": double the tokens and there are four times as many pairs. As the
-context grows, the model's "ability to capture these pairwise relationships gets stretched thin".
-
-The article also notes that models are trained mostly on shorter texts, so they "have less experience
-with, and fewer specialized parameters for, context-wide dependencies." In short: a long context is
-harder work for the model, and some of that work goes wrong.
-
-## What crowds the café's context
-
-> **Key idea:** most of an agent's context is **leftovers** from earlier steps.
-
-Look again at what the order assistant sends on a busy afternoon:
+Look at what the order assistant sends on a busy afternoon:
 
 | In the context | Still useful? |
 |---|---|
-| The system prompt and examples | yes: the rules for every order |
+| Instructions and examples | yes, for every order |
 | The current customer's messages | yes |
-| Stock checks from earlier orders | rarely: stock has changed since |
-| Full menu results from an hour ago | rarely: a fresh call is more accurate |
-| Thinking from finished orders | rarely |
+| Stock checks from earlier orders | no, the stock has changed |
+| The full menu from an hour ago | rarely, a new call is more accurate |
+| Definitions of tools it never uses | no |
 
-Old tool results are the biggest group, and the article names them as the easiest to remove: "once
-a tool has been called deep in the message history, why would the agent need to see the raw result
-again?" For the café they're also *wrong*: an old "12 croissants left" is out of date the moment
-someone orders one.
+Old tool results are the largest group. For the café they are also wrong: "12 croissants left" is out of date as
+soon as someone buys one.
 
-Other things crowd the window too: tools the agent never uses (their definitions are sent every time),
-a system prompt padded with rules for rare cases, and documents pasted in "just in case".
+## Keep what helps
 
-## The smallest useful set
+Anthropic's article sums up the goal as finding the smallest set of useful tokens that gets the result you want. For
+an agent, three habits lead there:
 
-> **Key idea:** keep the **fewest** tokens that give the best result.
+- **Load things when they're needed.** The assistant calls a tool for the menu instead of carrying it in its
+  instructions. Chapter 10 does the same with the café's documents.
+- **Drop what's finished.** Start a new conversation for a new customer. In a long one, replace the old part with a
+  summary (lesson 8.3).
+- **Write down what must last.** Facts you need later belong in a file or a database, and come back when they're
+  needed (chapter 9).
 
-The article gives the guiding rule of what it calls *context engineering*: "find the smallest possible
-set of high-signal tokens that maximize the likelihood of some desired outcome."
+When a prompt has to be long, the position of the parts can matter. Google's guide to
+[long context](https://ai.google.dev/gemini-api/docs/long-context) suggests putting the question at the end, after the
+long text.
 
-For an agent, that leads to three habits, each covered later in the course:
+## Try it
 
-- **Load things when needed, not up front.** The order assistant already does this: it calls
-  `get_menu` instead of carrying the menu in its prompt. The article calls this "just in time"
-  context: keep a reference (a tool, a file path, a search) and load the data when the task needs it.
-  Chapter 10 does the same for the café's documents.
-- **Clear what's finished.** Old tool results and finished thinking can be dropped or summarized
-  (lesson 8.3).
-- **Write down what must last.** Facts that matter later go into memory outside the window and are
-  read back when needed (chapter 9).
+You can test this with your own model. Put one odd fact in the middle of a long text, and ask for it:
+
+```python
+# try_long.py
+from cafe.config import get_model
+
+FILLER = "On day {n}, the café served its usual customers and nothing special happened.\n"
+FACT = "On day {n}, a parrot named Olaf knocked over the milk.\n"
+QUESTION = "\nOn which day did a parrot knock over the milk? Answer with the number only."
+model = get_model()
+for size in (100, 400):
+    for name, day in (("start", 3), ("middle", size // 2), ("end", size - 3)):
+        text = "".join((FACT if n == day else FILLER).format(n=n) for n in range(1, size + 1))
+        reply = model.reply("Answer from the text.", [text + QUESTION], [])
+        print(f"{reply.input_tokens:6} tokens, fact at the {name} (day {day}): {reply.text}")
+```
+
+With `qwen3:8b`:
+
+```text
+  1730 tokens, fact at the start (day 3): 3
+  1730 tokens, fact at the middle (day 50): 50
+  1730 tokens, fact at the end (day 97): 97
+  7130 tokens, fact at the start (day 3): 3
+  7130 tokens, fact at the middle (day 200): 200
+  7130 tokens, fact at the end (day 397): 397
+```
+
+All six answers are right. At these sizes, and with a fact that is easy to recognize, this model has no problem. Try larger numbers, as far as your context length allows, and facts that look more like the text around them. That is closer to what an agent has to do.
 
 ## Common mistakes
 
-- **Filling the window because it's there.** Space in the window is not a reason to use it; every
-  token competes for the model's attention.
-- **Keeping stale tool results.** Old stock and menu results are out of date and can mislead the
-  model. Fetch fresh data instead.
-- **Pasting whole documents into the prompt.** Retrieve the parts that matter (chapter 10).
-- **Expecting a fixed safe size.** Anthropic's pages describe a trend, not a threshold; measure your
-  own agent's quality as its context grows (chapter 17).
+- Filling the window because there is room.
+- Keeping old tool results that have since become wrong.
+- Pasting whole documents into the prompt "just in case".
+- Relying on a number from a blog post. Measure with your own model and your own conversations.
 
 ## Recap
 
-- Context rot: as the token count grows, the model's accuracy and recall degrade, on all models.
-- Anthropic describes an "attention budget" that every new token draws on.
-- An agent's context fills mostly with leftovers: old tool results, finished thinking, unused tools.
-- The rule: the smallest possible set of high-signal tokens for the outcome you want.
-- Load data just in time, clear what's finished, and store what must last outside the window.
+- Models can miss information in a long context, especially in the middle, and this gets worse as it grows.
+- The effect differs between models, and there is no fixed safe size.
+- Most of an agent's context is left over from earlier steps.
+- Load data when it's needed, drop what's finished, and store what must last outside the conversation.
 
-**You now know why more context can mean worse answers.** Next, lesson 8.3 shows how to trim,
-clear and summarize an agent's context in code.
+Next, lesson 8.3 shows how to shorten a conversation without breaking it.

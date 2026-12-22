@@ -1,22 +1,8 @@
 [
  {
-  "term": "Tool search tool",
-  "aliases": [
-   "tool search"
-  ],
-  "definition": "An Anthropic server tool that lets Claude search a large tool catalog and load only the tools it needs; the others are marked defer_loading.",
-  "definedIn": "tool-descriptions"
- },
- {
-  "term": "defer_loading",
+  "term": "Tool search",
   "aliases": [],
-  "definition": "A tool-definition field that keeps a tool out of the context until Claude finds it with the tool search tool.",
-  "definedIn": "tool-descriptions"
- },
- {
-  "term": "Tool consolidation",
-  "aliases": [],
-  "definition": "Merging tools that are always used together into one tool with a clear purpose, so Claude has fewer, better tools to choose from.",
+  "definition": "A way to keep large tool sets out of the context: the model searches for tools and only those it needs are loaded in full.",
   "definedIn": "tool-descriptions"
  },
  {

@@ -3,8 +3,8 @@ slug: mcp-servers
 title: "MCP servers"
 topic: mcp
 kind: task
-summary: "Build the café's inventory as an MCP server with the official Python SDK: two tools, a resource and a prompt, tested over stdio and added to Claude Code."
-goal: "Write an MCP server with MCPServer, call its tools and resource from a test client, keep stdout clean, and connect it to Claude Code."
+summary: "Write the café's stock as an MCP server with the official Python SDK, test it without a model, and connect it to an application."
+goal: "Write an MCP server with two tools, a resource and a prompt, test it with a client, and avoid the mistakes that break the connection."
 requires: [the-model-context-protocol, tool-schemas]
 api: ["MCPServer", "@mcp.tool()", "mcp.run()"]
 aliases: [mcp-primitives, building-an-mcp-server]
@@ -13,30 +13,21 @@ related: [the-model-context-protocol, mcp-clients, tool-descriptions, least-priv
 ---
 ## Why you need it
 
-> **Key idea:** a server **wraps** the café's stock once, for every app that speaks MCP.
+Lesson 11.1 promised that the café would write its stock tool only once. This lesson does it: a small program,
+`cafe/inventory_server.py`, that offers the stock through MCP. Lesson 11.3 connects your own agent to it, and the catering project
+in 14.5 uses it again.
 
-Lesson 11.1 promised one stock integration instead of three. This lesson writes it: a small Python
-program, `cafe/inventory_server.py`, that offers the café's stock through MCP. Lesson 11.3 connects
-your own agent to it, and project 14.5 reuses it for catering orders.
-
-It uses the same `cafe/shop.py` as Track 1, and the official **MCP Python SDK** (the `mcp` package,
-version 2.3.0 as of December 2026, Python 3.10 or later). Install it in the same environment as the
-`anthropic` package:
+You need the official [Python SDK](https://github.com/modelcontextprotocol/python-sdk). The code was tested with version 2.4:
 
 ```bash
 pip install mcp
 ```
 
-If an older tutorial imports `FastMCP`, it was written for version 1. Version 2 renamed it, and the
-SDK's own error message says so: "FastMCP was renamed to MCPServer (from
-mcp.server.mcpserver import MCPServer)". The package also exports it as `from mcp.server import
-MCPServer`, as in its README.
+Many tutorials import `FastMCP`. That was the name in version 1. In version 2 the class is called `MCPServer`.
 
 ## The server
 
-> **Key idea:** each **decorated** function becomes something the server offers.
-
-The first part creates the server and its read-only tool:
+It uses `cafe/shop.py` from lesson 4.1. The first part creates the server and a tool that only reads:
 
 ```python
 # cafe/inventory_server.py (part 1 of 3)
@@ -57,23 +48,18 @@ def check_stock(item: Item) -> str:
     """How many portions of one menu item are left today."""
     item = item.lower()
     if item not in shop.MENU:
-        return f"'{item}' is not on the menu."
+        return f"'{item}' is not on the menu. Items: {', '.join(shop.MENU)}."
     return f"{shop.STOCK[item]} {item} left."
 ```
 
-`@mcp.tool()` turns the function into a tool, much like `@beta_tool` in lesson 5.4: the function
-name is the tool name, the docstring is its description, and the type hints become the input schema.
-Two details from checking it:
+`@mcp.tool()` works like the function tools in lesson 5.4. The function's name, the text in triple quotes and the types become the
+tool definition. The descriptions of the inputs go into `Field`. When we wrote them into the docstring instead, they ended up in the
+tool's description, and the schema had none.
 
-- **Parameter descriptions go in `Field`.** When we wrote an `Args:` section in the docstring instead,
-  `MCPServer` put the whole docstring, `Args:` and all, into the tool's description, and the schema
-  had no description for `item`. `Annotated[str, Field(description=...)]` puts it where Claude
-  expects it.
-- **Annotations are hints.** `read_only_hint=True` tells clients this tool changes nothing. The spec
-  warns that clients "MUST consider tool annotations to be untrusted unless they come from trusted
-  servers", so a host may show them to a person but shouldn't rely on them.
+`read_only_hint=True` tells clients that this tool changes nothing. It is only a hint. The specification says that clients must not
+rely on it unless they trust the server.
 
-The second tool writes, so it says who should use it and checks its input:
+The second tool changes the stock, so it says who may use it and checks its input:
 
 ```python
 # cafe/inventory_server.py (part 2 of 3)
@@ -85,7 +71,7 @@ def record_delivery(
     """Add delivered portions of one menu item to today's stock. Staff use only."""
     item = item.lower()
     if item not in shop.MENU:
-        return f"'{item}' is not on the menu."
+        return f"'{item}' is not on the menu. Items: {', '.join(shop.MENU)}."
     if quantity < 1:
         return "The quantity must be 1 or more."
     shop.STOCK[item] += quantity
@@ -93,7 +79,7 @@ def record_delivery(
     return f"{shop.STOCK[item]} {item} in stock now."
 ```
 
-Then a resource, a prompt, and the line that starts the server:
+The last part adds a resource and a prompt, and starts the server:
 
 ```python
 # cafe/inventory_server.py (part 3 of 3)
@@ -114,15 +100,12 @@ if __name__ == "__main__":
     mcp.run()  # stdio: the client starts this file and talks over stdin/stdout
 ```
 
-A **resource** has an address, here `cafe://menu`, that a client reads; it takes no decisions. A
-**prompt** returns a ready-made instruction a person can pick in their app. `mcp.run()` with no
-arguments uses stdio, the transport for a server that runs on the same computer.
+A resource has an address, here `cafe://menu`. `mcp.run()` without arguments uses stdio.
 
 ## Try it
 
-You don't need an AI app to test a server: the SDK includes a client. This script starts the
-server as a subprocess, lists its tools, calls `check_stock` twice and reads the menu. Run it from
-the folder that holds `cafe/`; it makes no API calls, so it costs nothing:
+You can test a server without a model, because the SDK includes a client. This script starts the server, lists its tools, calls one
+of them and reads the menu:
 
 ```python
 # try_inventory.py
@@ -151,96 +134,57 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Its real output:
-
 ```text
 check_stock | How many portions of one menu item are left today.
 record_delivery | Add delivered portions of one menu item to today's stock. Staff use only.
 ['12 croissant left.']
-["'mocha' is not on the menu."]
+["'mocha' is not on the menu. Items: latte, flat white, tea, scone, croissant."]
 {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
 ```
 
-`StdioServerParameters` tells the client which command starts the server; `sys.executable` is the
-Python you're running, so the server uses the same environment. Each client starts its own copy of
-the server, with its own fresh stock: a real café would keep stock in a database that every copy
-shares.
+With stdio, every client starts its own copy of the server, and each copy has its own stock in memory. A real café would keep the
+stock in a database that all copies share.
 
-For a server on a network, change the last line of the server, and give the client a URL instead
-of a command. Both were run for this lesson:
+To run the server on a network, change its last line to `mcp.run(transport="streamable-http", host="127.0.0.1", port=8765)`, and give
+the client the address `http://127.0.0.1:8765/mcp`.
 
-```python
-# serving and reaching the same server over Streamable HTTP
-mcp.run(transport="streamable-http", host="127.0.0.1", port=8765)  # in the server
-Client("http://127.0.0.1:8765/mcp")                                # in the client
-```
+## Never print to standard output
 
-## Stdout belongs to the protocol
+With stdio, the client and the server talk through the server's standard output. A normal `print()` puts a stray line in the middle
+of that conversation. The specification forbids it. That is why `record_delivery` prints to `sys.stderr`, which is free for logs.
 
-> **Key idea:** over stdio, the server's **stdout** is the wire, so never print to it.
+When we tried a plain `print()` in `check_stock`, the client reported invalid JSON. That call still returned a result, but another
+client might stop.
 
-The spec is strict: the server "MUST NOT write anything to its `stdout` that is not a valid MCP
-message", and it "MAY write UTF-8 strings to `stderr`" for logging. That's why `record_delivery`
-prints with `file=sys.stderr`; the client passes those lines on to your terminal.
+## Using it in an application
 
-A plain `print()` in a tool breaks the rule. When we tried it, the SDK's client logged a parsing
-error for the stray line (`Invalid JSON ... input_value='checking croissant'`). This time the call
-still returned, but other clients may fail outright. Log to `stderr`, always.
-
-## Testing with MCP Inspector
-
-> **Key idea:** the **Inspector** is the official tool for poking at a server by hand.
-
-The MCP project's documentation describes the Inspector as "the reference developer tool for testing
-and debugging MCP servers". It runs through `npx` (it needs Node.js) and comes as a web page, a
-command-line client and a terminal interface. Following its docs, you'd open the web version on the
-café's server like this:
+The [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) is the project's own tool for trying out a server by hand.
+It needs Node.js:
 
 ```bash
 npx @modelcontextprotocol/inspector python -m cafe.inventory_server
 ```
 
-From the page you can list the tools, call `check_stock` with your own input, read `cafe://menu`
-and watch every JSON-RPC message. (The command-line variant adds `--cli`; see the Inspector's docs.)
-
-## Adding it to Claude Code
-
-> **Key idea:** one **command** gives Claude Code the café's stock tools.
-
-Claude Code's documentation gives this shape for a stdio server:
-
-```text
-claude mcp add [options] <name> -- <command> [args...]
-```
-
-Everything after `--` is the command that starts the server. For the café, run from the folder
-that holds `cafe/`:
-
-```bash
-claude mcp add --transport stdio cafe-inventory -- python -m cafe.inventory_server
-```
-
-Claude Code then starts the server itself and can call `check_stock` when you ask it about stock.
-The same server, unchanged, is what your own agent uses in lesson 11.3.
+After that, any host can use the server. Each has its own way to add one, usually a settings file or a command that contains the same
+two things: a name and the command that starts the server. Look in the documentation of yours, for example
+[Visual Studio Code](https://code.visualstudio.com/docs/copilot/chat/mcp-servers),
+[Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) or [Claude Code](https://code.claude.com/docs/en/mcp). For the café, the name
+is `cafe-inventory` and the command is `python -m cafe.inventory_server`, run from the folder that holds `cafe/`.
 
 ## Common mistakes
 
-- **Importing `FastMCP` with `mcp` 2.x.** It was renamed; use `MCPServer`.
-- **Printing to stdout.** Over stdio it corrupts the protocol stream; log to `stderr`.
-- **Putting parameter help in an `Args:` docstring.** Use `Field(description=...)` so it lands in the
-  input schema.
-- **Trusting annotations.** `read_only_hint` is a hint from the server, not a guarantee; the real
-  protection is what the function's code actually does.
-- **Vague write tools.** Say who a tool is for ("Staff use only") and check every input, as for any
-  tool (chapter 6).
+- Importing `FastMCP` with version 2 of the package.
+- Printing to standard output. Use `stderr`.
+- Writing the descriptions of inputs only in the docstring.
+- Relying on `read_only_hint` for safety. What the function does is what counts.
+- Offering a tool that changes data without checking its input.
 
 ## Recap
 
-- `MCPServer` from the `mcp` package (version 2) builds a server; `FastMCP` is the version 1 name.
-- `@mcp.tool()`, `@mcp.resource(...)` and `@mcp.prompt()` turn functions into the three features.
-- Type hints make the input schema; `Field(description=...)` adds parameter descriptions.
-- `mcp.run()` serves over stdio; never print to stdout there, log to `stderr`.
-- Test with the SDK's `Client` or MCP Inspector, then add the server to hosts like Claude Code.
+- `MCPServer` turns Python functions into tools, resources and prompts.
+- Types and `Field` descriptions become the input schema.
+- `mcp.run()` serves over stdio, and the same server can run over HTTP.
+- Never print to standard output in a stdio server.
+- Test with the SDK's client or the Inspector, then add the server to any host.
 
-**You now know how to build and test an MCP server.** Next, lesson 11.3 connects the café's own
-agent to it, as an MCP client.
+Next, lesson 11.3 connects the café's own agent to it.

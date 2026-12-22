@@ -4,164 +4,133 @@ title: "Routing"
 topic: workflows
 kind: task
 summary: "Sort each customer message with a small, fast model and send it to the prompt or agent made for that kind: orders, complaints, questions."
-goal: "Build a router that labels messages with Claude Haiku 5.5, checks the label in code, and sends each message to the handler made for it."
+goal: "Build a router that labels messages with a small model and a fixed list of labels, and sends each one to the function made for it."
 requires: [prompt-chaining, model-choice]
-api: ["claude-haiku-5-5", "thinking: disabled"]
+api: ["classify", "ROUTES"]
 aliases: [routing-and-classification]
-tags: [workflows, routing, classification, haiku]
+tags: [workflows, routing, classification, small-models]
 related: [prompt-chaining, workflows-and-agents, cost-levers, project-order-assistant]
 ---
 ## Why you need it
 
-> **Key idea:** one prompt tuned for every kind of message is tuned for **none** of them.
+Everything arrives through the same form on the café's website: "Two flat whites for 9am", "My latte was cold and nobody said sorry", "Are you open
+on Boxing Day?" An order needs the order assistant and its tools. A complaint needs an apology and no promises. A question needs facts.
 
-The café's website form brings in everything: "Two flat whites for 9am", "My latte was cold and
-nobody said sorry", "Are you open on Boxing Day?". Each needs something different. Orders need the
-order assistant and its tools. Complaints need a careful apology and no promises. Questions need
-facts. One giant prompt that handles all three keeps getting worse at one when you improve another.
+One prompt for all three gets long, and each time you improve one part, you risk making another worse.
 
-Lesson 1.2 sketched the answer: a first step that labels the message, then a branch per label. This
-lesson builds it.
+> **Routing:** a workflow in which a first step sorts the input, and your code sends it to the prompt, tool or agent made for that kind.
 
-## The pattern
+## Sort with a small model
 
-> **Key idea:** **classify** first, then hand over to a specialist.
+Sorting is easy, and it runs on every message. So it's a job for a small, fast model. All the hosted providers have one, and their own pages
+recommend it for work like this:
 
-Anthropic's *Building effective agents* describes it: "Routing classifies an input and directs it to
-a specialized followup task. This workflow allows for separation of concerns, and building more
-specialized prompts. Without this workflow, optimizing for one kind of input can hurt performance on
-other inputs."
-
-It fits, the guide says, when there are "distinct categories that are better handled separately, and
-where classification can be handled accurately". Its first example is the café's case almost word for
-word: "Directing different types of customer service queries ... into different downstream processes,
-prompts, and tools."
-
-| Label | Where it goes |
+| Provider | Small model used here |
 |---|---|
-| order | the order assistant (project 5.5) |
-| complaint | an apology prompt |
-| question | an answer prompt (chapter 10 adds documents) |
-| other | a member of staff |
+| [Gemini](https://ai.google.dev/gemini-api/docs/models) | `gemini-3.5-flash-lite` |
+| [OpenAI](https://developers.openai.com/api/docs/models) | `gpt-6-luna` |
+| [Claude](https://platform.claude.com/docs/en/models/overview) | `claude-haiku-5-5` |
 
-## A small model for sorting
-
-> **Key idea:** sorting is a small job, so give it a **small**, fast model.
-
-Labelling a message doesn't need the most capable model, and it runs on every single message. Claude
-Haiku 5.5 is the model for this. Anthropic's models overview (as of December 2026) describes it as
-being "For high-volume, latency-sensitive tasks such as classification, extraction, and routing" and
-lists its latency as "Fastest". It also costs far less per token than Opus.
-
-Two more settings make the call small. Thinking can be turned off: the thinking docs say Claude Haiku
-5.5 "accepts `thinking: {type: "disabled"}` at effort `high` or below". And the reply is one word, so
-`max_tokens` can be tiny. (With thinking on, thinking counts toward `max_tokens`, and a tiny cap
-would cut it off; lesson 2.4.)
+They are the second name of each pair in `cafe/config.py`. On your own computer, you can use the same local model for both.
 
 ```python
-# cafe/router.py
-from cafe.llm import client
+# cafe/router.py (part 1 of 2)
+from collections.abc import Callable
+from typing import Literal
+from pydantic import BaseModel, ConfigDict
+from cafe.llm import complete, parse
 
-LABELS = ("order", "complaint", "question", "other")
-SORTER = ("You sort messages sent to Corner Café. Reply with one word: order, "
-          "complaint, question or other. order = wants to buy something now; "
+SORTER = ("You sort messages sent to Corner Café. order = wants to buy something now; "
           "complaint = unhappy with something that happened; question = asks for "
           "information; other = anything else.")
 
 
+class Sorted(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    label: Literal["order", "complaint", "question", "other"]
+
+
 def classify(message: str) -> str:
-    response = client.messages.create(
-        model="claude-haiku-5-5", max_tokens=10, system=SORTER,
-        messages=[{"role": "user", "content": message}],
-        thinking={"type": "disabled"}, output_config={"effort": "low"})
-    label = "".join(b.text for b in response.content if b.type == "text")
-    label = label.strip().lower().rstrip(".")
-    return label if label in LABELS else "other"
+    return parse(message, Sorted, SORTER, small=True).label
 ```
 
-The last two lines are the gate from lesson 13.1: tidy the reply, and accept only a known label.
-Anything else becomes `"other"`, which goes to a person. Chapter 7's structured outputs can make the
-model return only allowed values; the check in code stays useful either way.
+`Literal` lists the allowed labels, so structured outputs keep the model to those four. The instructions define each one. Without definitions,
+"question" and "other" would overlap, and the results would vary.
 
-## The branches
+## The routes
 
-> **Key idea:** the routes are a plain **dictionary** from label to function.
+The routes are a dictionary from a label to a function:
 
 ```python
-# cafe/routes.py
-from collections.abc import Callable
-from cafe.llm import complete
-from cafe.router import classify
-
+# cafe/router.py (part 2 of 2)
 def to_staff(message: str) -> str:
     return "Thanks for your message. A member of staff will reply today."
 
-def answer_complaint(message: str) -> str:
-    return complete(message, system="Reply to a café customer's complaint: apologise, "
-                    "name the problem, no promises of refunds, under 80 words.")
 
-def answer_question(message: str) -> str:
-    return complete(message, system="Answer questions about Corner Café briefly. If you "
-                    "don't know the answer, say a member of staff will reply.")
+def answer_complaint(message: str) -> str:
+    return complete(message, "Reply to a café customer's complaint: apologise, name the "
+                    "problem, no promises of refunds, under 60 words.")
+
 
 ROUTES: dict[str, Callable[[str], str]] = {
     "order": to_staff,  # the order assistant takes over here (project 5.5)
-    "complaint": answer_complaint, "question": answer_question, "other": to_staff}
+    "question": to_staff,  # the knowledge assistant takes over here (lesson 10.5)
+    "complaint": answer_complaint, "other": to_staff}
+
 
 def handle(message: str) -> tuple[str, str]:
     label = classify(message)
     return label, ROUTES[label](message)
 ```
 
-Each branch can now be improved on its own: a better complaint prompt can't break question answers.
-The branches use the bigger default model, because writing a good reply is harder than sorting.
+You can now improve the complaint prompt without touching anything else. The replies use the larger model, because writing a good answer is harder
+than sorting.
 
 ## Try it
 
 ```python
 # try_router.py
-from cafe.router import classify
+from cafe.router import classify, handle
 
-for message in ["Two flat whites for 9am, please.",
-                "My latte was cold and nobody said sorry.",
-                "Are you open on Boxing Day?",
-                "Do you sell gift cards? Also my tea was cold!",
-                "asdfgh"]:
+for message in ["Two flat whites for 9am, please.", "Are you open on Boxing Day?",
+                "Do you sell gift cards? Also my tea was cold!", "asdfgh"]:
     print(f"{classify(message):9} <- {message}")
+print(handle("My latte was cold and nobody said sorry."))
 ```
 
-One run with the stand-in model. Its replies were scripted, including a tidy-up case ("Complaint.")
-and a reply that isn't a label ("unclear"); what `classify` made of them is real output:
+With `qwen3:8b`:
 
 ```text
 order     <- Two flat whites for 9am, please.
-complaint <- My latte was cold and nobody said sorry.
 question  <- Are you open on Boxing Day?
 question  <- Do you sell gift cards? Also my tea was cold!
 other     <- asdfgh
+('complaint', 'We’re sorry your latte was cold. Our barista didn’t check the temperature properly. We’ll ensure this doesn’t happen again. Thank you for your feedback.')
 ```
 
-Look at the fourth message: a question *and* a complaint, and a router picks one label. The cold tea
-would be lost. Mixed messages are common, so decide what happens to them: route them to a person, or
-let the sorter return several labels and run several branches.
+The third message has two parts, and the label "question" covers only the first. Nobody will deal with the cold tea. You could allow several labels for one message, or tell the router that a complaint always wins.
+
+The reply to the complaint has a problem too. "Our barista didn't check the temperature properly" is an invention. The model doesn't know why the latte was cold. Add a rule to that branch's instructions: don't give reasons that you don't know.
+
+> **You might think:** "Routing is only for models."
+>
+> **Actually:** if a rule in code can sort the messages, use it. A form with a "What is this about?" menu needs no model at all.
 
 ## Common mistakes
 
-- **Using the biggest model to sort.** Sorting runs on every message; a small, fast model keeps it
-  cheap and quick.
-- **Trusting the label blindly.** Check it against the allowed list and send anything else to a
-  person.
-- **Ignoring mixed messages.** One label per message drops the second request; handle them on purpose.
-- **Vague categories.** Define each label in the prompt, as `SORTER` does, or the borders between
-  them blur.
+- Using the largest model to sort.
+- Labels without definitions.
+- Forgetting messages that fit two labels. Decide whether they go to a person or to both branches.
+- Having no "other". Something will always arrive that fits nothing.
+- Never measuring how often the label is right. Keep a list of messages with the correct label (chapter 17).
 
 ## Recap
 
-- Routing classifies an input and sends it to a branch built for that kind of input.
-- It keeps prompts separate, so improving one branch can't hurt another.
-- A small, fast model with thinking off and a tiny `max_tokens` sorts cheaply; check its label in code.
-- The branches are a dictionary from label to handler; unknown labels go to a person.
-- Plan for messages that belong to two categories.
+- Routing sorts an input and sends it to a branch made for it.
+- Each branch can be improved on its own.
+- A small model is usually enough for sorting, with a fixed list of labels and a definition for each.
+- Plan for mixed messages, and send what fits nowhere to a person.
 
-**You now know how to route messages to the right handler.** Next, lesson 13.3 runs independent calls
-at the same time: parallelization.
+Next, lesson 13.3 runs several calls at the same time.
+
+The pattern is described in Anthropic's [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents).

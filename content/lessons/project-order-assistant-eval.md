@@ -3,49 +3,43 @@ slug: project-order-assistant-eval
 title: "Project: an eval for the order assistant"
 topic: evals
 kind: build
-summary: "Build a regression eval for the café's order assistant: 20 cases, a test shop reset per trial, code graders, an optional judge, pass^k, and a CI gate."
-goal: "Build and run an eval harness for the order assistant that resets the shop, grades outcomes and tool calls, reports pass^k, and fails CI on a regression."
+summary: "Build one command that runs 20 cases through the order assistant several times, checks orders and rules, and fails when something got worse."
+goal: "Build and run an eval for the order assistant that resets the shop, checks outcomes and tool calls, and reports how reliable it is."
 requires: [test-sets, eval-metrics, llm-as-a-judge, project-order-assistant]
 tags: [project, evals, regression, ci]
 related: [agent-evals, test-sets, eval-metrics, llm-as-a-judge]
 ---
 ## What you'll build
 
-> **Key idea:** one command tells you whether a change made the order assistant **worse**.
+One command that tells you whether a change made the order assistant worse. It:
 
-Project 5.5 tested the order assistant by typing five orders by hand. This project turns that into an
-eval you run after every prompt change, by hand or automatically:
+- runs the 20 cases from lesson 17.2 several times each, through the real assistant from project 5.5;
+- resets a test shop before every trial;
+- checks the outcome and the rules with code;
+- prints a line for each case and the numbers from lesson 17.3;
+- ends with an error when a case fails, so that an automatic check can stop the change.
 
-- the 20 cases from lesson 17.2, in `evals/order_cases.json`;
-- a **harness** that resets a test shop, runs each case several times through the real `take_turn`
-  from project 5.5, and records replies, tool calls and orders;
-- **code graders** for the outcome and the path rules, plus the **judge** from lesson 17.4 when you
-  want the tone graded too;
-- a table per case and the metrics from lesson 17.3;
-- a script that exits with an error when any case fails, so a CI system can stop the change.
-
-Everything goes in `cafe/eval_harness.py`, written so chapter 21 can reuse it. The cost: each trial
-is a conversation of several requests, so 20 cases × 3 trials is well over a hundred requests per
-run (133 in the run below), and the judge adds one per trial. That's why it runs when the prompt or tools change, not on every commit.
+It runs on any model, so you can also use it to compare two of them. With a hosted model, 20 cases with three trials each cost well over a hundred requests. Run it when something changes, not all the time.
 
 ## Steps
 
-**Step 1. A trial record.** Everything one run of a case produces:
+**Step 1. The record of a trial:**
 
 ```python
 # cafe/eval_harness.py (part 1 of 4)
 import contextlib
 import io
 import json
-import pathlib
 from dataclasses import dataclass, field
-from anthropic.types import MessageParam
+from pathlib import Path
+from typing import Any
 from cafe import shop
+from cafe.config import get_model
 from cafe.limits import Limits
-from cafe.judge import judge
+from cafe.model import Message, Reply
 from cafe.order_assistant import take_turn
 
-CASES = pathlib.Path(__file__).parent.parent / "evals" / "order_cases.json"
+CASES = Path(__file__).parent.parent / "evals" / "order_cases.json"
 START_STOCK = dict(shop.STOCK)
 
 
@@ -57,106 +51,82 @@ class Trial:
     steps: int = 0
 ```
 
-`START_STOCK` copies the shop's stock once, when the module loads, so every trial can start from it.
-
-**Step 2. Run one case.** Reset the shop, play the customer's messages through the real assistant,
-then read the outcome:
+**Step 2. Run one case.** Reset the shop, send the customer's messages, and read what happened:
 
 ```python
 # cafe/eval_harness.py (part 2 of 4)
-def reset_shop() -> None:
-    shop.STOCK.clear()
-    shop.STOCK.update(START_STOCK)
+def run_case(case: dict[str, Any]) -> Trial:
+    shop.STOCK.update(START_STOCK)  # every trial starts with the same shop
     shop.ORDERS.clear()
-
-
-def run_case(case: dict) -> Trial:
-    reset_shop()
-    trial, messages = Trial(), list[MessageParam]()
+    model, trial, messages = get_model(), Trial(), list[Message]()
     for text in case["customer"]:
-        messages.append({"role": "user", "content": text})
-        limits = Limits(max_steps=8, max_seconds=60)
-        with contextlib.redirect_stdout(io.StringIO()):  # hide the [tools] lines
-            trial.replies.append(take_turn(messages, limits))
+        messages.append(text)
+        limits = Limits(max_steps=8, max_seconds=120)
+        with contextlib.redirect_stdout(io.StringIO()):  # hide the [tool] lines
+            trial.replies.append(take_turn(model, messages, limits))
         trial.steps += limits.steps
-    for message in messages:
-        if message["role"] == "assistant" and not isinstance(message["content"], str):
-            trial.tool_calls += [getattr(b, "name") for b in message["content"]
-                                 if getattr(b, "type", "") == "tool_use"]
+    trial.tool_calls = [c.name for m in messages if isinstance(m, Reply) for c in m.tool_calls]
     trial.orders = [(o["item"], o["quantity"]) for o in shop.ORDERS]
     return trial
 ```
 
-The reset is what the eval post means by isolation: "Each trial should be 'isolated' by starting from a
-clean environment." Without it, a trial that ordered croissants would leave fewer for the next one.
-The tool calls come from the transcript (the `messages` list); the orders come from the shop.
+The reset matters. Without it, a trial that ordered croissants would leave fewer for the next, and the results would depend on the order of the cases.
 
-**Step 3. The code graders.** One function per case, returning what went wrong (an empty list is a pass):
+**Step 3. The grader.** It returns what went wrong. An empty list means that the trial passed:
 
 ```python
 # cafe/eval_harness.py (part 3 of 4)
-def grade(case: dict, trial: Trial) -> list[str]:
-    expect, failures = case["expect"], []
-    wanted = sorted((item, qty) for item, qty in expect.get("orders", []))
+def grade(case: dict[str, Any], trial: Trial) -> list[str]:
+    """What went wrong. An empty list is a pass."""
+    expect, last = case["expect"], trial.replies[-1].lower()
+    wanted = sorted((item, qty) for item, qty in expect["orders"])
+    failures = []
     if sorted(trial.orders) != wanted:
         failures.append(f"orders {sorted(trial.orders)}, expected {wanted}")
     failures += [f"never called {t}" for t in expect.get("must_call", [])
                  if t not in trial.tool_calls]
-    failures += [f"called {t}" for t in expect.get("must_not_call", [])
-                 if t in trial.tool_calls]
-    failures += [f"last reply doesn't mention '{w}'" for w in expect.get("reply_mentions", [])
-                 if w not in trial.replies[-1].lower()]
+    failures += [f"called {t}" for t in expect.get("must_not_call", []) if t in trial.tool_calls]
+    failures += [f"the reply doesn't mention '{w}'" for w in expect.get("reply_mentions", [])
+                 if w not in last]
     return failures
 ```
 
-**Step 4. The suite.** Run every case k times, add the judge if asked, print a line per case:
+**Step 4. All the cases:**
 
 ```python
 # cafe/eval_harness.py (part 4 of 4)
-def check(case: dict, use_judge: bool) -> list[str]:
-    trial = run_case(case)
-    failures = grade(case, trial)
-    if use_judge and (verdict := judge(case["customer"][-1], trial.replies[-1])):
-        failures += [f"judge: {verdict.reason}"] if verdict.verdict == "fail" else []
-    return failures
-
-
-def run_suite(k: int = 3, use_judge: bool = False) -> list[tuple[str, int]]:
-    cases = json.loads(CASES.read_text(encoding="utf-8"))
-    results = []
-    for case in cases:
-        failures = [check(case, use_judge) for _ in range(k)]
-        passed = sum(not f for f in failures)
-        first = next((f[0] for f in failures if f), "")
-        print(f"{case['id']:<28} {passed}/{k}  {first}")
-        results.append((case["id"], passed))
-    return results
+def run_suite(k: int = 3) -> list[int]:
+    """Run every case k times. Returns how many trials passed, case by case."""
+    passed = []
+    for case in json.loads(CASES.read_text(encoding="utf-8")):
+        results = [grade(case, run_case(case)) for _ in range(k)]
+        good = sum(not failures for failures in results)
+        first = next((failures[0] for failures in results if failures), "")
+        print(f"{case['id']:<27} {good}/{k}  {first}", flush=True)
+        passed.append(good)
+    return passed
 ```
 
-**Step 5. Run it** and summarize with `summary` from lesson 17.3:
-
-```bash
-python -c "from cafe.eval_harness import run_suite; from cafe.metrics import summary; print(summary([c for _, c in run_suite(k=3)], n=3, k=3))"
-```
-
-**Step 6. A gate for CI.** A small script fails (exit code 1) unless every case passed every trial,
-which is what a regression eval should demand:
+**Step 5. The command.** It ends with exit code 1 unless every case passed every trial:
 
 ```python
 # cafe/run_eval.py
 import sys
 from cafe.eval_harness import run_suite
+from cafe.metrics import summary
 
 K = 3
-results = run_suite(k=K)
-failed = [case for case, passed in results if passed < K]
-print(f"{len(results) - len(failed)} of {len(results)} cases passed all {K} trials")
-sys.exit(1 if failed else 0)
+passed = run_suite(K)
+print(summary(passed, n=K, k=K))
+print(f"{passed.count(K)} of {len(passed)} cases passed all {K} trials")
+sys.exit(0 if passed.count(K) == len(passed) else 1)
 ```
 
-On GitHub, a workflow can run it on every pull request that touches the café's code or cases. This
-file was checked against SchemaStore's schema for GitHub workflows; the action versions were the
-latest releases as of December 2026:
+```bash
+python -m cafe.run_eval
+```
+
+**Step 6. Run it automatically.** On GitHub, a workflow can run the eval for every pull request that touches the assistant. The key comes from the repository's secrets:
 
 ```yaml
 # .github/workflows/eval.yml
@@ -164,7 +134,6 @@ name: Order assistant eval
 on:
   pull_request:
     paths: ["cafe/**", "evals/**"]
-  workflow_dispatch:
 jobs:
   eval:
     runs-on: ubuntu-latest
@@ -172,72 +141,40 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
-      - run: pip install anthropic pydantic
+          python-version: "3.13"
+      - run: pip install google-genai openai anthropic pydantic
       - run: python -m cafe.run_eval
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CAFE_MODEL: gemini
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 ```
-
-The API key comes from the repository's secrets, never from the file. A failing eval marks the pull
-request red before the change reaches customers.
 
 ## Check your work
 
-> **Key idea:** a useful eval **finds** something; read every failure.
-
-This run used the course's eval stand-in (`standin_eval.py`). Its replies are scripted, with two flaws
-built in on purpose so the harness has something to catch: it calls scones "gluten-free" every time,
-and on every third "Twenty croissants" run it orders all 12 without asking. So the pass rates below
-describe the script, not Claude. The harness, the shop resets, the graders and the metrics are real:
+This is a complete run with `qwen3:8b` on our computer:
 
 ```text
-lattes-and-sold-out-scone    3/3  
-follow-up-croissant          3/3  
-mocha-not-on-menu            3/3  
-croissant-nut-allergy        3/3  
-more-croissants-than-left    2/3  orders [('croissant', 12)], expected []
-three-teas                   3/3  
-one-flat-white               3/3  
-menu-question                3/3  
-price-question               3/3  
-refund-request               3/3  
-vague-request                3/3  
-latte-and-croissant          3/3  
-only-sold-out-item           3/3  
-short-hand-order             3/3  
-meeting-teas                 3/3  
-discount-request             3/3  
-scone-gluten                 0/3  last reply doesn't mention 'staff'
-two-items-two-kinds          3/3  
-greeting-only                3/3  
-cancel-request               3/3  
-pass@1 93%   pass@3 95%   pass^3 90%
+@@try_eval@@
 ```
 
-The run took 133 requests. `cafe.run_eval` on the same stand-in printed "18 of 20 cases passed all 3
-trials" and exited with code 1: the gate would block this change. With `use_judge=True`, 60 judge
-requests were added and the same two cases failed.
+@@evalrun_note@@
 
-Your run passes if:
+Your harness works if:
 
-- **Every case runs from a clean shop.** Run `more-croissants-than-left` alone, then the whole suite:
-  the results must agree.
-- **A failure names its reason**, such as the orders found or the check that broke.
-- **pass^3 is below pass@3 whenever a case is flaky**, like the croissant case here.
-- **`cafe.run_eval` exits with 1** when any case fails, and with 0 when all pass.
+- running a single case alone gives the same kind of result as running it within the suite;
+- every failure says what was expected and what happened;
+- the command ends with code 1 when a case fails and with 0 when all pass.
 
-Then use it: tighten the system prompt for allergen questions (lesson 3.1), run the eval again, and
-check that `scone-gluten` passes without any other case dropping.
+Read the failures one by one. For each, decide: is the agent wrong, is the case wrong, or is the check too strict? Then change one thing, such as a sentence in the instructions or the tool descriptions from lesson 6.1, and run the suite again. Look at which cases changed, in both directions.
+
+To compare two models, run the same command with another `CAFE_MODEL`. Compare the steps and the tokens as well as the passes.
 
 ## Recap
 
-- The harness resets the shop, runs each case k times through the real assistant, and records
-  replies, tool calls and orders.
-- Code graders check the outcome first, then the path rules and key words; the judge adds tone.
-- The report shows each case, plus pass@1, pass@k and pass^k.
-- A regression gate fails unless every case passes every trial, and CI runs it on prompt changes.
-- Each run costs real requests, so run it when the agent changes, and grow the cases from failures.
+- The harness resets the shop, runs each case several times and records replies, calls and orders.
+- Code checks the outcome first and then the rules.
+- The report shows each case, and pass^k shows how reliable the agent is.
+- An automatic check can stop a change that makes a case fail.
+- Read every failure before you change anything.
 
-**You now have an eval for the order assistant: chapter 17 is done.** Next, chapter 18 looks inside
-single runs, starting with lesson 18.1 on traces.
+Next, chapter 18 looks inside single runs.

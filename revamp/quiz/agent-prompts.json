@@ -4,27 +4,27 @@
   "topic": "agent-prompts",
   "lesson": "system-prompts",
   "type": "single-choice",
-  "prompt": "Where does an agent's system prompt go in a Messages API request?",
+  "prompt": "What is a system prompt?",
   "options": [
    {
     "id": "a",
-    "text": "As the first user message"
+    "text": "The customer's first message"
    },
    {
     "id": "b",
-    "text": "In the top-level system parameter"
+    "text": "Instructions sent apart from the conversation, with every request"
    },
    {
     "id": "c",
-    "text": "Inside each tool's description"
+    "text": "A description of one tool"
    },
    {
     "id": "d",
-    "text": "In the max_tokens field"
+    "text": "A setting for the operating system"
    }
   ],
   "answer": "b",
-  "explanation": "The system prompt is passed in the system parameter, separate from messages, and is sent with every request."
+  "explanation": "It tells the model its role, goal and rules. Providers have different names for the field."
  },
  {
   "id": "pr-02",
@@ -67,41 +67,54 @@
   "topic": "agent-prompts",
   "lesson": "system-prompts",
   "type": "single-choice",
-  "prompt": "Why does the café's prompt say a wrong allergen answer 'could make them ill'?",
+  "prompt": "The café's prompt says that a wrong allergen answer \"could make them ill\". Why give a reason?",
   "options": [
    {
     "id": "a",
-    "text": "To scare the model into obeying"
+    "text": "It makes the prompt longer"
    },
    {
     "id": "b",
-    "text": "Because the API requires a reason for every rule"
+    "text": "The model can apply the rule to cases that the prompt doesn't list"
    },
    {
     "id": "c",
-    "text": "Because a reason helps Claude apply the rule to cases the prompt doesn't list"
+    "text": "Providers require a reason for each rule"
    },
    {
     "id": "d",
-    "text": "To make the prompt longer"
+    "text": "It frightens the model"
    }
   ],
-  "answer": "c",
-  "explanation": "Anthropic's guide says explaining why lets Claude generalize, for example to gluten or milk questions, not only nuts."
+  "answer": "b",
+  "explanation": "With the reason, the model is more likely to take the same care with milk or gluten."
  },
  {
   "id": "pr-04",
   "topic": "agent-prompts",
   "lesson": "system-prompts",
-  "type": "fill-blank",
-  "prompt": "Anthropic's test for a clear prompt: could a ____ with little context on the task follow it?",
-  "answer": [
-   "colleague",
-   "new colleague",
-   "new employee",
-   "coworker"
+  "type": "single-choice",
+  "prompt": "What is a quick test for a clear prompt?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Count the words"
+   },
+   {
+    "id": "b",
+    "text": "Show it to a colleague who doesn't know the task and see whether they could follow it"
+   },
+   {
+    "id": "c",
+    "text": "Write it in capitals"
+   },
+   {
+    "id": "d",
+    "text": "Translate it twice"
+   }
   ],
-  "explanation": "If a colleague with minimal context would be confused, Claude will be too."
+  "answer": "b",
+  "explanation": "If a person without background would be confused, the model will be too."
  },
  {
   "id": "pr-05",
@@ -135,27 +148,27 @@
   "topic": "agent-prompts",
   "lesson": "examples-in-prompts",
   "type": "multiple-choice",
-  "prompt": "Which qualities does Anthropic's guide ask of few-shot examples? Select all that apply.",
+  "prompt": "What makes examples in a prompt useful for an agent? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "Relevant to the real task"
+    "text": "They show decisions, such as when to ask"
    },
    {
     "id": "b",
-    "text": "Varied, including edge cases"
+    "text": "They are varied"
    },
    {
     "id": "c",
-    "text": "Wrapped in example tags"
+    "text": "They are clearly marked"
    },
    {
     "id": "d",
-    "text": "All as similar as possible"
+    "text": "They all look alike"
    },
    {
     "id": "e",
-    "text": "As many as you can fit"
+    "text": "There are as many as possible"
    }
   ],
   "answer": [
@@ -163,7 +176,7 @@
    "b",
    "c"
   ],
-  "explanation": "Relevant, diverse and structured with <example> tags; the guide suggests three to five."
+  "explanation": "Too many or too similar examples can teach a habit you never asked for."
  },
  {
   "id": "pr-07",
@@ -186,11 +199,11 @@
    },
    {
     "id": "d",
-    "text": "Claude ignores examples that look alike"
+    "text": "The model ignores examples that look alike"
    }
   ],
   "answer": "b",
-  "explanation": "Claude generalizes from accidents in examples too, so a repeated ending can become a habit."
+  "explanation": "The model generalizes from accidents in examples too, so a repeated ending can become a habit."
  },
  {
   "id": "pr-08",

@@ -50,7 +50,7 @@ def fill(m: re.Match[str], lesson: str) -> str:
         cuts = [0] + [text.index(s) for s in starts] + [len(text)]
         text = text[cuts[int(part) - 1]:cuts[int(part)]].strip("\n") + "\n"
         label = f" (part {part} of {count})"
-    if text.count("\n") > 32:
+    if text.count("\n") > 24:
         problems.append(f"{lesson}: {name}{label} is {text.count(chr(10))} lines, split it")
     return f"```python\n# {name}{label}\n{text}```"
 

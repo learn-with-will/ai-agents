@@ -4,27 +4,27 @@
   "topic": "retrieval",
   "lesson": "retrieval-augmented-generation",
   "type": "single-choice",
-  "prompt": "The café's FAQ, allergen sheet and catering notes are about 400 words in all. What does Anthropic's contextual retrieval post suggest for a knowledge base this small?",
+  "prompt": "The café's documents have about 400 words. What is the simplest good solution?",
   "options": [
    {
     "id": "a",
-    "text": "Build a vector database first"
+    "text": "A vector database"
    },
    {
     "id": "b",
-    "text": "Put the whole knowledge base in the prompt"
+    "text": "Put all of them in the prompt"
    },
    {
     "id": "c",
-    "text": "Fine-tune a model on it"
+    "text": "Train a model on them"
    },
    {
     "id": "d",
-    "text": "Use a reranker"
+    "text": "A reranker"
    }
   ],
   "answer": "b",
-  "explanation": "The post says a knowledge base smaller than 200,000 tokens can simply go in the prompt, with no need for RAG; prompt caching makes that faster and cheaper."
+  "explanation": "Retrieval pays off when the documents no longer fit or cost too much to send each time."
  },
  {
   "id": "rag-02",
@@ -43,7 +43,7 @@
    },
    {
     "id": "s4",
-    "text": "Add the closest chunks to the prompt and let Claude answer"
+    "text": "Add the closest chunks to the prompt and let the model answer"
    },
    {
     "id": "s2",
@@ -67,7 +67,7 @@
   "options": [
    {
     "id": "a",
-    "text": "Claude ignores retrieved passages"
+    "text": "The model ignores retrieved passages"
    },
    {
     "id": "b",
@@ -89,13 +89,28 @@
   "id": "rag-04",
   "topic": "retrieval",
   "lesson": "embeddings",
-  "type": "fill-blank",
-  "prompt": "According to Claude's documentation, Anthropic does not offer its own ____ model.",
-  "answer": [
-   "embedding",
-   "embeddings"
+  "type": "single-choice",
+  "prompt": "Can you use a local embedding model together with a hosted model that writes the answers?",
+  "options": [
+   {
+    "id": "a",
+    "text": "No, both must come from the same provider"
+   },
+   {
+    "id": "b",
+    "text": "Yes, they are separate models"
+   },
+   {
+    "id": "c",
+    "text": "Only with Gemini"
+   },
+   {
+    "id": "d",
+    "text": "Only without tools"
+   }
   ],
-  "explanation": "Claude's docs say Anthropic doesn't offer an embedding model and name Voyage AI as one provider; the course uses a free local model instead."
+  "answer": "b",
+  "explanation": "Only the questions and the documents must share an embedding model."
  },
  {
   "id": "rag-05",
@@ -313,60 +328,87 @@
    },
    {
     "left": "Search as a tool",
-    "right": "When Claude decides, with a query it writes"
+    "right": "When the model decides, with a query it writes"
    }
   ],
-  "explanation": "In an agent, Claude can skip search for \"two lattes\", write short queries, and search again when the first results don't answer."
+  "explanation": "In an agent, the model can skip search for \"two lattes\", write short queries, and search again when the first results don't answer."
  },
  {
   "id": "rag-14",
   "topic": "retrieval",
   "lesson": "agentic-retrieval",
   "type": "single-choice",
-  "prompt": "Why does the search tool's description say the passages \"may not answer the question\"?",
+  "prompt": "Why does the search tool's description say that the passages \"may not answer the question\"?",
   "options": [
    {
     "id": "a",
-    "text": "To make Claude search less"
+    "text": "To make the model search less"
    },
    {
     "id": "b",
-    "text": "A search always returns its closest passages, even when none is relevant"
+    "text": "A search always returns its closest passages, even if none fits"
    },
    {
     "id": "c",
-    "text": "The documents are often wrong"
+    "text": "The documents are wrong"
    },
    {
     "id": "d",
-    "text": "Strict tools require it"
+    "text": "It is required by strict mode"
    }
   ],
   "answer": "b",
-  "explanation": "The dog question returned the Wi-Fi, Tea and Scone sections. Claude should treat results as candidates and say \"I don't know\" when none answers."
+  "explanation": "The question about the dog returned the section about Wi-Fi."
+ },
+ {
+  "id": "rag-18",
+  "topic": "retrieval",
+  "lesson": "agentic-retrieval",
+  "type": "single-choice",
+  "prompt": "The assistant searched, found the croissant's warning, and then suggested a vegan wrap from the catering menu for a nut allergy. No passage said it was safe. What does this show?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The search is broken"
+   },
+   {
+    "id": "b",
+    "text": "Rules lower the risk, but a model can still add things of its own"
+   },
+   {
+    "id": "c",
+    "text": "The customer asked wrongly"
+   },
+   {
+    "id": "d",
+    "text": "Embeddings can't handle allergies"
+   }
+  ],
+  "answer": "b",
+  "explanation": "That is why allergen questions still go to the staff."
  },
  {
   "id": "rag-15",
   "topic": "retrieval",
   "lesson": "wrong-answers-from-retrieval",
   "type": "ordering",
-  "prompt": "A customer got a wrong allergen answer. Put the investigation in a sensible order.",
+  "prompt": "A customer got a wrong allergen answer. Put the investigation in order.",
   "items": [
    {
-    "id": "s2",
-    "text": "Check whether the right, current passage was retrieved"
-   },
-   {
-    "id": "s1",
-    "text": "Look at the passages in the tool_result blocks"
+    "id": "s4",
+    "text": "Add the question to your list of tests"
    },
    {
     "id": "s3",
-    "text": "If it was, fix the prompt; if not, fix the documents or the chunking"
+    "text": "Fix the search, or the prompt if the passage was there"
    },
    {
-    "id": "s4",
-    "text": "Add the question to your retrieval test list"
+    "id": "s1",
+    "text": "Look at the passages that the search returned"
+   },
+   {
+    "id": "s2",
+    "text": "Check whether the right, current passage was among them"
    }
   ],
   "answer": [
@@ -375,7 +417,7 @@
    "s3",
    "s4"
   ],
-  "explanation": "Most wrong answers start with the wrong passage. Look at what was retrieved before changing the prompt, then keep the case as a test."
+  "explanation": "Most wrong answers start with the wrong passage."
  },
  {
   "id": "rag-16",
@@ -394,7 +436,7 @@
    },
    {
     "id": "c",
-    "text": "Claude can't read scores"
+    "text": "The model can't read scores"
    },
    {
     "id": "d",

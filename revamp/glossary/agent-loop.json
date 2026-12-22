@@ -1,19 +1,5 @@
 [
  {
-  "term": "Parallel tool calls",
-  "aliases": [
-   "parallel tool use"
-  ],
-  "definition": "Several tool_use blocks in one reply from Claude; you choose whether to run them at the same time or one after another, and return all results in one message.",
-  "definedIn": "parallel-tool-calls"
- },
- {
-  "term": "is_error",
-  "aliases": [],
-  "definition": "A field on a tool_result block that tells Claude the tool failed or the call was invalid.",
-  "definedIn": "parallel-tool-calls"
- },
- {
   "term": "Step limit",
   "aliases": [
    "max_iterations"
@@ -22,25 +8,18 @@
   "definedIn": "the-agent-loop"
  },
  {
-  "term": "Task budget",
-  "aliases": [
-   "task budgets"
-  ],
-  "definition": "A beta API setting that tells Claude how many tokens it has for a whole agentic loop, so it can pace itself; a hint, not a hard cap.",
-  "definedIn": "loop-limits"
- },
- {
-  "term": "Tool Runner",
+  "term": "Parallel tool calls",
   "aliases": [],
-  "definition": "A beta helper in Anthropic's SDKs that runs the agent loop for tools you write as functions.",
-  "definedIn": "agent-runners"
+  "definition": "Several tool calls in one model reply. You choose whether to run them at the same time or one after another.",
+  "definedIn": "parallel-tool-calls"
  },
  {
-  "term": "@beta_tool",
+  "term": "Runner",
   "aliases": [
-   "beta_tool"
+   "runners",
+   "Tool Runner"
   ],
-  "definition": "The Python SDK decorator that turns a function into a tool definition, using its name, docstring and type hints.",
+  "definition": "The part of an agent SDK that runs the agent loop for you.",
   "definedIn": "agent-runners"
  }
 ]

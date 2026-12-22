@@ -3,204 +3,162 @@ slug: resilience
 title: "Resilience"
 topic: deployment
 kind: task
-summary: "Keep the café's agent working at lunchtime: timeouts, the SDK's retries, limits on requests at once, refusals with fallback, and tools safe to run twice."
-goal: "Set timeouts and retries, cap the café's own concurrent requests, hand over when the API stays busy, handle refusals, and make the order tool safe to repeat."
+summary: "Keep an agent working in the lunch rush: time limits, a cap on requests, a tested backup model, and tools that are safe to run twice."
+goal: "Set time limits, cap your own requests, add a backup model behind the same interface, and make the order tool safe to repeat."
 requires: [a-request-that-fails, loop-limits, parallel-tool-calls]
-api: ["max_retries", "fallbacks", "tool_use id"]
+api: ["ResilientModel", "run_once"]
 aliases: [agent-resilience, concurrency-and-rate-limits]
-tags: [deployment, errors, retries, rate-limits]
+tags: [deployment, errors, retries, fallback]
 related: [a-request-that-fails, sessions-and-state, loop-limits, production-monitoring]
 ---
 ## Why you need it
 
-> **Key idea:** at **lunchtime**, everything that can go wrong goes wrong at once.
+Twelve customers order between 12:00 and 12:15. Each order sends several requests. In that rush, the provider answers "overloaded", the café reaches its own limit, and a lost connection makes the program repeat an order.
 
-Twelve customers order by chat between 12:00 and 12:15. Each order runs the agent loop, several
-requests each. Somewhere in that rush, the API answers "overloaded"; the café hits its own
-rate limit; one request comes back as a refusal; and a network hiccup makes the code send a
-`place_order` call twice.
+Lesson 2.5 showed what the errors mean and that the packages repeat some requests by themselves. This lesson is about what comes after that.
 
-Lesson 2.5 showed what each error means and that the SDK already retries some of them. This lesson
-goes further: what an agent does when the retries run out, how to avoid causing rate limits
-yourself, what to do with a refusal, and how to make sure a repeated step doesn't order twice.
+> **Resilience:** the ability to keep working, or to fail in a controlled way, when something around you breaks.
 
-## Timeouts and retries
+## Time limits and retries
 
-> **Key idea:** tune the SDK's **own** retries and timeout; don't write another retry loop around them.
+The packages wait a long time before they give up, up to ten minutes in some cases. That suits long jobs. A customer won't wait that long for a latte. Set both values when you create the client. In the packages from OpenAI and Anthropic, for example:
 
-The errors page sums up the SDK's behaviour: "By default, the SDK retries a failed request up to two
-times (three attempts in all)." It retries "connection errors, timeouts, and the statuses 408, 409,
-429, and 500 and above", waiting as long as a `retry-after` header says, or otherwise backing off
-"from 0.5 to 8 seconds".
+```python
+client = openai.OpenAI(timeout=30, max_retries=3)
+```
 
-The **timeout** is how long the SDK waits for one answer before giving up. In `anthropic` 2.18 the
-default is 600 seconds, ten minutes, sized for long requests. A customer won't wait ten minutes for
-a latte, so the café's chat client sets both:
+Don't write a loop around it that tries again. The package already does, and two such loops multiply the attempts.
+
+## Limit your own requests
+
+If twelve agents start at the same moment, you may cause the "too many requests" error yourself. A **semaphore** lets a fixed number through and makes the others wait a moment. Choose the number from the limits of your account.
+
+## Another model as a backup
+
+> **Fallback:** a second choice that takes over when the first one fails.
+
+Because all our models have the same `reply` method, a backup is just another model behind the same interface:
 
 ```python
 # cafe/resilient.py (part 1 of 2)
 import threading
-import anthropic
-from anthropic.types import Message, MessageParam
-from cafe.prompts import SYSTEM_PROMPT
-from cafe.tools import TOOLS
+from cafe.model import Message, Model, Reply, Schema, Tool
 
-client = anthropic.Anthropic(max_retries=4, timeout=60.0)
-LUNCH_RUSH = threading.BoundedSemaphore(4)  # at most 4 requests from this app at once
-BUSY = "Sorry, we can't take orders by chat right now. Please order at the counter."
+
+class ResilientModel:
+    """Tries several models in turn, with a limit on requests at the same time."""
+
+    def __init__(self, models: list[Model], at_once: int = 4):
+        self.models, self.slots = models, threading.BoundedSemaphore(at_once)
 ```
 
-Four retries instead of two give a busy API more time to recover. A 60-second timeout stops one
-stuck request from holding a customer forever. (For long jobs, the errors page recommends streaming
-instead of a long timeout; lesson 19.5 covers streaming.)
-
-## When retries run out
-
-> **Key idea:** after the last retry, the agent must **hand over**, not crash.
+Its `reply` method tries the models in turn:
 
 ```python
 # cafe/resilient.py (part 2 of 2)
-def reply(messages: list[MessageParam]) -> Message | None:
-    try:
-        with LUNCH_RUSH:
-            return client.messages.create(
-                model="claude-opus-5-5", max_tokens=16000,
-                system=SYSTEM_PROMPT, tools=TOOLS, messages=messages)
-    except (anthropic.RateLimitError, anthropic.InternalServerError,
-            anthropic.APIConnectionError) as error:
-        print(f"  [gave up] {type(error).__name__} after the SDK's retries")
-        return None  # the caller hands over to staff with BUSY
+    def reply(self, system: str, messages: list[Message], tools: list[Tool],
+              schema: Schema | None = None) -> Reply:
+        started = any(isinstance(m, Reply) for m in messages)
+        for model in self.models[:1] if started else self.models:
+            try:
+                with self.slots:  # the fifth request waits here for a free slot
+                    reply = model.reply(system, messages, tools, schema)
+            except Exception as error:
+                status = getattr(error, "status_code", None)
+                if status is not None and status < 500 and status != 429:
+                    raise  # our own mistake, and it would fail everywhere
+                print(f"  [gave up on {getattr(model, 'name', model)}] {type(error).__name__}")
+                continue
+            self.models = [model]  # stay with it for the rest of the conversation
+            return reply
+        raise RuntimeError("no model could answer")
 ```
 
-The `except` only sees an error after the SDK has used up its retries. `InternalServerError` covers
-500 and above, including `OverloadedError` (529); `APIConnectionError` covers network failures and
-timeouts. Errors that retrying can't fix (a 400 for a bad request, a 401 for a bad key) aren't caught
-here: they mean a bug to fix, so they should fail loudly in testing.
+- An error of our own, such as a bad request or a wrong key, is raised at once. Another provider wouldn't fix it.
+- A limit, a server problem or a lost connection leads to the next model.
+- Once a conversation has started, it stays with its model. The items in `raw` belong to one provider (lesson 2.6), so a conversation can't move halfway.
 
-## Requests at once
+The backup should be a model that you have tested. Run the evals from chapter 17 on it, or your worst day becomes the first test. Some services can also switch models on their side. Read which models they choose, and whether you can tell from the reply.
 
-> **Key idea:** don't send more requests at once than your limits allow; **queue** the rest.
+If no model answers, the program raises an error. Catch it and tell the customer what to do: "Sorry, we can't take orders by chat right now. Please order at the counter."
 
-Rate limits are counted per organization, in "requests per minute (RPM), input tokens per minute
-(ITPM), and output tokens per minute (OTPM)". The rate limits page explains that the API uses a
-**token bucket**: "your capacity is continuously replenished up to your maximum limit, rather than
-being reset at fixed intervals." Twelve agents all firing at 12:00 can empty the bucket in seconds.
+## Orders that run twice
 
-`LUNCH_RUSH` is a **semaphore**: a counter that lets at most four threads into the `with` block at
-once. The fifth customer's request waits a moment for a free slot instead of joining a burst that
-would earn 429s. Four is the café's choice, not a number from Anthropic: pick yours from the limits
-shown on the Console's rate limits page and how many requests one order takes.
+After a lost connection or a crash, a step may run again. For a stock check, that does no harm. For an order, the customer pays twice.
 
-## Refusals
+> **Idempotent:** safe to repeat. Doing it twice has the same effect as doing it once.
 
-> **Key idea:** a refusal is a **normal** reply, so `try`/`except` never sees it.
-
-The refusals page: "you receive a normal response, not an error, with `stop_reason: "refusal"`". Its
-`stop_details.category` names the policy area, and `content` is empty. The limited loop from lesson
-5.3 already treats any stop reason except `end_turn` and `tool_use` as a hand-over. A café order
-shouldn't be refused, but a false positive is possible, and the docs suggest a remedy: "You can
-usually still get an answer by sending the same request to another Claude model."
-
-On the Claude API, **server-side fallback** does that inside one request (beta as of December 2026):
+Every tool call has an id. If you remember the result for each id, a repeated call gets the old result and does nothing new:
 
 ```python
-# cafe/fallback.py
-import anthropic
-
-client = anthropic.Anthropic()
-
-response = client.beta.messages.create(
-    model="claude-opus-5-5", max_tokens=16000,
-    messages=[{"role": "user", "content": "Write today's specials board."}],
-    fallbacks="default", betas=["server-side-fallback-2026-07-01"],
-)
-fallback_ran = any(i.type == "fallback_message" for i in response.usage.iterations or [])
-print(response.model, response.stop_reason, "fallback ran:", fallback_ran)
-```
-
-With `fallbacks="default"`, when the model declines, the API reruns the request on a model Anthropic
-recommends for that refusal category, and the top-level `model` field says which model answered.
-Two exceptions from the docs: Claude Haiku 5.5 has no server-side fallback, and a
-`reasoning_extraction` refusal needs a changed prompt, not another model. This snippet is
-type-checked only.
-
-## Tools safe to run twice
-
-> **Key idea:** a repeated `place_order` must not order **twice**.
-
-Retries repeat *requests*, and lesson 20.5 will repeat *steps* after a crash. If a step that already
-placed an order runs again, the customer pays twice. The fix is to make the order tool
-**idempotent**: running it twice has the same effect as running it once.
-
-Every `tool_use` block has a unique `id`. Use it as the order's key and remember the result:
-
-```python
-# cafe/idempotent.py
+# cafe/once.py
 import json
-import pathlib
-from anthropic.types import ToolUseBlock
-from cafe import shop
+from pathlib import Path
+from cafe.model import ToolCall
 from cafe.tools import run_tool
 
-DONE_FILE = pathlib.Path("done_calls.json")  # tool_use id -> result
+DONE_FILE = Path("done_calls.json")  # call id -> result
 
 
-def run_tool_once(call: ToolUseBlock) -> str:
-    done = json.loads(DONE_FILE.read_text()) if DONE_FILE.exists() else {}
-    if call.id in done:  # the same call again, after a retry or a restart
-        return done[call.id]
-    result = run_tool(call.name, call.input)
-    if call.name == "place_order":
-        done[call.id] = result
-        DONE_FILE.write_text(json.dumps(done))
-    return result
-
-
-def orders_placed() -> str:
-    return json.dumps([(o["item"], o["quantity"]) for o in shop.ORDERS])
+def run_once(call: ToolCall) -> str:
+    """Run a call, or return the saved result if it has run before."""
+    done = json.loads(DONE_FILE.read_text(encoding="utf-8")) if DONE_FILE.exists() else {}
+    if call.id not in done:
+        done[call.id] = run_tool(call.name, call.args)
+        if call.name == "place_order":  # reading twice does no harm
+            DONE_FILE.write_text(json.dumps(done), encoding="utf-8")
+    return done[call.id]
 ```
 
-Read-only tools like `check_stock` are already safe to repeat, so only orders are recorded. One gap
-remains in this small version: a crash *between* placing the order and writing the file. In a real
-shop, save the key and the order in the same database transaction, so either both exist or neither does.
+There is still a gap. If the program stops after the order and before the file is written, the order isn't remembered. In a real shop, save the order and the id together in one database transaction.
+
+This protects against the same call running twice. If the model itself asks for a second order, that call has a new id. For that, you need the checks from lessons 16.2 and 18.2.
 
 ## Try it
 
-This was checked with the course's stand-in model, which answers from a script instead of the API.
-The script answered `reply` with "overloaded" twice and then a reply, then "overloaded" five times,
-then a refusal. After that, the same `place_order` call ran twice. The output:
+The first model in this script doesn't exist, so the backup has to take over:
 
-```text
-busy twice: 3 attempts, 1.2 s -> Two lattes coming up!
-  [gave up] OverloadedError after the SDK's retries
-busy five times: 5 attempts, 7.2 s -> Sorry, we can't take orders by chat right now. Please order at the counter.
-refusal: 1 attempts, 0.0 s -> refusal: hand over to staff
-{"id": 1, "item": "latte", "quantity": 2, "total": 7.0}
-{"id": 1, "item": "latte", "quantity": 2, "total": 7.0}
-orders in the shop: [["latte", 2]]
+```python
+# try_resilient.py
+import openai
+from cafe.config import get_model
+from cafe.limits import Limits
+from cafe.openai_model import OpenAIModel
+from cafe.resilient import ResilientModel
+from cafe.assistant import SYSTEM
+from cafe.tool_loop import run_loop
+from cafe.tools import TOOLS, run_tool
+
+down = OpenAIModel("a model that is down", openai.OpenAI(
+    base_url="http://localhost:9999/v1/", api_key="x", max_retries=2, timeout=20))
+model = ResilientModel([down, get_model()])
+print(run_loop(SYSTEM, TOOLS, run_tool, ["Two teas, please."], Limits(max_seconds=120), model))
 ```
 
-The SDK's backoff is real here: two retries took about a second, four took about seven, and your
-timings will differ a little. The refusal wasn't retried, because it isn't an error. And the second
-`place_order` returned the first order instead of placing another.
+With `qwen3:8b` as the backup:
+
+```text
+@@try_resilient@@
+```
+
+@@res_note@@
 
 ## Common mistakes
 
-- **Wrapping the SDK in your own retry loop.** It already retries; a second loop multiplies attempts.
-  Change `max_retries` instead.
-- **Catching every exception.** A 400 or 401 is a bug, not a busy moment; let it fail where you'll see it.
-- **Letting every request fire at once.** Bursts earn 429s; cap concurrent requests and let the rest wait.
-- **Treating a refusal as an error.** It arrives as a normal reply; check `stop_reason`.
-- **Tools with effects that aren't idempotent.** Key each order by its `tool_use` id.
+- A second loop of retries around the package's own, or a time limit of ten minutes in a chat.
+- A backup model that nobody has tested.
+- Switching the model in the middle of a conversation.
+- Tools that act and aren't safe to repeat.
+- No message for the customer when nothing works.
 
 ## Recap
 
-- The SDK retries connection errors, timeouts, 408, 409, 429 and 5xx; set `max_retries` and `timeout`
-  to suit the job.
-- When the retries run out, hand over to a person instead of crashing.
-- Rate limits refill continuously; a semaphore keeps your own bursts under them.
-- Refusals are normal replies; server-side fallback (beta) can rerun them on another model.
-- Make tools with side effects idempotent, keyed by the `tool_use` id.
+- Set the time limit and the number of retries to suit the job.
+- Limit how many requests you send at once.
+- A backup model can take over at the start of a conversation, if you have tested it.
+- Make tools that act safe to repeat, using the id of the call.
+- When everything fails, tell the customer what to do.
 
-**You now know how to keep the café's agents working when things fail.** Next, lesson 20.5 saves an
-agent's progress, so it can carry on after a crash or a long wait.
+Next, lesson 20.5 lets an agent continue after an interruption.
+
+Sources, checked 22 December 2026: errors and limits at [Google](https://ai.google.dev/gemini-api/docs/api-errors), [OpenAI](https://developers.openai.com/api/docs/guides/error-codes) and [Anthropic](https://platform.claude.com/docs/en/api/errors).

@@ -2,19 +2,27 @@
 import os
 from cafe.model import Model
 
+NAMES = {  # provider: (the usual model, a smaller one for simple jobs)
+    "gemini": ("gemini-helium", "gemini-3.5-flash-lite"),
+    "ollama": ("qwen3:8b", "qwen3:8b"),
+    "openai": ("gpt-6.2-sol", "gpt-6-luna"),
+    "claude": ("claude-opus-5-6", "claude-haiku-5-5"),
+}
 
-def get_model() -> Model:
-    """The model the café uses. Set CAFE_MODEL to gemini, ollama, openai or claude."""
+
+def get_model(small: bool = False) -> Model:
+    """The café's model. Set CAFE_MODEL to gemini, ollama, openai or claude."""
     provider = os.environ.get("CAFE_MODEL", "gemini")
+    name = NAMES[provider][small]
     if provider == "gemini":
         from cafe.gemini_model import GeminiModel
-        return GeminiModel("gemini-helium")
+        return GeminiModel(name)
     if provider == "claude":
         from cafe.claude_model import ClaudeModel
-        return ClaudeModel("claude-opus-5-6")
+        return ClaudeModel(name)
     import openai
     from cafe.openai_model import OpenAIModel
     if provider == "ollama":
-        local = openai.OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
-        return OpenAIModel("qwen3:8b", local)
-    return OpenAIModel("gpt-6.2-sol")
+        return OpenAIModel(name, openai.OpenAI(base_url="http://localhost:11434/v1/",
+                                               api_key="ollama"))
+    return OpenAIModel(name)

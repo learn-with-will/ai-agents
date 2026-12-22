@@ -4,7 +4,7 @@
   "aliases": [
    "multi-agent systems"
   ],
-  "definition": "Several agents working on one job, usually a lead agent that splits the work and subagents that each do a part in their own context.",
+  "definition": "Several agents, each with its own instructions, tools and conversation, working on one job.",
   "definedIn": "multi-agent-systems"
  },
  {
@@ -18,7 +18,7 @@
   "aliases": [
    "subagents"
   ],
-  "definition": "An agent started by another agent to do one part of a job in its own context, returning a short result.",
+  "definition": "An agent that another agent starts for one task, and that returns only its final answer.",
   "definedIn": "multi-agent-systems"
  },
  {
@@ -26,7 +26,7 @@
   "aliases": [
    "handoffs"
   ],
-  "definition": "Passing the rest of a conversation to another agent, which then answers the user directly.",
+  "definition": "Passing a conversation to another agent, which then answers the user directly.",
   "definedIn": "agent-communication"
  },
  {
@@ -34,13 +34,19 @@
   "aliases": [
    "A2A"
   ],
-  "definition": "An open standard, governed by the Linux Foundation, for AI agents from different vendors to discover and talk to each other.",
+  "definition": "An open standard that lets agents from different makers find each other and exchange tasks and results.",
   "definedIn": "agent-communication"
  },
  {
   "term": "Agent Card",
   "aliases": [],
   "definition": "In A2A, a JSON document describing an agent's skills, address and required sign-in, like a business card.",
+  "definedIn": "agent-communication"
+ },
+ {
+  "term": "Shared state",
+  "aliases": [],
+  "definition": "Data in a place that several agents can read, such as a file or a database.",
   "definedIn": "agent-communication"
  }
 ]

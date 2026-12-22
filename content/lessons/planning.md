@@ -3,161 +3,178 @@ slug: planning
 title: "Planning"
 topic: planning-and-reasoning
 kind: task
-summary: "Plan first, then act: the catering agent writes a to-do list with a tool, ticks it off step by step, and keeps it in a file."
-goal: "Give an agent a plan tool, make it write the plan before acting and tick it off as it goes, and keep the plan where it won't get lost."
+summary: "Have an agent write a plan with a tool, tick off the steps as it works, and keep the plan where you and your staff can see it."
+goal: "Give an agent a plan tool, make it plan before it acts and update the plan as it goes, and decide which jobs need a plan at all."
 requires: [the-agent-loop, tool-schemas, loop-limits]
-api: ["update_plan", "run_loop"]
+api: ["update_plan"]
 aliases: [plan-and-solve, task-state-tracking]
 tags: [planning, agent-loop, tools, catering]
 related: [task-decomposition, self-correction, agent-that-goes-in-circles, project-catering-agent]
 ---
 ## Why you need it
 
-> **Key idea:** a long job goes wrong when steps get **forgotten**, not only when they go wrong.
+The order assistant handles one order in two or three steps. Catering takes longer. "Lunch for 40 on Friday, 10 of them
+vegan: a main and a lemonade each" means reading the catering menu, checking Friday's stock of each item, noticing what runs
+short, and only then answering. Miss one check, and the café promises food it can't make.
 
-The order assistant handles one order at a time, in two or three steps. Catering is different. A
-customer writes: "Lunch for 40 on Friday, 10 of them vegan: a main and a lemonade each." Answering
-means reading the catering menu, checking Friday's stock of every item, noticing what runs short,
-and only then pricing it. Skip one check and the café promises food it can't make.
-
-An agent can keep all of that in its head, until it can't. As tool results pile up, an early
-intention ("still need to check lemonade") gets buried. The fix is simple and old: write the plan
-down, then follow it.
+As tool results pile up, an early intention such as "still check the lemonade" gets lost. People write a list for that. An
+agent can too.
 
 ## Plan first, then act
 
-> **Key idea:** a written plan turns "remember everything" into "do the next **unticked** step".
+A 2023 paper on [plan-and-solve prompting](https://arxiv.org/abs/2305.04091) looked at models that skip steps in longer
+problems. Its remedy was to have the model first divide the task into smaller ones and then work through them in order. The
+authors tested it on reasoning problems with GPT-3.
 
-The idea has a name in research. *Plan-and-Solve Prompting* (Wang et al., 2023) studied models
-that skip steps, which the authors call "missing-step errors". Their fix has two parts: "first,
-devising a plan to divide the entire task into smaller subtasks, and then carrying out the subtasks
-according to the plan." They tested it on maths and reasoning questions with GPT-3, not on agents;
-agents use the same idea with one difference: the plan is written with a tool, so your code can see
-it, save it and show it.
-
-For the café, that means a tool called `update_plan`. The agent calls it first with every step
-unticked, and again after each step to tick it off or change it.
+An agent can do the same with one difference. It writes the plan with a tool, so your code can see it, save it and show it to
+someone.
 
 ## The plan tool
 
-> **Key idea:** the plan is just **data** the model sends you: a list of steps, each done or not.
-
 ```python
-# cafe/planner.py (the plan tool)
+# cafe/planner.py (part 1 of 2)
+from pathlib import Path
+from typing import Any
+from cafe.catering import catering_menu, friday_stock
+from cafe.tools import tool
+
+PLAN_FILE = Path("catering_plan.md")
 STEP = {"type": "object", "additionalProperties": False, "required": ["task", "done"],
         "properties": {"task": {"type": "string"}, "done": {"type": "boolean"}}}
-
-{"name": "update_plan", "strict": True,
- "description": "Save the whole plan as a list of steps. Call it first, and again "
-                "after each step to tick it off or change the plan.",
- "input_schema": {"type": "object", "additionalProperties": False, "required": ["steps"],
-                  "properties": {"steps": {"type": "array", "items": STEP}}}},
+PLANNER_TOOLS = [
+    tool("update_plan", "Save the whole plan as a list of steps. Call it first, and again "
+         "after each step to tick it off or change the plan.",
+         steps={"type": "array", "items": STEP, "description": "Every step, done or not."}),
+    tool("catering_menu", "List catering items with price per portion, vegan or not, main or not."),
+    tool("friday_stock", "How many portions of one catering item can be ready on Friday.",
+         item={"type": "string", "description": "A catering menu item, e.g. 'vegan wrap'."}),
+]
+PLANNER_SYSTEM = """\
+You plan catering orders for Corner Café. Before any other tool, write a plan with
+update_plan: the steps you will take, none of them done. Work through it one step at a
+time, and call update_plan after each step to tick it off. If a step turns up a
+problem (an item runs short), change the plan instead of carrying on. Give the
+customer your answer only when every step is done."""
 ```
 
-The agent always sends the *whole* plan, not just a change. That keeps the tool simple and means
-the latest call is always the full, current plan. `PLANNER_TOOLS` in the same file also holds two
-catering tools: `catering_menu` (prices, vegan or not) and `friday_stock` (portions for Friday).
-
-Running `update_plan` saves the plan to a file and sends it back, ticked boxes and all:
+The instructions make planning a rule: write the plan before any other tool, tick off each step, and change the plan when
+something turns up. The café's catering data is in a small file of its own:
 
 ```python
-# cafe/planner_run.py
-def save_plan(steps: list[dict]) -> str:
+# cafe/catering.py
+"""The café's catering menu: price per portion, whether it's vegan, portions for Friday."""
+import json
+
+CATERING = {
+    "vegan wrap": {"price": 6.50, "vegan": True},
+    "chicken sandwich": {"price": 6.00, "vegan": False},
+    "cheese sandwich": {"price": 5.50, "vegan": False},
+    "fruit cup": {"price": 3.00, "vegan": True},
+    "lemonade": {"price": 2.50, "vegan": True},
+}
+MAINS = {"vegan wrap", "chicken sandwich", "cheese sandwich"}
+FRIDAY_STOCK = {"vegan wrap": 6, "chicken sandwich": 30, "cheese sandwich": 20,
+                "fruit cup": 50, "lemonade": 60}
+
+
+def catering_menu() -> str:
+    return json.dumps({name: {**info, "main": name in MAINS} for name, info in CATERING.items()})
+
+
+def friday_stock(item: str) -> str:
+    if item not in CATERING:
+        return f"'{item}' is not on the catering menu. Items: {', '.join(CATERING)}."
+    return f"{FRIDAY_STOCK[item]} portions of {item} can be ready on Friday."
+```
+
+The other half of `planner.py` saves the plan and runs the tools:
+
+```python
+# cafe/planner.py (part 2 of 2)
+def save_plan(steps: list[dict[str, Any]]) -> str:
     lines = [f"- [{'x' if s['done'] else ' '}] {s['task']}" for s in steps]
     PLAN_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     left = sum(not s["done"] for s in steps)
     return f"Plan saved, {left} of {len(steps)} steps left:\n" + "\n".join(lines)
+
+
+def run_planner_tool(name: str, args: dict[str, Any]) -> str:
+    if name == "update_plan":
+        return save_plan(args["steps"])
+    if name == "catering_menu":
+        return catering_menu()
+    return friday_stock(args["item"])
 ```
 
-## Where the plan lives
+The agent sends the whole plan each time, not only what changed. So the latest call always holds the complete, current plan.
 
-> **Key idea:** keep the plan in the **context** for the model and in a **file** for everyone else.
-
-Every `update_plan` result lands in the conversation, so the model always has its latest plan in
-front of it. That's the first copy. The file `catering_plan.md` is the second, and it matters
-outside the model:
-
-| Copy | Useful for |
-|---|---|
-| In the context | the model's next decision |
-| In a file | staff, a crash, the next day |
-
-If the program stops halfway, the file shows how far it got. Staff can read it while the agent
-works. Lesson 20.5 uses the same idea to resume an agent after a long wait.
-
-## The prompt and the loop
-
-> **Key idea:** the system prompt makes planning a **rule**, not a suggestion.
-
-```python
-# cafe/planner.py (the system prompt)
-PLANNER_SYSTEM = """\
-You plan catering orders for Corner Café. Before any other tool, write a plan with
-update_plan: the steps you will take, all unticked. Work through it one step at a
-time, and call update_plan after each step to tick it off. If a step turns up a
-problem (an item runs short), change the plan instead of carrying on. Give the
-customer your answer only when every step is ticked."""
-```
-
-The loop is the one from lesson 5.3, moved into `cafe/tool_loop.py` as `run_loop(system, tools,
-run_tool, messages, limits)` so that any agent can pass in its own tools. It prints each tool call
-and its result, which is how you watch a plan being followed.
+There are now two copies. The one in the conversation helps the model decide what to do next. The one in
+`catering_plan.md` is for everyone else: the staff can follow the work, and if the program stops, the file shows how far it
+got.
 
 ## Try it
 
 ```python
 # try_planner.py
-from anthropic.types import MessageParam
 from cafe.limits import Limits
-from cafe.planner import PLANNER_SYSTEM, PLANNER_TOOLS
-from cafe.planner_run import run_planner_tool
+from cafe.planner import PLAN_FILE, PLANNER_SYSTEM, PLANNER_TOOLS, run_planner_tool
 from cafe.tool_loop import run_loop
 
 request = "Lunch for 40 on Friday, 10 of them vegan: a main and a lemonade each."
-messages: list[MessageParam] = [{"role": "user", "content": request}]
-print(run_loop(PLANNER_SYSTEM, PLANNER_TOOLS, run_planner_tool, messages, Limits(max_steps=12)))
+print(run_loop(PLANNER_SYSTEM, PLANNER_TOOLS, run_planner_tool, [request],
+               Limits(max_steps=20, max_seconds=240)))
+print(f"\n{PLAN_FILE}:\n{PLAN_FILE.read_text(encoding='utf-8')}")
 ```
 
-Here is the start of one run, made with the stand-in model that plays Claude's part from a script.
-Which steps Claude writes is its choice and varies between runs; the plan text and the file are
-produced by the café's code. Long lines are shortened with `...`:
+Planning adds tool calls, so the step limit is higher than for a simple order. This is a run with `qwen3:8b`. The log shows only
+the first line of each result:
 
 ```text
-  [tool] update_plan {'steps': [{'task': 'Read the catering menu', 'done': False}, ...]}
-         -> Plan saved, 5 of 5 steps left:
-- [ ] Read the catering menu
-- [ ] Check Friday stock of vegan mains
-- [ ] Check Friday stock of the other mains
-- [ ] Check Friday stock of lemonade
-- [ ] Draft the quote
-  [tool] catering_menu {}
-         -> {"vegan wrap": {"price": 6.5, "vegan": true, "main": true}, ...}
-  [tool] update_plan {'steps': [{'task': 'Read the catering menu', 'done': True}, ...]}
-         -> Plan saved, 4 of 5 steps left:
-- [x] Read the catering menu
+  [tool] catering_menu({}) -> {"vegan wrap": {"price": 6.5, "vegan": true, "main": true}, "chicken sandwich": {"price": 6.0, "vegan": false, "main": true}, "cheese sandwich": {"price": 5.5, "vegan": false, "main": true}, "fruit cu [...]
+  [tool] friday_stock({'item': 'vegan wrap'}) -> 6 portions of vegan wrap can be ready on Friday.
+  [tool] update_plan({'steps': [{'done': True, 'task': 'Check stock for vegan wrap'}, {'done': False, 'task': 'Check stock for lemonade'}, {'done': False, 'task': 'Check stock for chicken sandwich'}]}) -> Plan saved, 2 of 3 steps [...]
+  [tool] friday_stock({'item': 'lemonade'}) -> 60 portions of lemonade can be ready on Friday.
+  [tool] update_plan({'steps': [{'done': True, 'task': 'Check stock for vegan wrap'}, {'done': True, 'task': 'Check stock for lemonade'}, {'done': False, 'task': 'Check stock for chicken sandwich'}]}) -> Plan saved, 1 of 3 steps l [...]
+The vegan wrap stock is only 6 portions, which is insufficient for the 10 required vegan meals. The lemonade stock (60 portions) is sufficient for all 40 meals. For the non-vegan mains (30 meals), chicken sandwiches are available, [...]
+
+Final answer:
+**Vegan wrap stock shortage**: Only 6 portions available vs. required 10. Lemonade (60 portions) and chicken sandwiches (stock not checked) are sufficient. Adjust order or confirm alternative vegan mains.
+
+catering_plan.md:
+- [x] Check stock for vegan wrap
+- [x] Check stock for lemonade
+- [ ] Check stock for chicken sandwich
 ```
 
-The run goes on to check stock, finds only 6 vegan wraps for 10 vegan guests, and changes the plan;
-lesson 12.2 follows that part. Open `catering_plan.md` while it runs, and the ticks appear one by one.
+The agent did some of this well. It found out that there are only 6 vegan wraps for 10 vegan guests and said so.
+
+It also ignored two instructions. It should have written the plan first, and it should have answered only when every step was done. The plan makes the second one easy to see: chicken sandwiches are still open, and the answer admits that their stock wasn't checked. Your code can use that. It can read the plan when the agent answers and send it back to work if a step is still open.
+
+## When a plan helps
+
+A plan costs a tool call for every update. For two lattes, it would be the longest part of the job. It pays off when:
+
+- the job has many steps, and forgetting one matters;
+- a person wants to see the progress;
+- the work may be interrupted and continued later (lesson 20.5).
+
+Some models plan well on their own when their reasoning effort is higher. Try the job without a plan first, and add one if steps go
+missing.
 
 ## Common mistakes
 
-- **A plan only in the model's head.** Without a tool, you can't see the plan, save it or check it
-  was followed.
-- **Plans that are never updated.** Ask for an update after every step, or the first plan quietly
-  goes stale.
-- **Sending only changes.** Have the agent send the whole plan each time; one call then tells you
-  everything.
-- **A plan with no step limit.** Planning adds tool calls. Raise the limit a little (12 here, not
-  8), but keep one.
+- Leaving the plan in the model's reasoning, where you can't see or check it.
+- Never updating the plan. Ask for an update after each step.
+- Trusting a ticked box. The model ticks it, and it may tick a step it never did. Compare the plan with the tool calls, or check the
+  result in code (lesson 12.4).
+- Planning tiny jobs.
 
 ## Recap
 
-- Long jobs fail when steps are forgotten; a written plan fixes that.
-- Plan-and-Solve: first divide the task into subtasks, then carry them out in order.
-- An `update_plan` tool makes the plan data: your code saves it, shows it and sends it back.
-- Keep the plan in the context for the model and in a file for staff and for recovery.
-- The system prompt makes planning a rule: plan first, tick off each step, answer when all are done.
+- Long jobs go wrong when steps are forgotten, and a written plan helps against that.
+- A plan tool turns the plan into data that your code can save and show.
+- The agent sends the whole plan each time and ticks off steps as it goes.
+- A plan costs extra calls, so use it for jobs with many steps.
+- A ticked step is a claim by the model. Check the results that matter.
 
-**You now know how to make an agent plan before it acts.** Next, lesson 12.2 looks at how to break a
-job into good steps, and what to do when a step changes the plan.
+Next, lesson 12.2 looks at what makes a good step.

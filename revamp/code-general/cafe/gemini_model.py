@@ -18,7 +18,7 @@ class GeminiModel:
             if isinstance(m, str):
                 history.append({"type": "user_input", "content": [{"type": "text", "text": m}]})
             elif isinstance(m, Reply):
-                history += [step.model_dump() for step in m.raw]
+                history += m.raw
             else:
                 history += [{"type": "function_result", "name": r.call.name, "call_id": r.call.id,
                              "result": [{"type": "text", "text": r.output}],
@@ -37,4 +37,5 @@ class GeminiModel:
             stop = "tools"
         used = r.usage
         return Reply(r.output_text or "", calls, stop, (used and used.total_input_tokens) or 0,
-                     (used and used.total_output_tokens) or 0, steps)
+                     (used and used.total_output_tokens) or 0,
+                     [s.model_dump(mode="json") for s in steps])

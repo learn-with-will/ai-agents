@@ -4,23 +4,23 @@
   "topic": "context",
   "lesson": "context-window",
   "type": "multiple-choice",
-  "prompt": "Which of these count toward the context window of a request? Select all that apply.",
+  "prompt": "What counts toward the context window? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "The system prompt"
+    "text": "The instructions"
    },
    {
     "id": "b",
-    "text": "Tool definitions"
+    "text": "The tool definitions"
    },
    {
     "id": "c",
-    "text": "Tool results in the messages"
+    "text": "The tool results"
    },
    {
     "id": "d",
-    "text": "The text Claude learned during training"
+    "text": "The model's training data"
    }
   ],
   "answer": [
@@ -28,132 +28,169 @@
    "b",
    "c"
   ],
-  "explanation": "Everything in the request counts: system prompt, messages (including tool results) and tool definitions, plus the output. Training data is not part of the window."
+  "explanation": "Everything in the request counts, and so does the reply."
  },
  {
   "id": "cx-02",
   "topic": "context",
   "lesson": "context-window",
   "type": "single-choice",
-  "prompt": "Why did the order assistant's tenth request carry 19 messages after only five customer messages?",
+  "prompt": "Why did five customer messages lead to more than ten requests?",
   "options": [
    {
     "id": "a",
-    "text": "The SDK duplicates messages"
+    "text": "The package sends everything twice"
    },
    {
     "id": "b",
-    "text": "Each tool step adds a tool call and its result, and every request resends the whole history"
+    "text": "Each tool step needs another request, and each one repeats the history"
    },
    {
     "id": "c",
-    "text": "Claude asked for the history twice"
+    "text": "The model asked for them"
    },
    {
     "id": "d",
-    "text": "The system prompt is counted as messages"
+    "text": "The context window was full"
    }
   ],
   "answer": "b",
-  "explanation": "An agent's requests grow with every step, not just every customer message, because each request resends everything before it."
+  "explanation": "An agent's requests grow with every step, not only with every message."
  },
  {
   "id": "cx-03",
   "topic": "context",
   "lesson": "context-window",
-  "type": "match-pair",
-  "prompt": "Match each situation to what the API does (Claude 4.5 models and newer).",
-  "pairs": [
+  "type": "single-choice",
+  "prompt": "A model runs with Ollama on a small graphics card and forgets its instructions after a few tool calls. What is a likely cause?",
+  "options": [
    {
-    "left": "The input alone is bigger than the window",
-    "right": "400 invalid_request_error: prompt is too long"
+    "id": "a",
+    "text": "The API key has expired"
    },
    {
-    "left": "The reply reaches the window's limit",
-    "right": "Stops with model_context_window_exceeded"
+    "id": "b",
+    "text": "The context length is still at its small default"
    },
    {
-    "left": "You call count_tokens first",
-    "right": "Returns an estimate of the input tokens"
+    "id": "c",
+    "text": "The model is too large"
+   },
+   {
+    "id": "d",
+    "text": "The prompt is too short"
    }
   ],
-  "explanation": "Oversized input is rejected; a reply that runs out of room stops with its own stop reason; token counting estimates the size for free."
+  "answer": "b",
+  "explanation": "Ollama starts with about 4,000 tokens on such a card. Raise the setting."
  },
  {
   "id": "cx-04",
   "topic": "context",
   "lesson": "context-window",
-  "type": "fill-blank",
-  "prompt": "The SDK method that estimates a request's input tokens before you send it is `client.messages.____`.",
-  "answer": [
-   "count_tokens"
+  "type": "single-choice",
+  "prompt": "Where do you see how many tokens a request used?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Only on the monthly bill"
+   },
+   {
+    "id": "b",
+    "text": "In the reply"
+   },
+   {
+    "id": "c",
+    "text": "In the system prompt"
+   },
+   {
+    "id": "d",
+    "text": "Nowhere"
+   }
   ],
-  "explanation": "count_tokens takes the same inputs as a request and returns input_tokens. The docs say it is free but rate-limited, and an estimate."
+  "answer": "b",
+  "explanation": "Every provider reports it in the reply, and our Reply keeps it as input_tokens and output_tokens."
  },
  {
   "id": "cx-05",
   "topic": "context",
   "lesson": "long-contexts",
   "type": "single-choice",
-  "prompt": "What is context rot?",
+  "prompt": "What does \"Lost in the Middle\" describe?",
   "options": [
    {
     "id": "a",
-    "text": "Old messages being deleted by the API"
+    "text": "Messages that providers delete"
    },
    {
     "id": "b",
-    "text": "The model's accuracy and recall degrading as the token count grows"
+    "text": "Models that used information worse when it was in the middle of a long text"
    },
    {
     "id": "c",
-    "text": "A cached prompt expiring"
+    "text": "A missing tool result"
    },
    {
     "id": "d",
-    "text": "Tool results going out of date"
+    "text": "A network problem"
    }
   ],
   "answer": "b",
-  "explanation": "Anthropic's docs: \"As token count grows, accuracy and recall degrade, a phenomenon known as context rot.\""
+  "explanation": "The 2023 study moved the relevant document around. The start and the end worked best."
  },
  {
   "id": "cx-06",
   "topic": "context",
   "lesson": "long-contexts",
   "type": "single-choice",
-  "prompt": "According to Anthropic's context engineering article, which models show context rot?",
+  "prompt": "At what size does a long context start to hurt?",
   "options": [
    {
     "id": "a",
-    "text": "Only small models"
+    "text": "At 10,000 tokens"
    },
    {
     "id": "b",
-    "text": "Only models with a 200k window"
+    "text": "There is no fixed size. Test your own agent"
    },
    {
     "id": "c",
-    "text": "All models, some more gently than others"
+    "text": "Never"
    },
    {
     "id": "d",
-    "text": "None of the current models"
+    "text": "At half the window"
    }
   ],
-  "answer": "c",
-  "explanation": "\"While some models exhibit more gentle degradation than others, this characteristic emerges across all models.\""
+  "answer": "b",
+  "explanation": "The effect differs between models and tasks."
  },
  {
   "id": "cx-07",
   "topic": "context",
   "lesson": "long-contexts",
-  "type": "fill-blank",
-  "prompt": "Anthropic's rule: find the smallest possible set of ____-signal tokens that maximize the likelihood of the outcome you want.",
-  "answer": [
-   "high"
+  "type": "single-choice",
+  "prompt": "What is the goal when you decide what to put in the context?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Fill the window"
+   },
+   {
+    "id": "b",
+    "text": "The smallest set of useful tokens that gets the result"
+   },
+   {
+    "id": "c",
+    "text": "Only the last message"
+   },
+   {
+    "id": "d",
+    "text": "Everything, to be safe"
+   }
   ],
-  "explanation": "Good context engineering keeps the fewest tokens that help with the task."
+  "answer": "b",
+  "explanation": "Load things when they are needed, and drop what is finished."
  },
  {
   "id": "cx-08",
@@ -191,102 +228,106 @@
   "topic": "context",
   "lesson": "context-management",
   "type": "single-choice",
-  "prompt": "Where is it safe for `trim()` to cut the café's conversation?",
+  "prompt": "Why can deleting old messages from a running conversation cause problems?",
   "options": [
    {
     "id": "a",
-    "text": "Anywhere, as long as the list stays short"
+    "text": "It costs extra"
    },
    {
     "id": "b",
-    "text": "At a customer's own message, never inside a tool round trip"
+    "text": "Later reasoning items belong to the exact conversation before them"
    },
    {
     "id": "c",
-    "text": "Right after a tool_use block"
+    "text": "The model gets offended"
    },
    {
     "id": "d",
-    "text": "Before the last tool_result"
+    "text": "Files become larger"
    }
   ],
   "answer": "b",
-  "explanation": "A tool_result must directly follow its tool_use, and the conversation must start with a user message. Cutting at customer messages keeps both rules."
+  "explanation": "Newer models may drop the reasoning or reject the request. Start a new conversation instead."
  },
  {
   "id": "cx-10",
   "topic": "context",
   "lesson": "context-management",
   "type": "match-pair",
-  "prompt": "Match each context-editing setting to what it does.",
+  "prompt": "Match each situation to what fits.",
   "pairs": [
    {
-    "left": "trigger",
-    "right": "When clearing starts"
+    "left": "A new customer",
+    "right": "Start an empty conversation"
    },
    {
-    "left": "keep",
-    "right": "How many recent tool uses stay"
+    "left": "Only the last part matters",
+    "right": "Keep the last exchanges"
    },
    {
-    "left": "exclude_tools",
-    "right": "Tools whose results are never cleared"
+    "left": "Early facts matter",
+    "right": "Write a summary"
+   },
+   {
+    "left": "Facts that must never be lost",
+    "right": "Store them outside"
    }
   ],
-  "explanation": "The café clears from 30,000 input tokens, keeps the last 3 tool uses, and never clears place_order results."
+  "explanation": "Choose by what the agent still needs."
  },
  {
   "id": "cx-11",
   "topic": "context",
   "lesson": "context-management",
-  "type": "ordering",
-  "prompt": "Order these ways of shrinking context from the one that keeps the MOST of the old turns to the one that keeps the LEAST.",
-  "items": [
+  "type": "single-choice",
+  "prompt": "What is compaction?",
+  "options": [
    {
-    "id": "s2",
-    "text": "Compaction: old turns become a summary"
+    "id": "a",
+    "text": "Making the font smaller"
    },
    {
-    "id": "s3",
-    "text": "Trimming: old turns are dropped"
+    "id": "b",
+    "text": "Replacing older turns with a summary"
    },
    {
-    "id": "s1",
-    "text": "Clearing: only old tool results are removed"
+    "id": "c",
+    "text": "Deleting the system prompt"
+   },
+   {
+    "id": "d",
+    "text": "Sending fewer tools"
    }
   ],
-  "answer": [
-   "s1",
-   "s2",
-   "s3"
-  ],
-  "explanation": "Clearing keeps every turn but removes old tool results; compaction keeps a summary of old turns; trimming drops them entirely."
+  "answer": "b",
+  "explanation": "You can do it yourself, or use a provider's feature."
  },
  {
   "id": "cx-12",
   "topic": "context",
   "lesson": "context-management",
   "type": "single-choice",
-  "prompt": "Why does the context-editing page suggest `clear_at_least`?",
+  "prompt": "After \"keep the last 2 exchanges\", the assistant couldn't say what was ordered. Why?",
   "options": [
    {
     "id": "a",
-    "text": "Clearing invalidates cached prompt prefixes, so each clear should be worth it"
+    "text": "The model was too small"
    },
    {
     "id": "b",
-    "text": "Without it, nothing is ever cleared"
+    "text": "The orders were in the part that was dropped"
    },
    {
     "id": "c",
-    "text": "It makes clearing free"
+    "text": "The tool was broken"
    },
    {
     "id": "d",
-    "text": "It's required by the beta header"
+    "text": "The question was unclear"
    }
   ],
-  "answer": "a",
-  "explanation": "Tool result clearing invalidates the prompt cache; clear_at_least makes sure enough tokens are cleared to justify that."
+  "answer": "b",
+  "explanation": "The summary kept the orders. The last two exchanges didn't contain them."
  }
 ]

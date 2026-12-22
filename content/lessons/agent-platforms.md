@@ -3,134 +3,83 @@ slug: agent-platforms
 title: "Agent platforms"
 topic: deployment
 kind: concept
-summary: "Four ways to run an agent (your own loop, Tool Runner, Agent SDK, Managed Agents) and three ways to start one: on request, in the background, on a schedule."
-goal: "Compare the four ways to run a Claude agent by who runs the loop and who hosts the tools, and pick one, with a way to start it, for each café job."
+summary: "Four ways to run an agent (your own loop, a runner, a framework, a hosted service), how to choose, and three ways to start one."
+goal: "Compare ways to run an agent by who runs the loop and the tools, and choose one, with a way to start it, for a certain job."
 requires: [agent-runners, sandboxes]
 aliases: [deployment-topologies]
-tags: [deployment, platforms, agent-sdk, managed-agents]
+tags: [deployment, platforms, frameworks, hosting]
 related: [agent-frameworks, managed-agents, agent-runners, resilience]
 ---
 ## Why you need it
 
-> **Key idea:** an agent that works on your laptop still needs a **home** where it can run every day.
+The café has several agents by now, and the owner wants two more: a helper for questions about sales, and a report every evening, even when nobody's computer is on.
 
-The café now has several agents: the order assistant from Track 1, the catering agent from Track
-2, and two new jobs the owner wants. One is a back-office helper that answers questions about the
-sales files. The other is a nightly sales report that should appear every evening, whether or not
-anyone's computer is switched on.
-
-Each of these needs something to run its loop, something to run its tools, and something to start
-it. This lesson lays out the options Anthropic offers as of December 2026, and the three ways an
-agent can be started, so the next lessons can build the two new jobs.
+Each needs something that runs its loop, something that runs its tools, and something that starts it. You have a choice for each. This lesson compares them, and the next two build examples.
 
 ## Four ways to run an agent
 
-> **Key idea:** the options differ in **who** runs the loop and **who** hosts the tools.
+| Way | Who runs the loop | Who runs the tools |
+|---|---|---|
+| Your own loop | you | you |
+| A runner in an SDK | the package, in your program | you |
+| A framework | the package, in your program | you, and often built-in tools |
+| A hosted service | the provider | the provider, and you for your own tools |
 
-| Option | Who runs the loop and the tools |
+**Your own loop** is what this course builds. You see and control every step.
+
+**A runner** saves you from writing the loop (lesson 5.4).
+
+**A framework** adds more around it: several agents, saved conversations, approval, tracing. The line between a runner and a framework isn't sharp. The packages that contain runners also offer much of this. Lesson 20.2 compares four of them.
+
+**A hosted service** runs the whole agent for you, including a sandbox for its files and programs. OpenAI, Google and Anthropic each have one, all of them in a beta or preview stage in December 2026 (lesson 20.3).
+
+## How to choose
+
+Start with the simplest that does the job. These questions help:
+
+- Do you need control over single steps, such as an approval or a special check? Then your own loop or a framework with that feature.
+- Do you want to be able to change the model or the provider? Your own interface and some frameworks allow it. A hosted service ties you to one provider.
+- Does the agent need to work with files and run programs? Some frameworks and all the hosted services bring tools and a sandbox for that.
+- Where may the data be? With a hosted service, conversations and files are stored at the provider.
+
+At the café:
+
+| Job | Choice |
 |---|---|
-| Your own loop | you write the loop; you host everything |
-| The Tool Runner | the SDK runs the loop; you host it and your tools |
-| The Claude Agent SDK | Claude Code's loop and tools, inside your program |
-| Managed Agents | Anthropic runs the loop and a sandbox for the tools |
+| Order assistant, with approval and tracing | own loop |
+| Questions about sales files | a framework |
+| Report every evening, no computer of ours | a hosted service |
 
-**Your own loop** is what chapter 5 built: `messages.create` in a `while` loop. You see and control
-every step, which is why the café's order assistant keeps it: approvals (16.4) and tracing (18.1)
-slot straight in.
-
-**The Tool Runner** (lesson 5.4, beta) is part of the same SDK. You write the tools as functions and
-the SDK writes the loop. It still runs in your program, with only the tools you give it.
-
-**The Claude Agent SDK** is a different package. Its own docs describe it as "Claude Code as a
-library": "the same tools, agent loop, and context management that power Claude Code, programmable
-in Python and TypeScript". It comes with built-in tools to read and edit files, run commands and
-search, plus permissions, hooks and sessions. It still runs on your machine or server, in a process
-you operate. Lesson 20.2 builds the back-office helper with it.
-
-**Managed Agents** moves the whole thing to Anthropic. The docs call it a "pre-built, configurable
-agent harness that runs in managed infrastructure", best for "long-running tasks and asynchronous
-work". You define an agent once; each run is a **session** in a sandbox that Anthropic hosts (or one
-you host yourself). It's in beta as of December 2026. Lesson 20.3 builds the nightly report with it.
-
-## Choosing one
-
-> **Key idea:** start with the **least** machinery that fits the job.
-
-| Café job | A good fit |
-|---|---|
-| Order assistant (approvals, tracing) | your own loop |
-| A quick tool-using helper | the Tool Runner |
-| Questions about files on the café's server | the Claude Agent SDK |
-| A nightly report, no computer needed | Managed Agents |
-
-Two questions do most of the choosing. **Does the agent need built-in tools** for files and
-commands? If yes, the Agent SDK or Managed Agents give you those instead of writing your own.
-**Where should it run?** Your own loop, the Tool Runner and the Agent SDK run wherever you run
-them. Managed Agents runs on Anthropic's side, which also means its sessions and their history are
-stored there.
-
-That last point has a cost side too. Per the pricing page, Managed Agents bills "tokens and session
-runtime", where runtime is the time a session spends `running`. The other three options bill only
-the tokens of the requests they send. Chapter 19 covers token costs.
-
-> **You might think:** "A bigger platform makes a better agent."
+> **You might think:** "A bigger platform makes a smarter agent."
 >
-> **Actually:** the model and the tools are the same everywhere. The platform decides who looks
-> after the loop, the sandbox and the history, not how well the agent thinks.
+> **Actually:** the model does the thinking, and your tools and instructions decide what it can do. The platform decides who looks after the rest.
 
 ## Three ways to start an agent
 
-> **Key idea:** an agent runs **on request**, in the **background**, or on a **schedule**.
+**On request.** A customer writes and waits. The agent has to answer quickly, so it needs tight limits and a plan for errors (lesson 20.4).
 
-**On request.** A customer sends a chat message and waits for the reply. The order assistant works
-this way. The whole loop has to finish while the customer waits, so it needs the limits from lesson
-5.3 and the error handling in lesson 20.4.
+**In the background.** The catering agent may need minutes. Put the request into a queue, tell the customer that the quote will follow, and let a separate program do the work. That program must be able to continue after an interruption (lesson 20.5).
 
-**In the background.** The catering agent may take a minute or more of planning and lookups. Instead
-of keeping a web request open, the café's website can put the request in a queue; a separate worker
-process runs the agent and emails the quote when it's ready. The customer gets "We'll send your
-quote shortly" straight away. Work that can wait also needs to survive a restart, which lesson 20.5
-covers.
+**On a schedule.** The sales report starts every evening at 22:00. A scheduled job on a server can do that, and the hosted services have schedules too.
 
-**On a schedule.** The nightly report runs at 22:00 every day. A scheduled job on the café's server
-can start it, or Managed Agents can: its **scheduled deployments** start sessions "autonomously, so
-the agent can complete tasks on a predictable cadence", using a cron expression and a time zone.
+## Try it
 
-| How it starts | Café example |
-|---|---|
-| On request | order assistant chat |
-| In the background | catering quote by email |
-| On a schedule | nightly sales report |
-
-## Other frameworks
-
-> **Key idea:** a framework is a **convenience**, not a requirement.
-
-Many other agent frameworks exist. Anthropic's *Building effective agents* names a few: the Claude
-Agent SDK, Strands Agents SDK by AWS, and the visual builders Rivet and Vellum. Its advice applies to
-any of them: "We suggest that developers start by using LLM APIs directly: many patterns can be
-implemented in a few lines of code. If you do use a framework, ensure you understand the underlying
-code." Everything in this course (loops, tools, limits, subagents) is what those frameworks do for
-you, so you'll recognize it inside whichever one you meet.
+Take an agent you would like to build at work. Write one line for each: who runs the loop, who runs the tools, what starts it, and where its data may be stored. If one of them is hard to answer, clear that up before you choose a product.
 
 ## Common mistakes
 
-- **Picking the biggest platform first.** Start with your own loop or the Tool Runner; move up when
-  you need built-in tools, a hosted sandbox or schedules.
-- **Running long jobs inside a web request.** A catering quote that takes a minute belongs in a
-  background worker, not a request the customer's browser is waiting on.
-- **Forgetting where the history lives.** With Managed Agents, sessions and their transcripts are
-  stored by Anthropic until you delete them; check that fits your data rules.
-- **Using a framework you can't see into.** Know what it sends to the model, or debugging becomes
-  guesswork.
+- Choosing the largest platform first.
+- Running a job of several minutes inside a web request.
+- Not asking where conversations and files are stored.
+- Using a framework without knowing what it sends to the model. When something goes wrong, you need to be able to look.
 
 ## Recap
 
-- Four ways to run an agent: your own loop, the Tool Runner, the Claude Agent SDK, Managed Agents.
-- They differ in who runs the loop (you, the SDK, Claude Code's harness, Anthropic) and who hosts the tools.
-- Managed Agents (beta) bills session runtime as well as tokens; the others bill tokens only.
-- Agents start on request, in the background, or on a schedule; long jobs shouldn't block a request.
-- Frameworks help, but understand what they do underneath.
+- You can run an agent with your own loop, a runner, a framework or a hosted service.
+- They differ in who runs the loop and the tools, and in how much you control.
+- Start simple, and move on when something is missing.
+- Agents start on request, in the background or on a schedule.
 
-**You now know where an agent can run and how it gets started.** Next, lesson 20.2 builds the
-back-office helper with the Claude Agent SDK.
+Next, lesson 20.2 builds the sales helper with four frameworks.
+
+Sources, checked 22 December 2026: overviews of agents at [OpenAI](https://developers.openai.com/api/docs/guides/agents), [Google](https://ai.google.dev/gemini-api/docs/agents) and [Anthropic](https://platform.claude.com/docs/en/managed-agents/overview), and Anthropic's advice to [start simple](https://www.anthropic.com/engineering/building-effective-agents).

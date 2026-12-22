@@ -4,49 +4,54 @@
   "topic": "cost-and-speed",
   "lesson": "agent-costs",
   "type": "single-choice",
-  "prompt": "Why does a 30-step agent run cost far more than 10 times a 3-step run?",
+  "prompt": "Why does a run with 30 steps cost much more than ten runs with 3?",
   "options": [
    {
     "id": "a",
-    "text": "Later steps use a more expensive model"
+    "text": "Later steps use another model"
    },
    {
     "id": "b",
-    "text": "Each step resends the whole conversation so far, so later requests are bigger"
+    "text": "Each step sends the whole conversation again"
    },
    {
     "id": "c",
-    "text": "The API charges extra after 10 steps"
+    "text": "There is a fee after 10 steps"
    },
    {
     "id": "d",
-    "text": "Tool calls are billed separately"
+    "text": "Tools are billed twice"
    }
   ],
   "answer": "b",
-  "explanation": "Step n sends everything from steps 1 to n again. Anthropic's guide: task cost grows with roughly the square of turn count."
+  "explanation": "In the example, ten times the steps cost about 26 times as much."
  },
  {
   "id": "cs-02",
   "topic": "cost-and-speed",
   "lesson": "agent-costs",
-  "type": "match-pair",
-  "prompt": "Match each model to its price per million input / output tokens (pricing page, December 2026).",
-  "pairs": [
+  "type": "single-choice",
+  "prompt": "Reasoning that you don't see: how is it billed?",
+  "options": [
    {
-    "left": "Claude Opus 5.5",
-    "right": "$4 / $20"
+    "id": "a",
+    "text": "Not at all"
    },
    {
-    "left": "Claude Sonnet 5.5",
-    "right": "$2 / $10"
+    "id": "b",
+    "text": "As written tokens"
    },
    {
-    "left": "Claude Haiku 5.5 (up to 100,000-token prompts)",
-    "right": "$0.10 / $0.50"
+    "id": "c",
+    "text": "As read tokens"
+   },
+   {
+    "id": "d",
+    "text": "Once a month"
    }
   ],
-  "explanation": "Output costs five times the input price on all three. Check the pricing page before relying on these."
+  "answer": "b",
+  "explanation": "Written tokens cost several times more than read ones."
  },
  {
   "id": "cs-03",
@@ -79,142 +84,158 @@
   "id": "cs-04",
   "topic": "cost-and-speed",
   "lesson": "prompt-caching",
-  "type": "ordering",
-  "prompt": "Put the parts of a request in the order the cache reads them as a prefix.",
-  "items": [
+  "type": "single-choice",
+  "prompt": "What can a provider take from the cache?",
+  "options": [
    {
-    "id": "s2",
-    "text": "system"
+    "id": "a",
+    "text": "The end of a request"
    },
    {
-    "id": "s3",
-    "text": "messages"
+    "id": "b",
+    "text": "The beginning, as long as it is exactly the same as before"
    },
    {
-    "id": "s1",
-    "text": "tools"
+    "id": "c",
+    "text": "Any part that is similar"
+   },
+   {
+    "id": "d",
+    "text": "Only the tools"
    }
   ],
-  "answer": [
-   "s1",
-   "s2",
-   "s3"
-  ],
-  "explanation": "\"Prompt caching covers the full prefix: tools, system, and messages (in that order)\"."
+  "answer": "b",
+  "explanation": "At the first difference, everything after it is processed at the full price."
  },
  {
   "id": "cs-05",
   "topic": "cost-and-speed",
   "lesson": "prompt-caching",
   "type": "match-pair",
-  "prompt": "Match each cache operation to its price (as of December 2026).",
+  "prompt": "Match each provider to how caching is switched on.",
   "pairs": [
    {
-    "left": "5-minute cache write",
-    "right": "1.25 × the input price"
+    "left": "Gemini and OpenAI",
+    "right": "By itself"
    },
    {
-    "left": "1-hour cache write",
-    "right": "2 × the input price"
+    "left": "Claude",
+    "right": "With cache_control"
    },
    {
-    "left": "Cache read on Opus 5.5",
-    "right": "0.05 × the input price"
+    "left": "Ollama",
+    "right": "Reuses what is still in memory"
    }
   ],
-  "explanation": "Writing costs a little more; reading costs much less, so a 5-minute cache pays off after one read."
+  "explanation": "The shortest length that can be cached also differs."
  },
  {
   "id": "cs-06",
   "topic": "cost-and-speed",
   "lesson": "prompt-caching",
   "type": "multiple-choice",
-  "prompt": "Which changes stop the café's next request from hitting the cache? Select all that apply.",
+  "prompt": "What breaks the cache? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "Adding a timestamp to the start of the system prompt"
+    "text": "The time at the start of the instructions"
    },
    {
     "id": "b",
-    "text": "Editing a tool's description"
+    "text": "Another list of tools"
    },
    {
     "id": "c",
-    "text": "Changing tool_choice"
+    "text": "A new message at the end"
    },
    {
     "id": "d",
-    "text": "Appending the customer's next message"
+    "text": "A customer's name at the top"
    }
   ],
   "answer": [
    "a",
    "b",
-   "c"
+   "d"
   ],
-  "explanation": "Any change before the breakpoint means a new prefix. Appending a new message at the end is how a conversation normally grows."
+  "explanation": "A new message at the end is how a conversation normally grows."
  },
  {
   "id": "cs-07",
   "topic": "cost-and-speed",
   "lesson": "prompt-caching",
-  "type": "fill-blank",
-  "prompt": "To check that caching worked, look for a non-zero `____` in a reply's usage.",
-  "answer": [
-   "cache_read_input_tokens"
+  "type": "single-choice",
+  "prompt": "How do you know whether caching works?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The answer is better"
+   },
+   {
+    "id": "b",
+    "text": "The reply reports how many tokens came from the cache"
+   },
+   {
+    "id": "c",
+    "text": "The provider sends an email"
+   },
+   {
+    "id": "d",
+    "text": "You can't know"
+   }
   ],
-  "explanation": "cache_read_input_tokens counts tokens read from the cache; if it stays at zero, something is breaking the cache."
+  "answer": "b",
+  "explanation": "If the number stays at zero, something changes near the start."
  },
  {
   "id": "cs-08",
   "topic": "cost-and-speed",
   "lesson": "prompt-caching",
   "type": "single-choice",
-  "prompt": "A prefix is shorter than the model's minimum cacheable length. What happens?",
+  "prompt": "The café's instructions are shorter than the minimum. What happens?",
   "options": [
    {
     "id": "a",
-    "text": "The request fails with a 400 error"
+    "text": "The request fails"
    },
    {
     "id": "b",
-    "text": "It isn't cached, and no error is returned"
+    "text": "They aren't cached, and there is no message about it"
    },
    {
     "id": "c",
-    "text": "The API pads it to the minimum"
+    "text": "They are padded"
    },
    {
     "id": "d",
-    "text": "It is cached for one minute only"
+    "text": "The price doubles"
    }
   ],
   "answer": "b",
-  "explanation": "\"Shorter prompts cannot be cached, even if marked with cache_control\", and no error is returned."
+  "explanation": "So look at the number of cached tokens."
  },
  {
   "id": "cs-09",
   "topic": "cost-and-speed",
   "lesson": "cost-levers",
   "type": "multiple-choice",
-  "prompt": "Which levers does Anthropic's cost guide count as lowering cost without lowering quality? Select all that apply.",
+  "prompt": "Which ways to save cost no quality? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "Prompt caching"
+    "text": "Caching"
    },
    {
     "id": "b",
-    "text": "Batch processing"
+    "text": "Half price for work that can wait"
    },
    {
     "id": "c",
-    "text": "Trimming tokens that never influence the answer"
+    "text": "Letting plain code do arithmetic"
    },
    {
     "id": "d",
-    "text": "Switching to the smallest model"
+    "text": "A much smaller model"
    }
   ],
   "answer": [
@@ -222,34 +243,34 @@
    "b",
    "c"
   ],
-  "explanation": "Caching, token hygiene, batches and a prompt audit are the free wins. A smaller model is a trade-off to measure."
+  "explanation": "A smaller model may be good enough, but you have to measure it."
  },
  {
   "id": "cs-10",
   "topic": "cost-and-speed",
   "lesson": "cost-levers",
   "type": "single-choice",
-  "prompt": "What does the guide recommend before combining a small and a large model?",
+  "prompt": "When does \"small model first, large model if the check fails\" save money?",
   "options": [
    {
     "id": "a",
-    "text": "Nothing; combining is always cheaper"
+    "text": "Always"
    },
    {
     "id": "b",
-    "text": "Sweep effort on the model you use now"
+    "text": "When the small model gets most tasks right and the check finds its mistakes"
    },
    {
     "id": "c",
-    "text": "Turn off caching"
+    "text": "Never"
    },
    {
     "id": "d",
-    "text": "Use batches for every request"
+    "text": "When there is no check"
    }
   ],
   "answer": "b",
-  "explanation": "\"Sweep effort on your own workload before you add a second model.\" A pairing must beat the single model's whole curve of score against spend."
+  "explanation": "Otherwise you pay for both."
  },
  {
   "id": "cs-11",
@@ -288,165 +309,161 @@
   "topic": "cost-and-speed",
   "lesson": "batch-processing",
   "type": "single-choice",
-  "prompt": "What discount does the Message Batches API give?",
+  "prompt": "What do the batch services of Google, OpenAI and Anthropic offer?",
   "options": [
    {
     "id": "a",
-    "text": "10% on output tokens"
+    "text": "Faster answers"
    },
    {
     "id": "b",
-    "text": "50% on both input and output tokens"
+    "text": "Half the normal price for work that can wait up to a day"
    },
    {
     "id": "c",
-    "text": "Free for up to 100 requests"
+    "text": "Free requests"
    },
    {
     "id": "d",
-    "text": "50% on input tokens only"
+    "text": "A larger model"
    }
   ],
   "answer": "b",
-  "explanation": "The pricing page: \"a 50 percent discount on both input and output tokens\"."
+  "explanation": "Many batches finish much sooner, but nobody promises it."
  },
  {
   "id": "cs-13",
   "topic": "cost-and-speed",
   "lesson": "batch-processing",
   "type": "single-choice",
-  "prompt": "Why does the café's collect() look each summary up by custom_id?",
+  "prompt": "Why does each request in a batch get a name of its own?",
   "options": [
    {
     "id": "a",
-    "text": "Results can be returned in any order"
+    "text": "For the bill"
    },
    {
     "id": "b",
-    "text": "The API requires it for billing"
+    "text": "The answers can arrive in another order"
    },
    {
     "id": "c",
-    "text": "custom_id is the review's text"
+    "text": "The model needs it"
    },
    {
     "id": "d",
-    "text": "Batches return only one result"
+    "text": "It makes the batch faster"
    }
   ],
-  "answer": "a",
-  "explanation": "\"Batch results can be returned in any order\", so match by custom_id, never by position."
+  "answer": "b",
+  "explanation": "Match answers by the name and never by the position."
  },
  {
   "id": "cs-14",
   "topic": "cost-and-speed",
   "lesson": "batch-processing",
-  "type": "match-pair",
-  "prompt": "Match each batch result type to its meaning.",
-  "pairs": [
+  "type": "single-choice",
+  "prompt": "Which job doesn't fit into one batch?",
+  "options": [
    {
-    "left": "succeeded",
-    "right": "The answer is there"
+    "id": "a",
+    "text": "Summaries of 500 reviews"
    },
    {
-    "left": "errored",
-    "right": "Failed, not billed"
+    "id": "b",
+    "text": "Labels for messages"
    },
    {
-    "left": "expired",
-    "right": "Not reached within 24 hours"
+    "id": "c",
+    "text": "A complete run of an agent"
    },
    {
-    "left": "canceled",
-    "right": "You canceled it first"
+    "id": "d",
+    "text": "Translations of the menu"
    }
   ],
-  "explanation": "Only succeeded requests are billed; retry the others."
+  "answer": "c",
+  "explanation": "An agent's next step depends on the last tool result."
  },
  {
   "id": "cs-15",
   "topic": "cost-and-speed",
   "lesson": "streaming",
-  "type": "ordering",
-  "prompt": "Put a stream's events in the documented order.",
-  "items": [
+  "type": "single-choice",
+  "prompt": "What does streaming change?",
+  "options": [
    {
-    "id": "s3",
-    "text": "message_delta"
+    "id": "a",
+    "text": "The price"
    },
    {
-    "id": "s1",
-    "text": "message_start"
+    "id": "b",
+    "text": "The first words appear earlier"
    },
    {
-    "id": "s4",
-    "text": "message_stop"
+    "id": "c",
+    "text": "The number of tokens"
    },
    {
-    "id": "s2",
-    "text": "content_block_start, deltas, content_block_stop"
+    "id": "d",
+    "text": "The quality"
    }
   ],
-  "answer": [
-   "s1",
-   "s2",
-   "s3",
-   "s4"
-  ],
-  "explanation": "message_start, then each content block, then message_delta with the stop reason, then message_stop."
+  "answer": "b",
+  "explanation": "The complete reply takes about as long as before."
  },
  {
   "id": "cs-16",
   "topic": "cost-and-speed",
   "lesson": "streaming",
   "type": "single-choice",
-  "prompt": "How does the café's loop keep working when it streams replies?",
+  "prompt": "What does the agent's loop need before it runs a tool?",
   "options": [
    {
     "id": "a",
-    "text": "It rebuilds the message from the text pieces"
+    "text": "The first event"
    },
    {
     "id": "b",
-    "text": "get_final_message() returns the same Message that create() returns"
+    "text": "The complete reply"
    },
    {
     "id": "c",
-    "text": "Streaming can't be used with tools"
+    "text": "Half of the inputs"
    },
    {
     "id": "d",
-    "text": "It sends a second, non-streaming request"
+    "text": "Nothing"
    }
   ],
   "answer": "b",
-  "explanation": "The loop reads the stop reason and tool_use blocks from the final message, exactly as before."
+  "explanation": "The inputs of a tool call also arrive in pieces."
  },
  {
   "id": "cs-17",
   "topic": "cost-and-speed",
   "lesson": "streaming",
   "type": "single-choice",
-  "prompt": "What does streaming change for the customer?",
+  "prompt": "Why might the café hold a reply back instead of streaming it?",
   "options": [
    {
     "id": "a",
-    "text": "The reply costs less"
+    "text": "It is cheaper"
    },
    {
     "id": "b",
-    "text": "The first words appear sooner, while the rest is written"
+    "text": "Text that was shown can't be taken back, and the check looks at the whole reply"
    },
    {
     "id": "c",
-    "text": "Claude writes faster"
+    "text": "Customers read slowly"
    },
    {
     "id": "d",
-    "text": "Tool calls are skipped"
+    "text": "Streaming needs a paid plan"
    }
   ],
   "answer": "b",
-  "explanation": "The same tokens are generated and billed; streaming shortens the wait before something appears."
+  "explanation": "Short replies with a check are the safer choice for the order chat."
  }
 ]

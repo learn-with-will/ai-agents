@@ -65,7 +65,7 @@ class Reply:
     stop: Stop
     input_tokens: int
     output_tokens: int
-    raw: list[Any]  # the provider's own items, sent back unchanged
+    raw: list[dict[str, Any]]  # the provider's own items, sent back unchanged
 
 
 Message = str | Reply | list[ToolResult]  # user text, a model reply, or tool results
@@ -110,7 +110,7 @@ class GeminiModel:
             if isinstance(m, str):
                 history.append({"type": "user_input", "content": [{"type": "text", "text": m}]})
             elif isinstance(m, Reply):
-                history += [step.model_dump() for step in m.raw]
+                history += m.raw
             else:
                 history += [{"type": "function_result", "name": r.call.name, "call_id": r.call.id,
                              "result": [{"type": "text", "text": r.output}],
@@ -185,7 +185,8 @@ results each become what the provider expects. The second half sends the request
             stop = "tools"
         used = r.usage
         return Reply(r.output_text or "", calls, stop, (used and used.total_input_tokens) or 0,
-                     (used and used.total_output_tokens) or 0, steps)
+                     (used and used.total_output_tokens) or 0,
+                     [s.model_dump(mode="json") for s in steps])
 ```
 
 ```python
@@ -201,7 +202,8 @@ results each become what the provider expects. The second half sends the request
                  if i.type == "function_call"] if why_stopped(r) == "tools" else []
         return Reply(r.output_text, calls, why_stopped(r),
                      r.usage.input_tokens if r.usage else 0,
-                     r.usage.output_tokens if r.usage else 0, list(r.output))
+                     r.usage.output_tokens if r.usage else 0,
+                     [i.model_dump(mode="json", exclude_unset=True) for i in r.output])
 ```
 
 ```python
@@ -215,7 +217,8 @@ results each become what the provider expects. The second half sends the request
         calls = [ToolCall(b.id, b.name, dict(b.input)) for b in r.content if b.type == "tool_use"]
         return Reply("".join(b.text for b in r.content if b.type == "text"), calls,
                      STOPS.get(r.stop_reason or "", "other"),
-                     r.usage.input_tokens, r.usage.output_tokens, list(r.content))
+                     r.usage.input_tokens, r.usage.output_tokens,
+                     [b.model_dump(mode="json", exclude_unset=True) for b in r.content])
 ```
 
 The second adapter has one more piece, because OpenAI's status doesn't say whether the model wants a tool or
@@ -242,29 +245,41 @@ def why_stopped(r: Response) -> Stop:
 
 ## One setting
 
-The last file picks the adapter. Ollama uses OpenAI's adapter with another address:
+The last file picks the adapter and the model:
 
 ```python
-# cafe/config.py
+# cafe/config.py (part 1 of 2)
 import os
 from cafe.model import Model
 
+NAMES = {  # provider: (the usual model, a smaller one for simple jobs)
+    "gemini": ("gemini-helium", "gemini-3.5-flash-lite"),
+    "ollama": ("qwen3:8b", "qwen3:8b"),
+    "openai": ("gpt-6.2-sol", "gpt-6-luna"),
+    "claude": ("claude-opus-5-6", "claude-haiku-5-5"),
+}
+```
 
-def get_model() -> Model:
-    """The model the café uses. Set CAFE_MODEL to gemini, ollama, openai or claude."""
+`get_model` creates the right adapter. `small=True` picks the smaller model, which lesson 13.2 uses:
+
+```python
+# cafe/config.py (part 2 of 2)
+def get_model(small: bool = False) -> Model:
+    """The café's model. Set CAFE_MODEL to gemini, ollama, openai or claude."""
     provider = os.environ.get("CAFE_MODEL", "gemini")
+    name = NAMES[provider][small]
     if provider == "gemini":
         from cafe.gemini_model import GeminiModel
-        return GeminiModel("gemini-helium")
+        return GeminiModel(name)
     if provider == "claude":
         from cafe.claude_model import ClaudeModel
-        return ClaudeModel("claude-opus-5-6")
+        return ClaudeModel(name)
     import openai
     from cafe.openai_model import OpenAIModel
     if provider == "ollama":
-        local = openai.OpenAI(base_url="http://localhost:11434/v1/", api_key="ollama")
-        return OpenAIModel("qwen3:8b", local)
-    return OpenAIModel("gpt-6.2-sol")
+        return OpenAIModel(name, openai.OpenAI(base_url="http://localhost:11434/v1/",
+                                               api_key="ollama"))
+    return OpenAIModel(name)
 ```
 
 ## Try it

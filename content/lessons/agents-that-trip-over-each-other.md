@@ -3,8 +3,8 @@ slug: agents-that-trip-over-each-other
 title: "Agents that trip over each other"
 topic: multi-agent
 kind: troubleshoot
-summary: "Duplicated work, contradicting answers, details lost in handoffs and runaway cost in multi-agent systems: what causes them and how to fix each."
-goal: "Recognize the four common multi-agent failures, trace each to its cause, and fix it with clearer briefs, one owner per task and state, and limits."
+summary: "Several agents do the same work twice, disagree, lose details or cost too much: find the cause and fix it with clear tasks, owners and limits."
+goal: "Recognize four common problems between agents, trace each to its cause, and fix it with clear tasks, one source per fact, and limits."
 requires: [subagents, agent-communication]
 aliases: [multi-agent-failure-modes]
 tags: [multi-agent, debugging, subagents, cost]
@@ -12,94 +12,65 @@ related: [subagents, agent-communication, multi-agent-systems, agent-costs]
 ---
 ## What you see
 
-> **Key idea:** several agents can each do their job and **still** get the whole job wrong.
+The café's lead agent hands lookups to helpers. No program crashes, but the owner notices four things:
 
-The café's lead agent now hands catering lookups to helpers (lesson 14.2). It works, mostly. But the
-owner notices four kinds of trouble:
+1. The log shows two helpers that both read the menu and check every item.
+2. One helper reports 12 croissants and another reports 11, and the quote uses the wrong number.
+3. A customer wrote that 10 of the 40 guests are vegan, and the quote doesn't mention it.
+4. One question took far more requests than planned.
 
-1. **The same work twice.** The log shows two helpers both reading the menu and checking every item.
-2. **Answers that disagree.** One helper reports 12 croissants, another reports 11, and the quote
-   uses the wrong one.
-3. **Lost details.** A customer said "10 of the 40 are vegan", but the quote doesn't mention it.
-4. **A bigger bill than expected.** One catering question took many more requests than planned.
-
-None of these is a crash. Every agent did what it was told. The trouble is in what they were told,
-and in how their work fits together.
+Each agent did what it was told. The trouble is in what they were told and in how their work fits together.
 
 ## Why it happens
 
-> **Key idea:** subagents know **only** their brief; everything else is a guess.
+A [study from 2025](https://arxiv.org/abs/2503.13657) examined more than 1,600 runs of multi-agent systems and sorted what went wrong into three groups: the
+design of the system, misunderstandings between agents, and missing checks of the result. The café's four problems fit in there.
 
-**Duplicated work comes from overlapping briefs.** Anthropic's multi-agent post describes exactly
-this: with short instructions, "subagents misinterpreted the task or performed the exact same
-searches as other agents". Its example: one subagent explored a 2021 crisis "while 2 others
-duplicated work investigating current 2025 supply chains, without an effective division of labor."
+**Work is done twice because the tasks overlap.** Two helpers that both get "check what we have for 40 people" will do the same thing. Anthropic saw this in
+[its research system](https://www.anthropic.com/engineering/multi-agent-research-system) when the lead agent gave short, vague instructions.
 
-The café reproduces it. Here the lead agent gives two helpers the same vague brief, "Check what we
-have for 40 people". The course's stand-in model was scripted so that each helper then reads the menu
-and checks all five items, as the post describes. Then the same question with bounded briefs (drinks
-only; food only). The counts come from the requests the stand-in recorded:
+**Answers differ because the facts changed.** The helpers read the stock at different moments, and an order came in between. Neither is wrong. There is just no
+rule for which number counts.
 
-```text
-vague briefs: 8 requests, 12 lookups, 6 repeated
-bounded briefs: 6 requests, 5 lookups, 0 repeated
-```
+**Details disappear when they are retold.** The lead agent knew about the vegan guests and didn't put it into the helper's task. The helper can't know what isn't
+there.
 
-The script decides what the helpers do, so this shows what overlapping briefs *cost* when they
-overlap, not how often Claude overlaps. But the shape matches the post: same brief, same work, twice
-the bill.
-
-**Contradicting answers come from shared state with no owner.** The two helpers read stock at
-different moments; an order placed in between changed the count. Neither is wrong; the lead agent
-simply has two versions of the truth and no rule for which wins.
-
-**Lost details come from retelling.** Each summary drops something. The customer's "10 vegan"
-reached the lead agent, but the lead didn't put it in the food helper's brief, so the helper never
-knew. The post calls this the "game of telephone".
-
-**Runaway cost comes from multiplication.** Each subagent has its own loop, prompt and history.
-Anthropic's data puts multi-agent systems at "about 15× more tokens than chats". Without limits per
-helper, one confused helper multiplies that further.
+**Costs multiply.** Every helper has its own loop. If each may take ten steps, five helpers may take fifty.
 
 ## How to fix it
 
-> **Key idea:** clear **boundaries**: one owner per task, one source per fact, one limit per agent.
+**Write tasks with limits.**
 
-**Write briefs with boundaries.** The post's rule: "Each subagent needs an objective, an output
-format, guidance on the tools and sources to use, and clear task boundaries." Compare:
-
-| Vague | Bounded |
+| Vague | Clear |
 |---|---|
 | "Check what we have for 40 people." | "Drinks only: latte, flat white, tea. Return item and portions. Leave out food." |
 
-You can put this rule in the lead agent's prompt, and in the `delegate` tool's description, as
-lesson 14.2 did ("Say what to find, what to return and what to leave out").
+Put this into the lead agent's instructions and into the description of the delegate tool. If the parts never change, let your code write the tasks.
 
-**Give each fact one owner.** Let one helper own stock, or better, read stock in code at the
-moment the quote is built and pass the number in. Facts that change during the run should come from
-one place, read once, at the time they're used.
+**Give each fact one source.** Read facts that change, such as the stock, in one place and as late as possible. For the final quote, code reads the stock again
+(lesson 12.4).
 
-**Pass the customer's words, not a retelling.** Put requirements like "10 vegan" in every brief
-that needs them, copied from the customer's message. Or store the request in shared state (lesson
-14.3) and have each helper read it.
+**Pass on the customer's own words.** Copy conditions such as "10 of them vegan" into every task they matter for, or store the original request where every helper
+can read it.
 
-**Limit every agent.** Each `run_loop` call gets its own `Limits`, as `run_lead_tool` already does
-with `max_steps=6`. Add a budget for the whole job too: count the requests across lead and helpers,
-and stop when the total passes what the job is worth.
+**Limit the whole job.** Each helper has a step limit. Add one for the whole job, because the lead agent can start more helpers than you expected. You can share a
+single `Limits` object among all of them.
 
-**Ask whether you need several agents at all.** If the fixes above feel like a lot of machinery for
-the job, lesson 14.1's test applies: if the parts depend on each other, one agent may simply be
-better.
+**Check the result.** The study counts missing or weak checks among the main causes. Compare the final quote with the original request, in code where you can.
+
+**Ask whether you need several agents.** If most of the work goes into coordination, one agent with good tools may be better.
+
+**Look for it in your own runs.** Run `try_subagents.py` from lesson 14.2 three times and write down each task that the lead agent gave its helpers. Do two of them overlap? Did "for 40 people"
+arrive in both? Then change the lead agent's instructions and compare.
+
+@@trip_note@@
 
 ## Recap
 
-- Overlapping or vague briefs make subagents repeat each other's work; give each an objective, a
-  format, tools and boundaries.
-- Facts that change during a run need one owner; read them once, when they're used.
-- Details get lost when agents retell them; pass the customer's own words to every brief that needs
-  them.
-- Every subagent multiplies cost; give each its own limits and the whole job a budget.
-- If coordination is most of the work, one agent may be the better design.
+- Overlapping tasks lead to work done twice. Say what belongs to each task and what doesn't.
+- Facts that change need one source, read as late as possible.
+- Details get lost when agents retell them, so pass on the customer's own words.
+- Limit each helper and the job as a whole.
+- Check the final result against the original request.
 
-**You now know how to keep a team of agents from tripping over each other.** Next, project 14.5 puts
-Track 2 together in the café's catering agent.
+Next, project 14.5 brings Track 2 together.

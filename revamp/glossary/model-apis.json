@@ -1,50 +1,28 @@
 [
  {
-  "term": "Claude Console",
-  "aliases": [
-   "Console"
-  ],
-  "definition": "Anthropic's website for developers (platform.claude.com) where you manage API billing, keys, workspaces and limits.",
-  "definedIn": "api-access"
- },
- {
   "term": "API key",
   "aliases": [
    "API keys"
   ],
-  "definition": "A secret string (starting with sk-ant-) that lets code call the Claude API in your name; anyone who has it can spend your credits.",
+  "definition": "A long secret string that lets a program use an account with a provider. Anyone who has it can spend your money.",
   "definedIn": "api-access"
  },
  {
   "term": "SDK",
   "aliases": [
-   "software development kit"
+   "SDKs"
   ],
-  "definition": "A library that wraps an API so you call functions instead of building web requests; Anthropic's Python SDK is the anthropic package.",
+  "definition": "A package that wraps a service so that you call functions instead of building web requests by hand.",
   "definedIn": "api-access"
  },
  {
   "term": "Spend limit",
   "aliases": [
    "spend limits",
-   "monthly spend limit"
+   "spend cap"
   ],
-  "definition": "A monthly cap on API spending set in the Console; past it, requests fail instead of costing more.",
+  "definition": "A monthly cap on what an account may spend with a provider. Past it, requests fail and cost nothing more.",
   "definedIn": "api-access"
- },
- {
-  "term": "Messages API",
-  "aliases": [],
-  "definition": "Anthropic's API for sending a conversation to Claude and getting the next message.",
-  "definedIn": "model-requests"
- },
- {
-  "term": "Token",
-  "aliases": [
-   "tokens"
-  ],
-  "definition": "A small piece of text, often part of a word, that models read and write; the API counts and bills in tokens.",
-  "definedIn": "agent-trade-offs"
  },
  {
   "term": "max_tokens",
@@ -69,26 +47,6 @@
   "definedIn": "model-requests"
  },
  {
-  "term": "Stateless",
-  "aliases": [],
-  "definition": "Keeping nothing between requests: by default the Messages API doesn't remember earlier turns, so your code sends the full history each time.",
-  "definedIn": "conversations"
- },
- {
-  "term": "Model ID",
-  "aliases": [
-   "model IDs"
-  ],
-  "definition": "The exact name of a model version that you send in the model field, such as claude-opus-5-5; each ID is a pinned snapshot.",
-  "definedIn": "model-choice"
- },
- {
-  "term": "Adaptive thinking",
-  "aliases": [],
-  "definition": "The mode where Claude decides when and how much to reason before answering, steered by the effort setting.",
-  "definedIn": "model-choice"
- },
- {
   "term": "Thinking block",
   "aliases": [
    "thinking blocks"
@@ -97,18 +55,50 @@
   "definedIn": "model-requests"
  },
  {
-  "term": "Effort",
+  "term": "System prompt",
   "aliases": [
-   "effort level",
-   "output_config.effort"
+   "system prompts"
   ],
-  "definition": "A request setting (low, medium, high, xhigh or max) that trades thoroughness for token use.",
+  "definition": "Instructions sent apart from the conversation, with every request, that tell the model its role, its goal and its rules.",
+  "definedIn": "model-requests"
+ },
+ {
+  "term": "Stateless",
+  "aliases": [],
+  "definition": "Keeping nothing between requests. A model has no memory of earlier turns unless your code or the provider sends them again.",
+  "definedIn": "conversations"
+ },
+ {
+  "term": "Context window",
+  "aliases": [
+   "context length"
+  ],
+  "definition": "The most tokens a model can handle in one request, counting what it reads and what it writes. Also called context length.",
+  "definedIn": "conversations"
+ },
+ {
+  "term": "Conversation history",
+  "aliases": [
+   "history"
+  ],
+  "definition": "The list of everything said so far in a conversation, sent with every request.",
+  "definedIn": "conversations"
+ },
+ {
+  "term": "Model ID",
+  "aliases": [
+   "model IDs"
+  ],
+  "definition": "The exact name of a model that you send in a request, such as gpt-6.2-sol. Some names are fixed versions, and others always point to the newest one.",
   "definedIn": "model-choice"
  },
  {
-  "term": "Prefill",
-  "aliases": [],
-  "definition": "A half-written assistant message at the end of messages for Claude to continue; rejected with a 400 error on models after Claude 4.5.",
+  "term": "Reasoning effort",
+  "aliases": [
+   "effort",
+   "thinking level"
+  ],
+  "definition": "A request setting that tells a model how much to reason before it answers. The name and the levels differ by provider.",
   "definedIn": "model-choice"
  },
  {
@@ -116,7 +106,15 @@
   "aliases": [
    "rate limits"
   ],
-  "definition": "A cap on how many requests or tokens your organization may send per minute; going over returns a 429 error.",
+  "definition": "A cap on how many requests or tokens you may send in a certain time. Going over it returns a 429 error.",
   "definedIn": "a-request-that-fails"
+ },
+ {
+  "term": "Adapter",
+  "aliases": [
+   "adapters"
+  ],
+  "definition": "Code that translates between your program's own terms and the format of one provider.",
+  "definedIn": "model-adapters"
  }
 ]

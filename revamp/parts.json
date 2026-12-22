@@ -1,11 +1,152 @@
 {
- "cafe/first_tool.py": ["menu = json.dumps"],
- "cafe/model.py": ["@dataclass\nclass Reply"],
- "cafe/gemini_model.py": ["        extra: dict"],
- "cafe/openai_model.py": ["class OpenAIModel", "        extra: dict"],
- "cafe/claude_model.py": ["        extra: dict"],
- "cafe/prompts.py": ["\nEXAMPLES = "],
- "cafe/tools.py": ["def run_tool"],
- "cafe/limits.py": ["    def record"],
- "cafe/order_assistant.py": ["def take_turn", "def main"]
+ "cafe/first_tool.py": [
+  "menu = json.dumps"
+ ],
+ "cafe/model.py": [
+  "@dataclass\nclass Reply"
+ ],
+ "cafe/gemini_model.py": [
+  "        extra: dict"
+ ],
+ "cafe/openai_model.py": [
+  "class OpenAIModel",
+  "        extra: dict"
+ ],
+ "cafe/claude_model.py": [
+  "        extra: dict"
+ ],
+ "cafe/prompts.py": [
+  "\nEXAMPLES = "
+ ],
+ "cafe/tools.py": [
+  "def run_tool"
+ ],
+ "cafe/limits.py": [
+  "    def record"
+ ],
+ "cafe/order_assistant.py": [
+  "def take_turn",
+  "def main"
+ ],
+ "cafe/results.py": [
+  "def place_order"
+ ],
+ "cafe/checked_order.py": [
+  "def read_checked_order"
+ ],
+ "cafe/memory.py": [
+  "def recall"
+ ],
+ "cafe/notes.py": [
+  "def path_for"
+ ],
+ "cafe/index.py": [
+  "def split_by_size",
+  "class VectorIndex"
+ ],
+ "cafe/bm25.py": [
+  "    def scores",
+  "def rrf"
+ ],
+ "cafe/search_docs.py": [
+  "SEARCH_TOOL = "
+ ],
+ "cafe/inventory_server.py": [
+  "@mcp.tool(annotations=ToolAnnotations(read_only_hint=False",
+  "@mcp.resource"
+ ],
+ "cafe/mcp_agent.py": [
+  "async def ask"
+ ],
+ "cafe/knowledge_assistant.py": [
+  "def run_any"
+ ],
+ "cafe/untrusted.py": [
+  "def looks_injected"
+ ],
+ "cafe/catering_agent.py": [
+  "class QuoteLine",
+  "def review",
+  "def plan_catering"
+ ],
+ "cafe/planner.py": [
+  "def save_plan"
+ ],
+ "cafe/router.py": [
+  "def to_staff"
+ ],
+ "cafe/eval_harness.py": [
+  "def run_case",
+  "def grade",
+  "def run_suite"
+ ],
+ "cafe/tracing.py": [
+  "class TracedModel",
+  "def traced"
+ ],
+ "cafe/tool_loop.py": [
+  "def run_loop"
+ ],
+ "cafe/reviews.py": [
+  "def ask_all"
+ ],
+ "cafe/review_reply.py": [
+  "def problems_in"
+ ],
+ "cafe/sessions.py": [
+  "def save"
+ ],
+ "cafe/cited.py": [
+  "def check_quotes"
+ ],
+ "cafe/supplier_research.py": [
+  "def research_suppliers",
+  "def checked_report"
+ ],
+ "cafe/office_langgraph.py": [
+  "class State",
+  "def next_step"
+ ],
+ "cafe/tool_functions.py": [
+  "def place_order"
+ ],
+ "cafe/order_changes.py": [
+  "def run_tool_v3"
+ ],
+ "try_circles.py": [
+  "def broken"
+ ],
+ "cafe/fresh_start.py": [
+  "def last_exchanges"
+ ],
+ "cafe/approval.py": [
+  "def with_approval"
+ ],
+ "cafe/limited_assistant.py": [
+  "def ask"
+ ],
+ "cafe/config.py": [
+  "def get_model"
+ ],
+ "cafe/catering_quote.py": [
+  "def quote"
+ ],
+ "cafe/newsletter.py": [
+  "def newsletter"
+ ],
+ "cafe/research.py": [
+  "def run_research_tool"
+ ],
+ "cafe/resilient.py": [
+  "    def reply"
+ ],
+ "cafe/quote_tool.py": [
+  "CHECK_TOOLS = "
+ ],
+ "cafe/resumable.py": [
+  "def run_session"
+ ],
+ "cafe/practice_web.py": [
+  "def search_web"
+ ]
 }

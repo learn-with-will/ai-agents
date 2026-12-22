@@ -3,51 +3,45 @@ slug: output-validation
 title: "Output validation"
 topic: structured-data
 kind: task
-summary: "Valid JSON can still be wrong: check values against the café's menu and stock, retry once with the problems spelled out, then hand over to a person."
-goal: "Write checks a schema can't make, send the problems back to Claude for one retry, and hand the order to a person when it is still wrong."
+summary: "Valid JSON can still be wrong: check values against the café's menu and stock, retry once with the problems named, then ask a person."
+goal: "Write checks a schema can't make, send the problems back to the model for one retry, and hand over to a person when it is still wrong."
 requires: [structured-outputs]
-api: ["parsed_output", "ValidationError"]
+api: ["model_validate_json()", "ValidationError"]
 aliases: [parsing-and-validation]
 tags: [structured-outputs, validation, pydantic, retries]
 related: [structured-outputs, tool-results, self-correction, human-approval]
 ---
 ## Why you need it
 
-> **Key idea:** a schema checks the **shape** of an order, not whether it makes sense.
+Lesson 7.1 returns orders in the right shape. All of these have the right shape:
 
-Lesson 7.1 guarantees that every order the reader returns has a list of lines, each with a text
-`item` and a whole-number `quantity` of 1 or more. All of these orders pass that test:
+- one `croisant`, spelled the way the customer typed it;
+- one `mocha`, which the café doesn't sell;
+- 400 croissants, when the customer wrote 40;
+- 40 croissants, when 12 are left.
 
-- `croisant`, spelled the way the customer typed it;
-- `mocha`, which the café doesn't sell;
-- 400 croissants, when the customer wrote "40";
-- 40 croissants, when only 12 are left.
-
-The till would take every one of them. Catching them needs checks that know about the café: its
-menu, its stock, what's reasonable. That's ordinary code, and this lesson writes it.
+The till would accept every one of them. To catch them, you need checks that know the café: its menu, its stock
+and what is reasonable. That is ordinary code.
 
 ## Checks a schema can't make
 
-> **Key idea:** check the **values** against what your business knows.
-
-Each kind of check has its own source of truth:
-
-| Check | Source of truth |
+| Check | Where the truth is |
 |---|---|
 | The item exists | the menu |
 | Enough is left | today's stock |
-| The order isn't empty | common sense |
+| There is something in the order | common sense |
 
-The check returns a list of problems, each written as a sentence Claude could act on, the same idea
-as the tool errors in lesson 6.2. An empty list means the order can go to the till:
+`problems_in` returns a list of problems, each written as a sentence the model can use. An empty list means the
+order can go to the till:
 
 ```python
 # cafe/checked_order.py (part 1 of 2)
-from anthropic.types import MessageParam
 from pydantic import ValidationError
 from cafe import shop
+from cafe.config import get_model
+from cafe.model import Message
 from cafe.order_model import Order
-from cafe.read_order import INSTRUCTIONS, client
+from cafe.read_order import INSTRUCTIONS
 
 
 def problems_in(order: Order) -> list[str]:
@@ -63,52 +57,37 @@ def problems_in(order: Order) -> list[str]:
     return problems
 ```
 
-The menu message lists the real items, so Claude can see that `croisant` should be `croissant`.
+The message about the menu lists the real items, so the model can see that `croisant` should be `croissant`.
 
 ## One retry
 
-> **Key idea:** send the problems **back** to Claude once; don't loop forever.
-
-Some problems are reading mistakes Claude can fix if you tell it what's wrong: a misspelled item, a
-"40" read as "400". So the reader shows Claude its own answer, then the problems, and asks it to
-reread the message. That's one extra request. If the second answer still has problems, the order
-goes to a person:
+Some problems are reading mistakes, and the model can fix them if you say what is wrong. So the program shows it
+the problems and asks once more. If the second answer has problems too, a person takes over:
 
 ```python
 # cafe/checked_order.py (part 2 of 2)
 def read_checked_order(message: str) -> tuple[Order | None, list[str]]:
-    messages: list[MessageParam] = [{"role": "user", "content": message}]
+    model, messages = get_model(), list[Message]([message])
     problems: list[str] = []
     for _ in range(2):  # the first try and one retry
+        reply = model.reply(INSTRUCTIONS, messages, [], schema=Order.model_json_schema())
         try:
-            response = client.messages.parse(
-                model="claude-opus-5-5", max_tokens=16000, system=INSTRUCTIONS,
-                messages=messages, output_format=Order)
+            order = Order.model_validate_json(reply.text)
+            problems = problems_in(order)
         except ValidationError:
-            problems = ["The reply wasn't a complete, valid order."]
-            continue
-        order = response.parsed_output
-        problems = problems_in(order) if order else ["No order came back."]
-        if not problems:
+            order, problems = None, ["The reply wasn't a complete, valid order."]
+        if order and not problems:
             return order, []
-        messages.append({"role": "assistant", "content": response.content})
-        messages.append({"role": "user", "content": "That order can't go to the till: "
-                         + " ".join(problems) + " Reread my message and correct it."})
+        print("  [problems]", *problems)
+        messages += [reply, "That order can't go to the till: " + " ".join(problems)
+                     + " Reread my first message and correct the order."]
     return None, problems  # still wrong after one retry: a person takes over
 ```
 
-Why only one retry? Each one costs a request and makes the customer wait, and a problem that
-survives a clear explanation usually isn't a reading mistake. 40 croissants when 12 are left is
-what the customer asked for; no rereading changes the stock. That decision belongs to a person.
-
-When the reply itself is broken (cut off, or a refusal), `parse()` raises `ValidationError`
-(lesson 7.1), and the loop simply tries again from the original message.
+Why only once? Each retry costs a request and time. A problem that survives a clear explanation usually isn't a
+reading mistake. Forty croissants is what the customer asked for, and no second look changes the stock.
 
 ## Try it
-
-Two messages, run against the stand-in model. Its replies play Claude's part: the first time with a
-typo copied from the customer, the second time with "400" for "40". The checks and the retry
-messages are the café's real code:
 
 ```python
 # try_checked_order.py
@@ -118,54 +97,51 @@ print(read_checked_order("Two flat whites and a croisant for Sam"))
 print(read_checked_order("40 croissants for the office please"))
 ```
 
+With `qwen3:8b`, the lines that start with `[problems]` show what the first answer got wrong:
+
 ```text
+  [problems] 'croisant' is not on the menu (latte, flat white, tea, scone, croissant).
 (Order(customer_name='Sam', lines=[OrderLine(item='flat white', quantity=2), OrderLine(item='croissant', quantity=1)], pickup_time=None), [])
+  [problems] 'croissants' is not on the menu (latte, flat white, tea, scone, croissant).
+  [problems] 40 croissant is more than the 12 left.
 (None, ['40 croissant is more than the 12 left.'])
 ```
 
-The first order needed a retry. The message the café's code sent back was:
+The model copied "croisant" from the message. After the check named the problem and listed the menu, the second answer was right. The big order also had a wrong name at first, "croissants". With the name fixed, only the stock was still a problem, and no better answer can solve that. So the code gives back `None` and the reason, for a member of staff.
 
-```text
-That order can't go to the till: 'croisant' is not on the menu (latte, flat white, tea, scone, croissant). Reread my message and correct it.
-```
-
-In the second, the retry fixed "400" to "40", but 40 is still more than the 12 left, so the order
-went to a person with the reason attached. Four requests in all, two per order.
-
-> **You might think:** "If Claude makes a mistake, ask it to check its own answer."
+> **You might think:** "I can ask the model to check its own answer."
 >
-> **Actually:** the retry works because your code found the problem and said exactly what it was.
-> A vague "are you sure?" gives the model nothing new to go on. Lesson 12.4 returns to this.
+> **Actually:** the retry works because your code found the problem and named it. "Are you sure?" gives the model
+> nothing new. Lesson 12.4 returns to this.
 
-## A person in the loop
+## Handing over to a person
 
-> **Key idea:** "I couldn't do it" with a **reason** is a good result.
+An order that the program rejects isn't a failure of the program. The person who picks it up gets the customer's
+message and the list of problems, and can call the office and offer 12 croissants. A till that quietly accepted
+400 would be much worse.
 
-A rejected order isn't a failure of the system; it's the system working. The person who picks it
-up gets the customer's message and the list of problems, so they can phone the office and offer 12
-croissants. Compare that with a till that silently accepted 400.
-
-Where the order goes next depends on the café: a "needs attention" list on the counter screen, an
-e-mail, or the chat itself ("A member of staff will confirm your order"). Chapter 16 builds proper
-approval steps for agents.
+Where such orders go depends on the café: a list on the counter screen, an email, or a message to the customer
+that somebody will confirm the order. Chapter 16 builds approval steps for agents.
 
 ## Common mistakes
 
-- **Trusting valid JSON.** A schema checks types and fields, not whether `croisant` exists or 400 is
-  sensible. Check values in code.
-- **Vague feedback.** "That's wrong, try again" doesn't help. Say what's wrong and what's allowed.
-- **Retrying until it passes.** Each retry costs a request and time. Allow one, then hand over.
-- **Letting the model "fix" what the customer asked for.** Too few croissants left is a business
-  decision. Don't let a retry quietly change the quantity to 12.
-- **Dropping the reasons.** When a person takes over, pass on the problems you found.
+- Trusting valid JSON. Check the values against what your business knows.
+- Vague feedback. Say what is wrong and what is allowed.
+- Retrying until it passes. Allow one retry, then hand over.
+- Letting the model change what the customer wanted. If there are too few croissants, it may lower the quantity
+  just to pass the check. Compare the corrected order with the message, or ask the customer.
+- Losing the reasons. Give the person the problems you found.
 
 ## Recap
 
-- Structured outputs guarantee the shape of an answer, not that its values are right.
-- Check values against your own sources of truth: menu, stock, common sense.
-- Write problems as sentences, send them back with Claude's answer, and retry once.
-- Hand the rest to a person, with the reasons attached.
-- Retries fix reading mistakes; they can't fix a request the business can't meet.
+- A schema checks the shape. Your code checks the values.
+- Compare them with your own sources of truth, such as the menu and the stock.
+- Describe each problem in a sentence, send them back once, and then hand over to a person.
+- A retry can fix a reading mistake, but not a request the café can't meet.
 
-**You now know how to turn Claude's answers into data you can trust.** Next, chapter 8 looks at
-the context window: everything Claude reads on each request, and what happens as it fills up.
+Next, chapter 8 looks at everything the model reads on each request, and what happens when it gets too much.
+
+Sources, checked 22 December 2026: [Pydantic models](https://docs.pydantic.dev/latest/concepts/models/); what
+structured outputs guarantee, at
+[OpenAI](https://developers.openai.com/api/docs/guides/structured-outputs) and
+[Google](https://ai.google.dev/gemini-api/docs/structured-output).

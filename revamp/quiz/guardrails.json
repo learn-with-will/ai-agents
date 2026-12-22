@@ -30,11 +30,11 @@
   "topic": "guardrails",
   "lesson": "defense-in-depth",
   "type": "single-choice",
-  "prompt": "Which layer still protects the café when an injection gets past every input check?",
+  "prompt": "Which protection decides the worst case, whatever the model believes?",
   "options": [
    {
     "id": "a",
-    "text": "A longer system prompt"
+    "text": "A longer prompt"
    },
    {
     "id": "b",
@@ -42,15 +42,15 @@
    },
    {
     "id": "c",
-    "text": "A bigger model"
+    "text": "A larger model"
    },
    {
     "id": "d",
-    "text": "None"
+    "text": "The input check"
    }
   ],
   "answer": "b",
-  "explanation": "\"Model behavior is not a security control\": a fooled model still can't use a tool or permission it doesn't have."
+  "explanation": "A model that has been fooled still can't use a tool it doesn't have."
  },
  {
   "id": "gr-03",
@@ -154,54 +154,54 @@
   "topic": "guardrails",
   "lesson": "sandboxes",
   "type": "single-choice",
-  "prompt": "According to its docs, what can code in Anthropic's code execution tool reach on the internet?",
+  "prompt": "What does a sandbox do?",
   "options": [
    {
     "id": "a",
-    "text": "Anything"
+    "text": "It checks whether code is correct"
    },
    {
     "id": "b",
-    "text": "Nothing: the container has no internet access"
+    "text": "It limits what code can reach"
    },
    {
     "id": "c",
-    "text": "Only package managers"
+    "text": "It makes code faster"
    },
    {
     "id": "d",
-    "text": "Only the café's site"
+    "text": "It translates code"
    }
   ],
   "answer": "b",
-  "explanation": "\"The container has no internet access, so Claude can't download packages at runtime.\""
+  "explanation": "Whatever the code turns out to do, it can't get at much."
  },
  {
   "id": "gr-08",
   "topic": "guardrails",
   "lesson": "sandboxes",
   "type": "single-choice",
-  "prompt": "You create a Managed Agents environment through the API and leave out networking. What do you get?",
+  "prompt": "What should you always set yourself when you create a sandbox?",
   "options": [
    {
     "id": "a",
-    "text": "limited networking with no hosts"
+    "text": "Its color"
    },
    {
     "id": "b",
-    "text": "unrestricted networking"
+    "text": "Its network access"
    },
    {
     "id": "c",
-    "text": "An error"
+    "text": "Its name in capitals"
    },
    {
     "id": "d",
-    "text": "No network at all"
+    "text": "The time zone"
    }
   ],
   "answer": "b",
-  "explanation": "The docs: \"a create request that omits it gets unrestricted\". Set networking explicitly every time."
+  "explanation": "Some hosted sandboxes can reach the whole internet unless you change that."
  },
  {
   "id": "gr-09",
@@ -230,23 +230,23 @@
   "topic": "guardrails",
   "lesson": "human-approval",
   "type": "ordering",
-  "prompt": "Put the approval gate's steps for a supplier order in order.",
+  "prompt": "Put the steps of the approval gate in order.",
   "items": [
    {
-    "id": "s2",
-    "text": "The gate asks a member of staff"
-   },
-   {
     "id": "s4",
-    "text": "The result goes back to Claude as a tool result"
-   },
-   {
-    "id": "s1",
-    "text": "Claude asks for order_from_supplier"
+    "text": "The result, or the refusal, goes back to the model"
    },
    {
     "id": "s3",
-    "text": "Only an explicit yes runs the tool; anything else declines it"
+    "text": "The tool runs only after a clear yes"
+   },
+   {
+    "id": "s1",
+    "text": "The model asks for order_from_supplier"
+   },
+   {
+    "id": "s2",
+    "text": "The gate shows a person the tool and its inputs"
    }
   ],
   "answer": [
@@ -255,7 +255,7 @@
    "s3",
    "s4"
   ],
-  "explanation": "The gate sits between the model's call and your code running it, and a refusal is still a valid tool result."
+  "explanation": "A refusal is a tool result like any other."
  },
  {
   "id": "gr-11",
@@ -293,26 +293,26 @@
   "topic": "guardrails",
   "lesson": "human-approval",
   "type": "single-choice",
-  "prompt": "In the Claude Agent SDK, which tools never reach your can_use_tool callback?",
+  "prompt": "What should the person who approves see?",
   "options": [
    {
     "id": "a",
-    "text": "Tools that fail"
+    "text": "A summary written by the model"
    },
    {
     "id": "b",
-    "text": "Tools already approved, for example by allowed_tools or a permission mode"
+    "text": "The tool and its real inputs"
    },
    {
     "id": "c",
-    "text": "MCP tools"
+    "text": "Only the name of the agent"
    },
    {
     "id": "d",
-    "text": "All of them in default mode"
+    "text": "Nothing, to save time"
    }
   ],
   "answer": "b",
-  "explanation": "\"Auto-approved tools never reach canUseTool\"; don't pre-approve a tool you meant to gate."
+  "explanation": "The model's own description may leave out what matters."
  }
 ]

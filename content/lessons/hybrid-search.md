@@ -3,48 +3,39 @@ slug: hybrid-search
 title: "Hybrid search"
 topic: retrieval
 kind: task
-summary: "Embeddings miss exact words like 'soy': add BM25 keyword search, merge both rankings with reciprocal rank fusion, and know where reranking fits."
-goal: "Build BM25 keyword search in plain Python, merge it with vector search using reciprocal rank fusion, and show a café query each one gets wrong alone."
+summary: "A search by meaning can miss exact words such as 'soy': add a keyword search, merge both rankings, and see which queries each gets wrong."
+goal: "Build a BM25 keyword search in plain Python, merge it with vector search, and show a café question that each one gets wrong alone."
 requires: [chunks-and-indexes]
-api: ["BM25", "reciprocal rank fusion", "k = 60"]
+api: ["BM25", "rrf"]
 tags: [rag, bm25, hybrid-search, reranking]
 related: [embeddings, chunks-and-indexes, agentic-retrieval, wrong-answers-from-retrieval]
 ---
 ## Why you need it
 
-> **Key idea:** meaning search can **miss** a word that matters exactly.
+A customer types a single word: "soy". The FAQ has a line about it: "We don't stock soy or almond milk." But the search from
+lesson 10.3 puts the section about scones first. One word gives the embedding model very little to go on.
 
-A customer types just "soy". The FAQ has one line about it: "We don't stock soy or almond milk."
-Search by meaning, and the café's index ranks the *Scone* section first. A one-word query gives
-the embedding model almost nothing to work with, and "soy" means little to it next to scones.
+Anthropic's post on [contextual retrieval](https://www.anthropic.com/engineering/contextual-retrieval) describes the same
+problem with error codes. A search by meaning finds text about errors in general and may miss the one page that contains the
+exact code. Product names, codes and rare words are typical cases.
 
-Anthropic's post on contextual retrieval describes the same weakness with a support example: for the
-query "Error code TS-999", an embedding model "might find content about error codes in general, but
-could miss the exact 'TS-999' match." Item codes, product names and rare words are where it shows.
-The fix is old and simple: also search by the words themselves, and combine the two results.
+The remedy is to search for the words as well.
 
-> **Hybrid search:** running a keyword search and a meaning (vector) search on the same question,
-> and merging their rankings.
+> **Hybrid search:** running a keyword search and a search by meaning for the same question, and merging the two rankings.
 
-## BM25
+## Keyword search with BM25
 
-> **Key idea:** BM25 ranks chunks by **shared words**, weighted by how rare each word is.
+> **BM25:** a widely used formula that ranks texts by the words they share with a question.
 
-**BM25** ("Best Matching 25") is the classic ranking formula of keyword search. The post sums it up:
-it "uses lexical matching to find precise word or phrase matches", builds on TF-IDF, and refines it
-"by considering document length and applying a saturation function to term frequency, which helps
-prevent common words from dominating the results."
+A chunk scores higher when:
 
-In plain words, a chunk scores higher when:
+- it contains rare words from the question. "Soy" is in one chunk and "the" is in most, so "soy" counts for much more;
+- it contains them several times, although each repeat adds less than the one before;
+- it is short, because a match in two lines says more than the same match in a long text.
 
-- it contains the question's words, especially **rare** ones: "soy" appears in one chunk, "the" in
-  almost all, so "soy" counts for far more;
-- it contains them more often, but with **diminishing returns**: the tenth "milk" adds little;
-- it is **short**: a match in a two-line chunk means more than the same match in a long one.
-
-Two settings tune this, `k1` (how quickly repeats stop counting) and `b` (how much length matters).
-Robertson and Zaragoza's 2009 review of BM25 says experiments "suggest that in general values such as
-0.5 < b < 0.8 and 1.2 < k1 < 2 are reasonably good in many circumstances". The café uses 0.75 and 1.5.
+Two numbers tune it: `k1` for repeats and `b` for length. The
+[review of BM25](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf) by two of its researchers names
+values between 1.2 and 2 for `k1` and between 0.5 and 0.8 for `b` as reasonable in many cases:
 
 ```python
 # cafe/bm25.py (part 1 of 3)
@@ -68,8 +59,7 @@ class BM25:
         self.idf = {w: math.log(1 + (n - m + 0.5) / (m + 0.5)) for w, m in df.items()}
 ```
 
-`idf` is the rarity weight: high for a word in few chunks, low for one in many (this common form
-of it never goes below zero). Scoring a question applies the three rules above to every chunk:
+`idf` is the weight for rarity. Scoring applies the three rules to every chunk:
 
 ```python
 # cafe/bm25.py (part 2 of 3)
@@ -82,18 +72,16 @@ of it never goes below zero). Scoring a question applies the three rules above t
         return out
 ```
 
-`scores` returns one number per chunk, in the same order as the texts.
+## Merging two rankings
 
-## Merging rankings
+The two searches use different scales. Similarities here lie between 0.3 and 0.9, while BM25 scores start at 0 and can reach
+several points. Adding them would let one side decide everything.
 
-> **Key idea:** reciprocal rank fusion merges lists by **position**, not by score.
+> **Reciprocal rank fusion (RRF):** merging several rankings by position, giving each item 1 / (k + rank) points from every
+> list.
 
-The two searches give scores on different scales: similarities around 0.4 to 0.8, BM25 scores from
-0 up to several units. Adding them would let one side drown the other. **Reciprocal rank fusion**
-(RRF), from Cormack, Clarke and Büttcher (2009), ignores the scores and uses only each chunk's place
-in each list. A chunk's fused score is the sum, over the lists, of 1 / (k + its rank), "where k = 60
-was fixed during a pilot investigation". A chunk near the top of either list rises; one near the top
-of both rises most.
+[The paper that introduced it](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf) set k to 60, and that is still the usual
+choice. An item near the top of either list does well, and one near the top of both does best:
 
 ```python
 # cafe/bm25.py (part 3 of 3)
@@ -106,11 +94,22 @@ def rrf(rankings: list[list[int]], k: int = 60) -> list[int]:
     return sorted(score, key=lambda item: -score[item])
 ```
 
-`cafe/search_docs.py` builds both searches over the same section chunks from lesson 10.3, and its
-`hybrid_search` fuses them:
+Then both searches run over the same chunks:
 
 ```python
-# cafe/search_docs.py (hybrid_search)
+# cafe/search_docs.py (part 1 of 2)
+import numpy as np
+from cafe.bm25 import BM25, rrf
+from cafe.embed import embed
+from cafe.index import DOCS, Chunk, split_sections
+from cafe.tools import tool
+
+CHUNKS = [c for f in sorted(DOCS.glob("*.md")) for c in split_sections(f)]
+TEXTS = [f"{c.title}\n{c.text}" for c in CHUNKS]
+VECTORS = embed(TEXTS)
+KEYWORDS = BM25(TEXTS)
+
+
 def hybrid_search(query: str, k: int = 3) -> list[tuple[float, Chunk]]:
     similarity = VECTORS @ embed([query])[0]
     by_meaning = [int(i) for i in np.argsort(-similarity)]
@@ -121,12 +120,9 @@ def hybrid_search(query: str, k: int = 3) -> list[tuple[float, Chunk]]:
     return [(round(float(similarity[i]), 3), CHUNKS[i]) for i in best]
 ```
 
-The keyword list keeps only chunks that share at least one word with the question. Each result
-still carries its similarity score, which lesson 10.6 uses.
+The keyword list contains only chunks that share a word with the question.
 
 ## Try it
-
-Compare the three rankings for three short queries:
 
 ```python
 # try_hybrid.py
@@ -143,8 +139,6 @@ for q in ["soy", "skimmed", "receipt"]:
     print("  hybrid: ", [c.title for _, c in hybrid_search(q, k=2)])
 ```
 
-A real run:
-
 ```text
 soy
   meaning: ['Scone', 'Tea']
@@ -160,37 +154,32 @@ receipt
   hybrid:  ['Payment', 'Order ahead and pick-up']
 ```
 
-For "soy" and "skimmed", meaning search puts *Scone* first and keyword search finds the one right
-section; hybrid puts it first. For "receipt" it's the other way round: the FAQ says "Receipts", and
-this simple keyword search treats that as a different word, so it finds nothing; meaning search
-finds *Payment*, and hybrid keeps it. Each search covers the other's blind spot.
+For "soy" and "skimmed", the keyword search finds the one right section, and the hybrid search puts it first. For "receipt"
+it is the other way round. The FAQ says "Receipts", which this simple keyword search treats as a different word. The search
+by meaning finds it anyway.
 
 ## Reranking
 
-> **Key idea:** a **reranker** reads each candidate with the question and reorders them.
+> **Reranker:** a model that reads a question together with each candidate passage and puts the candidates in a better order.
 
-With large knowledge bases, a further step is common: take the top results of hybrid search and
-pass each one, together with the question, through a **reranking model**, which scores how well that
-passage answers that question. Anthropic's post took the top 150 chunks, reranked them, and kept the
-top 20. It also notes the cost: reranking "inevitably adds a small amount of latency". Rerankers are
-offered as services (the post used Cohere's; Claude's docs mention Voyage AI's). The café's 14 chunks
-don't need one.
+With a large collection, you can first take the best 100 or so results from the hybrid search and let a reranker sort them.
+It is more precise, because it sees question and passage together. It also adds time to every search. The café's 14 chunks
+don't need it.
 
 ## Common mistakes
 
-- **Adding raw scores from both searches.** Their scales differ; merge by rank, as RRF does.
-- **Expecting keyword search to understand variants.** "receipt" doesn't match "Receipts" here.
-  Real search engines reduce words to their stems; this short version doesn't.
-- **Dropping meaning search for keywords.** Keywords miss synonyms and paraphrases; keep both.
-- **Reranking everything.** A reranker adds a call per query; use it when measurement shows it helps.
+- Adding the scores of both searches. Merge by rank.
+- Expecting keyword search to know that "receipt" and "receipts" belong together. Real search engines handle word forms, and
+  this short version doesn't.
+- Replacing the search by meaning with keywords. Then "dairy-free" finds nothing.
+- Adding a reranker before measuring that the order is the problem.
 
 ## Recap
 
-- Meaning search can miss exact words, such as names, codes and rare terms.
-- BM25 scores chunks by shared words, weighted by rarity, repeats and chunk length.
-- Reciprocal rank fusion merges rankings by position: the sum of 1 / (60 + rank).
-- Hybrid search covers each method's blind spots, as "soy" and "receipt" show.
-- A reranker can reorder the top candidates, at the cost of an extra step per query.
+- A search by meaning can miss exact words, and a keyword search misses other wordings.
+- BM25 ranks chunks by shared words, weighted by rarity, repeats and length.
+- Reciprocal rank fusion merges rankings by position.
+- Hybrid search covers the weak spots of both.
+- A reranker can improve the order of the best results, at the cost of time.
 
-**You now know how to find both the right meaning and the right words.** Next, lesson 10.5 hands this
-search to the agent as a tool.
+Next, lesson 10.5 gives this search to the agent.

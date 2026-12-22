@@ -31,25 +31,25 @@
   "topic": "injection",
   "lesson": "prompt-injection",
   "type": "match-pair",
-  "prompt": "Match each kind of attack to its attacker.",
+  "prompt": "Match each kind of attack to the attacker.",
   "pairs": [
    {
-    "left": "Direct injection or jailbreak",
+    "left": "Direct",
     "right": "The user, who types the attack"
    },
    {
-    "left": "Indirect injection",
-    "right": "A third party, through content the agent reads"
+    "left": "Indirect",
+    "right": "Someone else, through content the agent reads"
    }
   ],
-  "explanation": "Anthropic's docs separate the two threat models: the user as adversary, or third-party content (web pages, emails, documents, tool results) carrying instructions."
+  "explanation": "Agents read much that others wrote, so the indirect kind is the bigger worry."
  },
  {
   "id": "inj-03",
   "topic": "injection",
   "lesson": "prompt-injection",
   "type": "single-choice",
-  "prompt": "Why can't a model reliably tell an injected instruction from the operator's instructions?",
+  "prompt": "Why can't a model reliably tell an attacker's instruction from yours?",
   "options": [
    {
     "id": "a",
@@ -57,7 +57,7 @@
    },
    {
     "id": "b",
-    "text": "It reads instructions and data as the same kind of thing: text in one context"
+    "text": "It reads both as text in the same context"
    },
    {
     "id": "c",
@@ -69,19 +69,34 @@
    }
   ],
   "answer": "b",
-  "explanation": "As Simon Willison puts it, LLMs follow instructions in content, whatever its source; trusted and untrusted text share one context."
+  "explanation": "Training helps, but the line between instructions and data stays blurry."
  },
  {
   "id": "inj-04",
   "topic": "injection",
   "lesson": "prompt-injection",
-  "type": "fill-blank",
-  "prompt": "In OWASP's Top 10 for LLM Applications 2026, prompt injection is entry LLM____.",
-  "answer": [
-   "01",
-   "1"
+  "type": "single-choice",
+  "prompt": "One attack in a test had no effect. What may you conclude?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The agent is safe"
+   },
+   {
+    "id": "b",
+    "text": "Little. Another model, wording or run can end differently"
+   },
+   {
+    "id": "c",
+    "text": "The model is immune"
+   },
+   {
+    "id": "d",
+    "text": "No more tests are needed"
+   }
   ],
-  "explanation": "LLM01:2026 Prompt Injection heads the list."
+  "answer": "b",
+  "explanation": "Plan for the day when an attack works, and limit what it can do."
  },
  {
   "id": "inj-05",
@@ -168,46 +183,46 @@
   "topic": "injection",
   "lesson": "injection-defenses",
   "type": "single-choice",
-  "prompt": "Where do Anthropic's docs say third-party content should go?",
+  "prompt": "Where should text from a website go?",
   "options": [
    {
     "id": "a",
-    "text": "In the system prompt, so Claude sees it first"
+    "text": "Into the system prompt"
    },
    {
     "id": "b",
-    "text": "Only in tool_result blocks"
+    "text": "Into a tool result, as JSON with its source"
    },
    {
     "id": "c",
-    "text": "In a plain user text block"
+    "text": "Into the customer's message"
    },
    {
     "id": "d",
-    "text": "In a mid-conversation system message"
+    "text": "Into the tool's description"
    }
   ],
   "answer": "b",
-  "explanation": "\"Deliver third-party content to Claude inside tool_result blocks, never in system prompts or plain user text blocks.\""
+  "explanation": "The system prompt is for your own instructions only."
  },
  {
   "id": "inj-09",
   "topic": "injection",
   "lesson": "injection-defenses",
   "type": "ordering",
-  "prompt": "Put the review agent's safeguards in the order they act on one review.",
+  "prompt": "Put the review agent's protections in the order in which they act.",
   "items": [
    {
-    "id": "s3",
-    "text": "The reply is checked for unknown links"
+    "id": "s2",
+    "text": "The text goes to the agent as labelled JSON"
    },
    {
     "id": "s1",
-    "text": "A small model screens the tool output"
+    "text": "A small model screens the review"
    },
    {
-    "id": "s2",
-    "text": "The content goes back JSON-encoded and labelled as untrusted"
+    "id": "s3",
+    "text": "Code checks the reply for unknown addresses"
    }
   ],
   "answer": [
@@ -215,34 +230,34 @@
    "s2",
    "s3"
   ],
-  "explanation": "Screen the content, wrap what passes (or a notice) as labelled data, then check what leaves the agent."
+  "explanation": "Screen what comes in, label what passes, and check what goes out."
  },
  {
   "id": "inj-10",
   "topic": "injection",
   "lesson": "injection-defenses",
   "type": "single-choice",
-  "prompt": "The Haiku screen returns no verdict because the request was declined. What should the code do?",
+  "prompt": "The screen gives no answer. What should the code do?",
   "options": [
    {
     "id": "a",
-    "text": "Pass the content on unchanged"
+    "text": "Let the text through"
    },
    {
     "id": "b",
-    "text": "Treat it as suspected injection and withhold the content"
+    "text": "Treat it as suspicious and hold it back"
    },
    {
     "id": "c",
-    "text": "Retry until it answers"
+    "text": "Try forever"
    },
    {
     "id": "d",
-    "text": "Stop the whole café system"
+    "text": "Delete the website"
    }
   ],
   "answer": "b",
-  "explanation": "The docs say to treat a refusal from the screen the same way as a suspected injection; failing closed is safer than failing open."
+  "explanation": "When in doubt, keep the text away from the agent."
  },
  {
   "id": "inj-11",
@@ -274,5 +289,32 @@
    "c"
   ],
   "explanation": "Putting reviews in the system prompt would give them operator-level authority; the docs say never to do that."
+ },
+ {
+  "id": "inj-12",
+  "topic": "injection",
+  "lesson": "injection-defenses",
+  "type": "single-choice",
+  "prompt": "Which layer still holds when the model has been fooled completely?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The rule in the prompt"
+   },
+   {
+    "id": "b",
+    "text": "Having no tool that acts"
+   },
+   {
+    "id": "c",
+    "text": "The label on the text"
+   },
+   {
+    "id": "d",
+    "text": "The screen"
+   }
+  ],
+  "answer": "b",
+  "explanation": "An agent that can only read can't place an order."
  }
 ]

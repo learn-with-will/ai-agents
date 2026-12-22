@@ -30,7 +30,7 @@ In lesson 4.2, each tool had two parts: a definition for the model and code that
 you write an ordinary function, and they build the definition from it:
 
 ```python
-# cafe/tool_functions.py
+# cafe/tool_functions.py (part 1 of 2)
 from cafe.tools import run_tool
 
 
@@ -46,8 +46,12 @@ def check_stock(item: str) -> str:
         item: A menu item, for example "latte".
     """
     return run_tool("check_stock", {"item": item})
+```
 
+The order tool looks the same, with two inputs:
 
+```python
+# cafe/tool_functions.py (part 2 of 2)
 def place_order(item: str, quantity: int) -> str:
     """Order a quantity of one menu item. Check stock first.
 
@@ -89,7 +93,6 @@ import asyncio
 from google.adk.agents import LlmAgent
 from google.adk.agents.run_config import RunConfig
 from google.adk.runners import InMemoryRunner
-from google.genai import types
 from cafe.assistant import SYSTEM
 from cafe.tool_functions import check_stock, get_menu, place_order
 
@@ -97,21 +100,12 @@ agent = LlmAgent(name="order_assistant", model="gemini-helium", instruction=SYST
                  tools=[get_menu, check_stock, place_order])
 
 
-async def ask_async(request: str) -> str:
-    runner = InMemoryRunner(agent=agent, app_name="cafe")
-    session = await runner.session_service.create_session(app_name="cafe", user_id="customer")
-    message = types.Content(role="user", parts=[types.Part(text=request)])
-    answer = ""
-    async for event in runner.run_async(user_id="customer", session_id=session.id,
-                                        new_message=message,
-                                        run_config=RunConfig(max_llm_calls=10)):
-        if event.is_final_response() and event.content:
-            answer = "".join(p.text or "" for p in event.content.parts or [])
-    return answer
-
-
 def ask(request: str) -> str:
-    return asyncio.run(ask_async(request))
+    runner = InMemoryRunner(agent=agent, app_name="cafe")
+    events = asyncio.run(runner.run_debug(
+        request, quiet=True, run_config=RunConfig(max_llm_calls=10)))
+    parts = (events[-1].content and events[-1].content.parts) or []
+    return "".join(part.text or "" for part in parts)
 ```
 
 ```python
@@ -135,7 +129,8 @@ def ask(request: str) -> str:
 ```
 
 Install the one you want with `pip install openai-agents`, `pip install google-adk` or `pip install anthropic`.
-The ADK version is longer because ADK always works with sessions and events, even for a single question.
+The ADK version returns a list of events, because ADK always works with sessions and events. The last
+event holds the answer.
 
 Each has its own name for the step limit from lesson 5.3:
 

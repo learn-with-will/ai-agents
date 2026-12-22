@@ -32,4 +32,5 @@ class ClaudeModel:
         calls = [ToolCall(b.id, b.name, dict(b.input)) for b in r.content if b.type == "tool_use"]
         return Reply("".join(b.text for b in r.content if b.type == "text"), calls,
                      STOPS.get(r.stop_reason or "", "other"),
-                     r.usage.input_tokens, r.usage.output_tokens, list(r.content))
+                     r.usage.input_tokens, r.usage.output_tokens,
+                     [b.model_dump(mode="json", exclude_unset=True) for b in r.content])

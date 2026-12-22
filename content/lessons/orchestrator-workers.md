@@ -3,100 +3,89 @@ slug: orchestrator-workers
 title: "Orchestrator-workers"
 topic: workflows
 kind: task
-summary: "One model call splits a job it couldn't plan in advance into sub-tasks, worker calls handle each one, and a final call puts the results together."
-goal: "Build an orchestrator that turns a catering request into sub-tasks, run a worker call per sub-task, and combine the results into one quote."
+summary: "Let one model call split a request into tasks, give each task to a worker call, and combine the results into one answer."
+goal: "Build an orchestrator that turns a catering request into tasks, run a worker for each task, and combine the results into one quote."
 requires: [parallelization, task-decomposition]
-api: ["plan_tasks()", "json.loads"]
+api: ["parse()", "complete()"]
 tags: [workflows, orchestrator-workers, catering, decomposition]
 related: [parallelization, task-decomposition, subagents, project-catering-agent]
 ---
 ## Why you need it
 
-> **Key idea:** sometimes the sub-tasks themselves depend on the **request**.
+In lesson 13.3, the café ran the same three checks on every review. Catering requests aren't like that. "Lunch for 40, 10 vegan" needs two kinds of
+mains. "A birthday lunch for 25: 6 vegan, 2 children, and a cake if you can" also needs something for the children and an answer about the cake, which
+isn't on the menu. You can't list the parts in advance, because each request brings its own.
 
-Sectioning in lesson 13.3 worked because the café always runs the same three checks on a review.
-Catering requests aren't like that. "Lunch for 40, 10 vegan" needs a vegan count and a main count.
-"A birthday lunch for 25: 6 vegan, 2 children, and a cake if you can" also needs something for the
-children and an answer about the cake, which isn't on the catering menu. Next week someone asks about
-gluten. You can't write the list of sub-tasks in advance, because each request brings its own.
+A model can write that list.
 
-The fourth pattern in Anthropic's *Building effective agents* lets a model write that list:
-**orchestrator-workers**.
+> **Orchestrator-workers:** a workflow in which one model call splits a request into tasks, other calls do them, and a last call combines the results.
 
-## The pattern
+The name comes from Anthropic's [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents). OpenAI's
+[guide to agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) describes a similar shape for agents
+and calls it the manager pattern.
 
-> **Key idea:** the orchestrator **decides** the sub-tasks; workers do them; one call combines.
-
-The guide's definition: "a central LLM dynamically breaks down tasks, delegates them to worker LLMs,
-and synthesizes their results." It fits "complex tasks where you can't predict the subtasks needed".
-And it names the difference from parallelization exactly: "the key difference from parallelization is
-its flexibility—subtasks aren't pre-defined, but determined by the orchestrator based on the specific
-input."
+## The three stages
 
 ```sequence
 @steps
 actor code: Your code | the workflow @primary
-actor orch: Orchestrator | the planning and final calls @neutral
-actor work: Workers | one call per sub-task @amber
+actor orch: Orchestrator | plans, then combines @neutral
+actor work: Workers | one call per task @amber
 code -> orch: the catering request
-= The orchestrator only plans: it returns a list of sub-tasks.
-orch --> code: 3 sub-tasks, as JSON
+= The orchestrator only plans. It returns a list of tasks.
+orch --> code: 3 tasks
 = Your code checks the list before using it.
-code -> work: one call per sub-task
-= Each worker sees only its own sub-task and the menu.
+code -> work: one call per task
+= Each worker sees only its own task and the menu.
 work --> code: 3 results
-code -> orch: request + all results
-= A final call writes one quote from the pieces.
+code -> orch: the request and all the results
+= A last call writes one quote from the pieces.
 orch --> code: the quote for the customer
 ```
 
-It's still a workflow: your code runs the three stages in a fixed order. Only the *list* in the
-middle comes from the model. When the model also chooses what happens after each result, you have
-an agent, and chapter 14 builds agents that hand work to other agents.
+It is still a workflow, because your code runs the three stages in a fixed order. Only the list in the middle comes from the model. If the model also
+decided what to do after each result, it would be an agent.
 
 ## The code
 
-> **Key idea:** treat the orchestrator's plan as **data** to check, not as instructions to trust.
-
 ```python
-# cafe/catering_quote.py
-import json
+# cafe/catering_quote.py (part 1 of 2)
+from pydantic import BaseModel, ConfigDict, Field
 from cafe.catering import catering_menu
-from cafe.llm import complete
+from cafe.llm import complete, parse
 
-ORCHESTRATOR = ("You split a catering request for Corner Café into independent sub-tasks, "
-                "one per part of the request that needs its own answer. Reply with only a "
-                'JSON list like [{"task": "..."}], at most 4 items.')
-WORKER = "You handle one part of a catering quote for Corner Café. Use only this menu: "
+ORCHESTRATOR = ("You split a catering request for Corner Café into independent tasks for "
+                "colleagues who won't see the request. Put every number they need into the "
+                "task. Don't answer the tasks.")
+WORKER = ("You do one task for a catering quote at Corner Café. Answer in one or two plain "
+          "sentences, with items and quantities, no prices. Use only this menu: ")
 
 
-def plan_tasks(request: str) -> list[str]:
-    reply = complete(request, system=ORCHESTRATOR)
-    tasks = json.loads(reply)  # raises if the reply isn't JSON
-    if not isinstance(tasks, list) or not 1 <= len(tasks) <= 4:
-        raise ValueError(f"expected 1 to 4 tasks, got: {reply}")
-    return [str(t["task"]) for t in tasks]
-
-def quote(request: str) -> str:
-    tasks = plan_tasks(request)                                           # orchestrator
-    menu = catering_menu()
-    results = [complete(t, system=WORKER + menu, effort="low") for t in tasks]  # workers
-    parts = "\n\n".join(f"Task: {t}\nResult: {r}" for t, r in zip(tasks, results))
-    return complete(f"Request: {request}\n\n{parts}\n\nWrite one short quote for the "
-                    "customer from these results.", system=WORKER + menu)  # synthesis
+class Plan(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tasks: list[str] = Field(description="1 to 4 sub-tasks, each a complete sentence.")
 ```
 
-Three details matter:
+The three stages run in order:
 
-- **The plan is checked.** `json.loads` fails on a reply that isn't JSON, and the length check stops a
-  plan with no tasks or with twenty. Lesson 7.1's structured outputs make the shape guaranteed; the
-  limit on how many tasks stays your decision.
-- **Workers get only what they need:** their own sub-task and the menu (`catering_menu()` from the
-  café's catering data, lesson 12.1). A worker on "a birthday cake" doesn't need to know about the
-  vegans.
-- **Workers run at low effort.** Each sub-task is small, and the effort docs suggest `low` for
-  "Simpler tasks that need the best speed and lowest costs, such as subagents". The workers run one
-  after another here; `asyncio.gather` from lesson 13.3 would run them at the same time.
+```python
+# cafe/catering_quote.py (part 2 of 2)
+def quote(request: str) -> str:
+    tasks = parse(request, Plan, ORCHESTRATOR).tasks  # orchestrator
+    if not 1 <= len(tasks) <= 4:
+        raise ValueError(f"expected 1 to 4 tasks, got {len(tasks)}")
+    system = WORKER + catering_menu()
+    results = [complete(task, system, small=True) for task in tasks]  # workers
+    for task, result in zip(tasks, results):
+        print(f"* {task}\n  -> {result}")
+    parts = "\n\n".join(f"Task: {t}\nResult: {r}" for t, r in zip(tasks, results))
+    return complete(f"Request: {request}\n\n{parts}\n\nWrite one short quote for the customer "
+                    "from these results.", system)  # synthesis
+```
+
+- The plan is checked. Structured outputs give it the right shape, and the program refuses a plan with no tasks or with twenty.
+- Each worker gets its own task and the menu, and nothing else. It doesn't see the original request, so the task has to be complete.
+- The workers use the smaller model. They run one after another here. With `ThreadPoolExecutor` they could run together.
 
 ## Try it
 
@@ -107,53 +96,47 @@ from cafe.catering_quote import quote
 print(quote("A birthday lunch for 25 on Friday: 6 vegan, 2 children, and a cake if you can."))
 ```
 
-One run with the stand-in model, which was scripted to return three sub-tasks. This is the list of
-requests the café's code sent, from the stand-in's log: each line shows the start of the system prompt,
-the start of the message, and the effort:
+With `qwen3:8b`:
 
 ```text
-1 You split a catering request for Corner  | A birthday lunch for 25 on Friday: 6 vegan, 2 children, and  | {'effort': 'medium'}
-2 You handle one part of a catering quote  | Vegan mains for 6 guests | {'effort': 'low'}
-3 You handle one part of a catering quote  | Portions for 2 children | {'effort': 'low'}
-4 You handle one part of a catering quote  | A birthday cake | {'effort': 'low'}
-5 You handle one part of a catering quote  | Request: A birthday lunch for 25 on Friday: 6 vegan, 2 child | {'effort': 'medium'}
+* Prepare 25 lunch meals for Friday, including 6 vegan options, 2 children's meals, and a cake if possible.
+  -> 6 vegan wraps, 2 cheese sandwiches, 17 chicken sandwiches, and 1 cake (if possible).
+* Ensure 6 vegan meals are prepared for Friday, with dietary restrictions clearly noted.
+  -> 6 vegan wraps, 6 fruit cups, and 6 lemonades prepared for Friday, all marked as vegan per dietary restrictions.
+* Prepare 2 children's meals for Friday, suitable for young guests.
+  -> Two vegan wraps, two fruit cups, and two lemonades for two children's meals.
+* Arrange for a cake to be made for Friday's event, if feasible.
+  -> The menu does not include a cake option; available items are vegan wrap, chicken sandwich, cheese sandwich, fruit cup, and lemonade. No cake can be arranged based on the provided menu.
+We'll prepare 6 vegan wraps, 2 cheese sandwiches, 17 chicken sandwiches, and a cake (not available per menu). Children's meals included as 2 vegan wraps with fruit cups and lemonades.
 ```
 
-Five calls for one quote: the orchestrator, three workers, the final combination. Another request
-gives another list, and that's the point of the pattern.
+Look at the parts. The orchestrator made four tasks that overlap: the first already contains the vegan guests, the children and the cake. The first worker planned cheese sandwiches for the children, and the third planned vegan wraps. One worker listed a cake that isn't on the menu, and another said that there is none. The final text put all of it together without noticing.
+
+This is the usual weakness of the pattern. The workers can't see each other, so the quality depends on how well the job is divided. A larger model may do better. Code can help too: check the final quote against the number of guests and the menu, as in lesson 12.4.
 
 ## When to use it
 
-> **Key idea:** pay for an orchestrator only when the sub-tasks really **vary**.
-
-| If the sub-tasks are… | Use |
+| The parts are… | Use |
 |---|---|
-| the same every time | sectioning (13.3) |
-| different per request | orchestrator-workers |
-| decided step by step | an agent (chapter 14) |
+| the same every time | sectioning (lesson 13.3) |
+| different for each request | orchestrator-workers |
+| decided step by step | an agent |
 
-The guide's own examples are coding changes across many files and searches across many sources:
-jobs where the number and kind of sub-tasks depends on what's asked. For the café's catering, the
-variety of requests earns it. For the three fixed review checks, it would be an expensive way to write
-a list you already know.
+An orchestrator costs at least two calls more than the work itself. For three checks that never change, that would be an expensive way to write a list
+you already have.
 
 ## Common mistakes
 
-- **Trusting the orchestrator's list as it is.** Parse it, check its shape and cap its length before
-  you spend a call per item.
-- **Giving workers the whole request.** Each worker should see its own sub-task; extra context blurs
-  its focus and costs tokens.
-- **Using an orchestrator for fixed sub-tasks.** If the list never changes, write it in code.
-- **Skipping the combination step.** Pasting worker results together gives the customer three answers
-  instead of one quote.
+- Using the plan without checking it. Limit the number of tasks.
+- Tasks that can't be understood on their own. The worker sees nothing else.
+- Skipping the last call. Three separate answers aren't a quote.
+- Trusting the combined text for prices. Calculate totals in code (lesson 12.4).
 
 ## Recap
 
-- Orchestrator-workers: one call splits the job, worker calls do the parts, one call combines.
-- Unlike sectioning, the sub-tasks are decided per request by the orchestrator.
-- Check the orchestrator's plan as data: valid JSON, a sensible number of tasks.
-- Give each worker only its sub-task and what it needs; small sub-tasks can run at low effort.
-- Choose it when sub-tasks vary between requests; use sectioning when they don't.
+- One call splits the job, workers do the parts, and a last call combines them.
+- Use it when the parts differ from request to request.
+- Check the plan before you spend calls on it.
+- Give each worker a complete task and only what it needs.
 
-**You now know how to let a model plan the sub-tasks of a workflow.** Next, lesson 13.5 adds a checker
-that sends work back until it's right: evaluator-optimizer.
+Next, lesson 13.5 adds a second model call that checks the first.

@@ -3,149 +3,113 @@ slug: agent-costs
 title: "Agent costs"
 topic: cost-and-speed
 kind: concept
-summary: "Why each step of an agent costs more than the last, how to price a run from its usage, and why the number to watch is cost per finished task."
-goal: "Explain why an agent's input grows with every step, price a run from its usage with the current per-token prices, and judge costs per finished task."
+summary: "Why each step of an agent costs more than the one before, how to turn tokens into money, and why to watch the cost of a finished task."
+goal: "Explain why an agent's cost grows with every step, calculate the price of a run from its tokens, and compare models by finished task."
 requires: [agent-trade-offs, context-window]
-api: ["usage.input_tokens", "usage.output_tokens"]
+api: ["cost()", "run_cost()"]
 aliases: [agent-economics, cost-per-task-metric]
 tags: [cost, tokens, pricing, agents]
 related: [prompt-caching, cost-levers, production-monitoring, multi-agent-systems]
 ---
 ## Why you need it
 
-> **Key idea:** an agent's bill grows **faster** than its number of steps.
+After a month of chat orders, the café's bill for the model is higher than expected. Every order is "just a few requests", so where does the money go?
 
-After a month of chat orders, the café's API bill is higher than the owner expected. Each order is
-only "a few model calls". So where does the money go?
-
-Lesson 1.3 named the reason in one line: every step resends the whole conversation. This lesson
-makes it concrete. You'll price a run from its token counts, see how the total grows with the
-number of steps, and learn which number to watch instead of "cost per request".
+Lesson 1.3 gave the short answer: every step sends the whole conversation again. This lesson puts numbers on it.
 
 ## What you pay for
 
-> **Key idea:** you pay per **token**, at different prices for input and output.
+Hosted providers charge by the token, with one price for what the model reads and a higher one for what it writes. Reasoning counts as written. These were the standard prices on 22 December 2026, in US dollars per million tokens:
 
-Every reply's `usage` field says what the request used: `input_tokens` (what you sent) and
-`output_tokens` (what Claude wrote, thinking included). Anthropic's pricing page, as of December
-2026, in US dollars per million tokens:
-
-| Model | Input / output |
+| Model | Read / written |
 |---|---|
-| Claude Opus 5.5 | $4 / $20 |
-| Claude Sonnet 5.5 | $2 / $10 |
-| Claude Haiku 5.5 | $0.10 / $0.50 |
+| `gemini-helium` | $1.50 / $7.50 |
+| `gemini-3.5-flash-lite` | $0.30 / $2.50 |
+| `gpt-6.2-sol` | $2.00 / $10.00 |
+| `gpt-6-luna` | $0.10 / $0.50 |
+| `claude-opus-5-6` | $4.00 / $20.00 |
+| `claude-haiku-5-5` | $0.10 / $0.50 |
 
-The Haiku price is for prompts up to 100,000 tokens; longer prompts cost more. Output costs five
-times as much as input on all three. Two more lines matter for agents: cache reads and writes, in
-lesson 19.2, and the batch discount, in lesson 19.4. Prices change, so check the pricing page before
-you rely on them.
+These prices change, and some rise for very long requests, so look at the pages before you rely on them: [Gemini](https://ai.google.dev/gemini-api/docs/pricing), [OpenAI](https://developers.openai.com/api/docs/pricing) and [Claude](https://platform.claude.com/docs/en/about-claude/pricing). Built-in tools such as web search cost extra (lesson 4.4). A model on your own computer has no price per token. You pay with your hardware, electricity and time.
 
-A small module turns usage into dollars:
+Don't compare the prices across providers line by line. Each splits text into tokens in its own way, and models need different amounts of reasoning for the same job.
+
+This module turns tokens into dollars:
 
 ```python
 # cafe/costs.py
-from anthropic.types import Usage
+from cafe.model import Reply
 
-# US dollars per million tokens: input, 5-minute cache write, cache read, output.
-# From Anthropic's pricing page as of 2026-12-08; check it before you rely on them.
+# US dollars per million tokens (read, written), checked on 22 December 2026.
 PRICES = {
-    "claude-opus-5-5": (4.00, 5.00, 0.20, 20.00),
-    "claude-sonnet-5-5": (2.00, 2.50, 0.10, 10.00),
-    "claude-haiku-5-5": (0.10, 0.125, 0.01, 0.50),  # prompts up to 100,000 tokens
+    "gemini-helium": (1.50, 7.50), "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gpt-6.2-sol": (2.00, 10.00), "gpt-6-luna": (0.10, 0.50),
+    "claude-opus-5-6": (4.00, 20.00), "claude-haiku-5-5": (0.10, 0.50),
+    "qwen3:8b": (0.0, 0.0),  # runs on your own computer
 }
 
 
-def cost(usage: Usage, model: str) -> float:
-    base, write, read, out = PRICES[model]
-    return (usage.input_tokens * base
-            + (usage.cache_creation_input_tokens or 0) * write
-            + (usage.cache_read_input_tokens or 0) * read
-            + usage.output_tokens * out) / 1_000_000
+def cost(model: str, tokens_read: int, tokens_written: int) -> float:
+    read, written = PRICES[model]
+    return (tokens_read * read + tokens_written * written) / 1_000_000
 
 
-def task_cost(usages: list[Usage], model: str) -> float:
-    return sum(cost(u, model) for u in usages)
+def run_cost(model: str, replies: list[Reply]) -> float:
+    return sum(cost(model, r.input_tokens, r.output_tokens) for r in replies)
 ```
 
-## Why input grows
+## Why the cost grows faster than the steps
 
-> **Key idea:** step *n* sends everything from steps 1 to *n* **again**.
+The first request holds the instructions, the tools and the customer's message. The second holds all of that plus the first tool call and its result. The tenth holds everything from the first nine.
 
-The model keeps nothing between requests (lesson 2.3), so each step of the loop sends the system
-prompt, the tool definitions, the customer's message, and every tool call and result so far. The
-first request is the smallest; each later one carries all of the earlier ones.
-
-Here is that growth, priced with `cafe/costs.py`. The token numbers are **example values** chosen
-to make the shape visible, not measurements: 3,000 tokens of system prompt and tools, 500 more per
-step for a tool call and its result, 150 tokens written per step.
+This script calculates how that adds up. The token numbers are examples that we chose to show the pattern: 3,000 tokens at the start, 500 more with each step, and 150 written per step.
 
 ```python
 # try_costs.py
-from anthropic.types import Usage
-from cafe.costs import task_cost
+from cafe.costs import PRICES, cost
 
-FIXED, PER_STEP, OUT = 3_000, 500, 150  # example values, not measurements
-
-
-def run(steps: int) -> list[Usage]:
-    return [Usage(input_tokens=FIXED + PER_STEP * i, output_tokens=OUT) for i in range(steps)]
-
-
+FIXED, PER_STEP, WRITTEN = 3_000, 500, 150  # example values, not measurements
 for steps in (1, 3, 10, 30):
-    usages = run(steps)
-    sent = sum(u.input_tokens for u in usages)
-    print(f"{steps:>2} steps: {sent:>7,} input tokens sent, "
-          f"${task_cost(usages, 'claude-opus-5-5'):.4f} on Opus 5.5, "
-          f"${task_cost(usages, 'claude-haiku-5-5'):.4f} on Haiku 5.5")
+    read = sum(FIXED + PER_STEP * step for step in range(steps))
+    dollars = {m: cost(m, read, WRITTEN * steps) for m in ("gemini-helium", "gpt-6.2-sol", "claude-opus-5-6")}
+    print(f"{steps:>2} steps: {read:>7,} tokens read,", ", ".join(f"{m} ${d:.4f}" for m, d in dollars.items()))
 ```
 
 ```text
- 1 steps:   3,000 input tokens sent, $0.0150 on Opus 5.5, $0.0004 on Haiku 5.5
- 3 steps:  10,500 input tokens sent, $0.0510 on Opus 5.5, $0.0013 on Haiku 5.5
-10 steps:  52,500 input tokens sent, $0.2400 on Opus 5.5, $0.0060 on Haiku 5.5
-30 steps: 307,500 input tokens sent, $1.3200 on Opus 5.5, $0.0330 on Haiku 5.5
+ 1 steps:   3,000 tokens read, gemini-helium $0.0056, gpt-6.2-sol $0.0075, claude-opus-5-6 $0.0150
+ 3 steps:  10,500 tokens read, gemini-helium $0.0191, gpt-6.2-sol $0.0255, claude-opus-5-6 $0.0510
+10 steps:  52,500 tokens read, gemini-helium $0.0900, gpt-6.2-sol $0.1200, claude-opus-5-6 $0.2400
+30 steps: 307,500 tokens read, gemini-helium $0.4950, gpt-6.2-sol $0.6600, claude-opus-5-6 $1.3200
 ```
 
-Ten times the steps (3 to 30) cost about 26 times as much. Anthropic's cost guide describes the same
-shape: "A 40-turn task sends its first turn 40 times, so task cost grows with roughly the square of
-turn count." Lesson 19.2's caching doesn't stop the resending, but makes each resend much cheaper.
+From 3 steps to 30, the steps grow tenfold and the cost about 26 times. Providers can reuse the part that repeats, for a much lower price, and lesson 19.2 shows how.
 
-## Cost per finished task
+## The number to watch
 
-> **Key idea:** you pay for **finished** tasks, so measure cost per finished task.
+The price of one request tells you little. What counts is the cost of a **finished task**: everything you spent on orders, divided by the orders that were completed.
 
-Cost per request misleads. A cheap model that needs twice the steps, or fails and gets retried, can
-cost more per finished order than a dearer one that gets it right first time. The guide says it
-plainly: "Compare models on cost per completed task, not per token, because you pay for completed
-tasks."
+A cheap model that needs twice as many steps, or fails and has to start again, can cost more per order than an expensive one. You can only find out by measuring both on your own tasks. The traces from chapter 18 hold the tokens, and the evals from chapter 17 tell you which tasks succeeded.
 
-So the café's number is: total spend on the order assistant, divided by the orders it actually
-completed (not handed over). The usage on every reply, or the token counts on the SDK's spans
-(lesson 18.1), give the spend; the hand-over rate (lesson 18.3) gives the completions.
-
-> **You might think:** "The cheapest model per token is the cheapest choice."
+> **You might think:** "The model with the lowest price per token is the cheapest."
 >
-> **Actually:** the guide reports that a more capable model "can finish a task with less work, which
-> can offset much of the per-token premium". Compare on your own tasks, per finished task.
+> **Actually:** it is if it finishes the same tasks with about as many tokens. Often it doesn't.
+
+## Try it
+
+Use `run_cost` on a real conversation. After `take_turn` in project 5.5, collect the replies with `[m for m in messages if isinstance(m, Reply)]` and pass them on with the name of your model. With Ollama, use the name of a hosted model to see what the same tokens would cost there. The result is a rough estimate, because the token counts differ.
 
 ## Common mistakes
 
-- **Budgeting per request.** A request is not a task; the later steps of a run cost more than the
-  first. Price whole runs.
-- **Forgetting output tokens.** Output costs five times as much as input on these models, and
-  thinking counts as output.
-- **Comparing models per token.** Compare cost per finished task, including retries and hand-overs.
-- **Hard-coding prices without a date.** Prices change; keep them in one place with the date you
-  checked them.
+- Planning the budget per request instead of per task.
+- Forgetting written tokens and reasoning, which cost several times more than read ones.
+- Comparing models by their price per token alone.
+- Prices in the code without a date.
 
 ## Recap
 
-- Every reply's `usage` gives the input and output tokens you pay for.
-- As of December 2026: Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 per million.
-- Each step resends the whole conversation, so a run's cost grows faster than its step count.
-- Measure cost per finished task, not per request or per token.
-- Caching (19.2), cheaper levers (19.3) and batches (19.4) bring the bill down.
+- You pay for tokens read and, at a higher price, for tokens written, reasoning included.
+- Each step sends the whole conversation again, so costs grow faster than the number of steps.
+- Compare models by the cost of a finished task, on your own tasks.
+- Keep prices in one place, with the date you checked them.
 
-**You now know where an agent's money goes.** Next, lesson 19.2 makes every resend cheaper with prompt
-caching.
+Next, lesson 19.2 makes the repeated part cheaper.

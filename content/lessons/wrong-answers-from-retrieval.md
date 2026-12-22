@@ -3,33 +3,28 @@ slug: wrong-answers-from-retrieval
 title: "Wrong answers from retrieval"
 topic: retrieval
 kind: troubleshoot
-summary: "A customer is told the croissant is nut-free: trace it to an old document, a bad chunk split or a search with no real match, and fix each one."
-goal: "Find which retrieval failure caused a wrong answer by checking the passages first, fix old documents, bad splits and no-match searches, and keep a fallback."
+summary: "A customer is told the croissant is nut-free: trace it to an old document, a bad split or a search without a real match, and fix each one."
+goal: "Find out why retrieval led to a wrong answer by checking the passages first, and fix old documents, bad splits and searches without a match."
 requires: [agentic-retrieval]
-api: ["split_sections", "hybrid_search", "similarity score"]
+api: ["split_sections", "hybrid_search"]
 aliases: [retrieval-failures]
 tags: [rag, troubleshooting, allergens, retrieval]
 related: [agentic-retrieval, chunks-and-indexes, hybrid-search, agent-that-did-the-wrong-thing]
 ---
 ## What you see
 
-A customer asks the café's assistant "Is the croissant nut-free?" and gets "Yes: our allergen sheet
-says no nuts are used in our kitchen." It's wrong. Since December the croissants come from a
-bakery that also uses almonds, and the current allergen sheet says they "may contain traces of nuts".
+A customer asks "Is the croissant nut-free?" The assistant answers: "Yes, our allergen sheet says no nuts are used in our
+kitchen." That is wrong. Since December the croissants come from a bakery that also uses almonds.
 
-A wrong allergen answer can make someone ill, so this one matters more than most. The first
-question is *where* it went wrong: did the search hand Claude the wrong passage, or did Claude
-misread the right one? Look at the passages before you look at the prompt. Every search's results are
-in the conversation as `tool_result` blocks, so print or log them.
-
-All three causes below were reproduced on the café's documents with the code from lessons 10.3 and
-10.4. The scores are from real runs.
+An answer like this can make someone ill. Before you touch the prompt, find out where it went wrong. Did the search return the
+wrong passage, or did the model misread the right one? Every search result is in the conversation, so print or log it.
 
 ## Why it happens
 
-**1. An old document is still in the index.** Someone copied last quarter's sheet into the documents
-folder "just in case", and it got indexed with the current one. Both have a *Croissant* section, and
-the old one ranks first:
+We reproduced three causes with the café's documents and the code from this chapter.
+
+**1. An old document is still in the index.** Someone copied last quarter's allergen sheet into the folder "just in case". Now
+there are two croissant sections, and the old one ranks first:
 
 ```text
 0.855 allergens-2026-09.md | Croissant | Contains wheat (gluten), milk and egg. No nuts are used in our kitchen.
@@ -37,22 +32,19 @@ the old one ranks first:
 that also uses almonds, so they may contain traces of nuts.
 ```
 
-Whatever the reason the old text scores higher, retrieval has no idea which version is current. Claude answered faithfully from the passage it got first.
+The search compares meanings and knows nothing about dates. The model then answered correctly from the wrong passage.
 
-**2. A chunk boundary cuts the warning off.** With fixed-size chunks of 200 characters, the croissant
-entry is cut mid-word:
+**2. A chunk ends before the warning.** With chunks of 200 characters, the croissant entry is cut in the middle of a word:
 
 ```text
 'Contains wheat (gluten), milk and egg. Baked in our kitchen.\n\n## Croissant\nContains wheat (gluten), milk and egg. Since December 2026 our croissants come from a new bakery\nthat also uses almonds, so t'
 'hey may contain traces of nuts.\n'
 ```
 
-The first piece has the word "Croissant" and ranks top for the question (0.72), but stops before the
-warning. The second has the warning but no item name. Claude reads "contains wheat, milk and egg" and
-sees nothing about nuts.
+The first piece mentions the croissant and ranks first, but the warning is gone. The second has the warning and doesn't say
+what it is about.
 
-**3. Nothing in the documents answers.** Ask "Do you sell gluten-free bread?" and the search still
-returns its three closest passages, because a search always returns *something*:
+**3. Nothing in the documents answers the question.** "Do you sell gluten-free bread?" still returns three passages:
 
 ```text
 0.614 Scone | Contains wheat (gluten), milk and egg. Baked in our kitchen.
@@ -60,31 +52,18 @@ returns its three closest passages, because a search always returns *something*:
 0.597 Flat white | Contains milk. With oat milk instead: contains oats, may contain glute
 ```
 
-None says anything about bread. A model that tries to be helpful can stretch these into an answer
-("our pastries contain gluten, so no"), which sounds plausible and has no source.
+None of them mentions bread. A model that wants to help can still turn them into an answer that sounds right.
 
 ## How to fix it
 
-**Keep one current version of each document.** Move old versions out of the indexed folder (the
-café's sit in `docs/archive/`, which `load_index` doesn't read), and rebuild the index whenever a
-document changes. Put a date or version line in documents that change, as the allergen sheet does,
-so a person can check which one an answer came from. With only the current sheet indexed, the top
-result for the question is the right one (0.801, lesson 10.3).
+**Keep one current version.** Move old documents out of the folder that is indexed. The café's are in `docs/archive/`, which
+`load_index` doesn't read. Rebuild the index after every change, and put a date in documents that change.
 
-**Split along the document's structure.** Section chunks keep "Croissant" and its whole entry
-together, which is why the café's index uses them. If you must split by size, overlap helps but
-doesn't guarantee a clean piece. With 100 characters of overlap, the top chunk for the same question
-was:
+**Split along the structure.** With one chunk per section, the item and its warning stay together. If you have to split by size,
+overlap helps but guarantees nothing. With 100 characters of overlap, the best chunk contained the warning and had lost the
+start of the entry.
 
-```text
-0.78 'milk and egg. Since December 2026 our croissants come from a new bakery\nthat also uses almonds, so they may contain traces of nuts.\n'
-```
-
-The warning is back, but the start of the entry ("Contains wheat (gluten)") is now cut off. Structure
-beats size whenever the documents have it.
-
-**Make "I don't know" the expected answer when nothing fits.** A similarity threshold looks like the
-obvious fix: drop passages below some score. The real numbers show why it's weak on its own:
+**Make "I don't know" a normal answer.** A minimum score looks like an easy filter, but the numbers show its limits:
 
 ```text
 0.619  Do you deliver?                  -> faq.md / Payment
@@ -93,29 +72,27 @@ obvious fix: drop passages below some score. The real numbers show why it's weak
 0.739  When do you close on Saturday?   -> faq.md / Opening hours
 ```
 
-"Do you deliver?" has a real answer (in *Delivery and pick-up*, which came third), yet its best score
-is barely above the bread question, which has none. Any cut-off between them throws away a good
-answer or keeps a bad one. So the café relies on the rules from lesson 10.5 instead: answer only
-from the passages, say which document, and when they don't answer, say "I don't know, please ask the
-staff". A threshold can still help as an extra filter, set from your own test questions.
+The documents answer "Do you deliver?" and say nothing about bread, yet the best scores of the two are almost the same. No
+cut-off separates them. So the café relies on the rules from lesson 10.5: answer only from the passages, name the document, and
+otherwise send the customer to the staff.
 
-**Check retrieval and the answer separately.** Keep a short list of questions with known right
-passages ("croissant nuts" → *allergens.md / Croissant*) and run it after every change to the
-documents or the chunking. If the right passage isn't in the top three, fix retrieval; if it is and
-the answer is still wrong, fix the prompt. Chapter 17 turns lists like this into automated evals.
+**Test the search on its own.** Keep a list of questions with the passage that should be found, and run it after every change to
+the documents or the splitting. If the right passage isn't among the first three, fix the search. If it is and the answer is
+wrong, fix the prompt or try another model. Chapter 17 turns such lists into automatic tests.
 
-**For allergens, always keep the person.** Even with all of this fixed, recipes change faster than
-documents. The café's assistant quotes the sheet, names its date, and adds that the staff can confirm.
-That fallback is the last layer, not a sign that retrieval failed.
+**For allergens, keep a person involved.** Recipes change faster than documents. The assistant quotes the sheet with its date and
+tells the customer to check with the staff.
 
 ## Recap
 
-- Look at the retrieved passages first: most wrong answers start with the wrong passage, not a misread.
-- Old versions in the index can outrank the current one; archive them and re-index after changes.
-- Fixed-size chunks can cut an item from its warning; split by structure, or at least overlap.
-- A search always returns something, and similarity alone can't tell "no answer" from "answer";
-  the prompt must make "I don't know, please ask the staff" the normal reply.
-- Test retrieval separately with questions whose right passage you know.
+- Look at the passages first. They tell you whether to fix the search or the prompt.
+- An old document can rank above the current one, because the search doesn't know dates.
+- Splitting by size can separate an item from its warning.
+- A search always returns something, and a score alone can't tell you whether it is an answer.
+- Test the search separately, with questions whose right passage you know.
 
-**You now know how to find and fix wrong answers from retrieval.** Next, chapter 11 connects the
-café's agent to tools and data through the Model Context Protocol, starting with lesson 11.1.
+Next, chapter 11 connects agents to tools through a shared standard.
+
+Sources, checked 22 December 2026: Anthropic on
+[contextual retrieval](https://www.anthropic.com/engineering/contextual-retrieval) and how it reduces failed searches. The scores
+above are from our own runs with `bge-small-en-v1.5`.

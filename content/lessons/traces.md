@@ -3,204 +3,208 @@ slug: traces
 title: "Traces"
 topic: observability
 kind: task
-summary: "Record every step of an agent run as an OpenTelemetry trace: one span per task, the SDK's span per model call, and one span per tool call."
-goal: "Turn on the Anthropic SDK's OpenTelemetry spans, wrap the café's agent loop in a task span with a span per tool call, and read the resulting trace."
-requires: [the-agent-loop, project-order-assistant]
-api: ["start_as_current_span", "execute_tool", "anthropic.messages.create"]
+summary: "Record every step of an agent's run as a trace with OpenTelemetry: one span for the task, one for each model request and one for each tool call."
+goal: "Record an agent's model requests and tool calls as spans without changing its loop, and read the trace of one run."
+requires: [the-agent-loop, project-order-assistant, long-term-memory]
+api: ["start_as_current_span", "TracedModel", "traced"]
 aliases: [why-agents-need-tracing, structured-trace-anatomy]
 tags: [observability, tracing, opentelemetry, debugging]
 related: [agent-that-did-the-wrong-thing, production-monitoring, agent-evals, agent-costs]
 ---
 ## Why you need it
 
-> **Key idea:** an agent's answer hides the **path** it took; a trace keeps the path.
+A customer complains that the order assistant charged for teas they never ordered. The reply looked fine: "Sure, three teas it is." What did the assistant really do? Which tools did it call, with which inputs, and what came back? The reply doesn't say, and the conversation is gone.
 
-A customer complains that the order assistant charged them for two teas they never ordered. Its
-reply looked fine: "Sure, three teas it is." What did it actually do? Which tools did it call, with
-which inputs, in which order, and what came back? The final reply doesn't say, and the conversation
-in memory is gone once the chat ends.
+In earlier lessons you watched `[tool]` lines in your terminal. For an agent that serves customers all day, you need the same information for every run, stored and searchable.
 
-In lesson 5.5 you watched `[tools]` lines scroll past in your terminal. That works on your laptop,
-for one chat. In production you need the same information for every run, stored, searchable and
-linked together. That's what a **trace** gives you.
+> **Trace:** the record of one task from start to finish, made of timed steps.
 
-## Traces and spans
+> **Span:** one step in a trace, such as a model request or a tool call, with a start, an end and some details.
 
-> **Key idea:** a trace is a **tree** of timed steps.
+> **OpenTelemetry:** an open standard, with libraries for many languages, for recording traces and other measurements.
 
-Anthropic's OpenTelemetry overview defines both terms: "A *trace* is the full record of one request
-through your system. A *span* is one step in a trace, such as a model request or a tool use."
+Many monitoring services read OpenTelemetry data, so your code doesn't depend on one of them. The project also defines [names for AI systems](https://github.com/open-telemetry/semantic-conventions-genai). In December 2026 they had the status "Development", so they can still change.
 
-> **OpenTelemetry:** a vendor-neutral standard (and set of libraries) for recording traces, metrics
-> and logs, which most observability platforms can read.
+## The tree of an agent
 
-Each span has a name, a start and end time, a status (OK, ERROR or unset) and **attributes**:
-named values such as the model, the tool's name or the stop reason. Spans nest: a span started while
-another is current becomes its child. For an agent, the natural tree is:
+Spans can contain other spans. For an agent, three kinds are enough:
 
-| Span | One per |
+| Span | One for each |
 |---|---|
-| `invoke_agent order_assistant` | customer message (a task) |
-| `anthropic.messages.create` | model request |
-| `execute_tool <name>` | tool call |
+| `invoke_agent order_assistant` | customer message |
+| `chat qwen3:8b` | model request |
+| `execute_tool check_stock` | tool call |
 
-The names follow OpenTelemetry's generative-AI conventions, which as of December 2026 have the status
-"Development" and live in their own repository. A tool span "SHOULD be `{gen_ai.operation.name}
-{gen_ai.tool.name}`", and its operation name "SHOULD be `execute_tool`".
+## Two wrappers
 
-## Model-call spans
-
-> **Key idea:** the Anthropic SDK **already** records a span for every request.
-
-Anthropic's SDK can emit spans itself (a beta feature as of December 2026). The docs: "the Anthropic
-SDK can emit a span for each request that it sends and each tool use that the tool runner runs." You
-only register a **tracer provider**, the OpenTelemetry object that "creates spans and passes them to
-your exporter", before the first call:
+You don't have to change the loop. The model and the tool function each get a wrapper that opens a span, calls the original and closes the span. Install the library with `pip install opentelemetry-sdk`:
 
 ```python
-# cafe/tracing.py
+# cafe/tracing.py (part 1 of 3)
+import json
+from typing import Any
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.trace import Status, StatusCode
+from cafe.model import Message, Model, Reply, Schema, Tool
+from cafe.tool_loop import RunTool
 
-SPANS = InMemorySpanExporter()  # keeps finished spans in memory; swap for OTLP in production
-
-
-def setup() -> None:
-    provider = TracerProvider()
-    provider.add_span_processor(SimpleSpanProcessor(SPANS))
-    trace.set_tracer_provider(provider)
-
-
+SPANS = InMemorySpanExporter()  # keeps finished spans in memory; use OTLP in production
+provider = TracerProvider()
+provider.add_span_processor(SimpleSpanProcessor(SPANS))
+trace.set_tracer_provider(provider)
 tracer = trace.get_tracer("cafe")
 ```
 
-For learning, the spans stay in memory so you can print them. In production you'd swap the exporter
-for an OTLP exporter that sends them to your observability platform; the SDK calls stay the same.
-
-By default the SDK records **metadata only**: model, stop reason, token counts, but no prompts or
-replies. Recording content is an option (`content_mode`), and lesson 18.3 discusses when to use it.
-
-## Task and tool spans
-
-> **Key idea:** your code adds the spans **only** it knows about: the task and the tools.
-
-The SDK traces requests, and its Tool Runner traces the tools it runs. The café's own loop runs its
-tools itself, so it adds those spans, plus one span for the whole task. The file imports what
-earlier lessons used, plus `Status` and `StatusCode` from `opentelemetry.trace`; part 1 is the tool
-span:
+For this lesson, the finished spans stay in memory. In a real system, you would use an exporter that sends them to a monitoring service.
 
 ```python
-# cafe/traced_assistant.py (part 1 of 2)
-def traced_tool(call: ToolUseBlock, run: RunTool = run_tool) -> ToolResultBlockParam:
-    with tracer.start_as_current_span(f"execute_tool {call.name}") as span:
-        span.set_attribute("gen_ai.operation.name", "execute_tool")
-        span.set_attribute("gen_ai.tool.name", call.name)
-        span.set_attribute("gen_ai.tool.call.id", call.id)
-        span.set_attribute("cafe.tool.input", json.dumps(call.input))
-        try:
-            output = run(call.name, call.input)
-        except Exception as error:
-            span.set_status(Status(StatusCode.ERROR, type(error).__name__))
-            return {"type": "tool_result", "tool_use_id": call.id,
-                    "content": f"{type(error).__name__}: {error}", "is_error": True}
-        span.set_attribute("cafe.tool.output", output)
-        return {"type": "tool_result", "tool_use_id": call.id, "content": output}
+# cafe/tracing.py (part 2 of 3)
+class TracedModel:
+    """Any model, with a span around every request."""
+
+    def __init__(self, model: Model):
+        self.model, self.name = model, getattr(model, "name", "model")
+
+    def reply(self, system: str, messages: list[Message], tools: list[Tool],
+              schema: Schema | None = None) -> Reply:
+        with tracer.start_as_current_span(f"chat {self.name}") as span:
+            span.set_attribute("gen_ai.operation.name", "chat")
+            span.set_attribute("gen_ai.request.model", self.name)
+            reply = self.model.reply(system, messages, tools, schema)
+            span.set_attribute("gen_ai.usage.input_tokens", reply.input_tokens)
+            span.set_attribute("gen_ai.usage.output_tokens", reply.output_tokens)
+            span.set_attribute("cafe.stop", reply.stop)
+            return reply
 ```
 
-`gen_ai.tool.call.id` holds the `tool_use` block's id, so a span can be matched to the exact call in
-the conversation. The `cafe.` attributes are the café's own; they record what went in and came out.
+```python
+# cafe/tracing.py (part 3 of 3)
+def traced(run_tool: RunTool) -> RunTool:
+    """Any tool function, with a span around every call."""
+    def run(name: str, args: dict[str, Any]) -> str:
+        with tracer.start_as_current_span(f"execute_tool {name}") as span:
+            span.set_attribute("gen_ai.operation.name", "execute_tool")
+            span.set_attribute("gen_ai.tool.name", name)
+            span.set_attribute("gen_ai.tool.call.arguments", json.dumps(args))
+            output = run_tool(name, args)  # an exception marks the span as failed
+            span.set_attribute("gen_ai.tool.call.result", output)
+            return output
+    return run
+
+
+def mark_failed(reason: str) -> None:
+    trace.get_current_span().set_status(Status(StatusCode.ERROR, reason))
+```
+
+`TracedModel` has the same `reply` method as every other model, so it works with all the adapters. `traced` does the same for a tool function. The names that start with `gen_ai.` come from OpenTelemetry's list. `cafe.stop` is our own.
+
+The last piece is a span around the whole task:
 
 ```python
-# cafe/traced_assistant.py (part 2 of 2)
-def take_turn(messages: list[MessageParam], limits: Limits, task_id: str,
-              tools: list[ToolParam] = TOOLS, run: RunTool = run_tool,
-              system: str = SYSTEM_PROMPT_WITH_EXAMPLES) -> str:
+# cafe/traced_assistant.py
+from cafe.config import get_model
+from cafe.limits import Limits
+from cafe.model import Message, Model, Tool
+from cafe.prompts import SYSTEM_PROMPT_WITH_EXAMPLES
+from cafe.tool_loop import RunTool, run_loop
+from cafe.tools import TOOLS, run_tool
+from cafe.tracing import TracedModel, mark_failed, traced, tracer
+
+
+def take_turn(messages: list[Message], task_id: str, tools: list[Tool] = TOOLS,
+              run: RunTool = run_tool, limits: Limits | None = None,
+              model: Model | None = None) -> str:
     with tracer.start_as_current_span("invoke_agent order_assistant") as task:
         task.set_attribute("gen_ai.operation.name", "invoke_agent")
         task.set_attribute("gen_ai.agent.name", "order_assistant")
         task.set_attribute("cafe.task.id", task_id)
-        while limits.exceeded() is None:
-            response = client.messages.create(
-                model="claude-opus-5-5", max_tokens=16000,
-                system=system, tools=tools, messages=messages)
-            limits.record(response.usage)
-            messages.append({"role": "assistant", "content": response.content})
-            if response.stop_reason == "end_turn":
-                return "".join(b.text for b in response.content if b.type == "text")
-            if response.stop_reason != "tool_use":
-                task.set_status(Status(StatusCode.ERROR, f"stop_reason {response.stop_reason}"))
-                return HANDOVER
-            calls = [b for b in response.content if b.type == "tool_use"]
-            messages.append({"role": "user", "content": [traced_tool(c, run) for c in calls]})
-        task.set_status(Status(StatusCode.ERROR, "limit reached"))
-        return HANDOVER
+        answer = run_loop(SYSTEM_PROMPT_WITH_EXAMPLES, tools, traced(run), messages,
+                          limits or Limits(max_steps=8, max_seconds=120),
+                          TracedModel(model or get_model()))
+        if answer.startswith("[stopped"):
+            mark_failed(answer)
+        return answer
 ```
 
-It's lesson 5.5's `take_turn` with three additions: the task span around everything, a span per tool
-call, and an ERROR status when the run ends in a hand-over. Because the model call happens while
-the task span is current, the SDK's span becomes its child automatically. The tool calls run one
-after another here; spans started in other threads need the context passed along, so keep it simple
-until you need the speed.
+Spans that start inside another one become its children. If the loop ends at a limit, the task is marked as failed.
 
 ## Try it
 
-Run one order with tracing on, then print the spans as a tree (`cafe/trace_tree.py` in the course
-code is a small helper that indents each span under its parent):
+A small helper prints the spans as a tree:
+
+```python
+# cafe/trace_tree.py
+from collections.abc import Sequence
+from opentelemetry.sdk.trace import ReadableSpan
+
+SHOW = {"gen_ai.usage.input_tokens": "in", "gen_ai.usage.output_tokens": "out", "cafe.stop": "stop",
+        "gen_ai.tool.call.arguments": "input", "gen_ai.tool.call.result": "result"}
+
+
+def print_tree(spans: Sequence[ReadableSpan]) -> None:
+    def show(span: ReadableSpan, depth: int) -> None:
+        values = span.attributes or {}
+        extra = " ".join(f"{label}={values[key]}" for key, label in SHOW.items() if key in values)
+        failed = " [ERROR]" if span.status.status_code.name == "ERROR" else ""
+        print(f"{'  ' * depth}{span.name}{failed} {extra}".rstrip())
+        for child in sorted(spans, key=lambda s: s.start_time or 0):
+            if child.parent and span.context and child.parent.span_id == span.context.span_id:
+                show(child, depth + 1)
+
+    for root in spans:
+        if root.parent is None:
+            show(root, 0)
+```
 
 ```python
 # try_trace.py
-from cafe import tracing
-tracing.setup()  # before the client makes its first request
-
-from anthropic.types import MessageParam
-from cafe.limits import Limits
 from cafe.trace_tree import print_tree
 from cafe.traced_assistant import take_turn
+from cafe.tracing import SPANS
 
-messages: list[MessageParam] = [{"role": "user", "content": "Two lattes and a scone, please."}]
-print(take_turn(messages, Limits(max_steps=8), task_id="order-0001"))
-print_tree(tracing.SPANS.get_finished_spans())
+print("Café:", take_turn(["Two lattes and a scone, please."], task_id="order-0001"))
+print_tree(SPANS.get_finished_spans())
 ```
 
-This was run against the course's stand-in model, which played Claude's part from a script. The
-spans are real: the SDK created the `anthropic.messages.create` ones, the café's code the rest:
+With `qwen3:8b`:
 
 ```text
-Two lattes are ordered, €7.00. Sorry, the scones are sold out today.
+  [tool] get_menu({}) -> {"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
+  [tool] check_stock({'item': 'latte'}) -> 40 latte left.
+  [tool] check_stock({'item': 'scone'}) -> 0 scone left.
+Café: The scone is currently sold out, but we have croissants, teas, and other pastries available. Would you like to substitute the scone with one of these, or proceed with the lattes only?
 invoke_agent order_assistant
-  anthropic.messages.create [OK] stop_reason=tool_use
-  execute_tool check_stock input={"item": "latte"} output=40 latte left.
-  execute_tool check_stock input={"item": "scone"} output=0 scone left.
-  anthropic.messages.create [OK] stop_reason=tool_use
-  execute_tool place_order input={"item": "latte", "quantity": 2} output={"id": 1, "item": "latte", "quantity": 2, "total": 7.0}
-  anthropic.messages.create [OK] stop_reason=end_turn
+  chat qwen3:8b in=707 out=190 stop=tools
+  execute_tool get_menu input={} result={"latte": 3.5, "flat white": 3.4, "tea": 2.2, "scone": 2.8, "croissant": 2.6}
+  chat qwen3:8b in=952 out=152 stop=tools
+  execute_tool check_stock input={"item": "latte"} result=40 latte left.
+  chat qwen3:8b in=1120 out=128 stop=tools
+  execute_tool check_stock input={"item": "scone"} result=0 scone left.
+  chat qwen3:8b in=1265 out=318 stop=answer
 ```
 
-Read it top to bottom and you have the whole run: three model calls, three tool calls, what each
-tool got and returned. With a real key, the SDK's spans also carry the token counts
-(`gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`), which chapter 19 uses for cost.
+The first four lines are the log from the loop. Below them is the trace: one span for the task, with four requests and three tool calls inside. You can see how many tokens each request read and wrote. The request at the end stopped with an answer, and no order was placed, because the assistant asked about the scone first.
+
+## Ready-made tracing
+
+Agent SDKs record traces on their own. OpenAI's Agents SDK [does so by default](https://openai.github.io/openai-agents-python/tracing/) and sends them to OpenAI unless you switch that off or add your own destination. Google's ADK [supports OpenTelemetry](https://adk.dev/observability/), and so does Anthropic's Python package. Before you use any of them, find out what is recorded and where it goes.
 
 ## Common mistakes
 
-- **Registering the tracer provider too late.** Requests made before `setup()` aren't traced. Set it
-  up when the program starts.
-- **Tracing only model calls.** For an agent, the tool calls are half the story; give each one a span
-  with its name, input and result.
-- **No task span.** Without one, a run's model calls and tool calls float as unrelated spans. Wrap
-  each task so they share one trace.
-- **Recording personal data without deciding to.** Tool inputs and outputs can hold names, orders
-  and addresses. Choose what to record on purpose (lesson 18.3).
+- Recording only the model requests. In an agent, the tool calls tell half of the story.
+- Leaving out the span for the task. The other spans then don't belong together.
+- Recording customer data without having decided to. Inputs and results can contain names and addresses (lesson 18.3).
+- Looking at traces only after something went wrong. Read a few good ones, so that you recognize a bad one.
 
 ## Recap
 
-- A trace is the record of one task; spans are its timed steps, nested in a tree.
-- The Anthropic SDK emits a span per request once a tracer provider is registered (beta).
-- Your loop adds a task span (`invoke_agent`) and a span per tool call (`execute_tool <name>`).
-- Attributes such as `gen_ai.tool.call.id`, the stop reason and the tool's input and output make a
-  trace readable.
-- OpenTelemetry's generative-AI conventions are still in "Development" status as of December 2026.
+- A trace is the record of one task, and spans are its steps.
+- For an agent, record the task, each model request and each tool call.
+- Two wrappers are enough. The loop doesn't change.
+- OpenTelemetry is an open standard that many services can read.
+- Decide on purpose what you record.
 
-**You now know how to record what an agent actually did.** Next, lesson 18.2 uses a trace to find
-the step where an agent went wrong.
+Next, lesson 18.2 uses a trace to find a mistake.

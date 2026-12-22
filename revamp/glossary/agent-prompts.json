@@ -1,20 +1,11 @@
 [
  {
-  "term": "System prompt",
+  "term": "Few-shot prompt",
   "aliases": [
-   "system prompts"
+   "few-shot",
+   "few-shot prompts"
   ],
-  "definition": "Instructions passed in a request's system parameter, separate from the conversation, that set the model's role, goal and rules for every turn.",
-  "definedIn": "model-requests"
- },
- {
-  "term": "Few-shot example",
-  "aliases": [
-   "few-shot examples",
-   "few-shot prompt",
-   "few-shot prompting"
-  ],
-  "definition": "A sample request with the response you want, placed in the prompt to show the model what to do.",
+  "definition": "A prompt that includes a few examples of the task with the answers you want.",
   "definedIn": "examples-in-prompts"
  }
 ]

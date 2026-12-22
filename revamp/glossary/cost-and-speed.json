@@ -8,40 +8,27 @@
  {
   "term": "Prompt caching",
   "aliases": [],
-  "definition": "The API's reuse of an unchanged request prefix (tools, system, messages) up to a cache_control mark, billed at a lower rate.",
+  "definition": "Reusing the work on the beginning of a request that the provider has already processed for an earlier one, at a lower price.",
   "definedIn": "prompt-caching"
  },
  {
-  "term": "cache_control",
+  "term": "Prefix",
   "aliases": [],
-  "definition": "The field that marks where a cacheable prefix ends: on a block for an explicit breakpoint, or at the top level for automatic caching.",
+  "definition": "The part of a request from its start up to a certain point.",
   "definedIn": "prompt-caching"
  },
  {
-  "term": "Message Batch",
+  "term": "Batch API",
   "aliases": [
-   "Message Batches API",
-   "Batch API"
+   "batch"
   ],
-  "definition": "A group of independent Messages requests processed asynchronously at half the token price, with results within 24 hours.",
-  "definedIn": "batch-processing"
- },
- {
-  "term": "custom_id",
-  "aliases": [],
-  "definition": "The id you give each request in a batch, used to match results, which can arrive in any order.",
+  "definition": "A service that takes many independent requests at once, works through them within a day and charges less.",
   "definedIn": "batch-processing"
  },
  {
   "term": "Streaming",
   "aliases": [],
-  "definition": "Receiving a reply as a series of server-sent events while it is generated, instead of all at once.",
-  "definedIn": "streaming"
- },
- {
-  "term": "Server-sent events",
-  "aliases": [],
-  "definition": "A web format for a stream of named events over one HTTP response, used by the API for streaming.",
+  "definition": "Receiving a reply piece by piece while the model writes it.",
   "definedIn": "streaming"
  }
 ]

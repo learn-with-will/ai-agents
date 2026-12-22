@@ -3,173 +3,133 @@ slug: parallelization
 title: "Parallelization"
 topic: workflows
 kind: task
-summary: "Run independent model calls at the same time: sectioning splits one job into separate checks, voting asks several times and takes the majority."
-goal: "Run several model calls at once with the async client and asyncio, combine their results in code, and choose between sectioning and voting."
+summary: "Run independent model calls at the same time: split a job into separate checks, or ask one question several ways and take the majority."
+goal: "Run several model calls at once with threads, combine their results in code, and choose between splitting the work and voting."
 requires: [routing, parallel-tool-calls]
-api: ["AsyncAnthropic", "asyncio.gather"]
-tags: [workflows, parallelization, asyncio, voting]
+api: ["ThreadPoolExecutor"]
+tags: [workflows, parallelization, voting, python]
 related: [routing, orchestrator-workers, parallel-tool-calls, llm-as-a-judge]
 ---
 ## Why you need it
 
-> **Key idea:** calls that don't depend on each other shouldn't **wait** for each other.
+Every review of the café should be checked for three things. Does it mention an allergic reaction? Does it complain about the staff? Does it
+mention hygiene? One prompt with all three questions can work, but then a single answer has to get everything right. Three separate calls, one
+after another, take three times as long.
 
-Every review the café gets should be checked for three things: does it mention an allergic
-reaction (someone must call the customer today), does it complain about staff (the manager should
-know), and does it mention hygiene (that's urgent too). One prompt could ask all three questions at
-once, but each answer would get only part of the model's attention. Three separate calls, one after
-another, triple the waiting.
+They don't depend on each other, so they can run at the same time.
 
-There's a third option: three separate calls, all at the same time. That's the next pattern in
-Anthropic's *Building effective agents*: **parallelization**.
+> **Parallelization:** a workflow in which several model calls run at the same time and your code combines the results.
 
 ## Two kinds
 
-> **Key idea:** **sectioning** splits the work; **voting** repeats it.
-
-The guide defines it: "LLMs can sometimes work simultaneously on a task and have their outputs
-aggregated programmatically." It comes in two variations:
-
-- **Sectioning:** "Breaking a task into independent subtasks run in parallel."
-- **Voting:** "Running the same task multiple times to get diverse outputs."
-
-And it says why separate calls help: "For complex tasks with multiple considerations, LLMs generally
-perform better when each consideration is handled by a separate LLM call, allowing focused attention
-on each specific aspect." Its voting example is a close match for the café: "Evaluating whether a
-given piece of content is inappropriate, with multiple prompts evaluating different aspects or
-requiring different vote thresholds".
-
-| Variation | At the café |
+| Kind | At the café |
 |---|---|
-| Sectioning | three different checks on one review |
-| Voting | one question, asked three ways, majority wins |
+| Sectioning: split the work | three different checks on one review |
+| Voting: repeat the work | one question asked three ways, and the majority decides |
 
-Don't confuse this with lesson 5.2. There, *Claude* asked for several tools in one reply. Here,
-*your code* decides in advance which calls to make, which keeps it a workflow (lesson 1.2).
+Anthropic's [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) uses these names.
 
-## The async client
+This is different from parallel tool calls in lesson 5.2. There, the model asked for several tools in one reply. Here, your code decides which calls
+to make.
 
-> **Key idea:** `asyncio.gather` starts several calls and **waits** for all of them together.
+## The code
 
-The SDK has an async version of the client, `AsyncAnthropic`, whose calls you `await`. Python's
-`asyncio.gather` takes several of those calls, runs them at the same time, and returns their results
-in the order you passed them in. One small function asks a yes-or-no question about a review:
+`ThreadPoolExecutor` from lesson 5.2 also works for model calls. While one call waits for its answer, the others can go ahead:
 
 ```python
-# cafe/review_checks.py
-import anthropic
+# cafe/reviews.py (part 1 of 2)
+from concurrent.futures import ThreadPoolExecutor
+from pydantic import BaseModel, ConfigDict
+from cafe.llm import parse
 
-aclient = anthropic.AsyncAnthropic()
 
+class YesNo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    yes: bool
 
-async def ask(question: str, review: str) -> bool:
-    response = await aclient.messages.create(
-        model="claude-haiku-5-5", max_tokens=10, system=question + " Answer yes or no.",
-        messages=[{"role": "user", "content": review}],
-        thinking={"type": "disabled"}, output_config={"effort": "low"})
-    answer = "".join(b.text for b in response.content if b.type == "text")
-    return answer.strip().lower().startswith("yes")
-```
-
-A yes-or-no check is a small job, so it uses the same small, fast set-up as the router in lesson
-13.2: Claude Haiku 5.5, thinking off, a tiny `max_tokens`.
-
-## Sectioning
-
-> **Key idea:** each check gets its **own** call and its own focus.
-
-```python
-# cafe/review_section.py
-import asyncio
-from cafe.review_checks import ask
 
 CHECKS = {
     "allergy": "Does this café review mention an allergic reaction or an allergen?",
     "staff": "Does this café review complain about a member of staff?",
     "hygiene": "Does this café review mention dirt, hygiene or cleanliness?",
 }
-
-
-async def section(review: str) -> dict[str, bool]:
-    answers = await asyncio.gather(*(ask(q, review) for q in CHECKS.values()))
-    return dict(zip(CHECKS, answers))
-```
-
-The results come back in the same order as `CHECKS`, so `zip` pairs each name with its answer. The
-combining step is plain code: here, a dictionary the café's dashboard can show.
-
-## Voting
-
-> **Key idea:** a decision that matters gets **several** opinions, and code counts them.
-
-Whether the owner must reply to a review today is a judgement call. One answer could go either way,
-so ask the question three ways and take the majority:
-
-```python
-# cafe/review_vote.py
-import asyncio
-from cafe.review_checks import ask
-
 PHRASINGS = [
     "Should the café's owner reply to this review today?",
-    "Is this review serious enough that the owner should answer it personally today?",
+    "Is this review serious enough that the owner should answer it in person today?",
     "Would leaving this review unanswered today harm the café?",
 ]
-
-
-async def needs_reply(review: str) -> bool:
-    votes = await asyncio.gather(*(ask(p, review) for p in PHRASINGS))
-    return sum(votes) >= 2  # the majority of three
 ```
 
-Different phrasings make the votes more independent than three identical calls. The threshold is
-yours to choose: for allergy reports, one "yes" out of three might be enough to act.
+The questions run together, and code combines the answers:
+
+```python
+# cafe/reviews.py (part 2 of 2)
+def ask_all(questions: list[str], review: str) -> list[bool]:
+    """Every question in its own request, all at the same time, answers in order."""
+    with ThreadPoolExecutor() as pool:
+        return list(pool.map(lambda q: parse(review, YesNo, q, small=True).yes, questions))
+
+
+def section(review: str) -> dict[str, bool]:
+    return dict(zip(CHECKS, ask_all(list(CHECKS.values()), review)))
+
+
+def needs_reply(review: str) -> bool:
+    return sum(ask_all(PHRASINGS, review)) >= 2  # the majority of three
+```
+
+`ask_all` sends each question in its own request and returns the answers in the same order. `section` puts the names back. `needs_reply` counts the
+votes.
+
+The three phrasings ask the same thing in different words. Asking the identical question three times would give you less, because the model tends to
+repeat itself. The majority is a choice too. For allergies, you might act on a single yes.
 
 ## Try it
 
 ```python
-# try_review_checks.py
-import asyncio
-from cafe.review_section import section
-from cafe.review_vote import needs_reply
+# try_reviews.py
+import time
+from cafe.reviews import CHECKS, ask_all, needs_reply, section
 
 review = ("Lovely scones, but the waiter laughed when I asked about nuts, "
           "and I had a reaction after the cake.")
-print(asyncio.run(section(review)))
-print("needs a reply:", asyncio.run(needs_reply(review)))
+print(section(review))
+print("needs a reply:", needs_reply(review))
+start = time.time()
+for question in CHECKS.values():
+    ask_all([question], review)
+one_by_one = time.time() - start
+start = time.time()
+section(review)
+print(f"one after another {one_by_one:.1f} s, together {time.time() - start:.1f} s")
 ```
 
-One run with an async stand-in model. Each of its replies was scripted and made to take 0.5 seconds,
-standing in for the model's time. The timings show that the three calls overlapped:
+With `qwen3:8b`:
 
 ```text
 {'allergy': True, 'staff': True, 'hygiene': False}
-3 checks took 0.6 s with 0.5 s per reply
 needs a reply: True
-3 votes took 0.5 s; requests so far: 6
+one after another 12.4 s, together 16.3 s
 ```
 
-Run one after another, the same checks would have taken about 1.5 seconds. Real calls take longer
-and vary more, but the saving works the same way: the total is about as long as the slowest call.
+The two checks that found something are right: the review mentions both an allergy and the staff. Running them together saved no time here. We have one graphics card, and Ollama handled one request at a time.
+
+With a hosted model, calls that run together take about as long as the slowest one. Keep an eye on the number, though. Each call counts toward your
+rate limit (lesson 2.5), and `ThreadPoolExecutor(max_workers=3)` caps how many run at once.
 
 ## Common mistakes
 
-- **Parallel calls that depend on each other.** If call B needs call A's answer, run them in order
-  (lesson 13.1).
-- **Too many calls at once.** Every call counts toward your rate limits (lesson 2.5); chapter 20 shows
-  how to cap concurrency.
-- **Voting with the same prompt three times.** Vary the phrasing, so the votes aren't three copies of
-  one opinion.
-- **Combining results with another model call when code would do.** Counting votes and merging
-  answers is code's job.
+- Running calls together when one needs the other's answer. That is a chain (lesson 13.1).
+- Sending too many at once and hitting the rate limit.
+- Voting with three identical prompts.
+- Asking a model to count votes. Your code can do that.
+- Paying for three calls when one gives the same quality. Compare first.
 
 ## Recap
 
 - Parallelization runs independent calls at the same time and combines the results in code.
-- Sectioning splits a job into separate checks, each with its own focus.
-- Voting asks the same question several times, ideally in different words, and counts the answers.
-- `AsyncAnthropic` and `asyncio.gather` run the calls together and return results in order.
-- Your code chooses the calls in advance, which keeps this a workflow, not an agent.
+- Sectioning splits a job into separate checks. Voting asks one question several times.
+- Threads are enough for a few calls, and they return the answers in order.
+- Limit how many calls run at once.
 
-**You now know how to run model calls in parallel.** Next, lesson 13.4 lets a model decide what the
-sub-tasks are: orchestrator-workers.
+Next, lesson 13.4 lets a model decide what the parts are.

@@ -4,76 +4,76 @@
   "topic": "observability",
   "lesson": "traces",
   "type": "match-pair",
-  "prompt": "Match each span in the café's trace to what it records.",
+  "prompt": "Match each span to what it records.",
   "pairs": [
    {
     "left": "invoke_agent order_assistant",
     "right": "One customer message, the whole task"
    },
    {
-    "left": "anthropic.messages.create",
+    "left": "chat qwen3:8b",
     "right": "One request to the model"
    },
    {
     "left": "execute_tool check_stock",
-    "right": "One run of a tool"
+    "right": "One tool call"
    }
   ],
-  "explanation": "A trace is a tree: the task span holds a span per model request (made by the SDK) and a span per tool call (made by the café's code)."
+  "explanation": "The task contains the requests and the tool calls."
  },
  {
   "id": "ob-02",
   "topic": "observability",
   "lesson": "traces",
   "type": "single-choice",
-  "prompt": "What must the café's program do before the Anthropic SDK records spans for its requests?",
+  "prompt": "How does the café record traces without changing its loop?",
   "options": [
    {
     "id": "a",
-    "text": "Install a separate tracing package from Anthropic"
+    "text": "It can't"
    },
    {
     "id": "b",
-    "text": "Register an OpenTelemetry tracer provider before the first call"
+    "text": "The model and the tool function each get a wrapper"
    },
    {
     "id": "c",
-    "text": "Turn on content mode"
+    "text": "The model writes the trace"
    },
    {
     "id": "d",
-    "text": "Use the Tool Runner"
+    "text": "It reads the bill"
    }
   ],
   "answer": "b",
-  "explanation": "The SDK uses the tracer provider your application registers. Requests made before it is registered aren't traced."
+  "explanation": "The wrappers have the same shape as the originals, so the loop doesn't notice."
  },
  {
   "id": "ob-03",
   "topic": "observability",
   "lesson": "traces",
   "type": "single-choice",
-  "prompt": "Why does the café's own code add spans for its tool calls?",
+  "prompt": "What should you find out before you use the tracing of an SDK?",
   "options": [
    {
     "id": "a",
-    "text": "The SDK never records tools"
+    "text": "Its color scheme"
    },
    {
     "id": "b",
-    "text": "The SDK records tool spans only for tools its Tool Runner runs; the café's loop runs its tools itself"
+    "text": "What it records and where it sends it"
    },
    {
     "id": "c",
-    "text": "Tool spans are required by the API"
+    "text": "The number of its users"
    },
    {
     "id": "d",
-    "text": "To make requests faster"
+    "text": "Nothing"
    }
   ],
   "answer": "b",
-  "explanation": "The SDK emits a span per request and per tool the Tool Runner runs. A hand-written loop adds its own execute_tool spans."
+  "explanation": "OpenAI's Agents SDK, for example, sends traces to OpenAI unless you change that."
  },
  {
   "id": "ob-04",
@@ -185,7 +185,7 @@
   "options": [
    {
     "id": "a",
-    "text": "That Claude's reply contains the word \"three\""
+    "text": "That the model's reply contains the word \"three\""
    },
    {
     "id": "b",
@@ -239,53 +239,53 @@
   "topic": "observability",
   "lesson": "production-monitoring",
   "type": "single-choice",
-  "prompt": "What does the Anthropic SDK record in spans by default?",
+  "prompt": "A task ended with a confident reply. What do the monitoring numbers count it as?",
   "options": [
    {
     "id": "a",
-    "text": "Full prompts and replies"
+    "text": "A failure"
    },
    {
     "id": "b",
-    "text": "Metadata only: identifiers, timing, status and token counts"
+    "text": "A finished task, even if the answer was wrong"
    },
    {
     "id": "c",
-    "text": "Nothing until you turn it on per request"
+    "text": "Nothing"
    },
    {
     "id": "d",
-    "text": "Only errors"
+    "text": "An alert"
    }
   ],
   "answer": "b",
-  "explanation": "Metadata only is the default; full content, with prompts and responses, must be chosen."
+  "explanation": "That is why you also need evals and have to read some conversations."
  },
  {
   "id": "ob-11",
   "topic": "observability",
   "lesson": "production-monitoring",
   "type": "single-choice",
-  "prompt": "Which alert is most useful for the café?",
+  "prompt": "Which alert is useful?",
   "options": [
    {
     "id": "a",
-    "text": "Every single hand-over"
+    "text": "Every unfinished task"
    },
    {
     "id": "b",
-    "text": "The hand-over rate over the last hour, compared with the same hour last week"
+    "text": "The rate of unfinished tasks in the last hour, compared with last week"
    },
    {
     "id": "c",
-    "text": "Every model request"
+    "text": "Every request"
    },
    {
     "id": "d",
-    "text": "No alerts; read the logs weekly"
+    "text": "None"
    }
   ],
   "answer": "b",
-  "explanation": "Alert on rates over a window. Alerts on single events fire constantly and get ignored."
+  "explanation": "An alert that goes off all day is soon ignored."
  }
 ]

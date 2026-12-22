@@ -115,11 +115,12 @@
   "topic": "evals",
   "lesson": "test-sets",
   "type": "fill-blank",
-  "prompt": "Anthropic's post says that 20-50 simple tasks drawn from real ____ is a great start.",
+  "prompt": "Good test cases often come from real ____.",
   "answer": [
-   "failures"
+   "failures",
+   "mistakes"
   ],
-  "explanation": "Start small with cases from real problems; early changes have effects large enough for small sets to detect."
+  "explanation": "Every complaint about the agent is a candidate for the test set."
  },
  {
   "id": "ev-06",
@@ -153,27 +154,27 @@
   "topic": "evals",
   "lesson": "test-sets",
   "type": "single-choice",
-  "prompt": "What makes a test case clear enough to keep, per Anthropic's post?",
+  "prompt": "When is a test case clear enough?",
   "options": [
    {
     "id": "a",
-    "text": "It has an exact expected reply"
+    "text": "When it gives the exact reply"
    },
    {
     "id": "b",
-    "text": "Two domain experts would independently reach the same pass/fail verdict"
+    "text": "When two people would judge a trial the same way"
    },
    {
     "id": "c",
-    "text": "It uses many tools"
+    "text": "When it uses many tools"
    },
    {
     "id": "d",
-    "text": "It comes from a public benchmark"
+    "text": "When it is short"
    }
   ],
   "answer": "b",
-  "explanation": "Ambiguous cases become noise in the metrics; fix or drop them."
+  "explanation": "If two people disagree, the case has to be decided first."
  },
  {
   "id": "ev-08",
@@ -290,45 +291,45 @@
   "topic": "evals",
   "lesson": "llm-as-a-judge",
   "type": "match-pair",
-  "prompt": "Match each judge bias (Zheng et al., 2023) to what the judge does.",
+  "prompt": "Match each bias of a judge to what it prefers.",
   "pairs": [
    {
-    "left": "Position bias",
-    "right": "Prefers an answer for where it appears"
+    "left": "Position",
+    "right": "An answer because of where it stands"
    },
    {
-    "left": "Verbosity bias",
-    "right": "Prefers longer answers"
+    "left": "Length",
+    "right": "Longer answers"
    },
    {
-    "left": "Self-enhancement bias",
-    "right": "May favour answers from its own model"
+    "left": "Self-preference",
+    "right": "Answers from a model like itself"
    }
   ],
-  "explanation": "Swap the order for pairwise comparisons, limit length in the rubric, and use a different model as judge."
+  "explanation": "A 2023 study measured these. Limit length in the rubric, and use a different model as the judge."
  },
  {
   "id": "ev-14",
   "topic": "evals",
   "lesson": "llm-as-a-judge",
   "type": "multiple-choice",
-  "prompt": "Which tips for LLM-based grading come from Claude's docs? Select all that apply.",
+  "prompt": "What makes a judge more reliable? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "Have detailed, clear rubrics"
+    "text": "Rules that can be checked by reading"
    },
    {
     "id": "b",
-    "text": "Be empirical or specific, such as only 'correct' or 'incorrect'"
+    "text": "Reasons before the verdict"
    },
    {
     "id": "c",
-    "text": "Encourage reasoning before the score"
+    "text": "Yes or no instead of a score from 1 to 10"
    },
    {
     "id": "d",
-    "text": "Let the judge decide its own criteria"
+    "text": "Letting it make up its own rules"
    }
   ],
   "answer": [
@@ -336,34 +337,34 @@
    "b",
    "c"
   ],
-  "explanation": "Clear rubrics, specific outputs and reasoning first. A judge that invents its own criteria can't be calibrated."
+  "explanation": "And compare it with a person's grades before you trust it."
  },
  {
   "id": "ev-15",
   "topic": "evals",
   "lesson": "llm-as-a-judge",
   "type": "single-choice",
-  "prompt": "The judge agrees with the owner's labels on 6 of 8 replies. What should you do next?",
+  "prompt": "The judge and the owner disagree about a reply. What do you do?",
   "options": [
    {
     "id": "a",
-    "text": "Use it as is: 75% is close enough"
+    "text": "Trust the judge"
    },
    {
     "id": "b",
-    "text": "Read the two disagreements, sharpen the rubric, and calibrate again"
+    "text": "Read it, and find out whether the judge, the rule or the person was wrong"
    },
    {
     "id": "c",
-    "text": "Drop the human labels"
+    "text": "Delete the reply"
    },
    {
     "id": "d",
-    "text": "Switch to grading tone with code"
+    "text": "Change the model at once"
    }
   ],
   "answer": "b",
-  "explanation": "Each disagreement shows a rule the judge misreads; fix the rubric and re-check against the same labels."
+  "explanation": "Each disagreement shows you something about the rubric."
  },
  {
   "id": "ev-16",
@@ -423,5 +424,32 @@
    "s4"
   ],
   "explanation": "Clean state, run the real assistant, record the outcome and transcript, then grade."
+ },
+ {
+  "id": "ev-18",
+  "topic": "evals",
+  "lesson": "project-order-assistant-eval",
+  "type": "single-choice",
+  "prompt": "A case fails in the eval. What do you do first?",
+  "options": [
+   {
+    "id": "a",
+    "text": "Change the instructions"
+   },
+   {
+    "id": "b",
+    "text": "Read what was expected and what happened"
+   },
+   {
+    "id": "c",
+    "text": "Delete the case"
+   },
+   {
+    "id": "d",
+    "text": "Switch the model"
+   }
+  ],
+  "answer": "b",
+  "explanation": "The agent, the case or the check may be wrong. Find out which."
  }
 ]

@@ -22,9 +22,20 @@
   "definedIn": "retrieval-augmented-generation"
  },
  {
+  "term": "Chunk",
+  "aliases": [
+   "chunks",
+   "chunking"
+  ],
+  "definition": "A small piece of a document that is embedded and retrieved on its own.",
+  "definedIn": "retrieval-augmented-generation"
+ },
+ {
   "term": "Embedding model",
-  "aliases": [],
-  "definition": "A model trained to turn text into embeddings. Anthropic doesn't offer one; the course uses the free local bge-small-en-v1.5.",
+  "aliases": [
+   "embedding models"
+  ],
+  "definition": "A model that turns text into embeddings. It is separate from the model that writes answers.",
   "definedIn": "embeddings"
  },
  {
@@ -40,15 +51,6 @@
   "definedIn": "embeddings"
  },
  {
-  "term": "Chunk",
-  "aliases": [
-   "chunks",
-   "chunking"
-  ],
-  "definition": "A small piece of a document that is embedded and retrieved on its own.",
-  "definedIn": "retrieval-augmented-generation"
- },
- {
   "term": "Vector database",
   "aliases": [],
   "definition": "A database that stores embeddings and finds the ones nearest to a query, such as PostgreSQL with pgvector.",
@@ -60,6 +62,12 @@
    "approximate search"
   ],
   "definition": "Vector search that uses an index such as HNSW to answer much faster, at the cost of occasionally missing a close match.",
+  "definedIn": "chunks-and-indexes"
+ },
+ {
+  "term": "Vector index",
+  "aliases": [],
+  "definition": "The stored embeddings of all chunks, arranged so that you can find the ones closest to a question.",
   "definedIn": "chunks-and-indexes"
  },
  {
@@ -93,7 +101,7 @@
  {
   "term": "Agentic retrieval",
   "aliases": [],
-  "definition": "Retrieval offered to an agent as a tool, so the model decides when to search, writes its own queries and can search again.",
+  "definition": "Retrieval in which the model decides whether, when and what to search, using a search tool.",
   "definedIn": "agentic-retrieval"
  }
 ]

@@ -76,7 +76,7 @@ The first three fields are the limits. The other three count the run. Two method
 the loop runs until a limit is reached:
 
 ```python
-# cafe/limited_assistant.py
+# cafe/limited_assistant.py (part 1 of 2)
 from cafe.assistant import SYSTEM
 from cafe.config import get_model
 from cafe.limits import Limits
@@ -85,8 +85,12 @@ from cafe.run_tools import run_tools
 from cafe.tools import TOOLS
 
 HANDOVER = "Sorry, I couldn't finish that. A member of staff will help you."
+```
 
+The loop checks the limits before every request:
 
+```python
+# cafe/limited_assistant.py (part 2 of 2)
 def ask(request: str, limits: Limits) -> str:
     model = get_model()
     messages: list[Message] = [request]

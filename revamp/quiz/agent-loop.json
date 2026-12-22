@@ -120,25 +120,25 @@
   "topic": "agent-loop",
   "lesson": "parallel-tool-calls",
   "type": "match-pair",
-  "prompt": "Match each café tool to how lesson 5.2 runs it when Claude asks for several calls at once.",
+  "prompt": "One reply asks for several tools. How should the café run them?",
   "pairs": [
    {
     "left": "check_stock",
-    "right": "In parallel: it only reads"
+    "right": "Together with others, it only reads"
    },
    {
     "left": "place_order",
-    "right": "One at a time: it changes stock"
+    "right": "One at a time, it changes the stock"
    }
   ],
-  "explanation": "The docs: independent, read-only operations are usually safe in parallel; tools with side effects or shared state are better run sequentially."
+  "explanation": "Two orders at the same moment could both see the same stock."
  },
  {
   "id": "lp-06",
   "topic": "agent-loop",
   "lesson": "parallel-tool-calls",
   "type": "single-choice",
-  "prompt": "One of three tool calls in a reply raises an exception. What should go back to Claude?",
+  "prompt": "One of three tool calls fails. What goes back to the model?",
   "options": [
    {
     "id": "a",
@@ -146,57 +146,73 @@
    },
    {
     "id": "b",
-    "text": "All three results, the failed one with is_error: true and a short reason"
+    "text": "A result for each call, and the failed one says what went wrong"
    },
    {
     "id": "c",
-    "text": "Nothing; restart the conversation"
+    "text": "Nothing"
    },
    {
     "id": "d",
-    "text": "The failed result in a separate user message"
+    "text": "A new question"
    }
   ],
   "answer": "b",
-  "explanation": "Every tool_use needs a tool_result. A failed call is reported with is_error: true, in the same message as the others."
+  "explanation": "Every call needs its own result, including the ones that failed."
  },
  {
   "id": "lp-07",
   "topic": "agent-loop",
   "lesson": "parallel-tool-calls",
-  "type": "fill-blank",
-  "prompt": "To make Claude call at most one tool per reply, set `____: true` inside tool_choice.",
-  "answer": [
-   "disable_parallel_tool_use"
+  "type": "single-choice",
+  "prompt": "Why should the text of a failed result make the problem clear?",
+  "options": [
+   {
+    "id": "a",
+    "text": "It looks nicer"
+   },
+   {
+    "id": "b",
+    "text": "Not every provider has a separate field for failures"
+   },
+   {
+    "id": "c",
+    "text": "The text is shown to the customer"
+   },
+   {
+    "id": "d",
+    "text": "It makes the tool faster"
+   }
   ],
-  "explanation": "Parallel tool use is on by default; disable_parallel_tool_use inside the tool_choice object turns it off."
+  "answer": "b",
+  "explanation": "Gemini and Claude have a field for it, and OpenAI's format doesn't. Clear text works everywhere."
  },
  {
   "id": "lp-08",
   "topic": "agent-loop",
   "lesson": "parallel-tool-calls",
   "type": "single-choice",
-  "prompt": "What do the docs say happens if you send each tool result in its own user message?",
+  "prompt": "What decides whether two calls may run at the same time?",
   "options": [
    {
     "id": "a",
-    "text": "Nothing: it's equivalent"
+    "text": "Their order in the reply"
    },
    {
     "id": "b",
-    "text": "It 'teaches' Claude to avoid parallel calls"
+    "text": "What the tools do"
    },
    {
     "id": "c",
-    "text": "Requests get cheaper"
+    "text": "The length of their names"
    },
    {
     "id": "d",
-    "text": "The API merges them and runs faster"
+    "text": "The provider"
    }
   ],
   "answer": "b",
-  "explanation": "Separate messages reduce parallel tool use. All results from one reply belong in one user message."
+  "explanation": "Calls that only read can run together. Calls that change data should wait for each other."
  },
  {
   "id": "lp-09",
@@ -225,69 +241,65 @@
   "topic": "agent-loop",
   "lesson": "loop-limits",
   "type": "single-choice",
-  "prompt": "A reply comes back with stop_reason \"max_tokens\". What does the café's limited loop do?",
+  "prompt": "A reply was cut off at a length limit. What does the café's loop do?",
   "options": [
    {
     "id": "a",
-    "text": "Shows the customer the text so far"
+    "text": "Shows the customer half a sentence"
    },
    {
     "id": "b",
-    "text": "Hands over to a member of staff, because the reply was cut off"
+    "text": "Hands over to a member of staff"
    },
    {
     "id": "c",
-    "text": "Raises the step limit"
+    "text": "Runs the tools again"
    },
    {
     "id": "d",
-    "text": "Runs the tools again"
+    "text": "Ignores it"
    }
   ],
   "answer": "b",
-  "explanation": "Only end_turn counts as a finished answer. max_tokens means the reply was cut off, so the loop hands over instead of showing half a sentence."
+  "explanation": "Only a finished answer goes to the customer."
  },
  {
   "id": "lp-11",
   "topic": "agent-loop",
   "lesson": "loop-limits",
-  "type": "multiple-choice",
-  "prompt": "Which statements about task budgets are true (as of December 2026)? Select all that apply.",
+  "type": "single-choice",
+  "prompt": "Where do the numbers for the limits come from?",
   "options": [
    {
     "id": "a",
-    "text": "They tell Claude how many tokens it has for the whole loop"
+    "text": "From the provider's documentation"
    },
    {
     "id": "b",
-    "text": "They are a soft hint, not a hard cap"
+    "text": "From the job: how many steps and seconds a normal run needs"
    },
    {
     "id": "c",
-    "text": "The smallest budget accepted is 20,000 tokens"
+    "text": "They are the same for every agent"
    },
    {
     "id": "d",
-    "text": "They replace your own step and time limits"
+    "text": "From the model"
    }
   ],
-  "answer": [
-   "a",
-   "b",
-   "c"
-  ],
-  "explanation": "Task budgets (beta) give Claude a running countdown so it can pace itself, but Claude may go over them. Keep your own limits."
+  "answer": "b",
+  "explanation": "Look at a few real runs and leave some room."
  },
  {
   "id": "lp-12",
   "topic": "agent-loop",
   "lesson": "agent-runners",
   "type": "single-choice",
-  "prompt": "With `@beta_tool`, where does the tool's description come from?",
+  "prompt": "With the runners from OpenAI, Google and Anthropic, where does a tool's description come from?",
   "options": [
    {
     "id": "a",
-    "text": "The function's name"
+    "text": "A separate JSON file"
    },
    {
     "id": "b",
@@ -295,53 +307,64 @@
    },
    {
     "id": "c",
-    "text": "A separate TOOLS dictionary"
+    "text": "The model writes it"
    },
    {
     "id": "d",
-    "text": "Claude writes it"
+    "text": "The function's length"
    }
   ],
   "answer": "b",
-  "explanation": "The decorator inspects the function's arguments and docstring: the name becomes the tool name, the docstring the description, the type hints the schema."
+  "explanation": "The name, the docstring and the type hints become the tool definition."
  },
  {
   "id": "lp-13",
   "topic": "agent-loop",
   "lesson": "agent-runners",
   "type": "single-choice",
-  "prompt": "When do the docs say to use your own loop instead of the Tool Runner?",
+  "prompt": "When is your own loop the better choice?",
   "options": [
    {
     "id": "a",
-    "text": "Whenever you have more than two tools"
+    "text": "When you have more than two tools"
    },
    {
     "id": "b",
-    "text": "When you need human-in-the-loop approval, custom logging or conditional execution"
+    "text": "When you want to see and control every step"
    },
    {
     "id": "c",
-    "text": "When you use Claude Opus"
+    "text": "When you use a local model"
    },
    {
     "id": "d",
-    "text": "Never; the runner covers every case"
+    "text": "Never"
    }
   ],
   "answer": "b",
-  "explanation": "The Tool Runner suits standard loops over ordinary functions; approvals, custom logging and per-call decisions call for the manual loop."
+  "explanation": "A runner saves code. Your own loop gives you control, for example for approvals."
  },
  {
   "id": "lp-14",
   "topic": "agent-loop",
   "lesson": "agent-runners",
-  "type": "fill-blank",
-  "prompt": "The Tool Runner's setting for the step limit is `____`.",
-  "answer": [
-   "max_iterations"
+  "type": "match-pair",
+  "prompt": "Match each SDK to its name for the step limit.",
+  "pairs": [
+   {
+    "left": "OpenAI Agents SDK",
+    "right": "max_turns"
+   },
+   {
+    "left": "Google ADK",
+    "right": "max_llm_calls"
+   },
+   {
+    "left": "Anthropic Tool Runner",
+    "right": "max_iterations"
+   }
   ],
-  "explanation": "Without max_iterations, the runner loops until Claude stops calling tools."
+  "explanation": "Set the limit yourself in every one of them."
  },
  {
   "id": "lp-15",
@@ -352,7 +375,7 @@
   "options": [
    {
     "id": "a",
-    "text": "Claude remembers past chats on its own"
+    "text": "The model remembers past chats on its own"
    },
    {
     "id": "b",

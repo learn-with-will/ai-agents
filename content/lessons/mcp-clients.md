@@ -3,189 +3,204 @@ slug: mcp-clients
 title: "MCP clients"
 topic: mcp
 kind: task
-summary: "Use MCP servers from your own agent: connect with the Python SDK, hand chosen tools to Claude, try the API's MCP connector, and decide which servers to trust."
-goal: "Connect the café's agent to an MCP server, give Claude only the tools it needs, call a remote server through the MCP connector, and judge a server's trust."
-requires: [mcp-servers, agent-runners]
-api: ["mcp.Client", "async_mcp_tool", "mcp_servers"]
-tags: [mcp, client, tool-runner, security]
+summary: "Use an MCP server from your own agent with any model, let a hosted provider connect to one directly, and decide which servers to trust."
+goal: "Connect the café's agent to an MCP server, give the model only the tools it needs, and judge whether a server can be trusted."
+requires: [mcp-servers, the-agent-loop]
+api: ["mcp.Client", "list_tools()", "call_tool()"]
+tags: [mcp, client, tools, security]
 related: [mcp-servers, agent-runners, least-privilege, prompt-injection]
 ---
 ## Why you need it
 
-> **Key idea:** your own agent can be an MCP **host**, just like Claude Code.
+Any MCP application can now use the café's stock. Your own agent can too. If it uses the inventory server instead of its own copy of
+`check_stock`, a fix on the server reaches every program at once.
 
-In lesson 11.2, Claude Code got the café's stock tools with one command. Your own Python agent
-deserves the same: instead of keeping its own copy of `check_stock`, it can use the inventory
-server, so a fix to the server reaches every app at once.
+This lesson makes the agent an MCP host. It also shows how a hosted model can connect to a server directly, and what to check before
+you connect to anyone's server.
 
-This lesson makes the café's agent a host with one client, connected to the inventory server. It
-also shows the other way, where the Claude API itself connects to a remote server, and ends with
-the question that comes with every server: should you trust it?
+## The agent as a host
 
-## Connecting the agent
-
-> **Key idea:** list the server's tools, **pick** the ones this agent may use, and let the runner call them.
-
-Anthropic's SDK includes helpers for exactly this. The MCP connector page describes them: "the SDK
-provides helper functions that convert between MCP types and Claude API types". For Python they
-come with the `mcp` extra:
-
-```bash
-pip install "anthropic[mcp]"
-```
-
-The helper `async_mcp_tool` turns one MCP tool into a tool for the Tool Runner (lesson 5.4): the
-runner shows Claude its name, description and input schema, and when Claude calls it, the helper
-forwards the call to the server. The whole agent:
+The program starts the server, asks for its tools and picks the ones this agent may use:
 
 ```python
-# cafe/mcp_agent.py
+# cafe/mcp_agent.py (part 1 of 2)
 import sys
-import anthropic
-from anthropic.lib.tools.mcp import async_mcp_tool
 from mcp import Client, StdioServerParameters
+from cafe.config import get_model
+from cafe.limits import Limits
+from cafe.model import Message, Tool, ToolCall, ToolResult
 
 SERVER = StdioServerParameters(command=sys.executable, args=["-m", "cafe.inventory_server"])
 ALLOWED = {"check_stock"}  # this agent may read stock, not record deliveries
-claude = anthropic.AsyncAnthropic()
+SYSTEM = "You answer stock questions for Corner Café's staff."
 
 
-async def ask(request: str) -> str:
-    async with Client(SERVER) as inventory:
-        listing = await inventory.list_tools()
-        tools = [async_mcp_tool(tool, inventory.session)
-                 for tool in listing.tools if tool.name in ALLOWED]
-        runner = claude.beta.messages.tool_runner(
-            model="claude-opus-5-5", max_tokens=16000, max_iterations=10,
-            system="You answer stock questions for Corner Café's staff.",
-            tools=tools,
-            messages=[{"role": "user", "content": request}],
-        )
-        final = await runner.until_done()
-    return "".join(b.text for b in final.content if b.type == "text")
+async def call_server(server: Client, call: ToolCall) -> ToolResult:
+    result = await server.call_tool(call.name, call.args)
+    text = "\n".join(b.text for b in result.content if b.type == "text")
+    print(f"  [mcp] {call.name}({call.args}) -> {text}")
+    return ToolResult(call, text, failed=bool(result.is_error))
 ```
 
-Three things are new compared with lesson 5.4:
+`call_server` turns a tool call from the model into an MCP call, and the answer into a `ToolResult`. The rest is the familiar loop:
 
-- **It's asynchronous.** The MCP client is `async`, so the agent uses `AsyncAnthropic` and `await`.
-  Run it with `asyncio.run(...)`.
-- **The server lives as long as the `async with` block.** Leaving the block stops the server
-  process, so the runner must finish inside it.
-- **`ALLOWED` filters the tools.** The server offers `record_delivery`, but a stock-question agent has
-  no business changing stock, so Claude never sees that tool. That's **least privilege**, which
-  chapter 16 builds on: give each agent only the tools its job needs.
+```python
+# cafe/mcp_agent.py (part 2 of 2)
+async def ask(request: str) -> str:
+    model, limits, messages = get_model(), Limits(max_seconds=120), list[Message]([request])
+    async with Client(SERVER) as server:
+        tools: list[Tool] = [
+            {"name": t.name, "description": t.description or "",
+             "parameters": {**t.input_schema, "additionalProperties": False}}
+            for t in (await server.list_tools()).tools if t.name in ALLOWED]
+        while limits.exceeded() is None:
+            reply = model.reply(SYSTEM, messages, tools)
+            limits.record(reply)
+            messages.append(reply)
+            if reply.stop != "tools":
+                return reply.text
+            messages.append([await call_server(server, c) for c in reply.tool_calls])
+    return "[stopped at a limit]"
+```
+
+- MCP describes a tool with a name, a description and an input schema. Those are the same three things that our `Tool` needs. The only
+  change is `additionalProperties`, which OpenAI's strict mode wants.
+- `ALLOWED` filters the list. The server also offers `record_delivery`, but an agent that answers questions has no reason to change the
+  stock. The model never sees that tool.
+- The MCP package is asynchronous, which is why `async` and `await` appear here. The server stops when the `async with` block ends, so
+  the whole loop has to be inside it.
 
 ## Try it
 
-Ask the agent a stock question. With your API access from lesson 2.1:
+```python
+# try_mcp_agent.py
+import asyncio
+from cafe.mcp_agent import ask
 
-```bash
-python -c "import asyncio; from cafe.mcp_agent import ask; print(asyncio.run(ask('Which is running lower, scones or croissants?')))"
+print(asyncio.run(ask("Which is running lower, scones or croissants?")))
 ```
 
-This lesson's check ran the real inventory server over stdio, with the stand-in model playing
-Claude's part from a script. What the stand-in recorded shows the agent working as intended. The
-tools sent to Claude in the first request held only `check_stock`, with the schema from the server:
+With `qwen3:8b`:
 
 ```text
-[('check_stock', {'type': 'object', 'properties': {'item': {'description': "A menu item, for example 'latte'.", 'title': 'Item', 'type': 'string'}}, 'required': ['item'], 'title': 'check_stockArguments'})]
+  [mcp] check_stock({'item': 'scones'}) -> 'scones' is not on the menu. Items: latte, flat white, tea, scone, croissant.
+  [mcp] check_stock({'item': 'croissants'}) -> 'croissants' is not on the menu. Items: latte, flat white, tea, scone, croissant.
+  [mcp] check_stock({'item': 'scone'}) -> 0 scone left.
+  [mcp] check_stock({'item': 'croissant'}) -> 12 croissant left.
+The scone has 0 portions left, while there are 12 croissants remaining. Therefore, **scones are running lower** than croissants.
 ```
 
-Claude asked for the stock of both items in one reply, and the results that went back came from
-the real server:
+The first two calls failed, because the model used the plural. The server's message lists the items, so the next two calls were right.
 
-```text
-[([{'type': 'text', 'text': '0 scone left.'}], None), ([{'type': 'text', 'text': '12 croissant left.'}], None)]
-```
+In an earlier version, the message only said "'scones' is not on the menu." The same model then told the customer that the café sells neither scones nor croissants. We changed the message on the server, and every application that uses the server gets the better one.
 
-The stand-in's final sentence was "Scones are sold out (0 left) and there are 12 croissants, so
-scones need restocking first." That's one possible reply; Claude's own will be worded its own way.
+Now add `record_delivery` to `ALLOWED` and ask "Ten scones arrived." Then think about who should be able to say that.
 
-## The MCP connector
+Agent SDKs can do this work for you. OpenAI's
+[Agents SDK](https://openai.github.io/openai-agents-python/mcp/), Google's [ADK](https://adk.dev/tools-custom/mcp-tools/) and Anthropic's
+Python package all turn MCP tools into tools for their runners.
 
-> **Key idea:** for a **remote** server, the Claude API can be the MCP client itself.
+## Letting the provider connect
 
-If the inventory server ran on the internet (with Streamable HTTP, lesson 11.2), your code wouldn't
-need an MCP client at all. Anthropic's **MCP connector** lets the Messages API connect to it: you
-name the server in `mcp_servers` and enable its tools with an `mcp_toolset` entry. As of December
-2026 it's in **beta** (header `mcp-client-2025-11-20`), and the docs list two limits: only tool calls
-are supported, and "the server must be publicly exposed through HTTP". Local stdio servers can't be
-connected this way.
+If a server is reachable on the internet, the provider can be the client. You name the server in the request, and the provider lists the
+tools, calls them and gives the results to the model. Your code has no loop:
 
 ```python
-# cafe/remote_inventory.py
+# cafe/remote_gemini.py
+import os
+from google import genai
+
+reply = genai.Client().interactions.create(
+    model="gemini-helium", input="How many croissants are left?",
+    tools=[{
+        "type": "mcp_server", "name": "cafe_inventory",
+        "url": "https://inventory.cornercafe.example/mcp",
+        "headers": {"Authorization": f"Bearer {os.environ['INVENTORY_TOKEN']}"},
+        "allowed_tools": [{"tools": ["check_stock"]}],
+    }],
+)
+print(reply.output_text)
+```
+
+```python
+# cafe/remote_openai.py
+import os
+from openai import OpenAI
+
+reply = OpenAI().responses.create(
+    model="gpt-6.2-sol", input="How many croissants are left?",
+    tools=[{
+        "type": "mcp", "server_label": "cafe_inventory",
+        "server_url": "https://inventory.cornercafe.example/mcp",
+        "authorization": os.environ["INVENTORY_TOKEN"],
+        "allowed_tools": ["check_stock"], "require_approval": "never",
+    }],
+)
+print(reply.output_text)
+```
+
+```python
+# cafe/remote_claude.py
 import os
 import anthropic
 
-client = anthropic.Anthropic()
-
-
-def ask(request: str) -> str:
-    response = client.beta.messages.create(
-        model="claude-opus-5-5", max_tokens=16000,
-        betas=["mcp-client-2025-11-20"],
-        mcp_servers=[{
-            "type": "url", "name": "cafe-inventory",
-            "url": "https://inventory.cornercafe.example/mcp",
-            "authorization_token": os.environ["INVENTORY_TOKEN"],
-        }],
-        tools=[{
-            "type": "mcp_toolset", "mcp_server_name": "cafe-inventory",
-            "default_config": {"enabled": False},
-            "configs": {"check_stock": {"enabled": True}},
-        }],
-        messages=[{"role": "user", "content": request}],
-    )
-    return "".join(b.text for b in response.content if b.type == "text")
+reply = anthropic.Anthropic().beta.messages.create(
+    model="claude-opus-5-6", max_tokens=16000, betas=["mcp-client-2025-11-20"],
+    messages=[{"role": "user", "content": "How many croissants are left?"}],
+    mcp_servers=[{
+        "type": "url", "name": "cafe-inventory",
+        "url": "https://inventory.cornercafe.example/mcp",
+        "authorization_token": os.environ["INVENTORY_TOKEN"],
+    }],
+    tools=[{
+        "type": "mcp_toolset", "mcp_server_name": "cafe-inventory",
+        "default_config": {"enabled": False}, "configs": {"check_stock": {"enabled": True}},
+    }],
+)
+print("".join(b.text for b in reply.content if b.type == "text"))
 ```
 
-The toolset uses the docs' **allowlist** pattern: `"enabled": False` as the default, then
-`check_stock` switched on by name. The token comes from the environment, never from the code. The
-café's address is made up, so this code was type-checked against the SDK but not run. In a reply,
-the calls appear as `mcp_tool_use` and `mcp_tool_result` blocks, and Anthropic's servers run them:
-your code has no loop to write.
+The address is made up, so we checked this code against the packages but didn't run it. Claude's version was in beta in December 2026.
+All three let you name the allowed tools. OpenAI also asks you to approve each call unless you switch that off, as the example does for a
+tool that only reads.
 
 | Choose | When |
 |---|---|
-| Your own client | local servers, or resources and prompts too |
-| The MCP connector | a public HTTP server, tools only |
+| Your own client | local servers, any model, or when you want to check each call |
+| The provider connects | a server on the internet, and less code |
 
-## Trusting a server
+## Which servers to trust
 
-> **Key idea:** a server sees what Claude **sends** it, and what it returns lands in Claude's context.
+Connecting to a server is like installing a program. Ask first:
 
-Connecting a server is like installing an app. Before you do, ask:
+- Who wrote it? A stdio server runs on your computer, with your permissions.
+- What can its tools do? Some can delete or send things.
+- What does it read? Text from outside can carry instructions for your agent (chapter 15).
+- What will it see? The model fills in the inputs, and they may contain customer data.
 
-| Question | Why it matters |
-|---|---|
-| Who wrote it? | a stdio server runs as a program on your computer |
-| What do its tools do? | write tools can change or delete things |
-| What does it read? | outside text can carry instructions |
-| What do calls send it? | arguments may hold customer data |
-
-Two warnings from primary sources. The specification says "there SHOULD always be a human in the
-loop with the ability to deny tool invocations". And Claude Code's documentation: "Verify you trust
-each server before connecting it. Servers that fetch external content can expose you to prompt
-injection risk." Chapter 15 explains that risk, and chapter 16 the approvals that answer it.
+The specification says that a person should always be able to refuse a tool call. OpenAI's
+[guide to MCP](https://developers.openai.com/api/docs/guides/tools-connectors-mcp) warns about the same risks and advises using servers that
+the service itself runs, instead of copies made by others.
 
 ## Common mistakes
 
-- **Handing Claude every tool a server offers.** Filter to the tools the agent needs; it's the
-  simplest guardrail you have.
-- **Calling tools after the client has closed.** Keep the runner inside the `async with` block.
-- **Pointing the MCP connector at a local server.** It only reaches public HTTP servers; use your
-  own client for stdio.
-- **Hard-coding a server's token.** Read it from the environment, like an API key.
-- **Connecting unknown servers.** Check who wrote a server and what its tools do before an agent
-  uses it.
+- Giving the model every tool that a server offers.
+- Using the client after its block has ended.
+- Expecting a provider to reach a server on your own computer. It can't.
+- Writing a server's access token into the code.
+- Connecting to an unknown server because its description sounds useful.
 
 ## Recap
 
-- Your agent becomes an MCP host: `mcp.Client` connects, `list_tools()` shows what's on offer.
-- `async_mcp_tool` from `anthropic[mcp]` turns MCP tools into Tool Runner tools.
-- Give Claude only the tools the agent needs; here, `check_stock` but not `record_delivery`.
-- The MCP connector (beta) lets the API call a public HTTP server's tools, with an allowlist.
-- Trust servers like software you install: know their author, their tools and what they read.
+- Your agent becomes a host by listing a server's tools and passing calls on to it.
+- Filter the list down to what the agent needs.
+- Hosted models can connect to a public server directly, with less control on your side.
+- Treat a server like software you install. Know who wrote it, what it can do and what it will see.
 
-**You now know how to use MCP servers from your own agent.** Next, lesson 12.1 starts chapter 12
-with planning: agents that write a to-do list before they act.
+Next, chapter 12 looks at agents that plan before they act.
+
+Sources, checked 22 December 2026: remote MCP at
+[Google](https://ai.google.dev/gemini-api/docs/interactions/function-calling),
+[OpenAI](https://developers.openai.com/api/docs/guides/tools-connectors-mcp) and
+[Anthropic](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector); the
+[MCP specification](https://modelcontextprotocol.io/specification/2026-07-28).

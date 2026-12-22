@@ -3,52 +3,37 @@ slug: tool-results
 title: "Tool results"
 topic: tool-design
 kind: task
-summary: "Send Claude short, labelled, capped results and errors that say what to do next, instead of whole database rows and tracebacks."
-goal: "Write the café's tool results so they are short and readable, cap long ones, and turn failures into is_error results Claude can act on."
+summary: "Return short, labelled results with a limit, and errors that tell the model what to do next instead of raw Python errors."
+goal: "Write tool results that are short and readable, limit long ones, and turn failures into messages the model can act on."
 requires: [tool-descriptions, parallel-tool-calls]
-api: ["tool_result", "is_error"]
+api: ["ToolError", "ToolResult"]
 aliases: [formatting-tool-results, actionable-tool-errors]
 tags: [tools, tool-design, errors, context]
 related: [tool-descriptions, parallel-tool-calls, context-window, agent-that-goes-in-circles]
 ---
 ## Why you need it
 
-> **Key idea:** a tool's result is **read** by the model, so write it for a reader.
-
-Every tool result goes into the conversation, and Claude reads all of it on every later step. In
-lesson 5.2, a bad quantity came back as this:
+The model reads every tool result, on this step and on every later one. In lesson 5.2 a bad quantity came back
+like this:
 
 ```text
-TypeError: '>' not supported between instances of 'str' and 'int'
+TypeError: '<' not supported between instances of 'str' and 'int'
 ```
 
-It's true, but Claude can't do much with it. Which value was wrong? What should it send instead?
-The opposite problem is a result that says too much: the whole menu, with every internal field,
-when Claude asked about one croissant. This lesson writes the code behind the two tools from lesson
-6.1 so that both their results and their errors help Claude take the next step.
+That is true and not much help. Which value was wrong? What should the model send instead? The opposite problem
+is a result that says too much, such as a whole database record when the model asked about one croissant.
 
-## What to return
+This lesson writes the code behind the two tools from lesson 6.1, so that both results and errors help the
+model take the next step.
 
-> **Key idea:** return what the model needs for its **next** step, and nothing else.
+## Return what the next step needs
 
-Anthropic's engineering post *Writing effective tools for agents* says tools "should take care to
-return only high signal information back to agents". It warns against "low-level technical
-identifiers" such as `uuid` or `mime_type`, and the tool-definition docs add: "Bloated responses
-waste context and make it harder for Claude to extract what matters."
+For the café, that is one short line per item: name, price and stock. The supplier's number and the time of the
+last update stay out, because they cost tokens on every later step and can confuse the model.
+[Anthropic's article on tools](https://www.anthropic.com/engineering/writing-tools-for-agents) gives the same
+advice: return information that matters for the task, and leave out technical identifiers.
 
-For the café, that means one short line per item, with the name, the price and the stock, labelled
-so it reads like a sentence. Not a database row, not the supplier's ID.
-
-## Capped results
-
-> **Key idea:** a result that **could** be long needs a limit, and a note when it's cut.
-
-The menu has five items today, but a search could match many items one day. The post suggests
-"some combination of pagination, range selection, filtering, and/or truncation with sensible default
-parameter values". When you cut a result, say so, and say how to get the rest: "be sure to steer
-agents with helpful instructions."
-
-Here is the café's search, with a cap of five lines and a note when there are more:
+A result that could get long needs a limit. When you cut it, say so, and say how to get the rest:
 
 ```python
 # cafe/results.py (part 1 of 2)
@@ -75,16 +60,13 @@ def search_menu(query: str) -> str:
     return "\n".join(lines)
 ```
 
-`difflib.get_close_matches` from Python's standard library finds names that look similar, so a
-typo like "flat whte" gets a useful hint. Finding nothing isn't an error here: it's an answer.
+`difflib` comes with Python and finds names that look similar. So the search for "croissants" now returns a hint
+instead of a dead end. Finding nothing isn't an error. It's an answer.
 
-## Errors Claude can act on
+## Errors the model can use
 
-> **Key idea:** an error should say what **went wrong** and what to **try** instead.
-
-The post asks you to "prompt-engineer your error responses to clearly communicate specific and
-actionable improvements, rather than opaque error codes or tracebacks." In the café's code, a
-problem Claude can fix raises `ToolError` with a message written for Claude:
+There are two kinds of failure. The model can fix the first kind, such as a misspelled item or a missing
+quantity. Those raise a `ToolError`, whose message says what went wrong and what to do instead:
 
 ```python
 # cafe/results.py (part 2 of 2)
@@ -104,90 +86,96 @@ def place_order(item: str, quantity: int) -> str:
 
 def run_tool(name: str, args: dict) -> str:
     if name == "search_menu":
-        return search_menu(args["query"])
+        return search_menu(args.get("query", ""))
     if name == "place_order":
-        return place_order(args["item"], args["quantity"])
+        return place_order(args.get("item", ""), args.get("quantity", 0))
     raise ToolError(f"There is no tool called {name}.")
 ```
 
-Then the runner from lesson 5.2 tells the two kinds of failure apart. A `ToolError` goes to Claude
-as it is. Anything else is a bug or an outage: Claude gets a plain instruction, and the details stay
-in your own logs.
+The model can't fix the second kind: a bug in your code, or a stock system that is down. It needs to know that
+trying again won't help. The details belong in your log:
 
 ```python
 # cafe/run_tools_v2.py
-from anthropic.types import ToolResultBlockParam, ToolUseBlock
+from cafe.model import ToolCall, ToolResult
 from cafe.results import ToolError, run_tool
 
-BROKEN = ("The tool failed inside the café's system. Don't retry it; "
-          "tell the customer a member of staff will help.")
+BROKEN = ("The tool failed inside the café's system. Don't retry it. "
+          "Tell the customer a member of staff will help.")
 
 
-def run_one(call: ToolUseBlock) -> ToolResultBlockParam:
+def run_one(call: ToolCall) -> ToolResult:
     try:
-        text = run_tool(call.name, call.input)
+        return ToolResult(call, run_tool(call.name, call.args))
     except ToolError as problem:  # the model can fix this
-        text, failed = str(problem), True
-    except Exception:  # a bug or an outage: details go to your logs, not to Claude
-        text, failed = BROKEN, True
-    else:
-        failed = False
-    return {"type": "tool_result", "tool_use_id": call.id,
-            "content": text, "is_error": failed}
+        return ToolResult(call, f"Error: {problem}", failed=True)
+    except Exception as error:  # a bug or an outage: the details go to your log
+        print(f"  [log] {call.name}: {type(error).__name__}: {error}")
+        return ToolResult(call, f"Error: {BROKEN}", failed=True)
 ```
 
-Both failures are marked `is_error`, as the docs ask for a tool that "failed or the call was
-invalid". The difference is in the words: one says how to fix the call, the other says to stop.
+Both kinds start with "Error:" in the text itself. Some providers also have a field for failed results, and our
+adapters set it, but not every provider does (lesson 5.2).
 
 ## Try it
 
-Call the tools directly (no API, no cost) with good and bad inputs:
+Call the tools directly, without a model:
 
 ```python
 # try_results.py
-from anthropic.types import ToolUseBlock
-from cafe.results import run_tool
+from cafe import shop
+from cafe.model import ToolCall
 from cafe.run_tools_v2 import run_one
 
-print(run_tool("search_menu", {"query": "crois"}))
-print(run_tool("search_menu", {"query": "flat whte"}))
-for args in [{"item": "flat whte", "quantity": 2}, {"item": "latte", "quantity": "two"},
-             {"item": "croissant", "quantity": 40}, {"item": "latte", "quantity": 2}]:
-    call = ToolUseBlock(type="tool_use", id="toolu_x", name="place_order", input=args)
-    print(run_one(call).get("content"))
+for name, args in [("search_menu", {"query": "crois"}),
+                   ("search_menu", {"query": "croissants"}),
+                   ("place_order", {"item": "flat whte", "quantity": 2}),
+                   ("place_order", {"item": "latte", "quantity": "two"}),
+                   ("place_order", {"item": "croissant", "quantity": 40}),
+                   ("place_order", {"item": "latte", "quantity": 2})]:
+    print(run_one(ToolCall("call_1", name, args)).output)
+
+shop.STOCK.clear()  # as if the stock system had gone down
+print(run_one(ToolCall("call_2", "place_order", {"item": "tea", "quantity": 1})).output)
 ```
 
 ```text
 croissant: €2.60, 12 left
-No menu item matches 'flat whte'. Similar names: flat white, latte. Use '' to list the whole menu.
-'flat whte' is not on the menu. Did you mean 'flat white'? Check with search_menu.
-quantity must be a whole number of 1 or more, not 'two'.
-Only 12 croissant left. Ask the customer whether 12 will do.
+No menu item matches 'croissants'. Similar names: croissant. Use '' to list the whole menu.
+Error: 'flat whte' is not on the menu. Did you mean 'flat white'? Check with search_menu.
+Error: quantity must be a whole number of 1 or more, not 'two'.
+Error: Only 12 croissant left. Ask the customer whether 12 will do.
 Order 1: 2 x latte, total €7.00.
+  [log] place_order: KeyError: 'tea'
+Error: The tool failed inside the café's system. Don't retry it. Tell the customer a member of staff will help.
 ```
 
-Compare the second error with the `TypeError` at the start of the lesson. Both are about the same
-bad value; only one tells Claude what a good value looks like. With `strict: true` (lesson 4.2),
-`"two"` won't reach the tool from Claude at all, but `0` can, and so can a typo.
+Compare the fourth line with the `TypeError` at the start. It is the same bad value, and now the model knows what
+a good one looks like. In the last two lines the stock is gone. The log has the technical reason, and the model
+gets an instruction.
+
+> **You might think:** "The model is smart enough to work out what an error means."
+>
+> **Actually:** sometimes it is. But a guess costs another request, and it may be wrong. You know the cause when
+> you write the tool, so say it.
 
 ## Common mistakes
 
-- **Returning whole records.** Internal IDs, timestamps and unused fields cost tokens on every later
-  step. Return the fields the next step needs.
-- **Cutting results silently.** If you cap a result, say so and say how to see more.
-- **Passing tracebacks to Claude.** Turn known problems into instructions; keep stack traces in your
-  logs.
-- **Treating "nothing found" as a failure.** It's a valid answer; give a hint instead of `is_error`.
-- **Inviting retries that can't work.** When the system itself is broken, say so, so Claude stops
-  instead of calling again.
+- Returning whole records. Send the fields the next step needs.
+- Cutting a result without saying so. The model will treat the part it sees as everything.
+- Passing Python errors to the model. Translate the ones you expect, and log the rest.
+- Treating "nothing found" as a failure. It is a valid answer, and a hint makes it more useful.
+- Inviting a retry that can't work. If the system is down, say so.
 
 ## Recap
 
-- Tool results are read by Claude on every later step: keep them short, labelled and readable.
-- Cap results that could grow, and say when and how they were cut.
-- Errors should say what went wrong and what to try; mark them with `is_error: true`.
-- Separate problems Claude can fix (bad input) from ones it can't (a broken system).
-- Hints like "Did you mean 'flat white'?" turn a failed call into a quick second try.
+- The model reads tool results on every later step, so keep them short and clearly labelled.
+- Limit results that could grow, and say when you cut them.
+- An error should say what went wrong and what to do.
+- Separate problems the model can fix from problems it can't, and keep technical details in your log.
 
-**You now know how to write tool results and errors that help the agent.** Next, lesson 7.1 makes
-Claude's own answers machine-readable with structured outputs.
+Next, lesson 7.1 gets answers from the model as data your code can read.
+
+Sources, checked 22 December 2026: tool results at
+[OpenAI](https://developers.openai.com/api/docs/guides/function-calling) and
+[Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).

@@ -31,22 +31,18 @@
   "topic": "multi-agent",
   "lesson": "multi-agent-systems",
   "type": "match-pair",
-  "prompt": "Match each setup to its token use in Anthropic's data (June 2025).",
+  "prompt": "Match each shape to how it works.",
   "pairs": [
    {
-    "left": "A chat",
-    "right": "The baseline"
+    "left": "Manager",
+    "right": "One agent stays in charge and calls others like tools"
    },
    {
-    "left": "One agent",
-    "right": "About 4 times a chat"
-   },
-   {
-    "left": "A multi-agent system",
-    "right": "About 15 times a chat"
+    "left": "Handoff",
+    "right": "An agent passes the conversation to another"
    }
   ],
-  "explanation": "From Anthropic's post on its multi-agent research system: agents use about 4× the tokens of a chat, multi-agent systems about 15×."
+  "explanation": "OpenAI's guide describes both."
  },
  {
   "id": "ma-03",
@@ -83,77 +79,77 @@
   "topic": "multi-agent",
   "lesson": "multi-agent-systems",
   "type": "single-choice",
-  "prompt": "According to Anthropic's post, which kind of domain is NOT a good fit for multi-agent systems today?",
+  "prompt": "What does OpenAI's guide recommend before you split an agent?",
   "options": [
    {
     "id": "a",
-    "text": "Breadth-first research with independent directions"
+    "text": "Nothing, split right away"
    },
    {
     "id": "b",
-    "text": "Domains where all agents must share the same context or depend on each other a lot"
+    "text": "Get the most out of a single agent first"
    },
    {
     "id": "c",
-    "text": "Any task that uses tools"
+    "text": "Use at least five agents"
    },
    {
     "id": "d",
-    "text": "Tasks with high value"
+    "text": "Use only small models"
    }
   ],
   "answer": "b",
-  "explanation": "The post says domains \"that require all agents to share the same context or involve many dependencies between agents are not a good fit\"."
+  "explanation": "More agents bring more cost and more ways to misunderstand each other."
  },
  {
   "id": "ma-05",
   "topic": "multi-agent",
   "lesson": "subagents",
   "type": "single-choice",
-  "prompt": "In the café's run_agent function, what gives a subagent its own context?",
+  "prompt": "What gives a subagent its own conversation?",
   "options": [
    {
     "id": "a",
-    "text": "A different API key"
+    "text": "A second API key"
    },
    {
     "id": "b",
-    "text": "Each call starts a new messages list holding only its task"
+    "text": "A new list of messages that holds only its task"
    },
    {
     "id": "c",
-    "text": "The system prompt"
+    "text": "A larger model"
    },
    {
     "id": "d",
-    "text": "The step limit"
+    "text": "Its name"
    }
   ],
   "answer": "b",
-  "explanation": "Each run starts with a fresh messages list, so the subagent sees its brief and its own tool results, nothing from the agent that called it."
+  "explanation": "It sees its task and its own tool results, and nothing else."
  },
  {
   "id": "ma-06",
   "topic": "multi-agent",
   "lesson": "subagents",
   "type": "multiple-choice",
-  "prompt": "Which belong in a subagent's brief, per Anthropic's post? Select all that apply.",
+  "prompt": "What belongs in a task for a subagent? Select all that apply.",
   "options": [
    {
     "id": "a",
-    "text": "An objective"
+    "text": "The goal"
    },
    {
     "id": "b",
-    "text": "An output format"
+    "text": "The form of the answer"
    },
    {
     "id": "c",
-    "text": "Guidance on the tools and sources to use"
+    "text": "What to leave out"
    },
    {
     "id": "d",
-    "text": "Clear task boundaries"
+    "text": "Conditions such as \"10 are vegan\""
    }
   ],
   "answer": [
@@ -162,45 +158,61 @@
    "c",
    "d"
   ],
-  "explanation": "\"Each subagent needs an objective, an output format, guidance on the tools and sources to use, and clear task boundaries.\""
+  "explanation": "The helper knows only what the task says."
  },
  {
   "id": "ma-07",
   "topic": "multi-agent",
   "lesson": "subagents",
   "type": "single-choice",
-  "prompt": "Why does the café's lookup helper get only get_menu and check_stock?",
+  "prompt": "Why does the lookup helper get only two tools?",
   "options": [
    {
     "id": "a",
-    "text": "Haiku can't use more than two tools"
+    "text": "Small models can't use more"
    },
    {
     "id": "b",
-    "text": "So it can look things up but can't place an order by mistake"
+    "text": "It can look things up and can't place an order by mistake"
    },
    {
     "id": "c",
-    "text": "Strict tools allow only two"
+    "text": "Two is the maximum"
    },
    {
     "id": "d",
-    "text": "To make the lead agent faster"
+    "text": "To save disk space"
    }
   ],
   "answer": "b",
-  "explanation": "Give each subagent only the tools its task needs. A lookup helper has no reason to order."
+  "explanation": "Give each helper only what its task needs."
  },
  {
   "id": "ma-08",
   "topic": "multi-agent",
   "lesson": "subagents",
-  "type": "fill-blank",
-  "prompt": "In lesson 14.2 the helpers run on Claude ____ 5.5, the smallest current model.",
-  "answer": [
-   "Haiku"
+  "type": "single-choice",
+  "prompt": "In our first try, a helper was asked for \"coffee\" and reported that there was none. What went wrong?",
+  "options": [
+   {
+    "id": "a",
+    "text": "The café was sold out"
+   },
+   {
+    "id": "b",
+    "text": "The helper took a customer's word for an item name"
+   },
+   {
+    "id": "c",
+    "text": "The step limit was reached"
+   },
+   {
+    "id": "d",
+    "text": "The model was offline"
+   }
   ],
-  "explanation": "Simple lookups can use a cheaper model; the lead agent stays on Opus for the harder job of combining the reports."
+  "answer": "b",
+  "explanation": "The helper's instructions now tell it to read the menu first and find the items that fit."
  },
  {
   "id": "ma-09",
@@ -233,27 +245,27 @@
   "topic": "multi-agent",
   "lesson": "agent-communication",
   "type": "single-choice",
-  "prompt": "How does the A2A site describe the difference between MCP and A2A?",
+  "prompt": "How do A2A and MCP differ?",
   "options": [
    {
     "id": "a",
-    "text": "They are two names for the same protocol"
+    "text": "They are the same"
    },
    {
     "id": "b",
-    "text": "MCP deepens a single agent with tools; A2A connects agents across boundaries"
+    "text": "MCP connects an agent to tools, A2A connects agents to each other"
    },
    {
     "id": "c",
-    "text": "A2A replaces MCP"
+    "text": "A2A is only for one provider"
    },
    {
     "id": "d",
-    "text": "MCP is only for Claude; A2A is only for other models"
+    "text": "MCP replaced A2A"
    }
   ],
   "answer": "b",
-  "explanation": "\"MCP is vertical. It deepens a single agent\"; \"A2A is horizontal. It connects agents across that boundary.\""
+  "explanation": "You need A2A only when agents from different makers work together."
  },
  {
   "id": "ma-11",
@@ -329,15 +341,15 @@
   "topic": "multi-agent",
   "lesson": "project-catering-agent",
   "type": "single-choice",
-  "prompt": "Why does the catering agent's CateringQuote model have no price or total field?",
+  "prompt": "Why does the quote have no field for a price?",
   "options": [
    {
     "id": "a",
-    "text": "Structured outputs can't hold numbers"
+    "text": "Schemas can't hold numbers"
    },
    {
     "id": "b",
-    "text": "So the total is always computed by code from the menu, never by the model"
+    "text": "Code calculates the total from the menu"
    },
    {
     "id": "c",
@@ -345,11 +357,11 @@
    },
    {
     "id": "d",
-    "text": "To make the request shorter"
+    "text": "To save tokens"
    }
   ],
   "answer": "b",
-  "explanation": "Code computes the total from the catering menu, so a wrong sum in the agent's reply never reaches the customer."
+  "explanation": "The model never gets to do the arithmetic that matters."
  },
  {
   "id": "ma-15",
@@ -381,5 +393,32 @@
    "d"
   ],
   "explanation": "The agent reads and plans. A shortfall becomes a draft file that a person approves; the agent has no tool to send anything."
+ },
+ {
+  "id": "ma-16",
+  "topic": "multi-agent",
+  "lesson": "project-catering-agent",
+  "type": "single-choice",
+  "prompt": "In an early run, the model wrote \"Vegan wraps\" and the check found no such item. What fixed it?",
+  "options": [
+   {
+    "id": "a",
+    "text": "A larger model"
+   },
+   {
+    "id": "b",
+    "text": "The schema now allows only the real item names"
+   },
+   {
+    "id": "c",
+    "text": "Removing the check"
+   },
+   {
+    "id": "d",
+    "text": "A longer plan"
+   }
+  ],
+  "answer": "b",
+  "explanation": "A fixed list of values in the schema rules out other spellings."
  }
 ]

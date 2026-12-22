@@ -44,4 +44,5 @@ class OpenAIModel:
                  if i.type == "function_call"] if why_stopped(r) == "tools" else []
         return Reply(r.output_text, calls, why_stopped(r),
                      r.usage.input_tokens if r.usage else 0,
-                     r.usage.output_tokens if r.usage else 0, list(r.output))
+                     r.usage.output_tokens if r.usage else 0,
+                     [i.model_dump(mode="json", exclude_unset=True) for i in r.output])

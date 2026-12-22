@@ -3,188 +3,245 @@ slug: agent-frameworks
 title: "Agent frameworks"
 topic: deployment
 kind: task
-summary: "Claude Code's agent as a Python library: query(), built-in file tools, permission rules, a hook, and a back-office agent that reads the café's sales files."
-goal: "Build a read-only back-office agent with the Claude Agent SDK: pick its built-in tools, lock its permissions, cap its turns, log tool calls with a hook."
+summary: "Build one helper for sales questions with four frameworks, see what each brings and which models it accepts, and decide if you need one."
+goal: "Build a small agent with a framework, compare four of them, and decide what a framework gives you and what it costs."
 requires: [agent-platforms, least-privilege]
-api: ["query()", "ClaudeAgentOptions", "HookMatcher"]
-tags: [deployment, agent-sdk, permissions, hooks]
+api: ["Agent", "LlmAgent", "StateGraph"]
+tags: [deployment, frameworks, langgraph, agents-sdk, adk]
 related: [agent-platforms, managed-agents, least-privilege, human-approval]
 aliases: [claude-agent-sdk]
 ---
 ## Why you need it
 
-> **Key idea:** for jobs on **files**, the Agent SDK brings the tools so you don't have to write them.
+The café's till saves one file of orders per day. The owner keeps asking questions such as "How many lattes did we sell on Monday?" You could use your own loop again. This time, let's see what a framework does for you, and what you have to learn for it.
 
-The café's till saves one CSV file of orders per day in a `sales` folder: time, item, quantity,
-total. The owner keeps asking questions about them. "How many lattes did we sell on Saturday?"
-"Which day this month had the most croissants?" Each answer means opening files, searching them and
-adding things up.
+> **Agent framework:** a library with ready-made parts for building agents, such as a loop, sessions, several agents, approval and tracing.
 
-You could write `list_files`, `read_file` and `search_files` tools and put them in your own loop.
-Or you can use the **Claude Agent SDK**, which has those tools built in, because it is the agent
-behind Claude Code packaged as a library. Its docs list "Read, write, edit files, run commands, and
-search the web" among its built-in tools, along with hooks, subagents, permissions and sessions.
+## The tools
 
-This lesson's code is **type-checked against the SDK, not run**: running it sends real requests to
-Claude, billed to your API account. The SDK's quickstart says it "bundle[s] a native Claude Code
-binary, so most installs need no separate Claude Code install."
-
-## A first query
-
-> **Key idea:** `query()` runs the **whole** agent loop and streams its messages to you.
-
-```bash
-pip install claude-agent-sdk
-```
-
-The agent's settings live in one `ClaudeAgentOptions` object:
+Two ordinary functions that read the files:
 
 ```python
-# cafe/back_office_agent.py (part 1 of 2)
+# cafe/sales_tools.py
+from pathlib import Path
+
+SALES = Path(__file__).parent.parent / "sales"  # one CSV file of orders per day
+
+
+def list_days() -> str:
+    """List the days for which there is a sales file."""
+    return "\n".join(p.stem for p in sorted(SALES.glob("*.csv")))
+
+
+def portions_sold(day: str, item: str) -> str:
+    """How many portions of one item were sold on one day.
+
+    Args:
+        day: The day as YYYY-MM-DD, from list_days.
+        item: A menu item, for example "latte".
+    """
+    path = SALES / f"{day}.csv"
+    if path.parent != SALES or not path.exists():
+        return f"There is no sales file for {day}."
+    rows = [line.split(",") for line in path.read_text(encoding="utf-8").splitlines()[1:]]
+    return str(sum(int(quantity) for _, name, quantity, _ in rows if name == item))
+```
+
+The model never adds up numbers. The function does.
+
+## Four frameworks
+
+The same helper in three frameworks that run the loop for you:
+
+```python
+# cafe/office_openai.py
+from agents import Agent, Runner, function_tool
+from cafe.sales_tools import list_days, portions_sold
+
+agent = Agent(
+    name="Back office", model="gpt-6.2-sol",
+    instructions="You answer questions about Corner Café's sales. Use the tools.",
+    tools=[function_tool(list_days), function_tool(portions_sold)])
+
+
+def ask(question: str) -> str:
+    return Runner.run_sync(agent, question, max_turns=10).final_output
+```
+
+```python
+# cafe/office_adk.py
 import asyncio
-from claude_agent_sdk import AssistantMessage, ClaudeAgentOptions, ResultMessage, query
+from google.adk.agents import LlmAgent
+from google.adk.runners import InMemoryRunner
+from cafe.sales_tools import list_days, portions_sold
+
+agent = LlmAgent(
+    name="back_office", model="gemini-helium",
+    instruction="You answer questions about Corner Café's sales. Use the tools.",
+    tools=[list_days, portions_sold])
+
+
+def ask(question: str) -> str:
+    runner = InMemoryRunner(agent=agent, app_name="cafe")
+    events = asyncio.run(runner.run_debug(question, quiet=True))
+    parts = (events[-1].content and events[-1].content.parts) or []
+    return "".join(part.text or "" for part in parts)
+```
+
+```python
+# cafe/office_claude.py
+import asyncio
+from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
+from cafe.sales_tools import SALES
 
 OPTIONS = ClaudeAgentOptions(
-    cwd="sales",  # one CSV file of orders per day
-    system_prompt=("You answer Corner Café's owner's questions about sales. "
-                   "Use only the CSV files in this folder, and say which files you read."),
-    allowed_tools=["Read", "Glob", "Grep"],  # approved without asking
-    disallowed_tools=["Bash", "Write", "Edit"],  # removed from the request
-    permission_mode="dontAsk",  # any other call is denied, not asked about
-    model="claude-opus-5-5",
-    max_turns=20,
+    model="claude-opus-5-6", max_turns=10, cwd=str(SALES),
+    system_prompt="You answer questions about Corner Café's sales from the CSV files here.",
+    allowed_tools=["Read", "Glob", "Grep"],  # these run without asking
+    disallowed_tools=["Bash", "Write", "Edit"],  # these are taken away
+    permission_mode="dontAsk",  # anything else is refused
 )
-```
 
-`cwd` is the agent's working folder. `Read`, `Glob` (find files by name pattern) and `Grep` (search
-inside files) are three of Claude Code's built-in tools. `max_turns` is the step limit from lesson
-5.3, under another name. Then the loop:
 
-```python
-# cafe/back_office_agent.py (part 2 of 2)
-async def ask(question: str) -> str:
-    answer = ""
+async def ask_async(question: str) -> str:
     async for message in query(prompt=question, options=OPTIONS):
-        if isinstance(message, AssistantMessage):
-            for block in message.content:
-                if hasattr(block, "name"):
-                    print(f"  [tool] {getattr(block, 'name')}")
-        elif isinstance(message, ResultMessage):
-            answer = message.result or f"Stopped: {message.subtype}"
-    return answer
+        if isinstance(message, ResultMessage):
+            return message.result or f"stopped: {message.subtype}"
+    return "no result"
 
 
-if __name__ == "__main__":
-    print(asyncio.run(ask("How many lattes did we sell on 7 December?")))
+def ask(question: str) -> str:
+    return asyncio.run(ask_async(question))
 ```
 
-`query()` is an `async` generator: it yields messages while the agent works. `AssistantMessage`s
-carry Claude's text and tool calls; the run ends with a `ResultMessage`, which holds the final answer
-in `result` and how it ended in `subtype`. You never write `while stop_reason == "tool_use"`: the SDK
-runs the tools and the loop.
-
-## Permissions
-
-> **Key idea:** `allowed_tools` **approves** tools; it doesn't **limit** them.
-
-This is the setting most people misread. The Python reference says `allowed_tools` lists "Tools to
-auto-approve without prompting", and adds: "This does not restrict Claude to only these tools." Other
-built-in tools still exist, and a call to one of them "falls through to the permission mode".
-
-So the back-office agent uses three settings together:
-
-| Setting | Effect |
-|---|---|
-| `allowed_tools` | Read, Glob, Grep run without asking |
-| `disallowed_tools` | Bash, Write, Edit are removed entirely |
-| `permission_mode="dontAsk"` | anything else is denied |
-
-The permissions page describes `dontAsk` as "Deny instead of prompting": a call that would otherwise
-need approval is refused. That suits an agent nobody is watching. The other modes include `default`
-(ask through a callback you provide), `acceptEdits` (file edits approved automatically) and
-`bypassPermissions`. The docs warn that `allowed_tools` "does not constrain `bypassPermissions`": in
-that mode, unlisted tools such as `Bash`, `Write` and `Edit` are still approved. A read-only helper
-should never use it.
-
-## Hooks
-
-> **Key idea:** a hook is **your** code, run at fixed points in the agent's loop.
-
-The owner wants a record of every file the agent opens. A **hook** does that. A `PreToolUse` hook
-runs before each tool call, receives the tool's name and input, and can let the call through or
-block it.
+In the fourth, LangGraph, you build the loop from parts. First the tools:
 
 ```python
-# cafe/audit_hook.py
-import dataclasses
-import json
-import time
-from claude_agent_sdk import HookContext, HookInput, HookJSONOutput, HookMatcher
-from cafe.back_office_agent import OPTIONS
+# cafe/office_langgraph.py (part 1 of 3)
+from typing import Any, TypedDict
+from langgraph.graph import END, START, StateGraph
+from cafe.config import get_model
+from cafe.model import Message, Reply
+from cafe.sales_tools import list_days, portions_sold
+from cafe.tool_loop import run_call
+from cafe.tools import tool
 
-
-async def log_tool_call(input_data: HookInput, tool_use_id: str | None,
-                        context: HookContext) -> HookJSONOutput:
-    if input_data["hook_event_name"] == "PreToolUse":
-        with open("tool_calls.log", "a", encoding="utf-8") as log:
-            log.write(json.dumps({"at": time.time(), "tool": input_data["tool_name"],
-                                  "input": input_data["tool_input"]}) + "\n")
-    return {}  # no decision: the normal permission rules apply
-
-
-AUDITED = dataclasses.replace(
-    OPTIONS, hooks={"PreToolUse": [HookMatcher(hooks=[log_tool_call])]})
+SYSTEM = "You answer questions about Corner Café's sales. Use the tools."
+TEXT = {"type": "string", "description": "As text."}
+TOOLS = [tool("list_days", "List the days for which there is a sales file."),
+         tool("portions_sold", "How many portions of one item were sold on one day "
+              "(YYYY-MM-DD, from list_days).", day=TEXT, item=TEXT)]
 ```
 
-Returning an empty dict means "no decision". To block a call, a hook returns a
-`permissionDecision` of `"deny"` with a reason, as the hooks page shows for protecting `.env` files.
-Pass `AUDITED` instead of `OPTIONS` to `query()` to switch the log on.
+Then the steps. Each one takes the state and returns a new one:
 
-The hook function itself needs no model, so it can be tried alone. Called directly with a sample
-`Read` call, it returned `{}` and wrote this line to `tool_calls.log`:
+```python
+# cafe/office_langgraph.py (part 2 of 3)
+class State(TypedDict):
+    messages: list[Message]
 
-```text
-{"at": 1796736891.5727718, "tool": "Read", "input": {"file_path": "2026-12-07.csv"}}
+
+def run_tool(name: str, args: dict[str, Any]) -> str:
+    return list_days() if name == "list_days" else portions_sold(**args)
+
+
+def think(state: State) -> State:
+    return {"messages": state["messages"] + [get_model().reply(SYSTEM, state["messages"], TOOLS)]}
+
+
+def act(state: State) -> State:
+    last = state["messages"][-1]
+    assert isinstance(last, Reply)
+    return {"messages": state["messages"] + [[run_call(c, run_tool) for c in last.tool_calls]]}
 ```
 
-## Subagents and sessions
+And the connections between them:
 
-> **Key idea:** the SDK also has **subagents** and **sessions** built in.
+```python
+# cafe/office_langgraph.py (part 3 of 3)
+def next_step(state: State) -> str:
+    last = state["messages"][-1]
+    return "act" if isinstance(last, Reply) and last.stop == "tools" else END
 
-Two more features from chapters 14 and 20 come with the SDK. **Subagents** are defined with
-`AgentDefinition` (a description, a prompt, the tools it may use, a model) and passed in the
-`agents` option; the lead agent can then delegate to them, as in lesson 14.2. **Sessions** let a
-later `query()` continue an earlier one: the `ResultMessage` carries a `session_id`, and passing it
-as `resume=` picks the conversation up again. Lesson 20.5 builds the same idea by hand.
+
+graph = StateGraph(State)
+graph.add_node("think", think)
+graph.add_node("act", act)
+graph.add_edge(START, "think")
+graph.add_conditional_edges("think", next_step)
+graph.add_edge("act", "think")
+app = graph.compile()
+
+
+def ask(question: str) -> str:
+    last = app.invoke({"messages": [question]}, {"recursion_limit": 20})["messages"][-1]
+    return last.text
+```
+
+The four think in different terms:
+
+- **OpenAI Agents SDK**: agents, tools and handoffs. You describe the agent, and the runner does the rest.
+- **Google ADK**: agents, sessions and events. Every run belongs to a session.
+- **LangGraph**: a graph. You draw the steps and the connections between them. Our loop becomes two steps, `think` and `act`, and a decision. That is more code, but every step is visible, and you can add your own anywhere.
+- **Claude Agent SDK**: the agent behind Claude Code as a library. It brings its own tools for files and commands, so ours aren't needed. Take away the tools it shouldn't have: `allowed_tools` only says what runs without asking.
+
+There are more, such as [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview/) and [Pydantic AI](https://ai.pydantic.dev/).
+
+## Which models they accept
+
+| Framework | Models |
+|---|---|
+| [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/models/) | OpenAI, and others through adapters |
+| [Google ADK](https://adk.dev/agents/models/) | Gemini, and others through connectors |
+| [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) | any, since you write the step that calls the model |
+| [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) | Claude |
+
+"Others" often work with fewer features. Test the ones you need.
 
 ## Try it
 
-With an API key set (lesson 2.1), and the café's `sales` folder next to `cafe/`:
+The LangGraph version uses the course's own model interface, so it runs with any provider:
 
-```bash
-python -m cafe.back_office_agent
+```python
+# try_office.py
+from cafe.office_langgraph import ask
+
+print(ask("How many lattes did we sell on 7 December 2026?"))
 ```
 
-Expect `[tool]` lines for `Glob` and `Read` or `Grep`, then an answer that names the file it read.
-Then try a question that would need a forbidden tool, such as "Delete last week's files": with
-`Write`, `Edit` and `Bash` removed and `dontAsk` on, the agent has no way to do it, and should say so.
+With `qwen3:8b`:
+
+```text
+@@try_office@@
+```
+
+@@office_note@@
+
+Install what you need with `pip install langgraph`, `openai-agents`, `google-adk` or `claude-agent-sdk`. We checked the other three against their packages. We didn't run them with their providers' models.
+
+## What you gain and what you give
+
+A framework saves work when you need several of its parts: saved conversations, approval, tracing, several agents. In return:
+
+- you learn its terms and follow its updates, and some change quickly;
+- a mistake can be in your code, in the framework or in how the two fit;
+- moving to another framework later means rewriting.
+
+Anthropic's article on [building agents](https://www.anthropic.com/engineering/building-effective-agents) advises starting with direct requests to the model, and understanding the code underneath if you do use a framework. After chapter 5, you do.
 
 ## Common mistakes
 
-- **Treating `allowed_tools` as a whitelist.** It only pre-approves. Remove tools with
-  `disallowed_tools` and deny the rest with the permission mode.
-- **Using `bypassPermissions` for convenience.** It approves tools you didn't list. Keep it for
-  sandboxes you can throw away.
-- **No turn limit.** Set `max_turns` as you would set a step limit in your own loop.
-- **A working folder that's too wide.** Point `cwd` at the folder the agent needs, not your whole disk.
+- Choosing by popularity. Write down which parts you need, and compare those.
+- Assuming that all tools are off unless you allow them. Read how the framework treats built-in tools.
+- Leaving its step limit at the default.
+- Hiding business rules inside the framework. Keep them in your own functions, as `portions_sold` does, and you can take them with you.
 
 ## Recap
 
-- The Claude Agent SDK is Claude Code as a Python or TypeScript library, with built-in tools.
-- `query()` runs the whole loop and streams messages; `ResultMessage` holds the final answer.
-- `allowed_tools` approves tools without asking; it doesn't limit Claude to them.
-- Lock a read-only agent with `disallowed_tools` and `permission_mode="dontAsk"`, plus `max_turns`.
-- Hooks run your code at points like `PreToolUse`: log calls, or deny them.
+- A framework brings a loop and many parts around it.
+- The same helper needs a few lines in one framework and a graph in another.
+- Some frameworks work with many providers' models, and some with one.
+- Keep your tools as plain functions, so that they work anywhere.
+- Start without a framework, and add one when you need its parts.
 
-**You now know how to build an agent on the Claude Agent SDK.** Next, lesson 20.3 moves the nightly
-report to Managed Agents, where Anthropic runs the loop and the sandbox.
+Next, lesson 20.3 leaves the whole agent to a provider.

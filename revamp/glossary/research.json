@@ -4,15 +4,7 @@
   "aliases": [
    "research agents"
   ],
-  "definition": "An agent whose tools find and read information, and whose job ends in a written answer with sources.",
-  "definedIn": "research-agents"
- },
- {
-  "term": "Web fetch",
-  "aliases": [
-   "web fetch tool"
-  ],
-  "definition": "A server tool that reads the full text of a web page whose address already appeared in the conversation.",
+  "definition": "An agent that searches for information, reads it and writes an answer with its sources.",
   "definedIn": "research-agents"
  },
  {
@@ -20,21 +12,7 @@
   "aliases": [
    "citations"
   ],
-  "definition": "A link from part of Claude's answer to the exact text in a source that supports it, returned by the API with the answer.",
-  "definedIn": "citations"
- },
- {
-  "term": "Search result block",
-  "aliases": [
-   "search_result"
-  ],
-  "definition": "A content block holding one of your own search results, with a source and title, so Claude can cite it.",
-  "definedIn": "citations"
- },
- {
-  "term": "cited_text",
-  "aliases": [],
-  "definition": "The quoted text inside a citation; it doesn't count toward output tokens.",
+  "definition": "A link from a statement to the place in a source that supports it.",
   "definedIn": "citations"
  }
 ]

@@ -3,150 +3,130 @@ slug: agent-that-did-the-wrong-thing
 title: "An agent that did the wrong thing"
 topic: observability
 kind: troubleshoot
-summary: "A customer asked for three teas and was charged for five: read the trace back to the first wrong step, find its cause, fix it, and keep a test."
-goal: "Find the first wrong step of an agent run in its trace, name the cause (prompt, tool description, result, retrieval or model), fix it and add a regression test."
+summary: "A customer asked for three teas and got five: read the trace back to the first wrong step, find its cause, fix it and keep it as a test."
+goal: "Find the first wrong step of a run in its trace, name the cause, fix it, and add the case to your tests."
 requires: [traces, tool-descriptions]
 aliases: [debugging-agent-failures]
 tags: [observability, debugging, tracing, testing]
 related: [traces, production-monitoring, test-sets, tool-descriptions]
+api: ["change_order"]
 ---
 ## What you see
 
-> **Key idea:** the reply sounded **right**; the shop's records say otherwise.
-
 A customer chats with the order assistant:
 
-1. "Two teas, please." The assistant: "Two teas are ordered, €4.40."
-2. "Actually, make that three." The assistant: "Sure, three teas it is: €6.60."
+1. "Two teas, please."
+2. "Actually, make that three."
 
-At the counter, the till shows two orders: one for two teas and one for three. Five teas, €11.00.
-Nothing crashed, no error was logged, and each reply, read on its own, was correct. Something in
-between went wrong.
+The replies sound right. At the counter, the till shows two orders: one for two teas and one for three. That makes five teas. Nothing crashed, and no error was logged.
 
 ## Why it happens
 
-> **Key idea:** start from the **end state** and walk the trace back to the first wrong step.
-
-Lesson 18.1 traced every turn. Here are the two tasks of this chat, run with the course's stand-in
-model playing Claude's part. The spans, tool inputs and the shop's records are real output of the
-café's code:
+Start from the wrong result and go back through the trace until you find the first wrong step. This is the conversation with `qwen3:8b` and the tools from lesson 4.2:
 
 ```text
-invoke_agent order_assistant
-  anthropic.messages.create [OK] stop_reason=tool_use
-  execute_tool place_order input={"item": "tea", "quantity": 2} output={"id": 1, "item": "tea", "quantity": 2, "total": 4.4}
-  anthropic.messages.create [OK] stop_reason=end_turn
-invoke_agent order_assistant
-  anthropic.messages.create [OK] stop_reason=tool_use
-  execute_tool place_order input={"item": "tea", "quantity": 3} output={"id": 2, "item": "tea", "quantity": 3, "total": 6.6}
-  anthropic.messages.create [OK] stop_reason=end_turn
-Orders: [{'id': 1, 'item': 'tea', 'quantity': 2, 'total': 4.4}, {'id': 2, 'item': 'tea', 'quantity': 3, 'total': 6.6}] | teas ordered: 5
+@@teas_before@@
 ```
 
-Walk it backwards. The wrong end state (5 teas) was created by order 2. Order 2 came from the second
-turn's `place_order` call with `quantity: 3`. The first turn was fine. So the **first wrong step** is
-that call: the customer wanted to *change* order 1, and the agent *placed* a new one.
+@@teas_note@@
 
-Then ask why the model chose that call. There are five usual suspects:
+Now ask why the model made that call. Check these causes in order:
 
-| Suspect | Question to ask |
+| Cause | Question |
 |---|---|
-| System prompt | did it say what to do in this case? |
+| Instructions | did they say what to do in this case? |
 | Tool description | did it say what the tool really does? |
-| Tool result | did a result mislead the next step? |
-| Retrieval | did it fetch the wrong passage? |
-| The model | was everything clear, and it still erred? |
+| Tool result | did an earlier result mislead the model? |
+| Retrieval | did a search return the wrong passage? |
+| Model | was everything clear, and it still went wrong? |
 
-Check them in that order; the last one is the rarest cause you can do something about. Here, the
-prompt says nothing about corrections, and `place_order`'s description says "Order a quantity of one
-menu item." Nothing says that each call **adds** an order, and no tool can change one. Given "make
-that three" and only `place_order`, calling it again with 3 is a reasonable reading. The tool set
-made the right action impossible and the wrong one look right.
+Here, the instructions say nothing about corrections. The description of `place_order` says "Order a quantity of one menu item." It doesn't say that every call adds a new order. And there is no tool to change one. The model had no way to do the right thing.
+
+The last cause is tempting, because it means that the fault lies elsewhere. Check the first four before you blame the model.
 
 ## How to fix it
 
-> **Key idea:** fix the **cause**, then turn the case into a test so it stays fixed.
-
-Two changes, both in a new file so the earlier lessons keep working. A description that says what
-`place_order` really does, and a tool for corrections:
+**Fix the cause.** The description now says that each call adds an order, and a second tool makes corrections possible:
 
 ```python
 # cafe/order_changes.py (part 1 of 2)
-PLACE = ("Place a NEW order for one menu item. Every call adds an order; it never changes "
-         "an earlier one. To correct an order already placed in this chat, use change_order.")
-CHANGE_ORDER: ToolParam = {
-    "name": "change_order", "strict": True,
-    "description": ("Change the quantity of an order already placed in this chat, for example "
-                    "when the customer says 'make that three'. Use the order's id."),
-    "input_schema": {"type": "object", "additionalProperties": False,
-                     "required": ["order_id", "quantity"],
-                     "properties": {"order_id": {"type": "integer"},
-                                    "quantity": {"type": "integer"}}},
-}
+import json
+from typing import Any
+from cafe import shop
+from cafe.tools import TOOLS, run_tool, tool
+
+PLACE = {**TOOLS[2], "description": (
+    "Place a NEW order for one menu item. Every call adds an order and never changes an "
+    "earlier one. To correct an order already placed in this chat, use change_order.")}
+CHANGE_ORDER = tool(
+    "change_order",
+    "Set a new quantity for an order already placed in this chat, for example when the "
+    "customer says 'make that three'. Never place a second order for a correction.",
+    order_id={"type": "integer", "description": "The id that place_order returned."},
+    quantity={"type": "integer", "description": "The new total quantity, 1 or more."})
+TOOLS_V3 = [TOOLS[0], TOOLS[1], PLACE, CHANGE_ORDER]
 ```
 
-`TOOLS_V3` is `TOOLS` with the new description and `change_order` added, and `run_tool_v3` runs
-`change_order` against the shop (adjusting stock and the order's total) and hands every other tool
-to `run_tool`:
+The new tool changes the order, the stock and the total:
 
 ```python
 # cafe/order_changes.py (part 2 of 2)
-def run_tool_v3(name: str, args: dict) -> str:
+def run_tool_v3(name: str, args: dict[str, Any]) -> str:
     if name != "change_order":
         return run_tool(name, args)
     order = next((o for o in shop.ORDERS if o["id"] == args["order_id"]), None)
     if order is None:
-        return f"No order {args['order_id']} in this chat."
+        return f"There is no order {args['order_id']} in this chat."
     extra = args["quantity"] - order["quantity"]
     if args["quantity"] < 1 or extra > shop.STOCK[order["item"]]:
-        return f"Can't change it to {args['quantity']}; {shop.STOCK[order['item']]} more left."
+        return f"Can't change it to {args['quantity']}. {shop.STOCK[order['item']]} more left."
     shop.STOCK[order["item"]] -= extra
     order["quantity"] = args["quantity"]
     order["total"] = round(shop.MENU[order["item"]] * args["quantity"], 2)
     return json.dumps(order)
 ```
 
-Now the **test**. It replays the conversation and checks the end state, not the wording:
+Then play the same conversation again:
 
 ```python
-# tests/test_corrections.py
-from anthropic.types import MessageParam
+# try_corrections.py
 from cafe import shop
-from cafe.limits import Limits
+from cafe.model import Message
 from cafe.order_changes import TOOLS_V3, run_tool_v3
+from cafe.tools import TOOLS, run_tool
+from cafe.trace_tree import print_tree
 from cafe.traced_assistant import take_turn
+from cafe.tracing import SPANS
 
-
-def test_make_that_three() -> None:
-    messages: list[MessageParam] = []
+for title, tools, run in [("before", TOOLS, run_tool), ("after", TOOLS_V3, run_tool_v3)]:
+    shop.ORDERS.clear()
+    SPANS.clear()
+    messages: list[Message] = []
+    print(f"=== {title}")
     for said in ["Two teas, please.", "Actually, make that three."]:
-        messages.append({"role": "user", "content": said})
-        take_turn(messages, Limits(max_steps=6), task_id="test-make-that-three",
-                  tools=TOOLS_V3, run=run_tool_v3)
-    teas = sum(o["quantity"] for o in shop.ORDERS if o["item"] == "tea")
-    assert teas == 3, f"{teas} teas ordered: {shop.ORDERS}"
+        messages.append(said)
+        print(f"You: {said}\nCafé: {take_turn(messages, 'teas', tools, run)}")
+    print_tree(SPANS.get_finished_spans())
+    print("teas ordered:", sum(o["quantity"] for o in shop.ORDERS if o["item"] == "tea"))
 ```
-
-The course ran it with `pytest` twice, with the stand-in replaying each behaviour. Replaying the old
-behaviour (a second `place_order`), it fails; the end of its output:
 
 ```text
-E       AssertionError: 5 teas ordered: [{'id': 1, 'item': 'tea', 'quantity': 2, 'total': 4.4}, {'id': 2, 'item': 'tea', 'quantity': 3, 'total': 6.6}]
-FAILED test_corrections.py::test_make_that_three - AssertionError: 5 teas ord...
+@@teas_after@@
 ```
 
-Replaying a `change_order(1, 3)` call, it passes (`1 passed`), and the trace shows one order of three
-teas. Note what the stand-in can and can't prove: it shows your tools and your test work. Whether
-Claude now picks `change_order` is a question about the model, answered only by running the test
-against it with your key; chapter 17 turns cases like this into an eval you run on every change.
+@@teas_after_note@@
+
+**Keep it as a test.** Add the conversation to the cases from lesson 17.2, with three teas in total as the expected outcome. Before you can, the café has to decide what counts: one changed order, or a cancelled and a new one. That was the open question in lesson 17.2.
+
+A fix for one customer isn't proof. Run the case several times, and run the whole suite, because a new tool can change how the model uses the others.
 
 ## Recap
 
-- Start from the wrong end state and walk the trace back to the first wrong step.
-- Ask why the model took that step: prompt, tool description, tool result, retrieval, then the model.
-- Here a tool description hid that each call adds an order, and no tool could change one.
-- Fix the cause (a clearer description and a `change_order` tool), not the symptom.
-- Turn every bug into a test that checks the end state, so it stays fixed.
+- Start with the wrong result and go back to the first wrong step.
+- Ask why it was taken: instructions, tool description, tool result, retrieval, and only then the model.
+- Here, a description hid what the tool does, and a tool was missing.
+- Fix the cause, then add the case to your tests and run all of them.
 
-**You now know how to debug an agent from its trace.** Next, lesson 18.3 looks at watching many runs
-at once in production.
+Next, lesson 18.3 watches many runs at once.
+
+Sources, checked 22 December 2026: writing clear tool descriptions, at [OpenAI](https://developers.openai.com/api/docs/guides/function-calling) and [Anthropic](https://www.anthropic.com/engineering/writing-tools-for-agents).
