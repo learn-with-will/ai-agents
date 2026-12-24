@@ -6,6 +6,8 @@ kind: build
 summary: "Put Track 1 together: a terminal chat that takes Corner Café's orders with instructions, three tools, the agent loop and limits."
 goal: "Build and run the café's order assistant from the parts of chapters 2 to 5, and test it on five orders that cover the tricky cases."
 requires: [system-prompts, tool-schemas, parallel-tool-calls, loop-limits]
+youtube: q4Swu_h9blM
+youtubeLength: "2:36"
 tags: [project, agent-loop, tool-use, python]
 related: [the-agent-loop, loop-limits, project-order-assistant-eval, agent-evals]
 ---

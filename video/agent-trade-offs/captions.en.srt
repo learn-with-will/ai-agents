@@ -1,0 +1,183 @@
+1
+00:00:00,200 --> 00:00:02,475
+When is an AI agent worth it?
+
+2
+00:00:03,225 --> 00:00:06,800
+There are a few agent trade-offs to weigh before you build one.
+
+3
+00:00:07,500 --> 00:00:10,226
+The café's order assistant can take almost any
+
+4
+00:00:10,226 --> 00:00:12,893
+order without anyone writing a branch for it,
+
+5
+00:00:12,893 --> 00:00:14,375
+and the owner likes that.
+
+6
+00:00:15,075 --> 00:00:19,325
+So now the owner wants a second agent, for the nightly sales report.
+
+7
+00:00:19,675 --> 00:00:22,675
+Before building it, look at what an agent costs.
+
+8
+00:00:23,375 --> 00:00:28,775
+The first cost is tokens, the small pieces of text a hosted model charges you for.
+
+9
+00:00:29,125 --> 00:00:33,300
+A single call is one request, but an agent sends one per step.
+
+10
+00:00:34,000 --> 00:00:37,310
+And each request repeats the whole conversation so far,
+
+11
+00:00:37,310 --> 00:00:40,319
+so an order with three steps sends three requests,
+
+12
+00:00:40,319 --> 00:00:43,750
+and the third repeats almost everything in the first two.
+
+13
+00:00:44,450 --> 00:00:46,425
+Then there's the time it takes.
+
+14
+00:00:46,775 --> 00:00:50,424
+An agent usually can't start a step until the last one is done,
+
+15
+00:00:50,424 --> 00:00:52,625
+so the customer waits for all of them.
+
+16
+00:00:53,325 --> 00:00:54,650
+That's fine in a chat,
+
+17
+00:00:54,650 --> 00:00:58,625
+but on a checkout page that has to respond at once, it may not be.
+
+18
+00:00:59,325 --> 00:01:01,850
+The third cost is predictability.
+
+19
+00:01:02,200 --> 00:01:06,100
+The same request might take three steps today and five tomorrow.
+
+20
+00:01:06,800 --> 00:01:11,800
+And if it reads two as ten early on, that mistake can affect everything after it.
+
+21
+00:01:12,500 --> 00:01:14,475
+So what makes that worth paying?
+
+22
+00:01:15,225 --> 00:01:18,627
+OpenAI's guide looks for decisions that need judgment,
+
+23
+00:01:18,627 --> 00:01:21,525
+like what to suggest when an item is sold out.
+
+24
+00:01:22,225 --> 00:01:25,108
+It also looks for rules that are hard to maintain,
+
+25
+00:01:25,108 --> 00:01:29,375
+and requests in plain language, like something sweet to go with my coffee.
+
+26
+00:01:30,075 --> 00:01:32,700
+Then ask four questions before you build.
+
+27
+00:01:33,050 --> 00:01:35,100
+Could you write the steps down now?
+
+28
+00:01:35,850 --> 00:01:38,750
+If so, a workflow or plain code will do.
+
+29
+00:01:39,450 --> 00:01:42,650
+Is the result worth more tokens and more waiting?
+
+30
+00:01:43,400 --> 00:01:47,750
+Taking orders all day is, but changing a label once a month isn't.
+
+31
+00:01:48,450 --> 00:01:50,550
+Can the model do the job at all?
+
+32
+00:01:51,300 --> 00:01:56,100
+Try it by hand in a chat first, because if it struggles there, a loop won't fix it.
+
+33
+00:01:56,800 --> 00:01:59,200
+And can a mistake be caught or undone?
+
+34
+00:01:59,950 --> 00:02:02,831
+An order the customer confirms is safe enough,
+
+35
+00:02:02,831 --> 00:02:05,775
+but an agent paying suppliers on its own isn't.
+
+36
+00:02:06,475 --> 00:02:09,400
+The order assistant gets a yes on all four.
+
+37
+00:02:09,750 --> 00:02:12,150
+Now try them on that sales report.
+
+38
+00:02:12,850 --> 00:02:16,475
+It ends in text, so you might think it's a job for a model.
+
+39
+00:02:16,825 --> 00:02:19,794
+But adding up yesterday's orders is arithmetic,
+
+40
+00:02:19,794 --> 00:02:22,700
+and plain code gets it exactly right for free.
+
+41
+00:02:23,400 --> 00:02:26,092
+A single model call can then turn the numbers
+
+42
+00:02:26,092 --> 00:02:28,425
+into a friendly sentence for the owner.
+
+43
+00:02:29,125 --> 00:02:31,475
+So when is an AI agent worth it?
+
+44
+00:02:32,225 --> 00:02:35,716
+When the steps can't be planned, the result is worth the cost,
+
+45
+00:02:35,716 --> 00:02:38,700
+the model can do the job, and mistakes can be caught.
+
+46
+00:02:39,400 --> 00:02:45,375
+Next, chapter 2 connects your code to a model, starting with access in lesson 2.1.

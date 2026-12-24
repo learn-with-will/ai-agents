@@ -6,6 +6,8 @@ kind: task
 summary: "Choose how to reach a model: Gemini's free tier, a free local model with Ollama, OpenAI or Claude. Then set up a key and a spend limit."
 goal: "Pick a provider, install its Python package, keep the API key out of your code, set a spend limit and make a first test call."
 requires: [ai-agents]
+youtube: 75Ci4-eqUjY
+youtubeLength: "2:41"
 api: ["GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
 aliases: [sdk-and-environment]
 tags: [setup, api-key, sdk, python, ollama]

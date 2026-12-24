@@ -6,6 +6,8 @@ kind: task
 summary: "When one reply asks for several tools: run them together if they only read, report failures as results, and send everything back at once."
 goal: "Run several tool calls from one reply, side by side when they only read, and return a result for each one, including failures."
 requires: [the-agent-loop]
+youtube: 35lIzdh4uKY
+youtubeLength: "2:30"
 api: ["run_tools", "ToolResult"]
 tags: [agent-loop, tool-use, parallel, errors]
 related: [the-agent-loop, loop-limits, tool-results, parallelization]

@@ -1,0 +1,159 @@
+1
+00:00:00,200 --> 00:00:02,350
+Can you make a model use a tool?
+
+2
+00:00:03,100 --> 00:00:06,850
+There's a setting for it called tool choice, and it has its limits.
+
+3
+00:00:07,550 --> 00:00:11,175
+Say hello to the café's assistant, and it just answers.
+
+4
+00:00:11,525 --> 00:00:15,150
+Ask it for two teas, though, and it goes and checks the stock.
+
+5
+00:00:15,850 --> 00:00:18,375
+It had the same three tools both times.
+
+6
+00:00:18,725 --> 00:00:22,925
+The model decides whether to use them, and that's usually what you want.
+
+7
+00:00:23,625 --> 00:00:25,500
+But sometimes it isn't.
+
+8
+00:00:25,850 --> 00:00:29,773
+One step in your program may make no sense without a tool call,
+
+9
+00:00:29,773 --> 00:00:32,700
+while another has to be answered in words only.
+
+10
+00:00:33,400 --> 00:00:35,475
+That's what tool choice is for.
+
+11
+00:00:35,825 --> 00:00:39,575
+It's part of the request, and it says whether the model may,
+
+12
+00:00:39,575 --> 00:00:41,325
+must or must not call tools.
+
+13
+00:00:42,025 --> 00:00:45,925
+If you leave it alone you get auto, which means the model decides.
+
+14
+00:00:46,625 --> 00:00:50,900
+With none, the tools stay in the request but the model doesn't call them.
+
+15
+00:00:51,250 --> 00:00:54,475
+That helps when you want a closing summary in words.
+
+16
+00:00:55,175 --> 00:00:57,975
+The third setting forces at least one call.
+
+17
+00:00:58,325 --> 00:01:00,382
+Providers use different words for it,
+
+18
+00:01:00,382 --> 00:01:03,550
+and you can also name the one tool that has to be called.
+
+19
+00:01:04,250 --> 00:01:06,625
+But forcing doesn't work everywhere.
+
+20
+00:01:06,975 --> 00:01:09,441
+Some models reject the request outright,
+
+21
+00:01:09,441 --> 00:01:12,400
+so test it again before you move to a newer one.
+
+22
+00:01:13,100 --> 00:01:17,325
+A forced model also has to call something, even when nothing fits.
+
+23
+00:01:17,675 --> 00:01:21,900
+Ask if you're open on Sunday, and you get a stock check nobody needed.
+
+24
+00:01:22,600 --> 00:01:24,300
+In a loop it's worse.
+
+25
+00:01:24,650 --> 00:01:26,619
+The model can't answer in words,
+
+26
+00:01:26,619 --> 00:01:30,125
+so it asks for one tool after another and never finishes.
+
+27
+00:01:30,825 --> 00:01:36,075
+So if you do force a tool, do it for one request at most, and then go back to auto.
+
+28
+00:01:36,775 --> 00:01:40,450
+You might think you should force the stock check, to be sure it happens.
+
+29
+00:01:40,800 --> 00:01:43,325
+It's better to put that check in your own code.
+
+30
+00:01:44,025 --> 00:01:48,168
+The café's order tool refuses an order when there isn't enough left,
+
+31
+00:01:48,168 --> 00:01:50,300
+whatever the model did before that.
+
+32
+00:01:50,650 --> 00:01:52,750
+And it works with every model.
+
+33
+00:01:53,450 --> 00:01:56,275
+You can steer a model without forcing it, too.
+
+34
+00:01:56,625 --> 00:02:00,650
+To get a tool used before the answer, say so in the instructions.
+
+35
+00:02:01,350 --> 00:02:04,500
+For inputs that fit the schema, there's strict mode.
+
+36
+00:02:04,850 --> 00:02:10,025
+And if you only want your answer as JSON, structured outputs do that directly.
+
+37
+00:02:10,725 --> 00:02:13,000
+So can you make a model use a tool?
+
+38
+00:02:13,750 --> 00:02:15,475
+Some models let you.
+
+39
+00:02:15,825 --> 00:02:20,550
+But clear instructions and checks in your own code do the job in most cases.
+
+40
+00:02:21,250 --> 00:02:25,750
+Next, lesson 4.4 looks at tools the provider runs for you.

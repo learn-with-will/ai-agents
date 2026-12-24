@@ -6,6 +6,8 @@ kind: task
 summary: "Write tool descriptions for a new colleague, merge tools that belong together, name inputs clearly, and see how it changes a real model's choices."
 goal: "Rewrite the café's tools with clear descriptions and inputs, merge two tools into one, and test the result with a real model."
 requires: [tool-schemas, project-order-assistant]
+youtube: ao-3IN7be6E
+youtubeLength: "2:37"
 api: ["description"]
 aliases: [tool-description-engineering, input-schema-ergonomics]
 tags: [tools, tool-design, descriptions, tool-search]

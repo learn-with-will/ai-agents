@@ -1,0 +1,167 @@
+1
+00:00:00,200 --> 00:00:02,250
+How does an agent keep going?
+
+2
+00:00:03,000 --> 00:00:06,700
+That's the job of the agent loop, and your own code runs it.
+
+3
+00:00:07,400 --> 00:00:11,275
+Somebody at Corner Café asks for two lattes and a scone.
+
+4
+00:00:11,625 --> 00:00:16,150
+The model can't order those yet, because first it needs to know what's in stock.
+
+5
+00:00:16,850 --> 00:00:20,525
+In lesson 4.1 a single round trip was enough.
+
+6
+00:00:20,875 --> 00:00:25,050
+The model asked for the menu, your code sent it, and the model answered.
+
+7
+00:00:25,750 --> 00:00:27,612
+This order takes more than that,
+
+8
+00:00:27,612 --> 00:00:30,872
+and you can't know in advance how many trips it will be,
+
+9
+00:00:30,872 --> 00:00:33,025
+because the model decides as it goes.
+
+10
+00:00:33,725 --> 00:00:38,600
+So your program repeats the round trip until the model stops asking for tools.
+
+11
+00:00:38,950 --> 00:00:41,475
+That repetition is the agent loop.
+
+12
+00:00:42,175 --> 00:00:44,050
+Let's go round it once.
+
+13
+00:00:44,400 --> 00:00:47,364
+Your code sends the model the whole conversation,
+
+14
+00:00:47,364 --> 00:00:50,450
+along with the definitions of the tools it can use.
+
+15
+00:00:51,150 --> 00:00:55,525
+The model replies, and your code adds that reply to the conversation.
+
+16
+00:00:55,875 --> 00:00:58,950
+If there are no tool calls in it, the loop is over.
+
+17
+00:00:59,650 --> 00:01:02,852
+If there are some, your code runs every one of them,
+
+18
+00:01:02,852 --> 00:01:05,500
+because a single reply can ask for several.
+
+19
+00:01:06,200 --> 00:01:10,500
+The results go into the conversation too, and then it's back to the start.
+
+20
+00:01:10,850 --> 00:01:13,950
+So every turn adds a reply and its results.
+
+21
+00:01:14,650 --> 00:01:18,225
+You might think the text of each reply is all you need to keep.
+
+22
+00:01:18,575 --> 00:01:22,425
+But the results point back to the calls in it, so add the whole thing.
+
+23
+00:01:23,125 --> 00:01:26,630
+Every call needs its result before you ask the model again,
+
+24
+00:01:26,630 --> 00:01:28,175
+even when the tool failed.
+
+25
+00:01:28,525 --> 00:01:30,725
+Then the result says what went wrong.
+
+26
+00:01:31,425 --> 00:01:34,675
+As for getting out, usually that's a final answer.
+
+27
+00:01:35,025 --> 00:01:39,425
+A reply that was cut off ends the loop as well, and so does a refusal.
+
+28
+00:01:40,125 --> 00:01:43,050
+But a confused model can go on calling tools,
+
+29
+00:01:43,050 --> 00:01:46,950
+and on a paid plan the provider bills you for every request.
+
+30
+00:01:47,650 --> 00:01:50,225
+So the café's loop has a step limit.
+
+31
+00:01:50,575 --> 00:01:54,175
+After ten requests it stops, whatever the model does.
+
+32
+00:01:54,875 --> 00:01:59,480
+When we ran it for real, the model ordered the lattes without checking the stock,
+
+33
+00:01:59,480 --> 00:02:02,550
+although the tool's description says to do that first.
+
+34
+00:02:03,250 --> 00:02:05,300
+Then it tried to order the scone.
+
+35
+00:02:05,650 --> 00:02:09,800
+There weren't any left, and the café's own code caught that and refused.
+
+36
+00:02:10,500 --> 00:02:12,900
+The steps can change from run to run.
+
+37
+00:02:13,250 --> 00:02:16,072
+In two other runs, the model checked both items
+
+38
+00:02:16,072 --> 00:02:19,075
+and asked the customer before it ordered anything.
+
+39
+00:02:19,775 --> 00:02:22,000
+So how does an agent keep going?
+
+40
+00:02:22,750 --> 00:02:26,312
+Your code runs the tools, adds the results and asks again,
+
+41
+00:02:26,312 --> 00:02:29,075
+until there's an answer or it hits the limit.
+
+42
+00:02:29,775 --> 00:02:34,875
+Next, lesson 5.2 looks at replies that ask for several tools at once.

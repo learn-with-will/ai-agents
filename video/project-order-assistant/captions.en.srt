@@ -1,0 +1,167 @@
+1
+00:00:00,200 --> 00:00:02,800
+Can your agent handle a real customer?
+
+2
+00:00:03,550 --> 00:00:06,275
+You'll build the order assistant and find out.
+
+3
+00:00:06,975 --> 00:00:10,175
+It's a chat in your terminal, and you play the customer.
+
+4
+00:00:10,525 --> 00:00:14,250
+It reads the menu, checks the stock and places your orders.
+
+5
+00:00:14,950 --> 00:00:19,200
+It also has to refuse politely, and point you to the staff when it should.
+
+6
+00:00:19,900 --> 00:00:23,150
+You already have most of the parts from earlier lessons.
+
+7
+00:00:23,500 --> 00:00:27,725
+There's the shop, the model, the instructions, the three tools, and the limits.
+
+8
+00:00:28,425 --> 00:00:29,897
+What's new is one file,
+
+9
+00:00:29,897 --> 00:00:33,800
+and it adds a conversation that goes on for several messages.
+
+10
+00:00:34,500 --> 00:00:38,050
+To do that, the program keeps a single list of messages.
+
+11
+00:00:38,400 --> 00:00:43,200
+The loop works on that list, so the conversation is still there after each answer.
+
+12
+00:00:43,900 --> 00:00:46,000
+The limits don't last that long.
+
+13
+00:00:46,350 --> 00:00:49,450
+Every message from the customer gets fresh ones.
+
+14
+00:00:50,150 --> 00:00:52,525
+Now try it with some tricky orders.
+
+15
+00:00:52,875 --> 00:00:57,250
+Ask for two lattes and a scone, and it finds the scones are sold out.
+
+16
+00:00:57,600 --> 00:01:00,125
+In our run, it offered a croissant.
+
+17
+00:01:00,825 --> 00:01:03,425
+So you just say, yes, one croissant.
+
+18
+00:01:03,775 --> 00:01:08,575
+It has to remember the rest, and it did, because it ordered the lattes as well.
+
+19
+00:01:09,275 --> 00:01:11,175
+Next, ask for a mocha.
+
+20
+00:01:11,525 --> 00:01:16,625
+That isn't on the menu, so it said sorry and suggested a latte or a flat white.
+
+21
+00:01:17,325 --> 00:01:20,175
+Then ask whether the croissant is nut-free.
+
+22
+00:01:20,525 --> 00:01:23,500
+No tool can answer that, so it mustn't guess.
+
+23
+00:01:23,850 --> 00:01:25,825
+It should send you to the staff.
+
+24
+00:01:26,525 --> 00:01:29,371
+And if you want twenty croissants for the office,
+
+25
+00:01:29,371 --> 00:01:34,075
+it finds that only eleven are left, and asks you what to do before it orders any.
+
+26
+00:01:34,775 --> 00:01:38,825
+Your own run will be worded differently, and it may take other steps.
+
+27
+00:01:39,175 --> 00:01:42,275
+That's fine, as long as the orders come out right.
+
+28
+00:01:42,975 --> 00:01:45,625
+You might think you can judge that from what it says.
+
+29
+00:01:45,975 --> 00:01:49,013
+But in lesson 5.1, a reply asked about going
+
+30
+00:01:49,013 --> 00:01:52,050
+ahead with lattes that were already ordered.
+
+31
+00:01:52,750 --> 00:01:54,650
+So look at what it did, too.
+
+32
+00:01:55,000 --> 00:01:58,010
+The program ends with a list of the orders it took,
+
+33
+00:01:58,010 --> 00:02:00,725
+and that should be exactly what you agreed to.
+
+34
+00:02:01,425 --> 00:02:04,413
+If something's off, look at the system prompt first,
+
+35
+00:02:04,413 --> 00:02:07,400
+and after that at the tool descriptions and results.
+
+36
+00:02:07,750 --> 00:02:09,975
+A larger model may also help.
+
+37
+00:02:10,675 --> 00:02:14,560
+Typing these messages again after every change gets tedious,
+
+38
+00:02:14,560 --> 00:02:18,250
+so a later project turns the list into an automatic test.
+
+39
+00:02:18,950 --> 00:02:21,725
+So can your agent handle a real customer?
+
+40
+00:02:22,475 --> 00:02:27,225
+It can once it passes the awkward cases, and its orders match what you agreed.
+
+41
+00:02:27,925 --> 00:02:31,350
+That's the end of track one, and you have a working agent.
+
+42
+00:02:31,700 --> 00:02:35,900
+Next, lesson 6.1 starts on better tool descriptions.

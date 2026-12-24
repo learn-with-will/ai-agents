@@ -6,6 +6,8 @@ kind: task
 summary: "A model remembers nothing between requests: your code keeps the history and sends all of it every time, including the model's own replies."
 goal: "Build a small chat loop that keeps the conversation history, sends it with every request and adds each reply unchanged."
 requires: [model-requests]
+youtube: hbNX_891qqo
+youtubeLength: "2:43"
 api: ["store=False", "previous_response_id"]
 aliases: [roles-and-multi-turn, statelessness-and-history]
 tags: [conversations, history, multi-turn, stateless, python]

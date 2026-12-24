@@ -6,6 +6,8 @@ kind: concept
 summary: "How to pick a model by quality, speed and price, how to set the amount of reasoning at each provider, and why model names should be fixed."
 goal: "Choose a model for a job by testing it on your own cases, set its reasoning effort, and use a fixed model version."
 requires: [model-requests]
+youtube: 8nLP_-OpYhM
+youtubeLength: "2:49"
 api: ["model", "thinking_level", "reasoning.effort"]
 aliases: [steering-thinking-effort, models-and-effort]
 tags: [models, effort, reasoning, model-id, versions]

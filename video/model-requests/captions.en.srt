@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,525
+What goes into a request to a model?
+
+2
+00:00:03,275 --> 00:00:07,675
+Once you can read one of these model requests, the others look familiar.
+
+3
+00:00:08,375 --> 00:00:11,157
+The café's owner wants a sign for the counter,
+
+4
+00:00:11,157 --> 00:00:14,000
+saying that today's special is a pumpkin scone.
+
+5
+00:00:14,350 --> 00:00:17,425
+That's one request to a model, and one reply.
+
+6
+00:00:18,125 --> 00:00:22,961
+The order assistant you'll build later sends requests like this one again and again,
+
+7
+00:00:22,961 --> 00:00:25,725
+so it helps to know what goes in and comes back.
+
+8
+00:00:26,425 --> 00:00:28,225
+You put three things in.
+
+9
+00:00:28,575 --> 00:00:31,775
+The first is the name of the model you want to answer.
+
+10
+00:00:32,475 --> 00:00:34,500
+Then come your instructions.
+
+11
+00:00:34,850 --> 00:00:38,850
+Here they say, you write short, friendly signs for a café counter.
+
+12
+00:00:39,200 --> 00:00:43,600
+They apply to the whole conversation, and they're often called the system prompt.
+
+13
+00:00:44,300 --> 00:00:46,453
+And the third is the user's message,
+
+14
+00:00:46,453 --> 00:00:50,400
+so here that's the pumpkin scone, and a request to write the sign.
+
+15
+00:00:51,100 --> 00:00:53,700
+Every provider has its own names for these,
+
+16
+00:00:53,700 --> 00:00:56,300
+but they ask for much the same information.
+
+17
+00:00:57,000 --> 00:01:01,225
+What comes back is a list, and the text is only one of the items in it.
+
+18
+00:01:01,575 --> 00:01:05,575
+The model's reasoning can be there too, or a request to run a tool.
+
+19
+00:01:06,275 --> 00:01:09,925
+That's why code that takes the first item as the answer breaks.
+
+20
+00:01:10,275 --> 00:01:12,400
+The first one may be reasoning.
+
+21
+00:01:13,100 --> 00:01:18,050
+Gemini's and OpenAI's packages have a shortcut that finds the text for you.
+
+22
+00:01:18,400 --> 00:01:21,475
+With Claude's, you keep the blocks whose type is text.
+
+23
+00:01:22,175 --> 00:01:24,925
+Every reply also says how it ended.
+
+24
+00:01:25,275 --> 00:01:27,335
+Either the model finished its answer,
+
+25
+00:01:27,335 --> 00:01:30,175
+or it was cut off because it hit the cap on length.
+
+26
+00:01:30,875 --> 00:01:33,746
+Half an answer can look complete at first glance,
+
+27
+00:01:33,746 --> 00:01:36,500
+so check how the reply ended before you use it.
+
+28
+00:01:37,200 --> 00:01:40,025
+A local model may not report it at all.
+
+29
+00:01:40,375 --> 00:01:42,731
+When we capped ours at twenty tokens,
+
+30
+00:01:42,731 --> 00:01:47,125
+the reply came back completed but empty, so check for empty text too.
+
+31
+00:01:47,825 --> 00:01:49,688
+You also get a count of tokens,
+
+32
+00:01:49,688 --> 00:01:54,375
+the small pieces of text that models read and write, with one number for each.
+
+33
+00:01:55,075 --> 00:01:59,714
+For our sign, a small local model wrote three hundred and eighty-two tokens,
+
+34
+00:01:59,714 --> 00:02:02,400
+and the sign itself has about fifteen words.
+
+35
+00:02:03,100 --> 00:02:05,175
+Most of that was reasoning.
+
+36
+00:02:05,525 --> 00:02:09,254
+It counts even when you can't see it, and on their paid plans,
+
+37
+00:02:09,254 --> 00:02:11,600
+hosted providers bill for both numbers.
+
+38
+00:02:12,300 --> 00:02:16,025
+The sign also promised cinnamon, which nobody had mentioned.
+
+39
+00:02:16,375 --> 00:02:19,925
+Chapter 3 shows how clearer instructions prevent that.
+
+40
+00:02:20,625 --> 00:02:24,225
+If you want a shorter sign, you might think of lowering the cap.
+
+41
+00:02:24,575 --> 00:02:29,375
+But that only cuts the text off, so ask for one short sentence in your message.
+
+42
+00:02:30,075 --> 00:02:32,575
+So what goes into a request to a model?
+
+43
+00:02:33,325 --> 00:02:36,900
+A model name, your instructions and the user's message.
+
+44
+00:02:37,250 --> 00:02:40,325
+And when the reply comes back, check that it's finished.
+
+45
+00:02:41,025 --> 00:02:45,900
+Next, lesson 2.3 turns this one request into a conversation.

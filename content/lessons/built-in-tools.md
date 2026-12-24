@@ -6,6 +6,8 @@ kind: task
 summary: "Tools the provider runs for you, such as web search: how they differ from your own tools, what they cost, and when to write your own instead."
 goal: "Tell built-in tools from your own, switch on web search at a provider, handle its reply, and decide when to write a tool yourself."
 requires: [tool-use, tool-schemas]
+youtube: Si0M3OXiIcE
+youtubeLength: "2:29"
 api: ["google_search", "web_search"]
 aliases: [client-vs-server-tools, server-tools]
 tags: [built-in-tools, web-search, code-execution, citations]

@@ -1,0 +1,163 @@
+1
+00:00:00,200 --> 00:00:02,350
+Do you have to write every tool?
+
+2
+00:00:03,100 --> 00:00:07,350
+No, because there are built-in tools that you only need to switch on.
+
+3
+00:00:08,050 --> 00:00:13,350
+The café's owner wants to know which oat milks baristas recommend for latte art.
+
+4
+00:00:13,700 --> 00:00:18,675
+That answer is out on the web, and the café's own program knows nothing about it.
+
+5
+00:00:19,375 --> 00:00:21,450
+You could write a search tool yourself.
+
+6
+00:00:21,800 --> 00:00:26,000
+You'd find a search service, get a key, fetch the pages and clean them up.
+
+7
+00:00:26,700 --> 00:00:30,550
+Or you can switch on a search tool the provider already has.
+
+8
+00:00:30,900 --> 00:00:36,025
+A built-in tool is one that the provider defines, and runs on its own servers.
+
+9
+00:00:36,725 --> 00:00:40,900
+With your own tools, the model asks and your code runs the function.
+
+10
+00:00:41,600 --> 00:00:44,150
+A built-in tool never gets that far.
+
+11
+00:00:44,500 --> 00:00:45,722
+You send the question,
+
+12
+00:00:45,722 --> 00:00:49,775
+and the provider does the searching and reading during that same request.
+
+13
+00:00:50,475 --> 00:00:53,750
+What comes back is a finished answer, with its sources.
+
+14
+00:00:54,100 --> 00:00:56,625
+So there's no tool result for you to send.
+
+15
+00:00:57,325 --> 00:00:59,850
+Web search is one of the common ones.
+
+16
+00:01:00,200 --> 00:01:02,706
+Another writes and runs code in a sandbox,
+
+17
+00:01:02,706 --> 00:01:05,750
+and a third searches the documents you've uploaded.
+
+18
+00:01:06,450 --> 00:01:09,375
+Which of them you get depends on the provider.
+
+19
+00:01:09,725 --> 00:01:14,525
+With a model that runs only on your own computer, you'd write such tools yourself.
+
+20
+00:01:15,225 --> 00:01:18,675
+You might think anything from a provider runs by itself.
+
+21
+00:01:19,025 --> 00:01:22,162
+But some of its tools, like a shell or a text editor,
+
+22
+00:01:22,162 --> 00:01:24,175
+still have to be run by your code.
+
+23
+00:01:24,875 --> 00:01:26,750
+Watch the cost as well.
+
+24
+00:01:27,100 --> 00:01:30,377
+A built-in tool can cost money on top of the tokens,
+
+25
+00:01:30,377 --> 00:01:33,275
+and one question can set off several searches.
+
+26
+00:01:33,975 --> 00:01:37,191
+Every search counts, and so do the pages it finds,
+
+27
+00:01:37,191 --> 00:01:39,700
+because the model reads them as tokens.
+
+28
+00:01:40,050 --> 00:01:43,100
+So set a limit wherever the provider lets you.
+
+29
+00:01:43,800 --> 00:01:45,975
+Keep the links in the answer, too.
+
+30
+00:01:46,325 --> 00:01:48,102
+Readers need them to check it,
+
+31
+00:01:48,102 --> 00:01:51,300
+and the provider's terms may require you to show them.
+
+32
+00:01:52,000 --> 00:01:55,050
+So when a built-in tool does what you need, use it.
+
+33
+00:01:55,400 --> 00:01:58,750
+You write less code, and the provider keeps it working.
+
+34
+00:01:59,450 --> 00:02:02,936
+Write your own when the data is yours, like the café's stock,
+
+35
+00:02:02,936 --> 00:02:06,250
+or when the agent should be able to run with any provider.
+
+36
+00:02:06,950 --> 00:02:12,000
+It's also the way to go if you need to check or log every call before it happens.
+
+37
+00:02:12,350 --> 00:02:15,925
+The café's order assistant only uses its own tools.
+
+38
+00:02:16,625 --> 00:02:18,850
+So do you have to write every tool?
+
+39
+00:02:19,600 --> 00:02:21,896
+No, switch on a built-in one when it fits,
+
+40
+00:02:21,896 --> 00:02:25,450
+and write your own for your data and the calls you need to check.
+
+41
+00:02:26,150 --> 00:02:29,375
+Next, chapter 5 puts tool calls into a loop.

@@ -6,6 +6,8 @@ kind: task
 summary: "Write the order assistant's system prompt: its role, goal, rules for tools, when to ask, and limits. Then test which rules a model follows."
 goal: "Write a system prompt that states an agent's role, goal, tool rules, when to ask and its limits, and test it with questions the rules cover."
 requires: [model-adapters, conversations]
+youtube: 1Iq-7FP87PU
+youtubeLength: "2:42"
 api: ["model.reply", "SYSTEM_PROMPT"]
 aliases: [agent-system-prompts, explicit-instructions]
 tags: [system-prompt, prompting, instructions, agents]

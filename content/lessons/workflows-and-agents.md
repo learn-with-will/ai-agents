@@ -6,6 +6,8 @@ kind: concept
 summary: "Three ways to use a model: one call, a workflow where your code sets the steps, and an agent where the model does, with a café job for each."
 goal: "Tell a single model call, a workflow and an agent apart by who decides the steps, and pick the level that fits a given café job."
 requires: [ai-agents]
+youtube: SaEl8fKpM7Y
+youtubeLength: "2:44"
 aliases: [agents-vs-workflows]
 tags: [agents, workflows, fundamentals, design]
 related: [ai-agents, agent-trade-offs, prompt-chaining, routing]

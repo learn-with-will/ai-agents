@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,350
+Why show an agent examples?
+
+2
+00:00:03,100 --> 00:00:07,075
+Because examples in prompts settle what your rules leave open.
+
+3
+00:00:07,775 --> 00:00:11,150
+Say a customer asks for something sweet with their coffee.
+
+4
+00:00:11,500 --> 00:00:16,375
+Your rule tells the agent to ask one short question when a request is unclear.
+
+5
+00:00:17,075 --> 00:00:20,350
+But does this count as unclear, and how short is short?
+
+6
+00:00:21,100 --> 00:00:23,175
+Rules leave gaps like that.
+
+7
+00:00:23,875 --> 00:00:27,583
+New staff learn this by watching a colleague serve a few customers,
+
+8
+00:00:27,583 --> 00:00:29,575
+and you can do the same for a model.
+
+9
+00:00:30,275 --> 00:00:34,950
+You put a few examples of the task in the prompt, along with the answers you want.
+
+10
+00:00:35,300 --> 00:00:37,350
+That's called a few-shot prompt.
+
+11
+00:00:38,050 --> 00:00:40,525
+Each starts with the customer's message.
+
+12
+00:00:40,875 --> 00:00:45,575
+Then come the steps in plain words, and a reply in the length and tone you're after.
+
+13
+00:00:46,275 --> 00:00:49,568
+For an agent, the most useful examples show a decision,
+
+14
+00:00:49,568 --> 00:00:53,100
+so the café's four each take a different branch of the job.
+
+15
+00:00:53,800 --> 00:00:58,150
+When someone wants three teas, the agent checks the stock and orders them.
+
+16
+00:00:58,500 --> 00:01:02,925
+When it's something sweet with a coffee, it reads the menu and asks which one.
+
+17
+00:01:03,625 --> 00:01:07,800
+No tool can answer a question about nuts, so that goes to the staff.
+
+18
+00:01:08,150 --> 00:01:11,975
+And if they want a mocha, it offers a latte or a flat white.
+
+19
+00:01:12,675 --> 00:01:15,225
+The steps on those cards are only text.
+
+20
+00:01:15,575 --> 00:01:19,750
+When the agent needs the stock, it still has to make a real tool call.
+
+21
+00:01:20,450 --> 00:01:23,975
+You also need to mark where the examples start and end.
+
+22
+00:01:24,325 --> 00:01:27,639
+Otherwise the model may take a sample for an instruction,
+
+23
+00:01:27,639 --> 00:01:29,325
+or for part of the real chat.
+
+24
+00:01:30,025 --> 00:01:33,900
+Be careful what you put in them, since the model picks up everything.
+
+25
+00:01:34,250 --> 00:01:36,047
+When the price of tea changes,
+
+26
+00:01:36,047 --> 00:01:40,000
+your example still shows the old one, and the model may repeat it.
+
+27
+00:01:40,700 --> 00:01:42,500
+It copies habits too.
+
+28
+00:01:42,850 --> 00:01:45,792
+If every example ends by offering a croissant,
+
+29
+00:01:45,792 --> 00:01:48,350
+everybody might get offered a croissant.
+
+30
+00:01:49,050 --> 00:01:51,527
+Four plain orders wouldn't help much either,
+
+31
+00:01:51,527 --> 00:01:55,750
+because they teach nothing about the vague request or the allergy question.
+
+32
+00:01:56,450 --> 00:01:58,575
+You might think that more is better.
+
+33
+00:01:58,925 --> 00:02:01,669
+But each example makes every request longer,
+
+34
+00:02:01,669 --> 00:02:05,100
+and with too many, the model can copy them too closely.
+
+35
+00:02:05,800 --> 00:02:07,719
+One guide suggests three to five,
+
+36
+00:02:07,719 --> 00:02:11,150
+so pick the ones that each show something the others don't.
+
+37
+00:02:11,850 --> 00:02:15,875
+To see the difference, send the same vague request with and without them.
+
+38
+00:02:16,225 --> 00:02:17,942
+In our run without examples,
+
+39
+00:02:17,942 --> 00:02:21,375
+the model offered a muffin, which the café doesn't sell.
+
+40
+00:02:22,075 --> 00:02:24,975
+With them, it just asked which pastry they'd like.
+
+41
+00:02:25,325 --> 00:02:29,200
+One run proves little, though, so repeat it before you decide.
+
+42
+00:02:29,900 --> 00:02:32,150
+So why show an agent examples?
+
+43
+00:02:32,900 --> 00:02:34,378
+Your rules cover the job,
+
+44
+00:02:34,378 --> 00:02:39,225
+and a few varied examples show it how to decide when a rule leaves room for doubt.
+
+45
+00:02:39,925 --> 00:02:43,725
+Next, chapter 4 gives the assistant its first real tool.

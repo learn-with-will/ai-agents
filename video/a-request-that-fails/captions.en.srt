@@ -1,0 +1,191 @@
+1
+00:00:00,200 --> 00:00:02,375
+What do you do when a request fails?
+
+2
+00:00:03,125 --> 00:00:06,127
+A request that fails usually comes back with a number,
+
+3
+00:00:06,127 --> 00:00:08,350
+and that number tells you where to look.
+
+4
+00:00:09,050 --> 00:00:11,566
+Say the café's assistant works all morning,
+
+5
+00:00:11,566 --> 00:00:14,433
+and then in the middle of the lunch rush it stops
+
+6
+00:00:14,433 --> 00:00:17,125
+answering and the terminal shows a long error.
+
+7
+00:00:17,825 --> 00:00:21,675
+When a request fails, the provider sends back a status code.
+
+8
+00:00:22,025 --> 00:00:25,425
+Read that first, because each one has its usual cause.
+
+9
+00:00:26,125 --> 00:00:29,424
+A 400 means something in the request isn't accepted,
+
+10
+00:00:29,424 --> 00:00:32,025
+like a setting the model doesn't support.
+
+11
+00:00:32,375 --> 00:00:34,825
+The message usually names the field.
+
+12
+00:00:35,525 --> 00:00:38,125
+A 401 is about your key.
+
+13
+00:00:38,475 --> 00:00:40,386
+It's missing, wrong or expired,
+
+14
+00:00:40,386 --> 00:00:43,900
+and often it just isn't set in the terminal you're using.
+
+15
+00:00:44,600 --> 00:00:47,600
+With a 404, look at the model's name.
+
+16
+00:00:47,950 --> 00:00:51,197
+Either it's misspelled or that model has been retired,
+
+17
+00:00:51,197 --> 00:00:54,625
+so compare it with the provider's list, letter by letter.
+
+18
+00:00:55,325 --> 00:00:58,525
+A 429 means you reached a limit.
+
+19
+00:00:58,875 --> 00:01:02,025
+If you sent too much in a short time, waiting helps.
+
+20
+00:01:02,725 --> 00:01:06,495
+But you can get the same number when your credit or quota has run out,
+
+21
+00:01:06,495 --> 00:01:08,650
+and then no amount of waiting will help.
+
+22
+00:01:09,000 --> 00:01:11,000
+So read the message as well.
+
+23
+00:01:11,700 --> 00:01:15,161
+From 500 up, the problem is on the provider's side,
+
+24
+00:01:15,161 --> 00:01:17,400
+and your own request may be fine.
+
+25
+00:01:18,100 --> 00:01:22,100
+And if there's no status at all, the request never reached a server.
+
+26
+00:01:22,450 --> 00:01:25,600
+Your connection is down, or Ollama isn't running.
+
+27
+00:01:26,300 --> 00:01:28,875
+Now, some of this gets fixed without you.
+
+28
+00:01:29,225 --> 00:01:33,908
+The provider's package repeats a request that hit a limit or a server problem,
+
+29
+00:01:33,908 --> 00:01:35,950
+waiting a little longer each time.
+
+30
+00:01:36,650 --> 00:01:40,541
+When we tested the three packages with a server that always fails,
+
+31
+00:01:40,541 --> 00:01:44,550
+one sent five requests before it gave up, and the others sent three.
+
+32
+00:01:45,250 --> 00:01:48,750
+So a short outage is often over before your code sees it.
+
+33
+00:01:49,100 --> 00:01:52,514
+But a 400, a 401 or a 404 isn't retried,
+
+34
+00:01:52,514 --> 00:01:56,525
+because the same request would only fail again.
+
+35
+00:01:57,225 --> 00:02:00,330
+For those, a small helper in your code can turn the
+
+36
+00:02:00,330 --> 00:02:03,375
+long error into one plain line for the café's log.
+
+37
+00:02:04,075 --> 00:02:07,075
+There's one failure that raises no error at all.
+
+38
+00:02:07,425 --> 00:02:09,877
+The assistant answers with half a sentence,
+
+39
+00:02:09,877 --> 00:02:12,900
+because the reply reached a length limit and stopped.
+
+40
+00:02:13,600 --> 00:02:16,825
+So check how a reply ended before you use its text.
+
+41
+00:02:17,175 --> 00:02:19,163
+If it was cut off, raise the cap,
+
+42
+00:02:19,163 --> 00:02:22,475
+lower the reasoning effort or ask for a shorter answer.
+
+43
+00:02:23,175 --> 00:02:25,725
+You can practice on a harmless error.
+
+44
+00:02:26,075 --> 00:02:30,425
+Misspell the name of a model, and you'll see a 404 for yourself.
+
+45
+00:02:31,125 --> 00:02:33,400
+So what do you do when a request fails?
+
+46
+00:02:34,150 --> 00:02:35,950
+Read the status first.
+
+47
+00:02:36,300 --> 00:02:40,825
+It points to the request, the key, the model name, a limit or the provider.
+
+48
+00:02:41,525 --> 00:02:46,825
+Next, lesson 2.6 puts all the providers behind one small interface.

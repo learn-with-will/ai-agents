@@ -6,6 +6,8 @@ kind: task
 summary: "Send the café's first request with Gemini, a local model, OpenAI or Claude, then read the text, why the model stopped and the tokens it used."
 goal: "Send one request to a model from Python, read the reply's text, stop status and token usage, and find the same fields in another provider's SDK."
 requires: [api-access]
+youtube: nuLjB0oO3No
+youtubeLength: "2:46"
 api: ["interactions.create", "responses.create", "messages.create"]
 aliases: [first-messages-call, anatomy-of-a-response, messages-api]
 tags: [request, response, tokens, sdk, python]

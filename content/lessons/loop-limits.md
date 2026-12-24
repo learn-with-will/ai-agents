@@ -6,6 +6,8 @@ kind: task
 summary: "Stop an agent before it runs away: limits on steps, time and tokens, and a clear message for the customer when one is reached."
 goal: "Add step, time and token limits to an agent loop, accept only finished answers, and hand over to a person when a limit is reached."
 requires: [the-agent-loop, parallel-tool-calls]
+youtube: _GGtFoF8KoY
+youtubeLength: "2:34"
 api: ["Limits", "reply.stop"]
 aliases: [loop-limits-and-guardrails]
 tags: [agent-loop, limits, cost, safety]

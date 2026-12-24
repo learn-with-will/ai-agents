@@ -1,0 +1,183 @@
+1
+00:00:00,200 --> 00:00:03,475
+How do you switch models without rewriting everything?
+
+2
+00:00:04,225 --> 00:00:05,754
+You write model adapters,
+
+3
+00:00:05,754 --> 00:00:09,975
+small pieces of code that sit between your program and each provider.
+
+4
+00:00:10,675 --> 00:00:15,725
+The first four lessons here showed every example four times, once for each option.
+
+5
+00:00:16,075 --> 00:00:20,925
+An agent has far more code than that, and nobody wants to write it four times.
+
+6
+00:00:21,625 --> 00:00:24,096
+And when a better or cheaper model comes out,
+
+7
+00:00:24,096 --> 00:00:27,500
+you don't want to rewrite the café's assistant just to use it.
+
+8
+00:00:28,200 --> 00:00:31,475
+So put the providers behind one small interface.
+
+9
+00:00:31,825 --> 00:00:34,474
+The rest of your program asks it for a reply,
+
+10
+00:00:34,474 --> 00:00:37,300
+and doesn't need to know which provider answers.
+
+11
+00:00:38,000 --> 00:00:41,020
+An adapter is code that translates between your
+
+12
+00:00:41,020 --> 00:00:43,975
+program's own terms and those of one provider.
+
+13
+00:00:44,675 --> 00:00:48,600
+It takes your messages and turns them into the provider's format.
+
+14
+00:00:48,950 --> 00:00:50,609
+Then it sends the request,
+
+15
+00:00:50,609 --> 00:00:54,375
+and turns the answer into a reply your program understands.
+
+16
+00:00:55,075 --> 00:00:56,825
+Take a finished answer.
+
+17
+00:00:57,175 --> 00:01:00,734
+One provider says completed and another says end turn,
+
+18
+00:01:00,734 --> 00:01:05,150
+but after the adapter, your program only ever sees the word answer.
+
+19
+00:01:05,850 --> 00:01:08,375
+So every reply looks the same to you.
+
+20
+00:01:08,725 --> 00:01:10,749
+It has the text, any tool calls,
+
+21
+00:01:10,749 --> 00:01:14,100
+the reason the model stopped, and the tokens it used.
+
+22
+00:01:14,800 --> 00:01:19,050
+It also carries the provider's own items, exactly as they came.
+
+23
+00:01:19,400 --> 00:01:24,300
+Your program never looks inside, and only hands them back with the next request.
+
+24
+00:01:25,000 --> 00:01:29,253
+That's because providers want their reasoning items returned unchanged,
+
+25
+00:01:29,253 --> 00:01:31,050
+so don't throw any of it away.
+
+26
+00:01:31,750 --> 00:01:35,191
+Four options need only three adapters, by the way,
+
+27
+00:01:35,191 --> 00:01:38,425
+because Ollama accepts OpenAI's request format.
+
+28
+00:01:38,775 --> 00:01:42,300
+It shares that adapter and just uses a different address.
+
+29
+00:01:43,000 --> 00:01:46,025
+Then one setting picks the adapter and the model.
+
+30
+00:01:46,375 --> 00:01:51,250
+Change its value, run the same program again, and a different provider answers.
+
+31
+00:01:51,950 --> 00:01:53,650
+All this has a cost.
+
+32
+00:01:54,000 --> 00:01:57,405
+The interface covers only what the providers have in common,
+
+33
+00:01:57,405 --> 00:02:00,300
+so a feature that just some of them have won't fit.
+
+34
+00:02:01,000 --> 00:02:04,650
+You might want to add every provider's options to fix that.
+
+35
+00:02:05,000 --> 00:02:08,950
+But then it ends up harder to use than the packages it was hiding.
+
+36
+00:02:09,650 --> 00:02:12,200
+The models still behave differently, too.
+
+37
+00:02:12,550 --> 00:02:16,525
+The same instructions can work well on one and badly on another,
+
+38
+00:02:16,525 --> 00:02:18,450
+so test again after you switch.
+
+39
+00:02:19,150 --> 00:02:21,855
+And don't switch halfway through a conversation,
+
+40
+00:02:21,855 --> 00:02:25,575
+because those sealed items belong to the provider that wrote them.
+
+41
+00:02:26,275 --> 00:02:31,025
+This interface is our own code, written for the course, so it isn't a standard.
+
+42
+00:02:31,375 --> 00:02:35,425
+There are packages that do the same job for many more providers.
+
+43
+00:02:36,125 --> 00:02:39,550
+So how do you switch models without rewriting everything?
+
+44
+00:02:40,300 --> 00:02:42,350
+Your code talks to one interface,
+
+45
+00:02:42,350 --> 00:02:46,575
+an adapter translates for each provider, and you change one setting.
+
+46
+00:02:47,275 --> 00:02:52,825
+Next, chapter 3 writes the instructions that turn a model into the café's assistant.

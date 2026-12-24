@@ -1,0 +1,187 @@
+1
+00:00:00,200 --> 00:00:02,500
+Why does a model forget what you said?
+
+2
+00:00:03,250 --> 00:00:07,325
+In conversations with a model, the remembering is up to your code.
+
+3
+00:00:08,025 --> 00:00:11,601
+A customer asks the café's assistant whether it has oat milk,
+
+4
+00:00:11,601 --> 00:00:12,950
+and hears that it does.
+
+5
+00:00:13,300 --> 00:00:17,050
+Great, they write, one latte with it then, and how much is that?
+
+6
+00:00:17,750 --> 00:00:21,500
+A person would remember the first question and know what they mean.
+
+7
+00:00:21,850 --> 00:00:26,100
+A model doesn't, because it keeps nothing from one request to the next.
+
+8
+00:00:26,800 --> 00:00:30,211
+So if the second request holds only the second question,
+
+9
+00:00:30,211 --> 00:00:32,525
+the model has never heard of oat milk.
+
+10
+00:00:33,225 --> 00:00:35,675
+Your code has to remember instead.
+
+11
+00:00:36,025 --> 00:00:38,625
+It keeps a list of everything said so far,
+
+12
+00:00:38,625 --> 00:00:42,650
+called the conversation history, and sends it with every request.
+
+13
+00:00:43,350 --> 00:00:46,808
+For our customer, that second request holds three entries:
+
+14
+00:00:46,808 --> 00:00:50,325
+the first question, the model's reply and the new question.
+
+15
+00:00:50,675 --> 00:00:53,825
+The model reads them all and answers the last one.
+
+16
+00:00:54,525 --> 00:00:56,591
+Your code also marks who said what,
+
+17
+00:00:56,591 --> 00:01:00,075
+so each entry belongs either to the person or to the model.
+
+18
+00:01:00,775 --> 00:01:03,025
+In code, this is a small loop.
+
+19
+00:01:03,375 --> 00:01:06,564
+It adds the question to the history, sends all of it,
+
+20
+00:01:06,564 --> 00:01:08,850
+and adds the reply when it comes back.
+
+21
+00:01:09,550 --> 00:01:12,650
+Add the whole reply, too, and not only its text.
+
+22
+00:01:13,000 --> 00:01:15,908
+It can hold reasoning, and later on tool calls,
+
+23
+00:01:15,908 --> 00:01:19,250
+and the hosted providers want those back as they came.
+
+24
+00:01:19,950 --> 00:01:22,666
+Your instructions aren't part of the history,
+
+25
+00:01:22,666 --> 00:01:25,200
+so each request sends those again as well.
+
+26
+00:01:25,900 --> 00:01:30,464
+When we ran this with a small local model, it understood what the customer meant,
+
+27
+00:01:30,464 --> 00:01:33,450
+because the first question came along in the history.
+
+28
+00:01:34,150 --> 00:01:36,400
+The price it gave was made up, though.
+
+29
+00:01:36,750 --> 00:01:40,700
+Nobody had shown it the menu, so it guessed something that sounds right.
+
+30
+00:01:41,400 --> 00:01:43,375
+All this repeating adds up.
+
+31
+00:01:43,725 --> 00:01:48,857
+By the tenth question, a request carries nine earlier questions and nine answers,
+
+32
+00:01:48,857 --> 00:01:51,075
+so it reads more tokens every time.
+
+33
+00:01:51,775 --> 00:01:54,225
+For a short chat that hardly matters.
+
+34
+00:01:54,575 --> 00:01:58,510
+But an agent also adds tool calls and results on every step,
+
+35
+00:01:58,510 --> 00:02:00,675
+so its history grows much faster.
+
+36
+00:02:01,375 --> 00:02:04,100
+Some providers can store the history for you.
+
+37
+00:02:04,450 --> 00:02:09,025
+Then you only send the new message, along with the id of the previous reply.
+
+38
+00:02:09,725 --> 00:02:14,300
+That saves some code, but the conversation then lives at one provider.
+
+39
+00:02:14,650 --> 00:02:16,142
+This course keeps its own,
+
+40
+00:02:16,142 --> 00:02:20,100
+so it works with every provider and you can see what the model reads.
+
+41
+00:02:20,800 --> 00:02:23,615
+Just give each customer a history of their own,
+
+42
+00:02:23,615 --> 00:02:26,550
+or one person's order shows up in another's chat.
+
+43
+00:02:27,250 --> 00:02:29,700
+So why does a model forget what you said?
+
+44
+00:02:30,450 --> 00:02:32,511
+It keeps nothing between requests,
+
+45
+00:02:32,511 --> 00:02:35,058
+and it only knows the conversation because
+
+46
+00:02:35,058 --> 00:02:37,725
+your code sends the whole history each time.
+
+47
+00:02:38,425 --> 00:02:43,175
+Next, lesson 2.4 looks at choosing a model, and how much it should think.

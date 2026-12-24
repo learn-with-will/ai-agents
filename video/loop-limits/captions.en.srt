@@ -1,0 +1,159 @@
+1
+00:00:00,200 --> 00:00:02,475
+What stops an agent that won't stop?
+
+2
+00:00:03,225 --> 00:00:05,600
+You do, by giving it loop limits.
+
+3
+00:00:06,300 --> 00:00:10,000
+A customer asks the café whether there's anything with scones.
+
+4
+00:00:10,350 --> 00:00:14,300
+They're sold out, so a good run checks the stock once and says so.
+
+5
+00:00:15,000 --> 00:00:19,525
+A confused one checks again, and again, hoping for a different answer.
+
+6
+00:00:19,875 --> 00:00:23,600
+Each check is another request, and the customer is waiting.
+
+7
+00:00:24,300 --> 00:00:28,700
+That can happen because the model decides whether to call another tool.
+
+8
+00:00:29,050 --> 00:00:31,900
+So the loop runs for as long as the model wants.
+
+9
+00:00:32,600 --> 00:00:34,425
+Unless you set limits.
+
+10
+00:00:34,775 --> 00:00:40,125
+This lesson uses three of them, on the steps, the time and the tokens of every run.
+
+11
+00:00:40,825 --> 00:00:42,850
+Steps are the number of requests.
+
+12
+00:00:43,200 --> 00:00:46,512
+That limit catches an agent that keeps on calling tools,
+
+13
+00:00:46,512 --> 00:00:48,700
+like the one asking about the scones.
+
+14
+00:00:49,400 --> 00:00:53,825
+Time counts from the start of the run, and it includes the time your tools take.
+
+15
+00:00:54,175 --> 00:00:58,025
+So it also catches slow tools, and a customer kept waiting.
+
+16
+00:00:58,725 --> 00:01:01,850
+And tokens are what a hosted provider bills.
+
+17
+00:01:02,200 --> 00:01:06,275
+Added up over the whole run, they tell you when it's getting expensive.
+
+18
+00:01:06,975 --> 00:01:11,375
+No provider tells you what the numbers should be, so take them from the job.
+
+19
+00:01:11,725 --> 00:01:15,275
+A café order needs a few steps and several seconds.
+
+20
+00:01:15,975 --> 00:01:18,800
+For that, ten steps and a minute are generous.
+
+21
+00:01:19,150 --> 00:01:22,750
+With a slow model on your own computer, allow more time.
+
+22
+00:01:23,450 --> 00:01:26,856
+You can also set them so tight that normal orders fail,
+
+23
+00:01:26,856 --> 00:01:28,900
+so look at a few real runs first.
+
+24
+00:01:29,600 --> 00:01:33,177
+In the loop, your code checks the limits before every request,
+
+25
+00:01:33,177 --> 00:01:35,600
+and once one of them is reached, it stops.
+
+26
+00:01:36,300 --> 00:01:39,300
+You might think that any other ending is a success.
+
+27
+00:01:39,650 --> 00:01:42,958
+But a reply that was cut off or refused isn't an answer,
+
+28
+00:01:42,958 --> 00:01:45,025
+so it shouldn't go to the customer.
+
+29
+00:01:45,725 --> 00:01:49,175
+So what does the customer get when there's no answer to show?
+
+30
+00:01:49,925 --> 00:01:53,350
+An error message or an empty line would leave them stuck.
+
+31
+00:01:54,050 --> 00:01:57,450
+The café says sorry, and that a member of staff will help.
+
+32
+00:01:57,800 --> 00:02:01,250
+For the staff, it prints a line that says which limit it was.
+
+33
+00:02:01,950 --> 00:02:04,400
+Other programs may do something else.
+
+34
+00:02:04,750 --> 00:02:08,975
+A research agent could return what it has found so far, for example.
+
+35
+00:02:09,325 --> 00:02:11,500
+Just decide before it happens.
+
+36
+00:02:12,200 --> 00:02:15,475
+Some providers can limit a run from their side, too.
+
+37
+00:02:15,825 --> 00:02:20,350
+But your loop is the only place that sees all of it, so keep your own limits.
+
+38
+00:02:21,050 --> 00:02:23,425
+So what stops an agent that won't stop?
+
+39
+00:02:24,175 --> 00:02:28,750
+Your limits on steps, time and tokens do, and then a person takes over.
+
+40
+00:02:29,450 --> 00:02:33,825
+Next, lesson 5.4 looks at packages that write the loop for you.

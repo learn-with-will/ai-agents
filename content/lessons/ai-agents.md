@@ -8,6 +8,8 @@ goal: "Explain what makes a program an AI agent, name its three working parts, a
 aliases: [what-is-an-agent, the-agent-cycle]
 tags: [agents, tools, agent-loop, fundamentals]
 related: [workflows-and-agents, agent-trade-offs, tool-use, the-agent-loop]
+youtube: OUiYV8ssazo
+youtubeLength: "2:39"
 ---
 ## Why you need it
 

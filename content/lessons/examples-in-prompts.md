@@ -6,6 +6,8 @@ kind: task
 summary: "Add a few short, varied examples to the order assistant's prompt that show how to decide: call a tool, ask a question, or hand over to staff."
 goal: "Add a few varied, marked examples to an agent's system prompt, and avoid examples that teach facts or habits you didn't intend."
 requires: [system-prompts]
+youtube: Lrv3kudmHDg
+youtubeLength: "2:44"
 aliases: [few-shot-in-agents]
 tags: [few-shot, examples, prompting, system-prompt]
 related: [system-prompts, tool-use, tool-descriptions]

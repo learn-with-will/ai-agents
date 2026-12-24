@@ -1,0 +1,175 @@
+1
+00:00:00,200 --> 00:00:02,775
+How does an AI agent get things done?
+
+2
+00:00:03,525 --> 00:00:07,275
+One café order is enough to show how AI agents work.
+
+3
+00:00:07,975 --> 00:00:10,909
+Corner Café wants customers to order by chat,
+
+4
+00:00:10,909 --> 00:00:14,625
+and a message comes in asking for two lattes and a scone.
+
+5
+00:00:15,325 --> 00:00:19,376
+Something has to read today's menu, check whether any scones are left,
+
+6
+00:00:19,376 --> 00:00:21,575
+place the order and say what it costs.
+
+7
+00:00:22,275 --> 00:00:24,825
+A language model can't do that alone.
+
+8
+00:00:25,175 --> 00:00:28,065
+It writes replies, but it has never seen the café's
+
+9
+00:00:28,065 --> 00:00:31,125
+stock list and it can't press the buttons on the till.
+
+10
+00:00:31,825 --> 00:00:34,549
+So if you ask it whether there are scones left,
+
+11
+00:00:34,549 --> 00:00:36,925
+it can only guess or say it doesn't know.
+
+12
+00:00:37,625 --> 00:00:41,150
+What it can do is work out what needs to happen and say so.
+
+13
+00:00:41,500 --> 00:00:45,450
+Connect it to a program that does those things, and you have an agent.
+
+14
+00:00:46,150 --> 00:00:48,850
+That program gives the model some tools.
+
+15
+00:00:49,200 --> 00:00:53,425
+A tool is a function in your code that the model may ask you to run.
+
+16
+00:00:54,125 --> 00:00:57,042
+The café has three of them: one reads the menu,
+
+17
+00:00:57,042 --> 00:01:01,075
+one checks how many of an item are left, and one places an order.
+
+18
+00:01:01,775 --> 00:01:06,175
+You might think the model runs those functions itself, but it only asks.
+
+19
+00:01:06,525 --> 00:01:10,175
+Your code does the running, so it can check each request first.
+
+20
+00:01:10,875 --> 00:01:12,933
+And one request is rarely enough,
+
+21
+00:01:12,933 --> 00:01:16,300
+because the model needs the stock before it can order.
+
+22
+00:01:16,650 --> 00:01:18,800
+So your program works in a loop.
+
+23
+00:01:19,500 --> 00:01:22,258
+With our order, your code starts by sending the
+
+24
+00:01:22,258 --> 00:01:25,250
+model the customer's message and the list of tools.
+
+25
+00:01:25,950 --> 00:01:30,775
+The model wants facts first, so it asks for two lookups, lattes and scones.
+
+26
+00:01:31,125 --> 00:01:34,225
+Your code runs both and sends back the results.
+
+27
+00:01:34,925 --> 00:01:37,650
+There are forty lattes left and no scones.
+
+28
+00:01:38,000 --> 00:01:42,675
+Now that the model knows that, it picks the next step and asks for two lattes.
+
+29
+00:01:43,375 --> 00:01:46,275
+Your code places the order and reports back.
+
+30
+00:01:46,625 --> 00:01:48,968
+The model has nothing more to ask for,
+
+31
+00:01:48,968 --> 00:01:52,175
+so it writes the customer a reply and the loop ends.
+
+32
+00:01:52,875 --> 00:01:55,475
+Those steps aren't written anywhere in your code.
+
+33
+00:01:55,825 --> 00:01:59,241
+With scones in stock, the model could have ordered one too,
+
+34
+00:01:59,241 --> 00:02:01,325
+because it chooses from each result.
+
+35
+00:02:02,025 --> 00:02:06,556
+A chatbot that only answers from its training and your message can't do this,
+
+36
+00:02:06,556 --> 00:02:08,675
+because it has no tools to act with.
+
+37
+00:02:09,375 --> 00:02:13,850
+But if your code fixes the steps in advance, what you've built is a workflow.
+
+38
+00:02:14,550 --> 00:02:18,575
+When the model does choose, don't expect the same steps every time.
+
+39
+00:02:18,925 --> 00:02:22,050
+Two runs can take different routes to the same result.
+
+40
+00:02:22,750 --> 00:02:25,400
+So how does an AI agent get things done?
+
+41
+00:02:26,150 --> 00:02:29,254
+The model picks each step, your code carries it out,
+
+42
+00:02:29,254 --> 00:02:32,000
+and that repeats until there's a final answer.
+
+43
+00:02:32,700 --> 00:02:36,403
+Next, in lesson 1.2, we put agents beside workflows,
+
+44
+00:02:36,403 --> 00:02:38,825
+where your code chooses the steps.

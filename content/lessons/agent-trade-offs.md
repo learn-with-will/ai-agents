@@ -6,6 +6,8 @@ kind: concept
 summary: "What an agent costs in tokens, time and predictability, the signs that a job needs one, and café jobs that are better off without."
 goal: "Name the three costs of an agent, use four questions to decide whether a job needs one, and choose something simpler when it doesn't."
 requires: [workflows-and-agents]
+youtube: lpMIZqSjT5Q
+youtubeLength: "2:45"
 aliases: [when-to-use-agents]
 tags: [agents, design, cost, fundamentals]
 related: [workflows-and-agents, loop-limits, agent-costs, human-approval]

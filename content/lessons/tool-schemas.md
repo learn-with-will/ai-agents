@@ -6,6 +6,8 @@ kind: task
 summary: "Describe tool inputs with JSON Schema, see how providers enforce it with strict mode, and write cafe/tools.py with the café's three tools."
 goal: "Write tool schemas with types, required fields and descriptions, explain what strict mode does, and send tool calls to the right Python function."
 requires: [tool-use]
+youtube: 4cYBxF4K2bA
+youtubeLength: "2:26"
 api: ["parameters", "strict"]
 aliases: [json-schema-fundamentals]
 tags: [json-schema, strict, tool-use, tools]

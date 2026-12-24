@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,325
+How do you brief an AI agent?
+
+2
+00:00:03,075 --> 00:00:04,975
+You write it a system prompt.
+
+3
+00:00:05,675 --> 00:00:09,203
+When someone new starts at the café, they get a short briefing:
+
+4
+00:00:09,203 --> 00:00:12,675
+who the customers are, what they may promise, and whom to ask.
+
+5
+00:00:13,375 --> 00:00:16,575
+Without that, even a clever person has to guess.
+
+6
+00:00:16,925 --> 00:00:18,929
+A model is in the same position,
+
+7
+00:00:18,929 --> 00:00:23,500
+because it knows a lot about cafés in general and nothing about this one.
+
+8
+00:00:24,200 --> 00:00:26,175
+So you write the briefing down.
+
+9
+00:00:26,525 --> 00:00:31,266
+A system prompt is a set of instructions that goes along with every request,
+
+10
+00:00:31,266 --> 00:00:33,450
+apart from the conversation itself.
+
+11
+00:00:34,150 --> 00:00:35,875
+It starts with the role.
+
+12
+00:00:36,225 --> 00:00:38,946
+Ours is the order assistant for Corner Café,
+
+13
+00:00:38,946 --> 00:00:43,150
+and it chats with customers who want drinks and pastries to pick up.
+
+14
+00:00:43,850 --> 00:00:47,300
+Then comes the goal, which is to take correct orders.
+
+15
+00:00:47,650 --> 00:00:52,475
+Prices and stock change during the day, so it should never answer those from memory.
+
+16
+00:00:53,175 --> 00:00:57,373
+That leads to rules for the tools: read the menu before you name a price,
+
+17
+00:00:57,373 --> 00:01:00,075
+and check the stock before you promise an item.
+
+18
+00:01:00,775 --> 00:01:04,775
+The prompt also covers what to do when a request is unclear.
+
+19
+00:01:05,125 --> 00:01:09,925
+If the customer doesn't say which item or how many, it asks one short question.
+
+20
+00:01:10,625 --> 00:01:12,275
+And it needs limits.
+
+21
+00:01:12,625 --> 00:01:14,233
+It can't see ingredients,
+
+22
+00:01:14,233 --> 00:01:18,350
+so it sends allergy questions to the staff, and refunds as well.
+
+23
+00:01:19,050 --> 00:01:23,500
+The last line sets the style, which here means short and friendly replies.
+
+24
+00:01:24,200 --> 00:01:28,350
+To see whether it's clear enough, show it to a colleague who doesn't know the task.
+
+25
+00:01:28,700 --> 00:01:31,600
+If they'd be confused, the model will be too.
+
+26
+00:01:32,300 --> 00:01:35,475
+Telling it to be helpful with orders is too vague.
+
+27
+00:01:35,825 --> 00:01:38,925
+Placing an order once the customer has clearly asked
+
+28
+00:01:38,925 --> 00:01:42,025
+for items and quantities is something you can check.
+
+29
+00:01:42,725 --> 00:01:44,425
+Give your reasons too.
+
+30
+00:01:44,775 --> 00:01:48,637
+When the model knows a wrong allergy answer could make someone ill,
+
+31
+00:01:48,637 --> 00:01:52,500
+it can take the same care with milk, which the rule never mentions.
+
+32
+00:01:53,200 --> 00:01:56,150
+You might think capital letters make a rule stick.
+
+33
+00:01:56,500 --> 00:01:59,031
+They can backfire, because some newer models
+
+34
+00:01:59,031 --> 00:02:01,850
+may overdo a rule that's written that forcefully.
+
+35
+00:02:02,550 --> 00:02:04,525
+Once it's written, test it.
+
+36
+00:02:04,875 --> 00:02:07,510
+We asked a model whether the scones have nuts,
+
+37
+00:02:07,510 --> 00:02:11,175
+then whether we could get ten percent off, and both limits held.
+
+38
+00:02:11,875 --> 00:02:13,994
+But a prompt only guides the model,
+
+39
+00:02:13,994 --> 00:02:18,050
+and a determined customer can still try to talk it into a discount.
+
+40
+00:02:18,750 --> 00:02:22,150
+That's why the café's code has no refund tool at all.
+
+41
+00:02:22,500 --> 00:02:26,325
+If something is too risky, don't hand the agent a tool for it.
+
+42
+00:02:27,025 --> 00:02:29,275
+So how do you brief an AI agent?
+
+43
+00:02:30,025 --> 00:02:32,983
+Tell it whom it serves, what a good job looks like,
+
+44
+00:02:32,983 --> 00:02:36,000
+when to ask and what it must never do, with reasons.
+
+45
+00:02:36,700 --> 00:02:41,875
+Next, lesson 3.2 adds examples that show the assistant how to decide.

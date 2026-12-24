@@ -6,6 +6,8 @@ kind: task
 summary: "Let an SDK run the agent loop: the same three functions in OpenAI's Agents SDK, Google's ADK and Anthropic's Tool Runner, and what you give up."
 goal: "Turn functions into tools with an agent SDK, run the café's order with its runner, and decide when to keep your own loop."
 requires: [the-agent-loop, loop-limits]
+youtube: yuvAnnaXj8Q
+youtubeLength: "2:27"
 api: ["Runner", "tool_runner", "max_turns"]
 aliases: [sdk-tool-runner, tool-runner]
 tags: [agent-loop, runner, agents-sdk, adk, python]

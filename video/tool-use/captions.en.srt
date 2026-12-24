@@ -1,0 +1,159 @@
+1
+00:00:00,200 --> 00:00:02,350
+How does a model use your tools?
+
+2
+00:00:03,100 --> 00:00:07,450
+Tool use comes down to two requests, with your own code in between.
+
+3
+00:00:08,150 --> 00:00:10,717
+At Corner Café, a customer asks the chat
+
+4
+00:00:10,717 --> 00:00:13,925
+assistant what they can get for under three euros.
+
+5
+00:00:14,625 --> 00:00:17,183
+The model knows what cafés usually sell,
+
+6
+00:00:17,183 --> 00:00:20,125
+but it has never seen this menu or its prices.
+
+7
+00:00:20,825 --> 00:00:24,975
+You could paste the menu into the instructions, but the menu changes.
+
+8
+00:00:25,325 --> 00:00:30,100
+And the café's program already has it, so the model only needs a way to ask.
+
+9
+00:00:30,800 --> 00:00:32,825
+That's what tool use is for.
+
+10
+00:00:33,175 --> 00:00:37,200
+Some providers call it function calling, and it means the same thing.
+
+11
+00:00:37,900 --> 00:00:40,125
+You start by describing the tool.
+
+12
+00:00:40,475 --> 00:00:45,600
+A tool definition gives its name, says what it does, and lists the inputs it takes.
+
+13
+00:00:46,300 --> 00:00:49,950
+The model never sees your function, only this definition.
+
+14
+00:00:50,300 --> 00:00:54,600
+So the description is what it goes by when it decides whether the tool fits.
+
+15
+00:00:55,300 --> 00:00:57,600
+Now you can send the first request.
+
+16
+00:00:57,950 --> 00:01:02,800
+Your code passes on the customer's question, with the definition right next to it.
+
+17
+00:01:03,500 --> 00:01:08,150
+The model needs the menu before it can answer, so it sends back a tool call.
+
+18
+00:01:08,500 --> 00:01:11,375
+That's the tool's name, the inputs and an id.
+
+19
+00:01:12,075 --> 00:01:14,975
+You might think the model runs the function now.
+
+20
+00:01:15,325 --> 00:01:18,850
+It can't, so it stops there and leaves the work to your code.
+
+21
+00:01:19,550 --> 00:01:23,240
+Your code looks up the menu and packs it into a tool result,
+
+22
+00:01:23,240 --> 00:01:25,700
+with the same id as the call it answers.
+
+23
+00:01:26,400 --> 00:01:30,164
+You need that id because one reply can hold several calls,
+
+24
+00:01:30,164 --> 00:01:32,500
+and each result has to find its own.
+
+25
+00:01:33,200 --> 00:01:35,425
+Then you send the second request.
+
+26
+00:01:35,775 --> 00:01:37,932
+The model keeps nothing in between,
+
+27
+00:01:37,932 --> 00:01:41,875
+so this one has the question, its own tool call and your result.
+
+28
+00:01:42,575 --> 00:01:44,450
+Now the model can answer.
+
+29
+00:01:44,800 --> 00:01:47,916
+Tea, scones and croissants are all under three euros,
+
+30
+00:01:47,916 --> 00:01:51,325
+and the prices are right because they came from your menu.
+
+31
+00:01:52,025 --> 00:01:53,950
+But the scones are sold out.
+
+32
+00:01:54,300 --> 00:01:55,771
+The menu doesn't say that,
+
+33
+00:01:55,771 --> 00:01:59,900
+and the model has no way to know unless you give it a tool for the stock.
+
+34
+00:02:00,600 --> 00:02:03,225
+It doesn't always ask for a tool, either.
+
+35
+00:02:03,575 --> 00:02:05,387
+If a customer only says hello,
+
+36
+00:02:05,387 --> 00:02:08,950
+there may be no call at all, so have your code check first.
+
+37
+00:02:09,650 --> 00:02:12,000
+So how does a model use your tools?
+
+38
+00:02:12,750 --> 00:02:16,528
+It asks for one, your code runs it and sends back the result,
+
+39
+00:02:16,528 --> 00:02:18,200
+and then the model answers.
+
+40
+00:02:18,900 --> 00:02:23,500
+Next, lesson 4.2 gives the assistant tools that take inputs.

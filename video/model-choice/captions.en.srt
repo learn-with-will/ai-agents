@@ -1,0 +1,195 @@
+1
+00:00:00,200 --> 00:00:02,525
+Do you always need the biggest model?
+
+2
+00:00:03,275 --> 00:00:06,300
+Model choice depends on the job you're giving it.
+
+3
+00:00:07,000 --> 00:00:11,525
+Say a customer asks the café whether a flat white is a coffee or a tea.
+
+4
+00:00:11,875 --> 00:00:13,850
+That needs almost no thought.
+
+5
+00:00:14,550 --> 00:00:18,744
+Then someone wants a catering plan for forty people with three allergies,
+
+6
+00:00:18,744 --> 00:00:19,950
+and that needs a lot.
+
+7
+00:00:20,650 --> 00:00:24,185
+The strongest model at its highest setting would answer both,
+
+8
+00:00:24,185 --> 00:00:25,750
+slowly and at a high price.
+
+9
+00:00:26,100 --> 00:00:29,100
+The cheapest one might get the catering plan wrong.
+
+10
+00:00:29,800 --> 00:00:32,453
+So you decide two things on every request:
+
+11
+00:00:32,453 --> 00:00:35,675
+which model answers, and how much it reasons first.
+
+12
+00:00:36,375 --> 00:00:39,450
+Providers sell their models in several sizes.
+
+13
+00:00:39,800 --> 00:00:42,446
+The large ones do better on hard problems,
+
+14
+00:00:42,446 --> 00:00:45,975
+while the small ones are faster and cost less per token.
+
+15
+00:00:46,675 --> 00:00:50,275
+Public rankings don't include Corner Café's orders.
+
+16
+00:00:50,625 --> 00:00:55,625
+So take a few of your own cases, run them on two or three models, and compare.
+
+17
+00:00:56,325 --> 00:00:58,025
+Look at speed as well.
+
+18
+00:00:58,375 --> 00:01:01,225
+An agent waits for the model on every step,
+
+19
+00:01:01,225 --> 00:01:04,075
+so a slow model is slow several times over.
+
+20
+00:01:04,775 --> 00:01:06,015
+Then compare prices,
+
+21
+00:01:06,015 --> 00:01:11,225
+and check that the model can call tools and has enough room for a long conversation.
+
+22
+00:01:11,925 --> 00:01:13,575
+So start in the middle.
+
+23
+00:01:13,925 --> 00:01:18,000
+If a middle-sized model passes your cases, try a smaller one.
+
+24
+00:01:18,350 --> 00:01:21,575
+If it fails, go larger, or give it more reasoning.
+
+25
+00:01:22,275 --> 00:01:23,691
+You can also mix them,
+
+26
+00:01:23,691 --> 00:01:28,775
+so a small model sorts the café's messages and a larger one plans the catering.
+
+27
+00:01:29,475 --> 00:01:32,150
+The second setting is reasoning effort.
+
+28
+00:01:32,500 --> 00:01:35,782
+More of it helps with hard problems, but it takes time,
+
+29
+00:01:35,782 --> 00:01:38,825
+and the reasoning counts as tokens the model wrote.
+
+30
+00:01:39,525 --> 00:01:43,900
+We asked a small local model the flat white question at two levels.
+
+31
+00:01:44,250 --> 00:01:48,525
+With low effort it wrote two hundred tokens, and with none it wrote three.
+
+32
+00:01:48,875 --> 00:01:50,950
+Both times it answered coffee.
+
+33
+00:01:51,650 --> 00:01:53,850
+Just don't copy a level across.
+
+34
+00:01:54,200 --> 00:01:59,184
+Medium at one provider isn't the same amount of reasoning as medium at another,
+
+35
+00:01:59,184 --> 00:02:00,950
+so test it on your own task.
+
+36
+00:02:01,650 --> 00:02:03,325
+Watch the name, too.
+
+37
+00:02:03,675 --> 00:02:05,936
+Some always point to the newest version,
+
+38
+00:02:05,936 --> 00:02:10,400
+so your agent can start behaving differently on a day when you changed nothing.
+
+39
+00:02:11,100 --> 00:02:14,475
+So prefer a name that stands for one fixed version.
+
+40
+00:02:14,825 --> 00:02:16,328
+It'll be retired one day,
+
+41
+00:02:16,328 --> 00:02:20,175
+so keep it in one place in your code, where it's easy to change.
+
+42
+00:02:20,875 --> 00:02:24,475
+You might think a low temperature makes an agent reliable.
+
+43
+00:02:24,825 --> 00:02:29,000
+It makes replies more alike, but they can all be wrong in the same way.
+
+44
+00:02:29,700 --> 00:02:32,368
+Reliability comes from clear instructions,
+
+45
+00:02:32,368 --> 00:02:35,100
+good tools, checks in your code, and tests.
+
+46
+00:02:35,800 --> 00:02:38,225
+So do you always need the biggest model?
+
+47
+00:02:38,975 --> 00:02:42,460
+No, you can start in the middle, test it on your own cases,
+
+48
+00:02:42,460 --> 00:02:45,000
+and pick the reasoning effort for each job.
+
+49
+00:02:45,700 --> 00:02:49,225
+Next, lesson 2.5 looks at requests that fail.

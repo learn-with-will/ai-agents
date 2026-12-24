@@ -6,6 +6,8 @@ kind: task
 summary: "Turn one tool round trip into a loop: ask the model, run every tool it asks for, send all the results back, and stop at the final answer."
 goal: "Write the café's agent loop in Python: run each requested tool, return every result, and stop at the final answer or a step limit."
 requires: [tool-use, tool-schemas, model-adapters]
+youtube: h6IhmDi8bQw
+youtubeLength: "2:35"
 api: ["model.reply", "reply.stop", "ToolResult"]
 aliases: [building-the-while-loop]
 tags: [agent-loop, tool-use, python, stop-reason]

@@ -6,6 +6,8 @@ kind: concept
 summary: "Let the model decide, forbid tools or require one: what tool choice does at each provider, why some models refuse it, and what to do instead."
 goal: "Choose between letting the model decide, forbidding tools and requiring one, and steer tool use in ways that work with every provider."
 requires: [tool-use, tool-schemas]
+youtube: L3sMzBcqhwA
+youtubeLength: "2:26"
 api: ["tool_choice"]
 aliases: [tool-choice-configuration]
 tags: [tool-choice, tool-use, forced-tool-use, parallel]

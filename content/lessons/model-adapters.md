@@ -6,6 +6,8 @@ kind: task
 summary: "Put Gemini, Ollama, OpenAI and Claude behind one small interface of our own, so the course's agents run on any of them."
 goal: "Write one small model interface with an adapter per provider, switch providers with one setting, and say what such an interface hides."
 requires: [model-requests, conversations, model-choice]
+youtube: tvOI7RKojGw
+youtubeLength: "2:53"
 api: ["model.reply", "CAFE_MODEL"]
 aliases: []
 tags: [adapters, interface, sdk, python]

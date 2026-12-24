@@ -1,0 +1,159 @@
+1
+00:00:00,200 --> 00:00:02,500
+Can someone else run your agent loop?
+
+2
+00:00:03,250 --> 00:00:07,175
+Yes, and the code that does it is what agent runners are about.
+
+3
+00:00:07,875 --> 00:00:10,225
+So far you've built the loop by hand.
+
+4
+00:00:10,575 --> 00:00:14,214
+You send, check the reply, run the tools, add the results,
+
+5
+00:00:14,214 --> 00:00:17,100
+and repeat until there's an answer or a limit.
+
+6
+00:00:17,800 --> 00:00:20,500
+Writing it once shows you how an agent works.
+
+7
+00:00:20,850 --> 00:00:24,425
+But in every new project, the loop looks nearly the same.
+
+8
+00:00:25,125 --> 00:00:27,800
+So providers offer a finished version.
+
+9
+00:00:28,150 --> 00:00:32,950
+A runner is the part of an agent SDK that runs the agent loop for you.
+
+10
+00:00:33,650 --> 00:00:36,175
+You hand over the tools and the instructions,
+
+11
+00:00:36,175 --> 00:00:38,475
+and their code does the rest of the loop.
+
+12
+00:00:39,175 --> 00:00:42,000
+The way you write tools changes a little, too.
+
+13
+00:00:42,350 --> 00:00:47,625
+Up to now each one had two parts, a definition for the model and the code that runs.
+
+14
+00:00:48,325 --> 00:00:51,305
+With these packages you write an ordinary function,
+
+15
+00:00:51,305 --> 00:00:53,525
+and they build the definition from it.
+
+16
+00:00:54,225 --> 00:00:57,075
+The function's name becomes the tool's name.
+
+17
+00:00:57,425 --> 00:01:01,450
+Its type hints, which say that an item is text, become the schema.
+
+18
+00:01:02,150 --> 00:01:06,275
+And the docstring, the text in triple quotes, becomes the description.
+
+19
+00:01:06,625 --> 00:01:10,225
+So it matters what you write there, because the model reads it.
+
+20
+00:01:10,925 --> 00:01:13,263
+If yours just says that it does stock stuff,
+
+21
+00:01:13,263 --> 00:01:16,025
+then that's all the model would know about the tool.
+
+22
+00:01:16,725 --> 00:01:21,375
+For this lesson, we put the café's order through the runners of three providers.
+
+23
+00:01:21,725 --> 00:01:24,050
+All three took the same functions.
+
+24
+00:01:24,750 --> 00:01:29,452
+With the same scripted replies, each of them ran two stock checks and the order,
+
+25
+00:01:29,452 --> 00:01:32,450
+and came back with the same answer as our own loop.
+
+26
+00:01:33,150 --> 00:01:36,350
+You might think a finished loop comes with the right limit.
+
+27
+00:01:36,700 --> 00:01:39,425
+Don't rely on a default you don't know, though.
+
+28
+00:01:39,775 --> 00:01:41,725
+Set the step limit yourself.
+
+29
+00:01:42,425 --> 00:01:44,300
+So is a runner worth it?
+
+30
+00:01:45,050 --> 00:01:50,175
+It saves code, and it handles details such as parallel calls and failed tools.
+
+31
+00:01:50,875 --> 00:01:54,409
+In return, you depend on the package and have to learn its terms,
+
+32
+00:01:54,409 --> 00:01:57,400
+and it can be harder to see what was sent to the model.
+
+33
+00:01:58,100 --> 00:02:02,625
+Take a runner when your tools are plain functions and the standard loop is enough.
+
+34
+00:02:02,975 --> 00:02:06,675
+Keep your own loop when you want to see and control every step.
+
+35
+00:02:07,375 --> 00:02:08,925
+This course keeps its own,
+
+36
+00:02:08,925 --> 00:02:12,800
+because later chapters add approvals and tracing inside the loop.
+
+37
+00:02:13,500 --> 00:02:15,925
+So can someone else run your agent loop?
+
+38
+00:02:16,675 --> 00:02:18,825
+Yes, a runner can do that.
+
+39
+00:02:19,175 --> 00:02:22,475
+Start with your own loop, and switch when it gets in your way.
+
+40
+00:02:23,175 --> 00:02:27,400
+Next, project 5.5 puts chapters two to five together.

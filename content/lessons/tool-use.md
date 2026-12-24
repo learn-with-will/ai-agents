@@ -6,6 +6,8 @@ kind: task
 summary: "Give the model its first tool, get_menu, and run one round trip by hand: the request, the tool call, your function, the result and the answer."
 goal: "Define a tool with a name, a description and its inputs, read the model's tool call, run the function and send back the result."
 requires: [model-adapters, conversations]
+youtube: hXzA3PtE_L8
+youtubeLength: "2:24"
 api: ["reply.tool_calls", "ToolResult"]
 aliases: [defining-tools, the-tool-round-trip]
 tags: [tool-use, function-calling, tools, round-trip]

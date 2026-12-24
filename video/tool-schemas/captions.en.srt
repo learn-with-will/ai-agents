@@ -1,0 +1,163 @@
+1
+00:00:00,200 --> 00:00:02,525
+How does a tool get the right inputs?
+
+2
+00:00:03,275 --> 00:00:07,500
+You describe them in tool schemas, and then your code checks what arrives.
+
+3
+00:00:08,200 --> 00:00:11,350
+The café's assistant can already read the menu.
+
+4
+00:00:11,700 --> 00:00:16,550
+Now it needs two more tools, one to check the stock and one to place an order.
+
+5
+00:00:17,250 --> 00:00:19,075
+Those two need inputs.
+
+6
+00:00:19,425 --> 00:00:24,000
+Checking the stock takes an item, and an order takes an item and a quantity.
+
+7
+00:00:24,700 --> 00:00:27,800
+Your code expects a whole number for that quantity.
+
+8
+00:00:28,150 --> 00:00:29,877
+Unless you say so precisely,
+
+9
+00:00:29,877 --> 00:00:33,825
+a call may arrive with the word two, or with no quantity at all.
+
+10
+00:00:34,525 --> 00:00:37,825
+So you give the model something like a form to fill in.
+
+11
+00:00:38,175 --> 00:00:40,047
+It's written in JSON Schema,
+
+12
+00:00:40,047 --> 00:00:43,925
+a standard format for describing what data must look like.
+
+13
+00:00:44,625 --> 00:00:49,186
+For an order, it says the item is text and the quantity is a whole number,
+
+14
+00:00:49,186 --> 00:00:50,850
+and that both are required.
+
+15
+00:00:51,550 --> 00:00:54,175
+Each input has a short description too.
+
+16
+00:00:54,525 --> 00:00:57,227
+The model reads it when it fills in the call,
+
+17
+00:00:57,227 --> 00:01:00,650
+so giving latte as an example helps it pick a good value.
+
+18
+00:01:01,350 --> 00:01:04,875
+That's a strong hint, but the model can still get it wrong.
+
+19
+00:01:05,575 --> 00:01:07,687
+So some providers have a strict mode,
+
+20
+00:01:07,687 --> 00:01:11,225
+which holds the model to your schema while it writes the call.
+
+21
+00:01:11,575 --> 00:01:13,350
+They don't all offer it, though.
+
+22
+00:01:14,050 --> 00:01:17,625
+You might think that settles it, and the inputs are now correct.
+
+23
+00:01:17,975 --> 00:01:20,600
+But all you know is that they have the right shape.
+
+24
+00:01:21,300 --> 00:01:24,450
+An order for four hundred lattes fits the form.
+
+25
+00:01:24,800 --> 00:01:27,251
+But nothing on the menu is called lattes,
+
+26
+00:01:27,251 --> 00:01:30,300
+and the café doesn't have four hundred of anything.
+
+27
+00:01:31,000 --> 00:01:34,377
+So your own code still has to check that the item exists,
+
+28
+00:01:34,377 --> 00:01:36,450
+and that there's enough of it left.
+
+29
+00:01:37,150 --> 00:01:41,375
+In the café, every call lands in one function, called a dispatcher.
+
+30
+00:01:41,725 --> 00:01:45,200
+It looks at the tool's name and picks the right code to run.
+
+31
+00:01:45,900 --> 00:01:49,225
+Say the model orders twenty croissants when there are twelve.
+
+32
+00:01:49,575 --> 00:01:52,675
+The function writes back that only twelve are left.
+
+33
+00:01:53,375 --> 00:01:55,450
+It could have raised an error there.
+
+34
+00:01:55,800 --> 00:01:59,257
+As plain text, though, it's an answer the model can use,
+
+35
+00:01:59,257 --> 00:02:01,850
+so the customer finds out what's possible.
+
+36
+00:02:02,550 --> 00:02:05,400
+You can also test all of this without a model.
+
+37
+00:02:05,750 --> 00:02:10,025
+Ask your function about a mocha, and it should tell you that's not on the menu.
+
+38
+00:02:10,725 --> 00:02:13,175
+So how does a tool get the right inputs?
+
+39
+00:02:13,925 --> 00:02:16,296
+The schema tells the model what to send,
+
+40
+00:02:16,296 --> 00:02:20,150
+strict mode can hold it to that, and your code checks the values.
+
+41
+00:02:20,850 --> 00:02:26,200
+Next, lesson 4.3 looks at how much say you have over whether the model calls a tool.

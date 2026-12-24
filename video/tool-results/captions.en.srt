@@ -1,0 +1,159 @@
+1
+00:00:00,200 --> 00:00:02,075
+What should a tool send back?
+
+2
+00:00:02,825 --> 00:00:07,025
+The model reads all of your tool results, so it pays to get them right.
+
+3
+00:00:07,725 --> 00:00:10,922
+In lesson 5.2, a bad quantity went into a tool,
+
+4
+00:00:10,922 --> 00:00:14,800
+and what came back was a raw error, straight from Python.
+
+5
+00:00:15,500 --> 00:00:17,750
+That was true, but not much help.
+
+6
+00:00:18,100 --> 00:00:22,525
+It didn't say which value was wrong, or what the model should send instead.
+
+7
+00:00:23,225 --> 00:00:25,385
+You can also go wrong the other way,
+
+8
+00:00:25,385 --> 00:00:30,425
+and hand over a whole database record when the model only asked about one croissant.
+
+9
+00:00:31,125 --> 00:00:34,100
+And the model doesn't read a result only once.
+
+10
+00:00:34,450 --> 00:00:39,175
+It reads it again on every later step, and each time you pay for those tokens.
+
+11
+00:00:39,875 --> 00:00:42,075
+So ask what the next step needs.
+
+12
+00:00:42,425 --> 00:00:45,531
+For the café, that's one short line for each item,
+
+13
+00:00:45,531 --> 00:00:48,450
+with its name, its price and how many are left.
+
+14
+00:00:49,150 --> 00:00:52,798
+The supplier's number and the time of the last update stay out,
+
+15
+00:00:52,798 --> 00:00:54,825
+because they can confuse the model.
+
+16
+00:00:55,525 --> 00:00:58,700
+Some results could get long, so give those a limit.
+
+17
+00:00:59,050 --> 00:01:01,875
+Our menu search shows five items at most.
+
+18
+00:01:02,575 --> 00:01:06,300
+And when you cut something, say so, and say how to get the rest.
+
+19
+00:01:06,650 --> 00:01:10,425
+Otherwise the model takes the part it can see for the whole thing.
+
+20
+00:01:11,125 --> 00:01:13,075
+What if a search finds nothing?
+
+21
+00:01:13,825 --> 00:01:16,600
+That's still an answer, so give a hint with it.
+
+22
+00:01:16,950 --> 00:01:21,400
+There's no match for croissants, but there is a similar name, croissant.
+
+23
+00:01:22,100 --> 00:01:27,300
+Real failures come in two kinds: the ones the model can fix, and the ones it can't.
+
+24
+00:01:28,000 --> 00:01:31,600
+Say the model orders a flat white, but it leaves out a letter.
+
+25
+00:01:31,950 --> 00:01:36,400
+The tool can say that isn't on the menu, and ask: did you mean flat white?
+
+26
+00:01:37,100 --> 00:01:40,269
+And that bad quantity now comes back with a message
+
+27
+00:01:40,269 --> 00:01:43,625
+that says it has to be a whole number, of one or more.
+
+28
+00:01:44,325 --> 00:01:48,475
+The other kind is a bug in your code, or a stock system that's down.
+
+29
+00:01:48,825 --> 00:01:52,275
+Trying again won't help, and the model needs to know that.
+
+30
+00:01:52,975 --> 00:01:54,905
+So the tool tells it not to retry,
+
+31
+00:01:54,905 --> 00:01:58,425
+and to let the customer know that a member of staff will help.
+
+32
+00:01:59,125 --> 00:02:02,125
+The technical details still matter, but to you.
+
+33
+00:02:02,475 --> 00:02:06,100
+So they go in your log, and the model just gets an instruction.
+
+34
+00:02:06,800 --> 00:02:10,675
+You might think the model is smart enough to work out what an error means.
+
+35
+00:02:11,025 --> 00:02:15,525
+Sometimes it is, but a guess costs another request, and it may be wrong.
+
+36
+00:02:16,225 --> 00:02:18,200
+So what should a tool send back?
+
+37
+00:02:18,950 --> 00:02:21,325
+Something short and clearly labelled.
+
+38
+00:02:21,675 --> 00:02:25,000
+And when it fails, what went wrong and what to do about it.
+
+39
+00:02:25,700 --> 00:02:28,800
+Now your tools give the model something it can use.
+
+40
+00:02:29,150 --> 00:02:34,650
+Next, lesson 7.1 gets answers from the model as data your code can read.

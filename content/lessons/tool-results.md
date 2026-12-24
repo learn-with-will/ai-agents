@@ -6,6 +6,8 @@ kind: task
 summary: "Return short, labelled results with a limit, and errors that tell the model what to do next instead of raw Python errors."
 goal: "Write tool results that are short and readable, limit long ones, and turn failures into messages the model can act on."
 requires: [tool-descriptions, parallel-tool-calls]
+youtube: xwx5K_nHKN0
+youtubeLength: "2:35"
 api: ["ToolError", "ToolResult"]
 aliases: [formatting-tool-results, actionable-tool-errors]
 tags: [tools, tool-design, errors, context]

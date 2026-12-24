@@ -6,6 +6,8 @@ kind: troubleshoot
 summary: "Read a failed request by its status code (400, 401, 404, 429, 500), know what the packages already retry, and catch replies that were cut off."
 goal: "Tell common API errors apart by status code, fix each cause, and notice a reply that was cut off even though no error was raised."
 requires: [model-requests, model-choice]
+youtube: dHjfpbEc8NE
+youtubeLength: "2:47"
 api: ["status_code", "RateLimitError"]
 aliases: []
 tags: [errors, troubleshooting, retries, rate-limits, python]

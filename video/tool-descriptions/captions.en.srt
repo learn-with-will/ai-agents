@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,625
+What does a model know about your tools?
+
+2
+00:00:03,375 --> 00:00:06,850
+A lot of that comes down to the tool descriptions you write.
+
+3
+00:00:07,550 --> 00:00:12,700
+Back in lesson 5.1, a customer asked the café for fifty croissants.
+
+4
+00:00:13,050 --> 00:00:16,600
+So the model looked up croissants, with an s on the end.
+
+5
+00:00:17,300 --> 00:00:21,075
+But the menu only knows the word croissant, so nothing matched,
+
+6
+00:00:21,075 --> 00:00:24,550
+and the customer was told that the café doesn't sell them.
+
+7
+00:00:25,250 --> 00:00:27,750
+The code did what it was written to do.
+
+8
+00:00:28,100 --> 00:00:31,200
+The trouble is that a model never sees your code.
+
+9
+00:00:31,900 --> 00:00:35,150
+All it gets is a name, a description and the inputs.
+
+10
+00:00:35,500 --> 00:00:38,375
+If those leave something open, it has to guess.
+
+11
+00:00:39,075 --> 00:00:40,875
+So how much should you write?
+
+12
+00:00:41,625 --> 00:00:45,115
+OpenAI, Google and Anthropic give nearly the same advice,
+
+13
+00:00:45,115 --> 00:00:49,400
+which is to describe the tool as you would to someone new on the team.
+
+14
+00:00:50,100 --> 00:00:53,045
+Someone on their first day would ask what the tool does,
+
+15
+00:00:53,045 --> 00:00:54,675
+and what they get back from it.
+
+16
+00:00:55,375 --> 00:00:58,804
+They'd want to know when to use it and when to leave it alone,
+
+17
+00:00:58,804 --> 00:01:00,850
+and what to type in, with an example.
+
+18
+00:01:01,550 --> 00:01:04,075
+And you'd warn them about what it can't do.
+
+19
+00:01:04,425 --> 00:01:09,450
+The café's menu search knows nothing about allergens, so its description says that.
+
+20
+00:01:10,150 --> 00:01:13,775
+Leave that out, and the model may well search the menu for nuts,
+
+21
+00:01:13,775 --> 00:01:16,550
+and then read something into whatever comes back.
+
+22
+00:01:17,250 --> 00:01:20,075
+While you're at it, look at how many tools you have.
+
+23
+00:01:20,425 --> 00:01:24,500
+Our assistant nearly always read the menu and then checked the stock.
+
+24
+00:01:25,200 --> 00:01:27,325
+So those two became one tool.
+
+25
+00:01:27,675 --> 00:01:29,159
+You give it part of a name,
+
+26
+00:01:29,159 --> 00:01:32,675
+and you get back the matching items with their prices and stock.
+
+27
+00:01:33,375 --> 00:01:37,911
+A short list also helps because every definition goes out with every request,
+
+28
+00:01:37,911 --> 00:01:41,975
+and a long list makes it harder for the model to pick the right tool.
+
+29
+00:01:42,675 --> 00:01:44,475
+Then there's the input.
+
+30
+00:01:44,825 --> 00:01:48,581
+Ours is called query, and its description gives an example,
+
+31
+00:01:48,581 --> 00:01:51,700
+which is only the first few letters of croissant.
+
+32
+00:01:52,400 --> 00:01:55,350
+Now send the same order for fifty croissants.
+
+33
+00:01:55,700 --> 00:01:58,646
+This time the model searches for those few letters,
+
+34
+00:01:58,646 --> 00:02:02,575
+finds the croissant, and can tell the customer that twelve are left.
+
+35
+00:02:03,275 --> 00:02:05,600
+You might think one short line will do.
+
+36
+00:02:05,950 --> 00:02:09,737
+But saying how many are left today only tells it what the tool does,
+
+37
+00:02:09,737 --> 00:02:11,575
+and nothing about when to use it.
+
+38
+00:02:12,275 --> 00:02:15,500
+A script can point out the descriptions that are too short.
+
+39
+00:02:15,850 --> 00:02:18,045
+To find out whether yours is any good,
+
+40
+00:02:18,045 --> 00:02:20,875
+you have to watch what a real model does with it.
+
+41
+00:02:21,575 --> 00:02:24,200
+So what does a model know about your tools?
+
+42
+00:02:24,950 --> 00:02:27,828
+It knows the name, the description and the inputs,
+
+43
+00:02:27,828 --> 00:02:29,900
+so write them for someone who's new.
+
+44
+00:02:30,600 --> 00:02:32,850
+Now the model knows how to ask.
+
+45
+00:02:33,200 --> 00:02:36,875
+Next, lesson 6.2 looks at what a tool sends back.

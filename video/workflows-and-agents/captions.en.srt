@@ -1,0 +1,175 @@
+1
+00:00:00,200 --> 00:00:02,825
+Who picks the next step, code or AI?
+
+2
+00:00:03,575 --> 00:00:06,650
+That's the difference between workflows and agents.
+
+3
+00:00:07,350 --> 00:00:10,605
+The owner of Corner Café has three jobs for a model:
+
+4
+00:00:10,605 --> 00:00:15,550
+write the specials board, sort the website's messages, and take orders by chat.
+
+5
+00:00:16,250 --> 00:00:20,366
+An agent could do all three, but for the first two it would be slower,
+
+6
+00:00:20,366 --> 00:00:23,600
+cost more and be harder to test than a simpler program.
+
+7
+00:00:24,300 --> 00:00:26,334
+There are three ways to use a model,
+
+8
+00:00:26,334 --> 00:00:29,950
+and you can tell them apart by asking who decides the next step.
+
+9
+00:00:30,650 --> 00:00:32,975
+The simplest is a single call.
+
+10
+00:00:33,325 --> 00:00:36,592
+For the specials board, your code sends the day's items,
+
+11
+00:00:36,592 --> 00:00:40,500
+gets three friendly lines back, and there's no next step to decide.
+
+12
+00:00:41,200 --> 00:00:45,875
+In a workflow, your code joins several calls along a path you wrote in advance.
+
+13
+00:00:46,225 --> 00:00:48,900
+The model does the work inside each step.
+
+14
+00:00:49,600 --> 00:00:51,925
+An agent works the other way around.
+
+15
+00:00:52,275 --> 00:00:54,896
+The model picks each next step while it runs,
+
+16
+00:00:54,896 --> 00:00:57,750
+and your code runs the tools and sets the limits.
+
+17
+00:00:58,450 --> 00:01:00,950
+Take the café website's messages.
+
+18
+00:01:01,300 --> 00:01:03,803
+They could be orders, complaints or questions,
+
+19
+00:01:03,803 --> 00:01:07,775
+and they all go to the same first call, which works out which kind it is.
+
+20
+00:01:08,475 --> 00:01:12,879
+Your code reads that label and sends the message down one of three branches,
+
+21
+00:01:12,879 --> 00:01:14,675
+all of them written in advance.
+
+22
+00:01:15,375 --> 00:01:17,550
+This pattern is called routing.
+
+23
+00:01:17,900 --> 00:01:20,791
+Because the path is fixed, you can test every branch,
+
+24
+00:01:20,791 --> 00:01:23,900
+and when something breaks you know which step to look at.
+
+25
+00:01:24,600 --> 00:01:26,875
+Ordering by chat isn't like that.
+
+26
+00:01:27,225 --> 00:01:31,175
+Two lattes and a scone needs a stock check and then an order.
+
+27
+00:01:31,875 --> 00:01:35,010
+But if someone wants two of anything under three euros,
+
+28
+00:01:35,010 --> 00:01:38,600
+that takes the menu, a comparison, the stock and then an order.
+
+29
+00:01:39,300 --> 00:01:43,850
+And for the same as last time, it has to look through that customer's history.
+
+30
+00:01:44,550 --> 00:01:46,691
+You could write a branch for each case,
+
+31
+00:01:46,691 --> 00:01:49,325
+but customers will keep finding ones you missed.
+
+32
+00:01:49,675 --> 00:01:53,625
+An agent handles each by choosing steps from the tools it has.
+
+33
+00:01:54,325 --> 00:01:56,325
+You do pay for that freedom.
+
+34
+00:01:56,675 --> 00:02:01,275
+More steps mean more requests, and an early mistake can carry through to the end.
+
+35
+00:02:01,975 --> 00:02:05,668
+You might think an agent is best because it's the most advanced,
+
+36
+00:02:05,668 --> 00:02:09,650
+but the companies selling these models advise against starting there.
+
+37
+00:02:10,350 --> 00:02:13,838
+Anthropic recommends the simplest solution that works,
+
+38
+00:02:13,838 --> 00:02:18,425
+and Microsoft says to write an ordinary function if one can do the job.
+
+39
+00:02:19,125 --> 00:02:20,850
+You can mix them, too.
+
+40
+00:02:21,200 --> 00:02:26,150
+The website's workflow can hand its order branch to the agent that takes orders.
+
+41
+00:02:26,850 --> 00:02:29,750
+So who picks the next step, code or AI?
+
+42
+00:02:30,500 --> 00:02:34,000
+If you can write the steps down today, let your code decide.
+
+43
+00:02:34,350 --> 00:02:38,175
+If you can't, let the model decide, inside limits you set.
+
+44
+00:02:38,875 --> 00:02:43,600
+Next, lesson 1.3 looks at what an agent costs and when it's worth it.
