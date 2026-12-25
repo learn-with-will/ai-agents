@@ -6,6 +6,8 @@ kind: task
 summary: "Use an MCP server from your own agent with any model, let a hosted provider connect to one directly, and decide which servers to trust."
 goal: "Connect the café's agent to an MCP server, give the model only the tools it needs, and judge whether a server can be trusted."
 requires: [mcp-servers, the-agent-loop]
+youtube: oMUUPZLjMkM
+youtubeLength: "2:42"
 api: ["mcp.Client", "list_tools()", "call_tool()"]
 tags: [mcp, client, tools, security]
 related: [mcp-servers, agent-runners, least-privilege, prompt-injection]

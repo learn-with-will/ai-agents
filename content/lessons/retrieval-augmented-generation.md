@@ -6,6 +6,8 @@ kind: concept
 summary: "Answer from the café's own documents: find the passages that match a question, add them to the prompt, and know when you don't need a search."
 goal: "Explain the two phases of retrieval-augmented generation, decide when to put everything in the prompt, and name what retrieval can't fix."
 requires: [system-prompts, context-window]
+youtube: Nq8-R0XQ4HA
+youtubeLength: "2:39"
 aliases: [rag-fundamentals]
 tags: [rag, retrieval, knowledge, fundamentals]
 related: [embeddings, chunks-and-indexes, agentic-retrieval, wrong-answers-from-retrieval]

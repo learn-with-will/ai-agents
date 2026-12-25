@@ -1,0 +1,187 @@
+1
+00:00:00,200 --> 00:00:02,500
+Does an agent think before it acts?
+
+2
+00:00:03,250 --> 00:00:08,075
+That's the idea behind ReAct, a name made from the words reasoning and acting.
+
+3
+00:00:08,775 --> 00:00:12,552
+If you search for how to build an agent, you'll meet that name soon,
+
+4
+00:00:12,552 --> 00:00:17,050
+along with prompts full of lines that start with thought, action and observation.
+
+5
+00:00:17,750 --> 00:00:21,375
+Much of that code dates from before models could call tools.
+
+6
+00:00:21,725 --> 00:00:24,825
+But the idea is still in every agent in this course.
+
+7
+00:00:25,525 --> 00:00:28,675
+It comes from a paper published in 2022.
+
+8
+00:00:29,025 --> 00:00:33,119
+Until then, researchers had mostly studied two things separately:
+
+9
+00:00:33,119 --> 00:00:37,150
+models that reason step by step, and models that choose actions.
+
+10
+00:00:37,850 --> 00:00:39,625
+The paper combined them.
+
+11
+00:00:39,975 --> 00:00:44,600
+The model thinks, then it acts, and it reads the result before the next thought.
+
+12
+00:00:45,300 --> 00:00:48,625
+Imagine a café order for two lattes and a scone.
+
+13
+00:00:48,975 --> 00:00:52,157
+The model's first thought is that it should check the stock,
+
+14
+00:00:52,157 --> 00:00:54,225
+so its action is to look up the scones.
+
+15
+00:00:54,925 --> 00:00:57,650
+The program replies that there are none left.
+
+16
+00:00:58,000 --> 00:01:01,094
+That's the observation, and it leads to a new thought:
+
+17
+00:01:01,094 --> 00:01:03,500
+order the lattes and offer something else.
+
+18
+00:01:04,200 --> 00:01:06,905
+The authors report that looking things up led
+
+19
+00:01:06,905 --> 00:01:09,550
+to fewer made-up facts than reasoning alone.
+
+20
+00:01:09,900 --> 00:01:15,200
+Those were the models of 2022, though, so don't expect the same numbers today.
+
+21
+00:01:15,900 --> 00:01:17,675
+It was also fragile.
+
+22
+00:01:18,025 --> 00:01:20,478
+The model wrote its actions as plain text,
+
+23
+00:01:20,478 --> 00:01:24,625
+and if it worded one slightly differently, the program couldn't run it.
+
+24
+00:01:25,325 --> 00:01:27,750
+Today each part has a proper place.
+
+25
+00:01:28,100 --> 00:01:33,425
+An action is a tool call, and it arrives as data, so there's no text to cut apart.
+
+26
+00:01:34,125 --> 00:01:36,700
+An observation is a tool result.
+
+27
+00:01:37,050 --> 00:01:39,710
+And the thought is the model's own reasoning,
+
+28
+00:01:39,710 --> 00:01:44,025
+which many current models do before and between tool calls by themselves.
+
+29
+00:01:44,725 --> 00:01:47,825
+You might think you still have to ask for those thought lines.
+
+30
+00:01:48,175 --> 00:01:51,855
+But if a model reasons on its own, they mostly cost tokens,
+
+31
+00:01:51,855 --> 00:01:54,350
+and the customer may end up seeing them.
+
+32
+00:01:55,050 --> 00:01:57,475
+So set the reasoning effort instead.
+
+33
+00:01:57,825 --> 00:02:00,059
+With a small model that doesn't reason,
+
+34
+00:02:00,059 --> 00:02:03,325
+it can still help to ask for a short plan before it acts.
+
+35
+00:02:04,025 --> 00:02:06,675
+Some of the paper's habits are still good ones.
+
+36
+00:02:07,025 --> 00:02:09,227
+Each result should shape the next step,
+
+37
+00:02:09,227 --> 00:02:12,050
+which is why it matters what your tools send back.
+
+38
+00:02:12,750 --> 00:02:14,775
+Looking facts up is another.
+
+39
+00:02:15,125 --> 00:02:17,475
+The paper's agents searched Wikipedia,
+
+40
+00:02:17,475 --> 00:02:22,175
+and for the same reason the café's assistant reads its prices from the menu.
+
+41
+00:02:22,875 --> 00:02:25,700
+An agent should still track its plan as well.
+
+42
+00:02:26,050 --> 00:02:28,144
+The paper used thoughts for that,
+
+43
+00:02:28,144 --> 00:02:31,825
+while the café uses a plan tool, so people can see it too.
+
+44
+00:02:32,525 --> 00:02:34,875
+So does an agent think before it acts?
+
+45
+00:02:35,625 --> 00:02:37,658
+Many do it without being asked now,
+
+46
+00:02:37,658 --> 00:02:41,375
+and after each action they look at the result before they go on.
+
+47
+00:02:42,075 --> 00:02:44,800
+Next, we'll let an agent check its own work.

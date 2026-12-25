@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,600
+Why write the same tool three times?
+
+2
+00:00:03,350 --> 00:00:06,975
+With the Model Context Protocol, you only write it once.
+
+3
+00:00:07,675 --> 00:00:11,350
+Say three programs want to know how much stock a café has.
+
+4
+00:00:11,700 --> 00:00:15,375
+One is the order assistant, which checks before it orders.
+
+5
+00:00:16,075 --> 00:00:18,917
+The owner would like to ask about it in a chat app,
+
+6
+00:00:18,917 --> 00:00:23,375
+and the developer who looks after the café's code wants to see it in the editor.
+
+7
+00:00:24,075 --> 00:00:28,184
+So far, each of those programs needs its own version of the stock tool,
+
+8
+00:00:28,184 --> 00:00:30,325
+written the way that program expects.
+
+9
+00:00:31,025 --> 00:00:35,500
+The Model Context Protocol, or MCP for short, deals with that.
+
+10
+00:00:35,850 --> 00:00:39,272
+It's an open standard for how AI applications find
+
+11
+00:00:39,272 --> 00:00:42,625
+and use tools and data that other programs offer.
+
+12
+00:00:43,325 --> 00:00:46,727
+So now you write the stock tool once, as a small server,
+
+13
+00:00:46,727 --> 00:00:50,250
+and every application that speaks the protocol can use it.
+
+14
+00:00:50,950 --> 00:00:56,050
+The people behind it compare it to USB-C, one connector for many devices.
+
+15
+00:00:56,750 --> 00:00:59,627
+The application with the model is called the host,
+
+16
+00:00:59,627 --> 00:01:02,850
+and it could be a chat app, an editor or your own agent.
+
+17
+00:01:03,550 --> 00:01:06,575
+The server is the program that offers the stock.
+
+18
+00:01:06,925 --> 00:01:11,675
+To reach it, the host uses a client, one for each server it's connected to.
+
+19
+00:01:12,375 --> 00:01:15,507
+So when the owner asks the chat app about croissants,
+
+20
+00:01:15,507 --> 00:01:18,343
+the client finds out which tools the server has,
+
+21
+00:01:18,343 --> 00:01:20,825
+and the host gives that list to the model.
+
+22
+00:01:21,525 --> 00:01:24,316
+The model asks for a stock check on croissants,
+
+23
+00:01:24,316 --> 00:01:27,225
+and the client passes that call on to the server.
+
+24
+00:01:27,925 --> 00:01:30,174
+The server says there are twelve left,
+
+25
+00:01:30,174 --> 00:01:33,075
+and that goes back to the model as a tool result.
+
+26
+00:01:33,775 --> 00:01:37,975
+You might think MCP is a new way for a model to use tools.
+
+27
+00:01:38,325 --> 00:01:40,204
+For the model nothing changes,
+
+28
+00:01:40,204 --> 00:01:43,650
+because it still sees a name, a description and inputs.
+
+29
+00:01:44,350 --> 00:01:47,926
+Besides tools, a server can offer data, like today's menu,
+
+30
+00:01:47,926 --> 00:01:52,550
+for the application to read, and ready-made prompts for a person to choose.
+
+31
+00:01:53,250 --> 00:01:56,275
+How the two connect depends on where the server is.
+
+32
+00:01:56,625 --> 00:01:58,339
+If it's on the same computer,
+
+33
+00:01:58,339 --> 00:02:02,475
+the client starts it as a program and talks to it without any network.
+
+34
+00:02:03,175 --> 00:02:06,558
+If it's somewhere on a network, they talk over HTTP,
+
+35
+00:02:06,558 --> 00:02:09,225
+and many clients can use the same server.
+
+36
+00:02:09,925 --> 00:02:12,725
+If only your own agent will ever check the stock,
+
+37
+00:02:12,725 --> 00:02:14,725
+though, you don't need any of this.
+
+38
+00:02:15,075 --> 00:02:17,150
+A plain function is simpler.
+
+39
+00:02:17,850 --> 00:02:20,584
+And don't connect to just any server you find,
+
+40
+00:02:20,584 --> 00:02:23,200
+because it gets to see what the model sends,
+
+41
+00:02:23,200 --> 00:02:25,875
+and its answers go into your agent's context.
+
+42
+00:02:26,575 --> 00:02:29,050
+So why write the same tool three times?
+
+43
+00:02:29,800 --> 00:02:33,746
+You don't have to, because an MCP server is written once,
+
+44
+00:02:33,746 --> 00:02:37,000
+and any application that speaks MCP can use it.
+
+45
+00:02:37,700 --> 00:02:42,350
+Next, lesson eleven point two builds the café's inventory server.

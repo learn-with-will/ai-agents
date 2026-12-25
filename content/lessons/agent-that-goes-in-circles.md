@@ -6,6 +6,8 @@ kind: troubleshoot
 summary: "An agent repeats the same call, never finishes or overthinks a simple order: find the cause and fix it in the tools, the prompt and the loop."
 goal: "Recognize an agent that goes in circles, trace it to unhelpful results, a missing way out or too much effort, and fix it."
 requires: [planning, self-correction, loop-limits, model-choice]
+youtube: yS-X5flCd_o
+youtubeLength: "2:42"
 api: ["guard_repeats"]
 aliases: [over-reasoning-pitfalls]
 tags: [troubleshooting, agent-loop, limits, effort]

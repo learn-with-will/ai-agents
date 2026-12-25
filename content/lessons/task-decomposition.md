@@ -6,6 +6,8 @@ kind: concept
 summary: "Break a big job into steps that an agent can finish and check, choose the right size, and change the plan when new facts arrive."
 goal: "Break a goal into steps of a useful size, each with a result you can check, and say when an agent should change its plan."
 requires: [planning]
+youtube: k1YFIplFa8Q
+youtubeLength: "2:34"
 aliases: [hierarchical-task-decomposition, dynamic-replanning]
 tags: [planning, decomposition, replanning, design]
 related: [planning, orchestrator-workers, subagents, self-correction]

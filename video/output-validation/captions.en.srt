@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,700
+Can you trust an answer that looks right?
+
+2
+00:00:03,450 --> 00:00:06,150
+You need output validation to find out.
+
+3
+00:00:06,850 --> 00:00:11,250
+In the last lesson, the café got its email orders back as neat data.
+
+4
+00:00:11,600 --> 00:00:15,475
+Every order now has the right shape, but have a look at what's in them.
+
+5
+00:00:16,175 --> 00:00:20,600
+One is for a croissant, misspelled just the way the customer typed it.
+
+6
+00:00:20,950 --> 00:00:24,475
+Another is for a mocha, and the café doesn't sell those.
+
+7
+00:00:25,175 --> 00:00:29,800
+Then there's one for four hundred croissants, when the customer wrote forty.
+
+8
+00:00:30,150 --> 00:00:33,925
+And even forty is too many, because only twelve are left.
+
+9
+00:00:34,625 --> 00:00:37,125
+The till would accept every one of those.
+
+10
+00:00:37,475 --> 00:00:42,100
+A schema only checks the shape, and it has no idea what this café sells.
+
+11
+00:00:42,800 --> 00:00:46,600
+So you need checks that know the café, its menu and its stock.
+
+12
+00:00:46,950 --> 00:00:49,950
+That sounds like a lot, but it's ordinary code.
+
+13
+00:00:50,650 --> 00:00:52,525
+Is the item on the menu?
+
+14
+00:00:53,275 --> 00:00:55,300
+Is there enough of it left today?
+
+15
+00:00:56,050 --> 00:00:58,575
+And is there anything in the order at all?
+
+16
+00:00:59,275 --> 00:01:03,975
+When a check fails, it writes the problem down as a sentence the model can use.
+
+17
+00:01:04,325 --> 00:01:08,000
+This item isn't on the menu, it says, and here's what is.
+
+18
+00:01:08,700 --> 00:01:11,058
+Some problems are only reading mistakes,
+
+19
+00:01:11,058 --> 00:01:14,300
+and the model can fix those once it knows what's wrong.
+
+20
+00:01:14,650 --> 00:01:18,000
+So you send the problems back and ask one more time.
+
+21
+00:01:18,700 --> 00:01:21,525
+That's what happened with the misspelled croissant.
+
+22
+00:01:21,875 --> 00:01:26,475
+The model saw the problem and the real menu, and its second answer was right.
+
+23
+00:01:27,175 --> 00:01:29,075
+But why ask only once?
+
+24
+00:01:29,825 --> 00:01:32,437
+Every retry costs a request and some time,
+
+25
+00:01:32,437 --> 00:01:37,225
+and if a clear explanation didn't help, it probably wasn't a reading mistake.
+
+26
+00:01:37,925 --> 00:01:40,025
+Think of the forty croissants.
+
+27
+00:01:40,375 --> 00:01:42,377
+That's what the customer asked for,
+
+28
+00:01:42,377 --> 00:01:46,325
+and however often the model looks at it, there are still only twelve.
+
+29
+00:01:47,025 --> 00:01:52,100
+So that order goes to a person, together with the message and the list of problems.
+
+30
+00:01:52,450 --> 00:01:55,225
+They can call the office and offer the twelve.
+
+31
+00:01:55,925 --> 00:01:58,800
+Your program hasn't failed when that happens.
+
+32
+00:01:59,150 --> 00:02:03,125
+A till that quietly accepted four hundred would be a lot worse.
+
+33
+00:02:03,825 --> 00:02:07,400
+You might think you could ask the model to check its own answer.
+
+34
+00:02:07,750 --> 00:02:10,300
+But "are you sure?" gives it nothing new.
+
+35
+00:02:10,650 --> 00:02:13,875
+The retry worked because your code named the problem.
+
+36
+00:02:14,575 --> 00:02:16,600
+Watch out for one more thing.
+
+37
+00:02:16,950 --> 00:02:20,291
+The model may lower the quantity just to pass the check,
+
+38
+00:02:20,291 --> 00:02:24,050
+so compare the new order with the message, or ask the customer.
+
+39
+00:02:24,750 --> 00:02:27,350
+So can you trust an answer that looks right?
+
+40
+00:02:28,100 --> 00:02:30,975
+Only once your own code has checked the values.
+
+41
+00:02:31,325 --> 00:02:33,850
+And what it can't fix goes to a person.
+
+42
+00:02:34,550 --> 00:02:38,660
+Next, chapter eight looks at everything the model reads on each request,
+
+43
+00:02:38,660 --> 00:02:41,000
+and what happens when that gets too much.

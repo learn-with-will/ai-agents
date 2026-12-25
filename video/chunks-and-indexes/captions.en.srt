@@ -1,0 +1,175 @@
+1
+00:00:00,200 --> 00:00:02,800
+Why cut a document into small pieces?
+
+2
+00:00:03,550 --> 00:00:07,850
+We call those pieces chunks, and your search can find each one on its own.
+
+3
+00:00:08,550 --> 00:00:10,604
+Someone asks about the croissant,
+
+4
+00:00:10,604 --> 00:00:14,400
+and the answer is one paragraph of the café's allergen sheet.
+
+5
+00:00:14,750 --> 00:00:17,550
+The rest of that sheet is about other things.
+
+6
+00:00:18,250 --> 00:00:20,980
+If you turn the whole sheet into one embedding,
+
+7
+00:00:20,980 --> 00:00:23,595
+it means something like allergens in general,
+
+8
+00:00:23,595 --> 00:00:26,325
+so it's no closer to croissants than to scones.
+
+9
+00:00:27,025 --> 00:00:31,125
+And then your prompt has to carry the whole sheet for one line of answer.
+
+10
+00:00:31,475 --> 00:00:34,000
+That's why you search in smaller pieces.
+
+11
+00:00:34,700 --> 00:00:37,025
+There are two basic ways to cut.
+
+12
+00:00:37,375 --> 00:00:41,425
+You can follow the structure of the document, or you can cut by size.
+
+13
+00:00:42,125 --> 00:00:45,207
+The café's files have one heading for each topic,
+
+14
+00:00:45,207 --> 00:00:50,050
+so every section becomes a chunk, and the word croissant stays with its text.
+
+15
+00:00:50,750 --> 00:00:55,077
+Cutting by size works with any text, but it cuts wherever the count runs out,
+
+16
+00:00:55,077 --> 00:00:57,550
+and that can be in the middle of a sentence.
+
+17
+00:00:58,250 --> 00:01:03,625
+To soften that, chunks often overlap, so each one repeats the end of the one before.
+
+18
+00:01:04,325 --> 00:01:07,025
+No size is right for every document.
+
+19
+00:01:07,375 --> 00:01:11,100
+A good chunk is about one thing, and it makes sense on its own.
+
+20
+00:01:11,800 --> 00:01:15,508
+As you cut, keep the file name and the heading with every chunk,
+
+21
+00:01:15,508 --> 00:01:17,825
+so an answer can say where it came from.
+
+22
+00:01:18,525 --> 00:01:20,575
+Now those chunks need a home.
+
+23
+00:01:20,925 --> 00:01:23,211
+The café has just fourteen sections,
+
+24
+00:01:23,211 --> 00:01:27,975
+so its index is a small table in memory with a row of numbers for each one.
+
+25
+00:01:28,675 --> 00:01:33,377
+When a question comes in, you compare it with every row at once and sort the rows,
+
+26
+00:01:33,377 --> 00:01:34,925
+with the best match on top.
+
+27
+00:01:35,625 --> 00:01:37,907
+We asked if the croissant is nut-free,
+
+28
+00:01:37,907 --> 00:01:42,350
+and the croissant section came first, well ahead of the scone and the tea.
+
+29
+00:01:43,050 --> 00:01:44,700
+Be careful here, though.
+
+30
+00:01:45,050 --> 00:01:49,375
+Ask something the documents don't answer, and you still get three chunks back.
+
+31
+00:01:50,075 --> 00:01:53,175
+Checking every row is fast for thousands of chunks.
+
+32
+00:01:53,525 --> 00:01:57,333
+Once you have millions, or your documents change all the time,
+
+33
+00:01:57,333 --> 00:01:59,175
+a vector database makes sense.
+
+34
+00:01:59,875 --> 00:02:03,250
+It stores embeddings and finds the nearest ones quickly.
+
+35
+00:02:03,600 --> 00:02:06,823
+You can add an index that's much faster on large tables,
+
+36
+00:02:06,823 --> 00:02:09,125
+though it may miss a match now and then.
+
+37
+00:02:09,825 --> 00:02:12,189
+So start with the simplest store that works,
+
+38
+00:02:12,189 --> 00:02:15,575
+and move only when you've measured that the search is too slow.
+
+39
+00:02:16,275 --> 00:02:19,638
+And whenever a document changes, update the index as well,
+
+40
+00:02:19,638 --> 00:02:21,900
+because that's where your search looks.
+
+41
+00:02:22,600 --> 00:02:25,300
+So why cut a document into small pieces?
+
+42
+00:02:26,050 --> 00:02:28,221
+Because each piece is about one thing,
+
+43
+00:02:28,221 --> 00:02:30,850
+so a question can find just the part it needs.
+
+44
+00:02:31,550 --> 00:02:35,725
+In the next lesson, we'll find the words that a search by meaning misses.

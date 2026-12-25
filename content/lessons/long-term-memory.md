@@ -6,6 +6,8 @@ kind: task
 summary: "Store a regular's usual order with permission, and give the agent a folder of notes that it reads and writes itself, with safe file names."
 goal: "Store, load and delete a customer's usual order, and give an agent tools to keep its own notes in a folder without leaving it."
 requires: [agent-memory, loop-limits]
+youtube: 3q5224HL36E
+youtubeLength: "2:45"
 api: ["remember_usual", "write_note"]
 aliases: [episodic-memory-stores, semantic-memory-stores]
 tags: [memory, notes, privacy, python]

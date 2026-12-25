@@ -1,0 +1,159 @@
+1
+00:00:00,200 --> 00:00:02,575
+Why split one prompt into several?
+
+2
+00:00:03,325 --> 00:00:05,630
+That's the idea behind prompt chaining,
+
+3
+00:00:05,630 --> 00:00:09,175
+where each model call works on the result of the one before.
+
+4
+00:00:09,875 --> 00:00:12,869
+Say your café sends out a newsletter every Monday,
+
+5
+00:00:12,869 --> 00:00:17,000
+with the new item, the week's special and any event that's coming up.
+
+6
+00:00:17,700 --> 00:00:22,350
+You could ask a model for all of it in one go, and most weeks that would be fine.
+
+7
+00:00:23,050 --> 00:00:27,528
+But some weeks the special is missing, or the text is twice as long as it should be,
+
+8
+00:00:27,528 --> 00:00:30,300
+and then you have to start again from the beginning.
+
+9
+00:00:31,000 --> 00:00:33,525
+The steps of this job never change, though.
+
+10
+00:00:33,875 --> 00:00:36,122
+So your code can run them one at a time,
+
+11
+00:00:36,122 --> 00:00:38,875
+and check each result before it goes any further.
+
+12
+00:00:39,575 --> 00:00:43,379
+The first call gets this week's news and writes only an outline,
+
+13
+00:00:43,379 --> 00:00:46,350
+with exactly three sections and one line for each.
+
+14
+00:00:47,050 --> 00:00:50,700
+Then the outline comes to a gate, which is a check in your code.
+
+15
+00:00:51,050 --> 00:00:54,500
+It counts the sections, and it looks for this week's special.
+
+16
+00:00:55,200 --> 00:00:56,555
+If something's missing,
+
+17
+00:00:56,555 --> 00:01:00,149
+the chain asks the model one more time and names the problem,
+
+18
+00:01:00,149 --> 00:01:01,975
+so the model knows what to fix.
+
+19
+00:01:02,675 --> 00:01:06,001
+If the outline fails a second time, the program stops,
+
+20
+00:01:06,001 --> 00:01:09,450
+because a missing newsletter is better than a wrong one.
+
+21
+00:01:10,150 --> 00:01:14,321
+Once the outline has passed, a second call turns it into the newsletter,
+
+22
+00:01:14,321 --> 00:01:17,450
+and it's told to stay under a hundred and fifty words.
+
+23
+00:01:18,150 --> 00:01:20,625
+Your code counts those words as well.
+
+24
+00:01:20,975 --> 00:01:25,200
+Only when there are too many does a third call come in, to shorten the text.
+
+25
+00:01:25,900 --> 00:01:30,625
+These gates are plain code, so they cost nothing and always give the same answer.
+
+26
+00:01:30,975 --> 00:01:34,200
+Don't ask a model to check something that code can count.
+
+27
+00:01:34,900 --> 00:01:38,121
+What you pay with is time, since there are more calls now,
+
+28
+00:01:38,121 --> 00:01:40,675
+and each of them has to wait for the last one.
+
+29
+00:01:41,375 --> 00:01:43,827
+When we ran the chain, both gates passed,
+
+30
+00:01:43,827 --> 00:01:47,175
+and we got a friendly newsletter of seventy-seven words.
+
+31
+00:01:47,875 --> 00:01:52,275
+It also told everyone that Friday's music was free and open to all.
+
+32
+00:01:52,625 --> 00:01:55,825
+That wasn't in the news, so the model had made it up.
+
+33
+00:01:56,525 --> 00:02:00,125
+You might think a text that passed every gate is ready to send.
+
+34
+00:02:00,475 --> 00:02:04,875
+But a gate only finds what it checks for, so let a person read it first.
+
+35
+00:02:05,575 --> 00:02:10,050
+And if the steps change from one time to the next, a chain is the wrong tool.
+
+36
+00:02:10,400 --> 00:02:12,850
+Use routing for that, or an agent.
+
+37
+00:02:13,550 --> 00:02:16,075
+So why split one prompt into several?
+
+38
+00:02:16,825 --> 00:02:20,726
+Because each call is then easier to get right and easier to fix,
+
+39
+00:02:20,726 --> 00:02:23,225
+as long as you know the steps in advance.
+
+40
+00:02:23,925 --> 00:02:26,800
+Next, we'll send each message to the right place.

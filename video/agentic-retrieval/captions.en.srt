@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,775
+Who decides when to search the documents?
+
+2
+00:00:03,525 --> 00:00:06,250
+With agentic retrieval, the model does.
+
+3
+00:00:06,950 --> 00:00:10,775
+So far, our program searched before every single question.
+
+4
+00:00:11,125 --> 00:00:15,175
+But an order like two lattes, please doesn't need any documents.
+
+5
+00:00:15,875 --> 00:00:19,047
+All you get is three random passages in the prompt,
+
+6
+00:00:19,047 --> 00:00:21,100
+and they only distract the model.
+
+7
+00:00:21,800 --> 00:00:25,100
+The customer's own words can make a poor search, too.
+
+8
+00:00:25,450 --> 00:00:28,825
+Can my lad have the croissant, he's allergic to nuts?
+
+9
+00:00:29,575 --> 00:00:32,100
+That's a long sentence about one fact.
+
+10
+00:00:32,800 --> 00:00:37,375
+An agent already chooses its own steps, so make search one of its tools.
+
+11
+00:00:37,725 --> 00:00:41,500
+Then it can decide when to look, and write a short query of its own.
+
+12
+00:00:42,200 --> 00:00:46,400
+And if the first result doesn't help, it can search again with other words.
+
+13
+00:00:47,100 --> 00:00:50,125
+The tool returns the three closest passages.
+
+14
+00:00:50,475 --> 00:00:52,871
+Each one comes with its file and heading,
+
+15
+00:00:52,871 --> 00:00:55,675
+so the model can say where an answer comes from.
+
+16
+00:00:56,375 --> 00:01:00,684
+Its description also warns that the passages may not answer the question,
+
+17
+00:01:00,684 --> 00:01:04,875
+because a search returns the closest three even when none of them fits.
+
+18
+00:01:05,575 --> 00:01:07,775
+Then you change the instructions.
+
+19
+00:01:08,125 --> 00:01:11,221
+The old rule said the assistant can't see allergens,
+
+20
+00:01:11,221 --> 00:01:13,900
+and that isn't true any more, so take it out.
+
+21
+00:01:14,600 --> 00:01:16,717
+If you leave it in beside the new one,
+
+22
+00:01:16,717 --> 00:01:20,450
+the two contradict each other, and the choice is left to the model.
+
+23
+00:01:21,150 --> 00:01:25,625
+The new rules say to answer only from the passages and name the document.
+
+24
+00:01:25,975 --> 00:01:30,525
+If they don't answer the question, say so and send the customer to the staff.
+
+25
+00:01:31,225 --> 00:01:34,927
+When we tried it, someone asked for a flat white without dairy,
+
+26
+00:01:34,927 --> 00:01:38,100
+and whether the croissant was okay with a nut allergy.
+
+27
+00:01:38,450 --> 00:01:40,750
+The model wrote two short queries.
+
+28
+00:01:41,450 --> 00:01:44,200
+Next we asked about bringing a dog inside.
+
+29
+00:01:44,550 --> 00:01:48,000
+The search came back with the section on Wi-Fi and seating.
+
+30
+00:01:48,700 --> 00:01:51,550
+The model saw that this didn't answer the question.
+
+31
+00:01:51,900 --> 00:01:56,425
+It said the documents don't mention dogs, and suggested asking the staff.
+
+32
+00:01:57,125 --> 00:01:59,850
+But the nut allergy answer had a problem.
+
+33
+00:02:00,200 --> 00:02:03,892
+At the end, the model suggested a vegan wrap or a fruit cup,
+
+34
+00:02:03,892 --> 00:02:06,600
+and no document says those are free of nuts.
+
+35
+00:02:07,300 --> 00:02:11,925
+That's why allergy questions still go to the staff, with or without retrieval.
+
+36
+00:02:12,625 --> 00:02:15,150
+Sometimes your code should do the searching.
+
+37
+00:02:15,500 --> 00:02:18,369
+If nearly every question needs the documents,
+
+38
+00:02:18,369 --> 00:02:21,875
+as on a help page for a manual, just search every time.
+
+39
+00:02:22,575 --> 00:02:26,565
+And give the agent a limit, such as two searches for one question,
+
+40
+00:02:26,565 --> 00:02:28,500
+or it may keep trying new words.
+
+41
+00:02:29,200 --> 00:02:31,925
+So who decides when to search the documents?
+
+42
+00:02:32,675 --> 00:02:37,450
+The model does, as long as you give it a search tool and clear rules for using it.
+
+43
+00:02:38,150 --> 00:02:41,600
+In the next lesson, we'll take apart three wrong answers.

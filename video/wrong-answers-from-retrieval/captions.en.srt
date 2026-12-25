@@ -1,0 +1,191 @@
+1
+00:00:00,200 --> 00:00:03,450
+Why would retrieval give a dangerously wrong answer?
+
+2
+00:00:04,200 --> 00:00:07,900
+To find out, start with the passages that the model was given.
+
+3
+00:00:08,600 --> 00:00:11,950
+A customer asks if the croissant is nut-free.
+
+4
+00:00:12,300 --> 00:00:13,648
+The assistant says yes,
+
+5
+00:00:13,648 --> 00:00:17,400
+because the allergen sheet says no nuts are used in the kitchen.
+
+6
+00:00:18,100 --> 00:00:20,000
+But that's the wrong answer.
+
+7
+00:00:20,350 --> 00:00:24,858
+Since December, the croissants come from a bakery that also uses almonds,
+
+8
+00:00:24,858 --> 00:00:27,575
+so an answer like this can make someone ill.
+
+9
+00:00:28,275 --> 00:00:32,300
+Before you touch the prompt, look at the passages the search returned.
+
+10
+00:00:32,650 --> 00:00:36,200
+They're all in the conversation, so print them or log them.
+
+11
+00:00:36,900 --> 00:00:39,050
+They tell you which part to fix.
+
+12
+00:00:39,400 --> 00:00:44,100
+Either the search returned the wrong passage, or the model misread the right one.
+
+13
+00:00:44,800 --> 00:00:48,325
+We reproduced three causes with the café's own documents.
+
+14
+00:00:49,025 --> 00:00:51,350
+The first is an old document.
+
+15
+00:00:51,700 --> 00:00:55,453
+Someone copied last quarter's allergen sheet into the folder,
+
+16
+00:00:55,453 --> 00:00:58,775
+just in case, so now there are two croissant sections.
+
+17
+00:00:59,475 --> 00:01:01,074
+And the old one ranks first,
+
+18
+00:01:01,074 --> 00:01:04,900
+because the search compares meanings and knows nothing about dates.
+
+19
+00:01:05,250 --> 00:01:08,775
+The model then answered correctly from the wrong passage.
+
+20
+00:01:09,475 --> 00:01:11,575
+So keep one current version.
+
+21
+00:01:11,925 --> 00:01:14,221
+Move old documents out of the folder,
+
+22
+00:01:14,221 --> 00:01:18,750
+rebuild the index after every change, and date the documents that change.
+
+23
+00:01:19,450 --> 00:01:21,825
+The second cause is a bad split.
+
+24
+00:01:22,175 --> 00:01:24,901
+We cut the sheet every two hundred characters,
+
+25
+00:01:24,901 --> 00:01:28,100
+and that separated the croissant from its nut warning.
+
+26
+00:01:28,800 --> 00:01:33,475
+The first piece names the croissant and ranks first, but its warning is gone.
+
+27
+00:01:33,825 --> 00:01:37,300
+The second has the warning, and doesn't say what it's about.
+
+28
+00:01:38,000 --> 00:01:42,400
+With one chunk for each section, the item and its warning stay together.
+
+29
+00:01:42,750 --> 00:01:47,150
+Overlap helps when you have to cut by size, but it guarantees nothing.
+
+30
+00:01:47,850 --> 00:01:51,550
+The third cause is a question the documents don't answer.
+
+31
+00:01:51,900 --> 00:01:55,331
+Ask about gluten-free bread and you still get three passages,
+
+32
+00:01:55,331 --> 00:01:57,300
+though none of them mentions bread.
+
+33
+00:01:58,000 --> 00:02:02,775
+A model that wants to help can still turn those into an answer that sounds right.
+
+34
+00:02:03,475 --> 00:02:06,500
+You might think a minimum score would filter that out.
+
+35
+00:02:06,850 --> 00:02:09,180
+But a question the documents do answer
+
+36
+00:02:09,180 --> 00:02:12,000
+scored almost the same as the one about bread.
+
+37
+00:02:12,700 --> 00:02:15,325
+So make "I don't know" a normal answer.
+
+38
+00:02:15,675 --> 00:02:18,095
+Tell the model to use only the passages,
+
+39
+00:02:18,095 --> 00:02:21,000
+and otherwise to send the customer to the staff.
+
+40
+00:02:21,700 --> 00:02:23,775
+Test the search on its own, too.
+
+41
+00:02:24,125 --> 00:02:27,834
+Keep a list of questions with the passage each one should find,
+
+42
+00:02:27,834 --> 00:02:29,600
+and run it after every change.
+
+43
+00:02:30,300 --> 00:02:33,003
+And for allergens, keep a person involved,
+
+44
+00:02:33,003 --> 00:02:35,900
+because recipes change faster than documents.
+
+45
+00:02:36,600 --> 00:02:40,075
+So why would retrieval give a dangerously wrong answer?
+
+46
+00:02:40,825 --> 00:02:45,025
+It may have found an old document, half a warning, or nothing useful.
+
+47
+00:02:45,375 --> 00:02:47,300
+Check the passages first.
+
+48
+00:02:48,000 --> 00:02:52,525
+In chapter eleven, we'll connect agents to tools through a shared standard.

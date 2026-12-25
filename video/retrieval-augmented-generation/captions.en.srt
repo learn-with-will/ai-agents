@@ -1,0 +1,167 @@
+1
+00:00:00,200 --> 00:00:02,975
+How does a model answer from your documents?
+
+2
+00:00:03,725 --> 00:00:08,075
+That's the job of retrieval-augmented generation, or RAG for short.
+
+3
+00:00:08,775 --> 00:00:13,550
+Say a customer asks your café's assistant if the croissant contains nuts.
+
+4
+00:00:13,900 --> 00:00:18,725
+No tool answers that, and the model has never seen the café's own papers.
+
+5
+00:00:19,425 --> 00:00:21,800
+The answer is sitting in those papers.
+
+6
+00:00:22,150 --> 00:00:26,925
+There's a page of common questions, an allergen sheet and some notes on catering.
+
+7
+00:00:27,625 --> 00:00:29,752
+Without them the model can only guess,
+
+8
+00:00:29,752 --> 00:00:33,725
+so your program has to hand it the right part when a question needs it.
+
+9
+00:00:34,425 --> 00:00:37,750
+If the documents are short, just put all of them in the prompt.
+
+10
+00:00:38,100 --> 00:00:41,022
+The café's three come to about four hundred words,
+
+11
+00:00:41,022 --> 00:00:43,125
+so for them that's the right answer.
+
+12
+00:00:43,825 --> 00:00:47,076
+That stops working when the documents don't fit any more,
+
+13
+00:00:47,076 --> 00:00:51,525
+or when sending them all every time costs too much for one sentence of answer.
+
+14
+00:00:52,225 --> 00:00:55,734
+With RAG, you find just the passages that match the question,
+
+15
+00:00:55,734 --> 00:00:58,725
+and add them to the prompt before the model answers.
+
+16
+00:00:59,425 --> 00:01:03,375
+There are two phases, and the first one happens once, ahead of time.
+
+17
+00:01:03,725 --> 00:01:07,125
+You split each document into small pieces called chunks.
+
+18
+00:01:07,825 --> 00:01:12,283
+Then you turn every chunk into a list of numbers that represents its meaning,
+
+19
+00:01:12,283 --> 00:01:14,425
+and that list is called an embedding.
+
+20
+00:01:15,125 --> 00:01:19,750
+The chunks and their numbers go into an index, which is where your code will search.
+
+21
+00:01:20,450 --> 00:01:23,200
+The second phase runs for every question.
+
+22
+00:01:23,550 --> 00:01:26,123
+When the customer asks about the croissant,
+
+23
+00:01:26,123 --> 00:01:28,875
+your code turns the question into numbers too.
+
+24
+00:01:29,575 --> 00:01:33,886
+The index compares the numbers and sends back the three closest chunks,
+
+25
+00:01:33,886 --> 00:01:37,225
+with the croissant section of the allergen sheet first.
+
+26
+00:01:37,925 --> 00:01:40,602
+Your code adds those chunks to the question,
+
+27
+00:01:40,602 --> 00:01:43,400
+so the model reads only the passages it needs.
+
+28
+00:01:44,100 --> 00:01:47,593
+So now it can say that, according to the allergen sheet,
+
+29
+00:01:47,593 --> 00:01:50,150
+the croissant may contain traces of nuts.
+
+30
+00:01:50,850 --> 00:01:55,950
+In an agent, search can also be a tool, and then the model decides when to use it.
+
+31
+00:01:56,300 --> 00:01:59,875
+Two lattes needs no search, but a nut allergy does.
+
+32
+00:02:00,575 --> 00:02:04,250
+You might think a model with RAG can't make things up any more.
+
+33
+00:02:04,600 --> 00:02:08,375
+But it answers from the passages it gets, and those can be wrong.
+
+34
+00:02:09,075 --> 00:02:11,136
+The search may find nothing useful,
+
+35
+00:02:11,136 --> 00:02:14,375
+or the wrong passage, or a document that's out of date.
+
+36
+00:02:14,725 --> 00:02:17,575
+The model can even ignore what it was given.
+
+37
+00:02:18,275 --> 00:02:20,670
+So when a wrong answer could hurt someone,
+
+38
+00:02:20,670 --> 00:02:24,775
+the assistant has to be able to say: I don't know, please ask the staff.
+
+39
+00:02:25,475 --> 00:02:28,375
+So how does a model answer from your documents?
+
+40
+00:02:29,125 --> 00:02:32,268
+Your code finds the passages that match the question,
+
+41
+00:02:32,268 --> 00:02:34,225
+and the model answers from those.
+
+42
+00:02:34,925 --> 00:02:39,175
+In the next lesson, you'll see how embeddings turn text into numbers.

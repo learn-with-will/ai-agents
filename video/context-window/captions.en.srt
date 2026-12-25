@@ -1,0 +1,187 @@
+1
+00:00:00,200 --> 00:00:02,425
+How much can a model read at once?
+
+2
+00:00:03,175 --> 00:00:05,800
+The limit is called the context window.
+
+3
+00:00:06,500 --> 00:00:09,800
+Think of the order assistant we built for the café.
+
+4
+00:00:10,150 --> 00:00:12,260
+It answered five customer messages,
+
+5
+00:00:12,260 --> 00:00:15,275
+and that took more than ten requests to the model.
+
+6
+00:00:15,975 --> 00:00:19,836
+Every one of those requests carried everything that came before it,
+
+7
+00:00:19,836 --> 00:00:23,525
+so the model read the conversation again from the top each time.
+
+8
+00:00:24,225 --> 00:00:26,475
+That's fine for five messages.
+
+9
+00:00:26,825 --> 00:00:30,675
+But now the café wants the assistant on a tablet at the counter,
+
+10
+00:00:30,675 --> 00:00:34,225
+open all day, and at some point the conversation won't fit.
+
+11
+00:00:34,925 --> 00:00:39,975
+That's because of the context window, the most a model can handle in one request.
+
+12
+00:00:40,325 --> 00:00:44,025
+It's counted in tokens, the pieces text gets split into.
+
+13
+00:00:44,725 --> 00:00:47,150
+It works a bit like short-term memory.
+
+14
+00:00:47,500 --> 00:00:51,825
+The model can only use what's in there, plus whatever it learned in training.
+
+15
+00:00:52,525 --> 00:00:54,450
+So what goes into the window?
+
+16
+00:00:55,200 --> 00:00:58,137
+First your instructions and the tool definitions,
+
+17
+00:00:58,137 --> 00:01:00,775
+and those don't normally grow during a chat.
+
+18
+00:01:01,475 --> 00:01:03,150
+Everything else does.
+
+19
+00:01:03,500 --> 00:01:07,510
+Each message goes in, and so does each tool call with its result,
+
+20
+00:01:07,510 --> 00:01:10,225
+and sometimes the model's reasoning as well.
+
+21
+00:01:10,925 --> 00:01:14,450
+And you have to leave some room, because the reply counts too.
+
+22
+00:01:14,800 --> 00:01:18,575
+The window covers what the model writes as well as what it reads.
+
+23
+00:01:19,275 --> 00:01:21,975
+We measured this on the café's assistant.
+
+24
+00:01:22,325 --> 00:01:25,925
+The first request read seven hundred and seven tokens.
+
+25
+00:01:26,275 --> 00:01:30,200
+By the fourth, that was one thousand two hundred and ninety-three.
+
+26
+00:01:30,900 --> 00:01:33,650
+All that was for a single customer message.
+
+27
+00:01:34,000 --> 00:01:39,050
+Each step adds a tool call and its result, so the next request has more to read.
+
+28
+00:01:39,750 --> 00:01:43,069
+An agent that reads web pages fills up much faster,
+
+29
+00:01:43,069 --> 00:01:47,300
+because one page can be longer than that whole café conversation.
+
+30
+00:01:48,000 --> 00:01:50,175
+So what happens when it's too much?
+
+31
+00:01:50,925 --> 00:01:53,841
+A hosted model usually turns the request away,
+
+32
+00:01:53,841 --> 00:01:56,250
+with an error that says it's too long.
+
+33
+00:01:56,950 --> 00:02:01,450
+Sometimes the request fits, but there isn't enough room left for the answer.
+
+34
+00:02:01,800 --> 00:02:05,050
+Then the reply stops partway, so check its status.
+
+35
+00:02:05,750 --> 00:02:08,450
+It's harder to notice on your own computer.
+
+36
+00:02:08,800 --> 00:02:12,115
+There, Ollama can cut off the start of the conversation,
+
+37
+00:02:12,115 --> 00:02:15,075
+instructions included, and you won't see an error.
+
+38
+00:02:15,775 --> 00:02:19,175
+You might think a large window means you can stop worrying.
+
+39
+00:02:19,525 --> 00:02:24,350
+But long documents can fill that one too, and you pay for the tokens each time.
+
+40
+00:02:25,050 --> 00:02:26,925
+So it helps to keep count.
+
+41
+00:02:27,275 --> 00:02:30,413
+Every reply tells you how many tokens the model read,
+
+42
+00:02:30,413 --> 00:02:34,025
+and hosted providers can count them before you send anything.
+
+43
+00:02:34,725 --> 00:02:37,125
+So how much can a model read at once?
+
+44
+00:02:37,875 --> 00:02:41,950
+Whatever fits in its context window, with the reply included.
+
+45
+00:02:42,300 --> 00:02:45,250
+And an agent adds more to it with every step.
+
+46
+00:02:45,950 --> 00:02:49,548
+Next, we'll see why a fuller window can mean worse answers,
+
+47
+00:02:49,548 --> 00:02:51,500
+even when everything still fits.

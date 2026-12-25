@@ -6,6 +6,8 @@ kind: task
 summary: "Turn text into numbers with a free local model, compare meanings with cosine similarity, and read the scores correctly."
 goal: "Embed the café's sentences with a local model, compare them with cosine similarity, and explain why both sides need the same model."
 requires: [retrieval-augmented-generation]
+youtube: fWFI1UjoWJA
+youtubeLength: "2:39"
 api: ["TextEmbedding", "cosine"]
 aliases: [vector-embeddings, similarity-metrics]
 tags: [rag, embeddings, similarity, python]

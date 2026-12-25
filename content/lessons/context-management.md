@@ -6,6 +6,8 @@ kind: task
 summary: "Shorten a long conversation safely: why cutting messages breaks it on newer models, and how to start fresh with recent turns or a summary."
 goal: "Explain why editing old messages can fail, start a new conversation from recent exchanges or a summary, and choose between the two."
 requires: [long-contexts, parallel-tool-calls]
+youtube: 7L_aa-Q4JNc
+youtubeLength: "2:48"
 api: ["last_exchanges", "summarized"]
 aliases: [context-management-tactics, memory-compaction]
 tags: [context, compaction, summary, python]

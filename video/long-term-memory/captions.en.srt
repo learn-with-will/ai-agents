@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,600
+Where does an agent keep its memories?
+
+2
+00:00:03,350 --> 00:00:07,175
+Long-term memory can be as simple as a file and a folder.
+
+3
+00:00:07,875 --> 00:00:12,050
+Start with a regular at the café, who always has two oat lattes.
+
+4
+00:00:12,400 --> 00:00:16,025
+That's one small fact, so your own code can look after it.
+
+5
+00:00:16,725 --> 00:00:20,175
+The code saves that order only if the customer agrees.
+
+6
+00:00:20,525 --> 00:00:23,350
+If they say no, nothing gets written down.
+
+7
+00:00:24,050 --> 00:00:28,050
+It goes in under a customer number, maybe from a loyalty card.
+
+8
+00:00:28,400 --> 00:00:33,400
+Names repeat, and a number gives less away if the file gets into the wrong hands.
+
+9
+00:00:34,100 --> 00:00:38,951
+When that customer comes back, your code looks up the number before the chat starts,
+
+10
+00:00:38,951 --> 00:00:41,550
+and adds the usual order to the instructions.
+
+11
+00:00:42,250 --> 00:00:44,825
+It also adds some advice for the model.
+
+12
+00:00:45,175 --> 00:00:49,750
+Offer this order, but confirm it first, and never rely on it for allergies.
+
+13
+00:00:50,450 --> 00:00:52,615
+And if somebody asks to be forgotten,
+
+14
+00:00:52,615 --> 00:00:55,600
+a single call deletes everything stored about them.
+
+15
+00:00:56,300 --> 00:01:00,900
+But the café has looser facts as well, like which day a supplier comes.
+
+16
+00:01:01,250 --> 00:01:05,025
+Those don't fit one form, so the agent can take its own notes.
+
+17
+00:01:05,725 --> 00:01:08,525
+For that, it gets a folder and three tools.
+
+18
+00:01:08,875 --> 00:01:12,475
+With those it can list its notes, read one, or write one.
+
+19
+00:01:13,175 --> 00:01:16,275
+The tool descriptions say what belongs in there.
+
+20
+00:01:16,625 --> 00:01:19,052
+Suppliers and café routines are fine,
+
+21
+00:01:19,052 --> 00:01:22,725
+with today's date, but nothing personal about customers.
+
+22
+00:01:23,425 --> 00:01:25,550
+Here's how it went when we tried it.
+
+23
+00:01:25,900 --> 00:01:30,327
+Someone on the staff said oat milk now comes on Tuesdays instead of Mondays,
+
+24
+00:01:30,327 --> 00:01:32,075
+and the agent wrote that down.
+
+25
+00:01:32,775 --> 00:01:37,298
+Then we started a new conversation, which knew nothing about the first one,
+
+26
+00:01:37,298 --> 00:01:39,650
+and asked which day the oat milk comes.
+
+27
+00:01:40,350 --> 00:01:44,650
+The agent listed its notes, opened the right file and answered Tuesday.
+
+28
+00:01:45,000 --> 00:01:48,575
+The folder was the only thing those two conversations shared.
+
+29
+00:01:49,275 --> 00:01:50,950
+There is a risk, though.
+
+30
+00:01:51,300 --> 00:01:53,079
+The model picks the file name,
+
+31
+00:01:53,079 --> 00:01:58,000
+and the wrong name could reach files outside the folder, even your shop's own code.
+
+32
+00:01:58,700 --> 00:02:01,830
+So your code works out where each name really leads,
+
+33
+00:02:01,830 --> 00:02:05,200
+and refuses anything that isn't directly in that folder.
+
+34
+00:02:05,550 --> 00:02:07,650
+It also keeps the notes short.
+
+35
+00:02:08,350 --> 00:02:10,425
+Notes also go out of date.
+
+36
+00:02:10,775 --> 00:02:13,400
+When a fact changes, update the note you have,
+
+37
+00:02:13,400 --> 00:02:16,425
+so there's never a second one that says the opposite.
+
+38
+00:02:16,775 --> 00:02:18,400
+And put a date on it.
+
+39
+00:02:19,100 --> 00:02:21,750
+And look through the folder yourself now and then.
+
+40
+00:02:22,100 --> 00:02:24,485
+The agent may have misunderstood something,
+
+41
+00:02:24,485 --> 00:02:28,700
+or someone may have tricked it into writing that refunds are always allowed.
+
+42
+00:02:29,400 --> 00:02:31,925
+So where does an agent keep its memories?
+
+43
+00:02:32,675 --> 00:02:34,726
+In files outside the conversation,
+
+44
+00:02:34,726 --> 00:02:38,950
+where your code checks what goes in, and you can correct or delete it.
+
+45
+00:02:39,650 --> 00:02:44,600
+Next, chapter ten lets the assistant answer from the café's own documents.

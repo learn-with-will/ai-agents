@@ -6,6 +6,8 @@ kind: concept
 summary: "More context isn't automatically better: models can overlook things in long texts, so an agent should keep only what helps with the task."
 goal: "Explain why long contexts can make answers worse, spot what fills an agent's context, and decide what to keep, drop or store elsewhere."
 requires: [context-window]
+youtube: VWRQjZBsJxY
+youtubeLength: "2:45"
 aliases: [context-bloat-and-degradation]
 tags: [context, context-rot, long-context, agents]
 related: [context-window, context-management, agent-memory, agentic-retrieval]

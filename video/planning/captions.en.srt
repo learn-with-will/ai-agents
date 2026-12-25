@@ -1,0 +1,163 @@
+1
+00:00:00,200 --> 00:00:02,475
+Why does an agent need a to-do list?
+
+2
+00:00:03,225 --> 00:00:04,967
+This lesson is about planning,
+
+3
+00:00:04,967 --> 00:00:08,450
+for jobs with so many steps that one of them gets forgotten.
+
+4
+00:00:09,150 --> 00:00:13,575
+Say a customer asks the café for lunch on Friday for forty people.
+
+5
+00:00:13,925 --> 00:00:17,875
+Ten of them are vegan, and everyone gets a main and a lemonade.
+
+6
+00:00:18,575 --> 00:00:22,239
+Before it can answer, the agent has to read the catering menu,
+
+7
+00:00:22,239 --> 00:00:26,375
+check Friday's stock of each item and notice anything that runs short.
+
+8
+00:00:27,075 --> 00:00:29,371
+If it misses just one of those checks,
+
+9
+00:00:29,371 --> 00:00:32,150
+the café ends up promising food it can't make.
+
+10
+00:00:32,850 --> 00:00:36,016
+And missing one is easy, because results keep piling up,
+
+11
+00:00:36,016 --> 00:00:40,200
+and an early thought like "still check the lemonade" gets lost underneath.
+
+12
+00:00:40,900 --> 00:00:44,075
+People write a list for that, and an agent can too.
+
+13
+00:00:44,425 --> 00:00:47,031
+It divides the job into smaller tasks first,
+
+14
+00:00:47,031 --> 00:00:49,400
+and then it works through them in order.
+
+15
+00:00:50,100 --> 00:00:52,334
+The agent writes that list with a tool,
+
+16
+00:00:52,334 --> 00:00:56,400
+which means your code can see the plan, save it and show it to someone.
+
+17
+00:00:57,100 --> 00:00:58,724
+Whenever it finishes a step,
+
+18
+00:00:58,724 --> 00:01:01,972
+it sends the whole list again with that step ticked off,
+
+19
+00:01:01,972 --> 00:01:04,350
+so the latest version is always complete.
+
+20
+00:01:05,050 --> 00:01:09,000
+The plan goes into a file too, so your staff can follow the work.
+
+21
+00:01:09,350 --> 00:01:13,050
+And if the program stops, the file shows how far it got.
+
+22
+00:01:13,750 --> 00:01:16,889
+When we tried it, the agent found out that there were
+
+23
+00:01:16,889 --> 00:01:20,325
+only six vegan wraps for ten vegan guests, and it said so.
+
+24
+00:01:21,025 --> 00:01:23,400
+But it ignored two of its instructions.
+
+25
+00:01:23,750 --> 00:01:26,436
+It should have written the plan before anything else,
+
+26
+00:01:26,436 --> 00:01:29,375
+and it should have answered only when every step was done.
+
+27
+00:01:30,075 --> 00:01:33,000
+The step it left open is right there on the plan.
+
+28
+00:01:33,350 --> 00:01:38,150
+The box next to the chicken sandwiches is empty, because nobody checked their stock.
+
+29
+00:01:38,850 --> 00:01:40,800
+Your code can read that too.
+
+30
+00:01:41,150 --> 00:01:46,150
+So when the agent answers with a step still open, the code can send it back to work.
+
+31
+00:01:46,850 --> 00:01:49,925
+You might think a ticked box proves the work was done.
+
+32
+00:01:50,275 --> 00:01:54,150
+But the model does the ticking, and it can tick a step it never did.
+
+33
+00:01:54,850 --> 00:01:59,025
+So compare the plan with the tool calls, or let code check the result.
+
+34
+00:01:59,725 --> 00:02:03,950
+Plans cost something as well, since every update is another tool call.
+
+35
+00:02:04,300 --> 00:02:07,975
+For two lattes, that would be the longest part of the job.
+
+36
+00:02:08,675 --> 00:02:13,646
+A plan pays off when a job has many steps, when somebody wants to see the progress,
+
+37
+00:02:13,646 --> 00:02:17,000
+or when the work may be interrupted and continued later.
+
+38
+00:02:17,700 --> 00:02:20,100
+So why does an agent need a to-do list?
+
+39
+00:02:20,850 --> 00:02:23,180
+Because steps get forgotten on a long job,
+
+40
+00:02:23,180 --> 00:02:26,175
+and with a written plan you can see what's still open.
+
+41
+00:02:26,875 --> 00:02:30,450
+Next, we'll look at what makes a good step for a plan like this.

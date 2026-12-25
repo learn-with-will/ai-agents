@@ -6,6 +6,8 @@ kind: task
 summary: "Get a model's answer as JSON that follows your schema, describe the shape once with Pydantic, and know what a schema can't promise."
 goal: "Turn a customer's message into a validated Order object with structured outputs, and handle replies that don't fit."
 requires: [tool-schemas, model-adapters]
+youtube: gFJLT0OcfCY
+youtubeLength: "2:36"
 api: ["schema=", "model_json_schema()", "model_validate_json()"]
 aliases: [why-structured-output, structured-outputs-api]
 tags: [structured-outputs, json-schema, pydantic, python]

@@ -6,6 +6,8 @@ kind: concept
 summary: "What an agent can remember between conversations: short-term and long-term memory, three kinds of memory, and what the café should never store."
 goal: "Tell short-term from long-term memory, name three kinds of long-term memory, and decide what an agent may store about a customer."
 requires: [context-window, long-contexts]
+youtube: bz_-OBH0MAU
+youtubeLength: "2:44"
 aliases: [memory-taxonomies]
 tags: [memory, agents, privacy, context]
 related: [long-term-memory, context-management, long-contexts, conversations]

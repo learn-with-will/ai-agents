@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,500
+How do you get answers code can read?
+
+2
+00:00:03,250 --> 00:00:05,650
+That's what structured outputs are for.
+
+3
+00:00:06,350 --> 00:00:09,300
+Say the café takes orders by email as well.
+
+4
+00:00:09,650 --> 00:00:14,400
+Sam writes in for two flat whites and a croissant, to pick up at half past eight.
+
+5
+00:00:15,100 --> 00:00:18,225
+You understand that straight away, but the till can't.
+
+6
+00:00:18,575 --> 00:00:23,050
+It needs a name, a list of items and a time, always in the same shape.
+
+7
+00:00:23,750 --> 00:00:26,930
+You could just write "answer in JSON" in your prompt,
+
+8
+00:00:26,930 --> 00:00:28,850
+and most of the time that works.
+
+9
+00:00:29,550 --> 00:00:32,000
+Then one day a reply opens with "Sure!
+
+10
+00:00:32,350 --> 00:00:34,709
+Here's the order", or a field is missing,
+
+11
+00:00:34,709 --> 00:00:37,700
+and your code fails in the middle of the lunch rush.
+
+12
+00:00:38,400 --> 00:00:42,288
+With structured outputs, you send a schema along with the request,
+
+13
+00:00:42,288 --> 00:00:44,350
+which describes the shape you want.
+
+14
+00:00:44,700 --> 00:00:47,400
+The model's answer then has to follow it.
+
+15
+00:00:48,100 --> 00:00:50,225
+So first you describe that shape.
+
+16
+00:00:50,575 --> 00:00:55,425
+In Python you can do it once, as a class, with a library called Pydantic.
+
+17
+00:00:56,125 --> 00:00:58,854
+For the café, an order has a customer name,
+
+18
+00:00:58,854 --> 00:01:03,550
+a pickup time and some lines, and each line is an item and how many of it.
+
+19
+00:01:04,250 --> 00:01:06,188
+If the message doesn't give a name,
+
+20
+00:01:06,188 --> 00:01:09,675
+the model has to write null, which means there's nothing there.
+
+21
+00:01:10,025 --> 00:01:12,750
+That beats a field that's sometimes missing.
+
+22
+00:01:13,450 --> 00:01:16,632
+Now the message and the schema go to the model together,
+
+23
+00:01:16,632 --> 00:01:19,700
+and Sam's order comes back in the shape you asked for.
+
+24
+00:01:20,400 --> 00:01:23,630
+Then Pydantic checks the answer once more on your side,
+
+25
+00:01:23,630 --> 00:01:26,625
+and turns it into an object that your code can use.
+
+26
+00:01:27,325 --> 00:01:31,725
+You might think you can skip that check, since the answer has to follow the schema.
+
+27
+00:01:32,075 --> 00:01:36,150
+You do need fewer checks now, but a schema can't promise everything.
+
+28
+00:01:36,850 --> 00:01:40,675
+For one thing, not every provider enforces every rule.
+
+29
+00:01:41,025 --> 00:01:42,787
+You can set a limit on a number,
+
+30
+00:01:42,787 --> 00:01:45,650
+and with some of them the model may still ignore it.
+
+31
+00:01:46,350 --> 00:01:52,250
+A reply can also be cut off or refused, and then the JSON is incomplete, or missing.
+
+32
+00:01:52,600 --> 00:01:55,450
+So decide what your code does when that happens.
+
+33
+00:01:56,150 --> 00:01:58,850
+And the right shape can hold the wrong value.
+
+34
+00:01:59,200 --> 00:02:01,987
+A quantity of four hundred is perfectly valid,
+
+35
+00:02:01,987 --> 00:02:04,350
+whether or not anybody wants that many.
+
+36
+00:02:05,050 --> 00:02:08,750
+We also tried a message that only asked, do you have oat milk?
+
+37
+00:02:09,500 --> 00:02:14,075
+The schema only allows orders, so the model wrote one, for one oat milk.
+
+38
+00:02:14,775 --> 00:02:18,206
+So if your messages aren't always orders, sort them first,
+
+39
+00:02:18,206 --> 00:02:21,400
+or give the schema a way to say "this isn't an order."
+
+40
+00:02:22,100 --> 00:02:24,475
+So how do you get answers code can read?
+
+41
+00:02:25,225 --> 00:02:28,500
+Send a schema with the request, and check what comes back.
+
+42
+00:02:29,200 --> 00:02:32,900
+You've got the right shape now, but the values can still be wrong.
+
+43
+00:02:33,250 --> 00:02:36,050
+Next, lesson 7.2 checks those.

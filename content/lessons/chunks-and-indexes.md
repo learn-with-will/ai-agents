@@ -6,6 +6,8 @@ kind: task
 summary: "Split the café's documents into chunks, store their embeddings in a small index, search it, and know when a vector database helps."
 goal: "Split documents into chunks that keep their meaning, build and search a small vector index, and say when a vector database is worth it."
 requires: [embeddings]
+youtube: Pppwy_hMLRw
+youtubeLength: "2:36"
 api: ["split_sections", "VectorIndex"]
 aliases: [chunking-strategies, vector-databases]
 tags: [rag, chunking, vector-search, numpy]

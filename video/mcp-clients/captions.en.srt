@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,800
+How does an agent plug into a server?
+
+2
+00:00:03,550 --> 00:00:08,600
+That's the job of MCP clients, the part of a program that talks to a server.
+
+3
+00:00:09,300 --> 00:00:14,750
+The café already has an inventory server that any MCP application can use.
+
+4
+00:00:15,100 --> 00:00:20,325
+If your agent uses it too, one fix on the server reaches every program at once.
+
+5
+00:00:21,025 --> 00:00:24,875
+So your program starts the server and asks which tools it has.
+
+6
+00:00:25,225 --> 00:00:29,475
+This one offers two, for checking the stock and for recording deliveries.
+
+7
+00:00:30,175 --> 00:00:35,175
+But this agent only answers questions, so it has no reason to change the stock.
+
+8
+00:00:35,525 --> 00:00:40,050
+Your code allows just the stock check, and the model never sees the other tool.
+
+9
+00:00:40,750 --> 00:00:43,416
+Handing that tool to the model is easy,
+
+10
+00:00:43,416 --> 00:00:46,902
+because MCP describes tools the way you already do,
+
+11
+00:00:46,902 --> 00:00:49,500
+with a name, a description and inputs.
+
+12
+00:00:50,200 --> 00:00:52,500
+After that it's the familiar loop.
+
+13
+00:00:52,850 --> 00:00:56,854
+The model asks for a tool, your code passes the call to the server,
+
+14
+00:00:56,854 --> 00:00:59,125
+and the answer goes back to the model.
+
+15
+00:00:59,825 --> 00:01:03,625
+We asked ours which was running lower, scones or croissants.
+
+16
+00:01:03,975 --> 00:01:06,010
+It looked both of them up in the plural,
+
+17
+00:01:06,010 --> 00:01:08,300
+and the server said they weren't on the menu.
+
+18
+00:01:09,000 --> 00:01:11,925
+But the message also lists what is on the menu.
+
+19
+00:01:12,275 --> 00:01:15,045
+So the model tried again with the right names,
+
+20
+00:01:15,045 --> 00:01:17,875
+and found no scones left and twelve croissants.
+
+21
+00:01:18,575 --> 00:01:21,849
+In an earlier version the message didn't have that list,
+
+22
+00:01:21,849 --> 00:01:25,650
+and the same model told the customer that the café sells neither.
+
+23
+00:01:26,350 --> 00:01:28,595
+We changed the message on the server,
+
+24
+00:01:28,595 --> 00:01:32,175
+and now every application that uses it gets the better one.
+
+25
+00:01:32,875 --> 00:01:34,925
+There's a second way to connect.
+
+26
+00:01:35,275 --> 00:01:37,119
+If the server is on the internet,
+
+27
+00:01:37,119 --> 00:01:40,025
+the company that hosts your model can be the client,
+
+28
+00:01:40,025 --> 00:01:41,925
+and your code doesn't need a loop.
+
+29
+00:01:42,625 --> 00:01:46,250
+That means less code, but also less control on your side.
+
+30
+00:01:46,600 --> 00:01:50,400
+The provider also can't reach a server on your own computer.
+
+31
+00:01:51,100 --> 00:01:55,850
+Whichever way you choose, connecting to a server is like installing a program.
+
+32
+00:01:56,200 --> 00:01:57,722
+So first ask who wrote it,
+
+33
+00:01:57,722 --> 00:02:01,175
+because on your own computer it runs with your permissions.
+
+34
+00:02:01,875 --> 00:02:03,779
+Then look at what its tools can do,
+
+35
+00:02:03,779 --> 00:02:06,500
+since some of them can delete things or send them.
+
+36
+00:02:07,200 --> 00:02:08,661
+Check what it reads, too,
+
+37
+00:02:08,661 --> 00:02:12,400
+because text from outside can carry instructions for your agent.
+
+38
+00:02:13,100 --> 00:02:15,075
+And think about what it will see.
+
+39
+00:02:15,425 --> 00:02:20,350
+The model fills in the inputs for each call, and those may contain customer data.
+
+40
+00:02:21,050 --> 00:02:24,281
+Don't connect just because a description sounds useful,
+
+41
+00:02:24,281 --> 00:02:27,100
+and make sure a person can always refuse a call.
+
+42
+00:02:27,800 --> 00:02:30,500
+So how does an agent plug into a server?
+
+43
+00:02:31,250 --> 00:02:33,310
+Your code lists the server's tools,
+
+44
+00:02:33,310 --> 00:02:37,725
+keeps the few it needs and passes on the calls, once you trust that server.
+
+45
+00:02:38,425 --> 00:02:42,525
+Next, chapter twelve looks at agents that plan before they act.

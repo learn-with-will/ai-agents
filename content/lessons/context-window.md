@@ -6,6 +6,8 @@ kind: concept
 summary: "Everything a model reads and writes in one request has to fit in its context window, and an agent fills it a little more with every step."
 goal: "Explain what counts toward the context window, measure how fast an agent's requests grow, and count tokens before and after a request."
 requires: [conversations, project-order-assistant]
+youtube: LwV0dz5Xj0Q
+youtubeLength: "2:52"
 api: ["reply.input_tokens", "count_tokens"]
 aliases: [context-window-mechanics]
 tags: [context, tokens, context-window, agents]

@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,975
+How can numbers show what a sentence means?
+
+2
+00:00:03,725 --> 00:00:07,775
+They're called embeddings, and with them a program can search by meaning.
+
+3
+00:00:08,475 --> 00:00:12,225
+A customer asks if they can get their coffee with oat milk.
+
+4
+00:00:12,575 --> 00:00:17,750
+Your FAQ says every coffee can be made with whole milk, skimmed milk or oat milk.
+
+5
+00:00:18,450 --> 00:00:22,266
+Those two share only a few words, but they're about the same thing,
+
+6
+00:00:22,266 --> 00:00:25,000
+so a program needs some way to compare meanings.
+
+7
+00:00:25,700 --> 00:00:28,025
+And if the customer had written dairy-free,
+
+8
+00:00:28,025 --> 00:00:30,675
+a search for that word would find nothing at all.
+
+9
+00:00:31,375 --> 00:00:34,000
+So you give the text to an embedding model.
+
+10
+00:00:34,350 --> 00:00:39,125
+It does a single job, which is to read a text and return a list of numbers.
+
+11
+00:00:39,825 --> 00:00:44,157
+The model in this lesson always returns three hundred and eighty-four of them,
+
+12
+00:00:44,157 --> 00:00:47,100
+whether you give it three words or a whole paragraph.
+
+13
+00:00:47,800 --> 00:00:50,531
+None of those numbers stands for milk on its own,
+
+14
+00:00:50,531 --> 00:00:53,150
+because the meaning is spread over all of them.
+
+15
+00:00:53,850 --> 00:00:57,181
+You can think of the list as an arrow that points somewhere,
+
+16
+00:00:57,181 --> 00:01:00,900
+and texts with similar meanings point in nearly the same direction.
+
+17
+00:01:01,600 --> 00:01:05,875
+Cosine similarity measures how closely two of those arrows agree.
+
+18
+00:01:06,225 --> 00:01:09,700
+It's one when they point the same way, and lower when they don't.
+
+19
+00:01:10,400 --> 00:01:14,984
+We tried it with that oat milk question and four sentences from the FAQ,
+
+20
+00:01:14,984 --> 00:01:18,550
+using a small free model that runs on your own computer.
+
+21
+00:01:19,250 --> 00:01:24,175
+The two sentences about oat milk came out on top, which is just what you'd hope for.
+
+22
+00:01:24,875 --> 00:01:26,500
+But look further down.
+
+23
+00:01:26,850 --> 00:01:30,946
+The sentence about paying by card has nothing to do with oat milk,
+
+24
+00:01:30,946 --> 00:01:33,800
+and it still scored zero point four four five.
+
+25
+00:01:34,500 --> 00:01:38,825
+So don't read a score of zero point seven as seventy percent relevant.
+
+26
+00:01:39,175 --> 00:01:42,925
+It only tells you something next to other scores from the same model.
+
+27
+00:01:43,625 --> 00:01:45,350
+There's a trap here too.
+
+28
+00:01:45,700 --> 00:01:49,037
+Every embedding model arranges meanings in its own way,
+
+29
+00:01:49,037 --> 00:01:52,375
+so numbers from two different models can't be compared.
+
+30
+00:01:53,075 --> 00:01:55,975
+You'd still get a score, but it wouldn't mean anything.
+
+31
+00:01:56,325 --> 00:02:00,200
+So use the same model for the documents and for the questions.
+
+32
+00:02:00,900 --> 00:02:04,575
+If you ever switch models, embed all your documents again.
+
+33
+00:02:04,925 --> 00:02:07,325
+Otherwise do it once and store the result,
+
+34
+00:02:07,325 --> 00:02:09,725
+so you don't repeat it for every question.
+
+35
+00:02:10,425 --> 00:02:13,816
+This model is separate from the one that writes the answers,
+
+36
+00:02:13,816 --> 00:02:15,850
+so you can combine any two you like.
+
+37
+00:02:16,550 --> 00:02:18,350
+It does have a weak spot.
+
+38
+00:02:18,700 --> 00:02:21,684
+An exact product code or a rare word may rank low,
+
+39
+00:02:21,684 --> 00:02:24,250
+and we'll deal with that in a later lesson.
+
+40
+00:02:24,950 --> 00:02:27,900
+So how can numbers show what a sentence means?
+
+41
+00:02:28,650 --> 00:02:31,997
+A model gives similar meanings similar lists of numbers,
+
+42
+00:02:31,997 --> 00:02:33,850
+and then you compare the lists.
+
+43
+00:02:34,550 --> 00:02:38,650
+In the next lesson, we'll split the café's documents and search them.

@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,775
+How do you shorten a conversation safely?
+
+2
+00:00:03,525 --> 00:00:07,250
+Good context management starts by putting the scissors down.
+
+3
+00:00:07,950 --> 00:00:12,275
+The café's assistant has been running on the counter tablet all day.
+
+4
+00:00:12,625 --> 00:00:17,575
+By the evening, every request still carries stock checks and menus from the morning.
+
+5
+00:00:18,275 --> 00:00:22,050
+That makes it slow, and it costs money if the model is hosted.
+
+6
+00:00:22,400 --> 00:00:25,950
+It may even make the answers worse, so something has to go.
+
+7
+00:00:26,650 --> 00:00:29,170
+The easy fix would be to keep the last six
+
+8
+00:00:29,170 --> 00:00:31,750
+entries and cut off everything before them.
+
+9
+00:00:32,100 --> 00:00:34,325
+And that can go wrong in two ways.
+
+10
+00:00:35,025 --> 00:00:38,475
+For one, a tool call and its result belong together.
+
+11
+00:00:38,825 --> 00:00:41,623
+If you cut between them, you leave half a pair,
+
+12
+00:00:41,623 --> 00:00:43,825
+and the provider rejects the request.
+
+13
+00:00:44,525 --> 00:00:46,725
+The other one is harder to see.
+
+14
+00:00:47,075 --> 00:00:49,560
+A reply can carry the model's reasoning,
+
+15
+00:00:49,560 --> 00:00:53,475
+and that belongs to the exact conversation that came before it.
+
+16
+00:00:54,175 --> 00:00:58,475
+So if you change something further up, the reasoning doesn't match any more.
+
+17
+00:00:58,825 --> 00:01:02,950
+Some newer models drop it, and others may refuse the whole request.
+
+18
+00:01:03,650 --> 00:01:07,225
+So treat a conversation as something you only add to.
+
+19
+00:01:07,575 --> 00:01:10,025
+When it gets too long, start a new one.
+
+20
+00:01:10,725 --> 00:01:15,375
+The new one can open with a short version of the old one, written as plain text.
+
+21
+00:01:15,725 --> 00:01:19,925
+That works with every provider, because there are no broken pairs in it.
+
+22
+00:01:20,625 --> 00:01:23,775
+You could copy the last few exchanges word for word.
+
+23
+00:01:24,125 --> 00:01:28,000
+It's quick and it's free, but everything before them is forgotten.
+
+24
+00:01:28,700 --> 00:01:31,200
+Or you could ask the model for a summary.
+
+25
+00:01:31,550 --> 00:01:34,878
+That's called compaction, and it costs one more request,
+
+26
+00:01:34,878 --> 00:01:37,850
+but it can keep facts from the whole conversation.
+
+27
+00:01:38,550 --> 00:01:40,700
+We tried both on the same chat.
+
+28
+00:01:41,050 --> 00:01:44,044
+The customer had ordered two lattes and a croissant,
+
+29
+00:01:44,044 --> 00:01:48,075
+asked about other things, and then wanted to know what they'd ordered.
+
+30
+00:01:48,775 --> 00:01:50,795
+With just the last two exchanges,
+
+31
+00:01:50,795 --> 00:01:54,775
+the assistant had no trace of those orders, and it didn't say so.
+
+32
+00:01:55,125 --> 00:01:58,825
+It talked about eleven croissants that nobody had ordered.
+
+33
+00:01:59,525 --> 00:02:03,375
+With the summary, it named both orders and got the total right.
+
+34
+00:02:04,075 --> 00:02:06,150
+Summaries aren't perfect, though.
+
+35
+00:02:06,500 --> 00:02:10,024
+This one mentioned a pending order that never existed,
+
+36
+00:02:10,024 --> 00:02:12,700
+so read exact numbers from your database.
+
+37
+00:02:13,400 --> 00:02:17,075
+Whichever you choose, do it between two customer messages.
+
+38
+00:02:17,425 --> 00:02:21,800
+In the middle of a turn, the agent may still need the results it just got.
+
+39
+00:02:22,500 --> 00:02:25,600
+And at the counter, you mostly don't need either one.
+
+40
+00:02:25,950 --> 00:02:29,775
+When a new customer comes along, start an empty conversation.
+
+41
+00:02:30,125 --> 00:02:33,125
+The morning's orders are already stored by the shop.
+
+42
+00:02:33,825 --> 00:02:36,550
+So how do you shorten a conversation safely?
+
+43
+00:02:37,300 --> 00:02:39,141
+You leave the old one as it is,
+
+44
+00:02:39,141 --> 00:02:42,525
+and start a new one with the last exchanges or a summary.
+
+45
+00:02:43,225 --> 00:02:47,975
+Next, chapter nine looks at what an agent should remember between conversations.

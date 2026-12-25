@@ -6,6 +6,8 @@ kind: concept
 summary: "MCP is an open standard that connects AI applications to tools and data: hosts, clients and servers, what a server offers, and how they talk."
 goal: "Explain what problem MCP solves, name its three roles and what a server can offer, and choose how a client and a server connect."
 requires: [tool-use, built-in-tools]
+youtube: ldk9phm3ofg
+youtubeLength: "2:42"
 aliases: [what-is-mcp, mcp-architecture]
 tags: [mcp, protocol, tools, architecture]
 related: [mcp-servers, mcp-clients, tool-use, built-in-tools]

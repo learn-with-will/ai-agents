@@ -1,0 +1,191 @@
+1
+00:00:00,200 --> 00:00:02,525
+What should an agent remember about you?
+
+2
+00:00:03,275 --> 00:00:06,200
+With agent memory, somebody has to decide.
+
+3
+00:00:06,900 --> 00:00:11,275
+Sam comes into the café every weekday and orders two oat lattes.
+
+4
+00:00:11,625 --> 00:00:14,050
+A barista learns that within a week.
+
+5
+00:00:14,750 --> 00:00:17,000
+The order assistant never does.
+
+6
+00:00:17,350 --> 00:00:20,437
+Each chat starts with an empty list of messages,
+
+7
+00:00:20,437 --> 00:00:23,975
+so on Friday it greets Sam exactly as it did on Monday.
+
+8
+00:00:24,675 --> 00:00:27,314
+Inside one conversation it does remember,
+
+9
+00:00:27,314 --> 00:00:30,275
+because everything said so far is right there.
+
+10
+00:00:30,625 --> 00:00:34,600
+That's short-term memory, and it's gone when the conversation ends.
+
+11
+00:00:35,300 --> 00:00:37,079
+To keep something for longer,
+
+12
+00:00:37,079 --> 00:00:41,925
+your program has to store it outside the conversation, in a file or a database.
+
+13
+00:00:42,275 --> 00:00:44,150
+That's long-term memory.
+
+14
+00:00:44,850 --> 00:00:47,000
+The model itself doesn't change.
+
+15
+00:00:47,350 --> 00:00:51,345
+Your program saves some text and puts it back into a later request,
+
+16
+00:00:51,345 --> 00:00:53,850
+and the model reads it like anything else.
+
+17
+00:00:54,550 --> 00:00:56,200
+So what could you store?
+
+18
+00:00:56,950 --> 00:00:59,900
+A research paper sorts it into three kinds.
+
+19
+00:01:00,250 --> 00:01:03,600
+There are facts, like oat milk arriving on Tuesdays.
+
+20
+00:01:04,300 --> 00:01:08,400
+There are past events, like the Friday the croissants ran out at eight.
+
+21
+00:01:08,750 --> 00:01:13,125
+And there's how to do things, which means your instructions, tools and code.
+
+22
+00:01:13,825 --> 00:01:16,175
+You look after each of them differently.
+
+23
+00:01:16,525 --> 00:01:18,975
+A fact changes, so you update it.
+
+24
+00:01:19,325 --> 00:01:23,900
+Events pile up, so old ones can go, and a new procedure should be reviewed.
+
+25
+00:01:24,600 --> 00:01:27,700
+A memory only helps if it's there at the right moment.
+
+26
+00:01:28,050 --> 00:01:29,419
+When Sam's chat starts,
+
+27
+00:01:29,419 --> 00:01:33,525
+your code can look up the usual order and add it to the instructions.
+
+28
+00:01:34,225 --> 00:01:38,900
+Or you give the agent a tool that reads its notes, and it decides when to look.
+
+29
+00:01:39,250 --> 00:01:42,000
+That suits things it only needs now and then.
+
+30
+00:01:42,700 --> 00:01:46,050
+You might think an agent gets better the more it remembers.
+
+31
+00:01:46,400 --> 00:01:48,963
+But every memory you load takes up context,
+
+32
+00:01:48,963 --> 00:01:51,825
+and some will be wrong by the time you use them.
+
+33
+00:01:52,525 --> 00:01:54,375
+So choose what's worth it.
+
+34
+00:01:54,725 --> 00:01:57,825
+Sam's usual order is fine, if Sam agrees.
+
+35
+00:01:58,175 --> 00:02:02,550
+Delivery days are fine too, because they're the café's own information.
+
+36
+00:02:03,250 --> 00:02:05,450
+Payment details stay out of it.
+
+37
+00:02:05,800 --> 00:02:09,150
+And when a customer wants something forgotten, you delete it.
+
+38
+00:02:09,850 --> 00:02:11,975
+Allergies need their own rule.
+
+39
+00:02:12,325 --> 00:02:14,772
+An outdated note could make someone ill,
+
+40
+00:02:14,772 --> 00:02:19,300
+so the assistant never relies on one, and sends the question to the staff.
+
+41
+00:02:20,000 --> 00:02:23,825
+Whatever you do store, tell your customers and ask them first.
+
+42
+00:02:24,175 --> 00:02:27,325
+The law on personal data differs between countries,
+
+43
+00:02:27,325 --> 00:02:29,425
+so check the rules where you work.
+
+44
+00:02:30,125 --> 00:02:32,700
+So what should an agent remember about you?
+
+45
+00:02:33,450 --> 00:02:35,102
+A few current facts that help,
+
+46
+00:02:35,102 --> 00:02:38,075
+stored with your permission, and deleted when you ask.
+
+47
+00:02:38,775 --> 00:02:41,996
+Next, we'll build it: a store for regulars like Sam,
+
+48
+00:02:41,996 --> 00:02:44,350
+and notes that the agent keeps itself.

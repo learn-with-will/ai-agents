@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,750
+Why would a search miss one simple word?
+
+2
+00:00:03,500 --> 00:00:08,075
+It happens when you search only by meaning, and the cure is called hybrid search.
+
+3
+00:00:08,775 --> 00:00:12,875
+A customer types a single word into the café's assistant: soy.
+
+4
+00:00:13,225 --> 00:00:17,900
+And the FAQ has a line for that, because the café doesn't stock soy milk.
+
+5
+00:00:18,600 --> 00:00:23,050
+But the search from the last lesson puts the section about scones on top.
+
+6
+00:00:23,400 --> 00:00:27,250
+One word gives the embedding model very little to go on.
+
+7
+00:00:27,950 --> 00:00:32,250
+The same thing happens with product names, error codes and rare words.
+
+8
+00:00:32,600 --> 00:00:35,352
+The search finds text about errors in general,
+
+9
+00:00:35,352 --> 00:00:37,925
+and may miss the page with your exact code.
+
+10
+00:00:38,625 --> 00:00:40,900
+So you search for the words as well.
+
+11
+00:00:41,250 --> 00:00:45,750
+Running both searches and merging the two rankings is what makes it hybrid.
+
+12
+00:00:46,450 --> 00:00:51,075
+For the word search, there's a widely used formula called BM25.
+
+13
+00:00:51,425 --> 00:00:54,625
+It ranks chunks by the words they share with the question.
+
+14
+00:00:55,325 --> 00:00:57,200
+Rare words matter more.
+
+15
+00:00:57,550 --> 00:01:01,359
+Soy is in only one chunk, and the word "the" is in most of them,
+
+16
+00:01:01,359 --> 00:01:03,025
+so soy counts for much more.
+
+17
+00:01:03,725 --> 00:01:07,200
+Repeating the word helps too, though a little less each time.
+
+18
+00:01:07,550 --> 00:01:11,925
+And a match in two lines says more than the same match in a long text.
+
+19
+00:01:12,625 --> 00:01:16,275
+Now you have two sets of scores, but you can't just add them up.
+
+20
+00:01:16,625 --> 00:01:20,450
+They use different scales, so one side would decide everything.
+
+21
+00:01:21,150 --> 00:01:23,725
+Instead you look only at the positions.
+
+22
+00:01:24,075 --> 00:01:28,925
+Every chunk gets points for its place in each list, with more points nearer the top.
+
+23
+00:01:29,625 --> 00:01:32,358
+A chunk near the top of either list does well,
+
+24
+00:01:32,358 --> 00:01:34,675
+and one near the top of both does best.
+
+25
+00:01:35,025 --> 00:01:38,000
+This is known as reciprocal rank fusion.
+
+26
+00:01:38,700 --> 00:01:40,500
+So let's type soy again.
+
+27
+00:01:40,850 --> 00:01:45,325
+The word search finds the one right section, and the merged list puts it first.
+
+28
+00:01:46,025 --> 00:01:48,400
+With receipt, it goes the other way.
+
+29
+00:01:48,750 --> 00:01:50,821
+The FAQ says receipts, with an S,
+
+30
+00:01:50,821 --> 00:01:54,525
+and our simple word search treats that as a different word.
+
+31
+00:01:55,225 --> 00:01:58,245
+The search by meaning finds the right section anyway,
+
+32
+00:01:58,245 --> 00:02:00,525
+so each search covers for the other one.
+
+33
+00:02:01,225 --> 00:02:04,200
+You might think you could switch to word search and be done.
+
+34
+00:02:04,550 --> 00:02:07,900
+But then a customer who types dairy-free would find nothing.
+
+35
+00:02:08,600 --> 00:02:11,775
+With a large collection, you can add a reranker.
+
+36
+00:02:12,125 --> 00:02:14,758
+It's a model that reads the question together
+
+37
+00:02:14,758 --> 00:02:17,625
+with each result and puts them in a better order.
+
+38
+00:02:18,325 --> 00:02:21,725
+It's more precise, but it adds time to every search.
+
+39
+00:02:22,075 --> 00:02:25,450
+The café has fourteen chunks, so it doesn't need one.
+
+40
+00:02:26,150 --> 00:02:28,825
+So why would a search miss one simple word?
+
+41
+00:02:29,575 --> 00:02:31,600
+Because it only looked at meaning.
+
+42
+00:02:31,950 --> 00:02:35,175
+Search for the words as well, and merge by position.
+
+43
+00:02:35,875 --> 00:02:39,050
+In the next lesson, we'll give this search to the agent.

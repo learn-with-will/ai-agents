@@ -6,6 +6,8 @@ kind: task
 summary: "Write the café's stock as an MCP server with the official Python SDK, test it without a model, and connect it to an application."
 goal: "Write an MCP server with two tools, a resource and a prompt, test it with a client, and avoid the mistakes that break the connection."
 requires: [the-model-context-protocol, tool-schemas]
+youtube: vRtW8cT-lCU
+youtubeLength: "2:44"
 api: ["MCPServer", "@mcp.tool()", "mcp.run()"]
 aliases: [mcp-primitives, building-an-mcp-server]
 tags: [mcp, server, python, stdio]

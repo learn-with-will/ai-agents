@@ -1,0 +1,175 @@
+1
+00:00:00,200 --> 00:00:02,575
+How do you build an MCP server?
+
+2
+00:00:03,325 --> 00:00:08,125
+MCP servers can be small, and the café's fits in one Python file.
+
+3
+00:00:08,825 --> 00:00:11,693
+The café wants to write its stock tool only once,
+
+4
+00:00:11,693 --> 00:00:13,800
+and this file is where it will live.
+
+5
+00:00:14,500 --> 00:00:18,938
+You create a server with the official Python package and give it a name,
+
+6
+00:00:18,938 --> 00:00:20,725
+which here is cafe inventory.
+
+7
+00:00:21,425 --> 00:00:23,800
+Then you write an ordinary function.
+
+8
+00:00:24,150 --> 00:00:28,450
+This one takes a menu item and says how many portions are left today.
+
+9
+00:00:29,150 --> 00:00:32,825
+One extra line above the function turns it into a tool.
+
+10
+00:00:33,175 --> 00:00:36,847
+The package takes the function's name, description and types,
+
+11
+00:00:36,847 --> 00:00:39,375
+and builds the tool definition from those.
+
+12
+00:00:40,075 --> 00:00:42,750
+The inputs have descriptions of their own.
+
+13
+00:00:43,100 --> 00:00:46,778
+When we wrote those into the function's main description instead,
+
+14
+00:00:46,778 --> 00:00:48,475
+the schema ended up with none.
+
+15
+00:00:49,175 --> 00:00:52,900
+The second tool records a delivery, so it changes the stock.
+
+16
+00:00:53,250 --> 00:00:56,400
+That's why its description says it's for staff only.
+
+17
+00:00:57,100 --> 00:00:59,275
+It also checks what it's given.
+
+18
+00:00:59,625 --> 00:01:04,800
+An item that isn't on the menu, or a quantity below one, only gets a message back.
+
+19
+00:01:05,500 --> 00:01:09,375
+You can mark a tool as read only, as we did for the stock check.
+
+20
+00:01:09,725 --> 00:01:13,600
+But that's only a hint, and what counts is what the function does.
+
+21
+00:01:14,300 --> 00:01:16,675
+The server offers two more things.
+
+22
+00:01:17,025 --> 00:01:19,681
+An application can read today's menu from it,
+
+23
+00:01:19,681 --> 00:01:24,225
+and a person can pick a ready-made prompt that lists whatever is running low.
+
+24
+00:01:24,925 --> 00:01:27,725
+Now you can test it, even without a model.
+
+25
+00:01:28,075 --> 00:01:29,836
+The package includes a client,
+
+26
+00:01:29,836 --> 00:01:33,300
+so a short script can start the server and ask what it has.
+
+27
+00:01:34,000 --> 00:01:37,875
+When we asked ours about croissants, it said twelve were left.
+
+28
+00:01:38,225 --> 00:01:42,300
+For a mocha, it told us that isn't on the menu and listed what is.
+
+29
+00:01:43,000 --> 00:01:44,725
+There's one trap, though.
+
+30
+00:01:45,075 --> 00:01:49,567
+On the same computer, the server talks to its client through standard output,
+
+31
+00:01:49,567 --> 00:01:51,900
+which is also where a normal print goes.
+
+32
+00:01:52,600 --> 00:01:56,125
+So a stray print lands in the middle of their conversation.
+
+33
+00:01:56,475 --> 00:02:00,100
+When we tried it, the client reported a message it couldn't read.
+
+34
+00:02:00,800 --> 00:02:04,375
+Our call still got its result, but another client might stop.
+
+35
+00:02:04,725 --> 00:02:09,000
+Anything you want to log should go to standard error, which is free for that.
+
+36
+00:02:09,700 --> 00:02:13,596
+And remember that every client starts its own copy of the server,
+
+37
+00:02:13,596 --> 00:02:15,334
+with its own stock in memory,
+
+38
+00:02:15,334 --> 00:02:18,750
+so a real café would keep the stock in a shared database.
+
+39
+00:02:19,450 --> 00:02:22,275
+Once your server works, any host can use it.
+
+40
+00:02:22,625 --> 00:02:27,675
+Each has its own way to add one, usually with a name and the command that starts it.
+
+41
+00:02:28,375 --> 00:02:30,875
+So how do you build an MCP server?
+
+42
+00:02:31,625 --> 00:02:34,578
+You write ordinary functions, describe them well,
+
+43
+00:02:34,578 --> 00:02:38,375
+and let the package turn them into tools that any host can use.
+
+44
+00:02:39,075 --> 00:02:43,575
+Next, lesson eleven point three connects the café's own agent to it.

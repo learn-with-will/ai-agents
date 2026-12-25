@@ -1,0 +1,163 @@
+1
+00:00:00,200 --> 00:00:02,175
+How do you break up a big job?
+
+2
+00:00:02,925 --> 00:00:04,566
+That's task decomposition:
+
+3
+00:00:04,566 --> 00:00:09,425
+cutting a goal into smaller tasks that can be done and checked one at a time.
+
+4
+00:00:10,125 --> 00:00:15,125
+Take the catering agent from the last lesson, with its lunch for forty on Friday.
+
+5
+00:00:15,475 --> 00:00:20,025
+"Do the catering order" is a plan with a single step, and it helps nobody.
+
+6
+00:00:20,725 --> 00:00:25,300
+"Look at the word vegan" is a step too, but there's no point in writing it down.
+
+7
+00:00:25,650 --> 00:00:28,575
+The useful steps are somewhere between those two.
+
+8
+00:00:29,275 --> 00:00:33,175
+What makes a step useful is that it ends with something you can check.
+
+9
+00:00:33,525 --> 00:00:37,775
+If the agent looks up Friday's stock of vegan wraps, you get a number.
+
+10
+00:00:38,475 --> 00:00:40,773
+If it prices the order, you get a total,
+
+11
+00:00:40,773 --> 00:00:44,450
+and your code can work that out again to see whether it's right.
+
+12
+00:00:45,150 --> 00:00:49,214
+But "make the customer happy" doesn't end with anything you can check,
+
+13
+00:00:49,214 --> 00:00:50,375
+so it's only a wish.
+
+14
+00:00:51,075 --> 00:00:52,950
+Size matters as well.
+
+15
+00:00:53,300 --> 00:00:58,250
+If a step is too big, the work inside it is hidden, and parts of it can go missing.
+
+16
+00:00:58,950 --> 00:01:03,150
+And if the steps are too small, the list gets longer than the work itself.
+
+17
+00:01:03,850 --> 00:01:07,575
+A practical guide is what the program can do in one go.
+
+18
+00:01:07,925 --> 00:01:12,100
+That might be one tool call, like checking Friday's stock of lemonade.
+
+19
+00:01:12,800 --> 00:01:15,690
+It might be one model call that writes the quote,
+
+20
+00:01:15,690 --> 00:01:20,525
+or a bigger task that you hand to a helper, such as pricing all the vegan options.
+
+21
+00:01:21,225 --> 00:01:23,275
+Some steps you know in advance.
+
+22
+00:01:23,625 --> 00:01:28,350
+Since every catering request needs the menu and the stock, put those in your code.
+
+23
+00:01:29,050 --> 00:01:31,100
+Others turn up along the way.
+
+24
+00:01:31,450 --> 00:01:35,509
+Nobody could know that the wraps would run short until the agent checked,
+
+25
+00:01:35,509 --> 00:01:37,900
+and found six of them for ten vegan guests.
+
+26
+00:01:38,600 --> 00:01:41,400
+You might think a good agent sticks to its plan.
+
+27
+00:01:41,750 --> 00:01:44,764
+But a plan is a guess from before the facts were in,
+
+28
+00:01:44,764 --> 00:01:48,125
+and following it now would mean promising ten vegan wraps.
+
+29
+00:01:48,825 --> 00:01:51,625
+So let the agent change the steps that are left.
+
+30
+00:01:51,975 --> 00:01:53,370
+That's called replanning,
+
+31
+00:01:53,370 --> 00:01:57,500
+and it's worth doing when something is missing, like stock, time or money.
+
+32
+00:01:58,200 --> 00:02:01,195
+It's worth doing when a tool returns an error too,
+
+33
+00:02:01,195 --> 00:02:03,950
+or when the customer adds a cake to the order.
+
+34
+00:02:04,650 --> 00:02:07,881
+Here, "draft the quote" might turn into "ask the customer",
+
+35
+00:02:07,881 --> 00:02:11,825
+because four vegan guests still need something to eat that isn't a wrap.
+
+36
+00:02:12,525 --> 00:02:14,725
+Put that in the instructions, though.
+
+37
+00:02:15,075 --> 00:02:20,000
+If they never mention changing the plan, many models will just finish the old one.
+
+38
+00:02:20,700 --> 00:02:22,850
+So how do you break up a big job?
+
+39
+00:02:23,600 --> 00:02:27,153
+Into steps about the size of one call or one helper's job,
+
+40
+00:02:27,153 --> 00:02:29,175
+each with a result you can check.
+
+41
+00:02:29,875 --> 00:02:34,250
+Next, we'll look at the research idea behind reasoning between steps.

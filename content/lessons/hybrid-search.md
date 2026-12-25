@@ -6,6 +6,8 @@ kind: task
 summary: "A search by meaning can miss exact words such as 'soy': add a keyword search, merge both rankings, and see which queries each gets wrong."
 goal: "Build a BM25 keyword search in plain Python, merge it with vector search, and show a café question that each one gets wrong alone."
 requires: [chunks-and-indexes]
+youtube: CynFSIcS58E
+youtubeLength: "2:39"
 api: ["BM25", "rrf"]
 tags: [rag, bm25, hybrid-search, reranking]
 related: [embeddings, chunks-and-indexes, agentic-retrieval, wrong-answers-from-retrieval]

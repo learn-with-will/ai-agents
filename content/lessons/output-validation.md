@@ -6,6 +6,8 @@ kind: task
 summary: "Valid JSON can still be wrong: check values against the café's menu and stock, retry once with the problems named, then ask a person."
 goal: "Write checks a schema can't make, send the problems back to the model for one retry, and hand over to a person when it is still wrong."
 requires: [structured-outputs]
+youtube: 2GnVgAazYMA
+youtubeLength: "2:41"
 api: ["model_validate_json()", "ValidationError"]
 aliases: [parsing-and-validation]
 tags: [structured-outputs, validation, pydantic, retries]

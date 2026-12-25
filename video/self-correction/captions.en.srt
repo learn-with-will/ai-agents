@@ -1,0 +1,183 @@
+1
+00:00:00,200 --> 00:00:02,325
+Can an agent check its own work?
+
+2
+00:00:03,075 --> 00:00:04,695
+That's called self-correction,
+
+3
+00:00:04,695 --> 00:00:08,150
+and it goes better when there's something real to check against.
+
+4
+00:00:08,850 --> 00:00:11,554
+A customer wants lunch for twenty on Friday,
+
+5
+00:00:11,554 --> 00:00:14,750
+four of them vegan, with a main and a lemonade each.
+
+6
+00:00:15,100 --> 00:00:18,225
+The agent picks the items and adds up the price.
+
+7
+00:00:18,925 --> 00:00:22,950
+Models are good at choosing items but can slip in arithmetic.
+
+8
+00:00:23,300 --> 00:00:26,331
+The order costs a hundred and seventy-two euros,
+
+9
+00:00:26,331 --> 00:00:30,625
+so if the quote says a hundred and fifty, the café loses twenty-two.
+
+10
+00:00:31,325 --> 00:00:34,513
+The obvious fix is to tell the model to check its work,
+
+11
+00:00:34,513 --> 00:00:36,600
+and that helps less than you'd hope.
+
+12
+00:00:37,300 --> 00:00:40,701
+In 2023, researchers asked models to review their
+
+13
+00:00:40,701 --> 00:00:43,825
+own answers without giving them anything new.
+
+14
+00:00:44,175 --> 00:00:48,225
+They struggled, and sometimes changed a right answer to a wrong one.
+
+15
+00:00:48,925 --> 00:00:52,050
+Another paper from that year got better results.
+
+16
+00:00:52,400 --> 00:00:55,541
+Its agents could learn from what happened in the task,
+
+17
+00:00:55,541 --> 00:00:58,275
+such as a failed test, before they tried again.
+
+18
+00:00:58,975 --> 00:01:02,600
+Newer models may do better, but the idea still makes sense.
+
+19
+00:01:02,950 --> 00:01:06,875
+Feedback works best when it contains something the model didn't know.
+
+20
+00:01:07,575 --> 00:01:09,724
+Asking "are you sure?" adds nothing,
+
+21
+00:01:09,724 --> 00:01:13,425
+while a total that doesn't add up is a fact the model can use.
+
+22
+00:01:14,125 --> 00:01:16,525
+And your code can find facts like that.
+
+23
+00:01:16,875 --> 00:01:19,671
+It can check exactly whether there's enough stock,
+
+24
+00:01:19,671 --> 00:01:23,250
+whether every guest gets a main, and whether the total is right.
+
+25
+00:01:23,950 --> 00:01:27,450
+We gave ours a wrong quote with nine vegan wraps in it.
+
+26
+00:01:27,800 --> 00:01:30,897
+The check replied that there were only six on Friday,
+
+27
+00:01:30,897 --> 00:01:32,825
+and that the total was wrong too.
+
+28
+00:01:33,525 --> 00:01:35,725
+It also gave the correct total.
+
+29
+00:01:36,075 --> 00:01:40,150
+A useful check says what is wrong and, where it can, what would be right.
+
+30
+00:01:40,850 --> 00:01:43,639
+The agent gets this check as a tool, with a rule:
+
+31
+00:01:43,639 --> 00:01:46,315
+show the customer only a quote that has passed,
+
+32
+00:01:46,315 --> 00:01:49,275
+and if there are problems, fix them and check again.
+
+33
+00:01:49,975 --> 00:01:52,548
+When we ran it, the first call failed because
+
+34
+00:01:52,548 --> 00:01:54,950
+the model had invented some of the inputs.
+
+35
+00:01:55,300 --> 00:01:59,225
+The error told it which one was wrong, and the second call went through.
+
+36
+00:01:59,925 --> 00:02:04,000
+You need a limit as well, or an agent that can't pass might keep trying.
+
+37
+00:02:04,350 --> 00:02:08,675
+After two fixes, ours says a member of staff will confirm the price.
+
+38
+00:02:09,375 --> 00:02:10,670
+For a stricter design,
+
+39
+00:02:10,670 --> 00:02:14,850
+let your code run the check on every quote before the customer sees it.
+
+40
+00:02:15,200 --> 00:02:17,800
+Then you don't rely on the model to call it.
+
+41
+00:02:18,500 --> 00:02:23,300
+Some qualities can't be calculated, such as whether a reply sounds friendly.
+
+42
+00:02:23,650 --> 00:02:27,500
+For those, a second model call with clear criteria can help.
+
+43
+00:02:28,200 --> 00:02:30,500
+So can an agent check its own work?
+
+44
+00:02:31,250 --> 00:02:34,257
+Yes, as long as the feedback comes from outside,
+
+45
+00:02:34,257 --> 00:02:36,700
+like a wrong total or too little stock.
+
+46
+00:02:37,400 --> 00:02:40,775
+Next, we'll deal with an agent that goes in circles.

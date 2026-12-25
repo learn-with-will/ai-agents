@@ -6,6 +6,8 @@ kind: troubleshoot
 summary: "A customer is told the croissant is nut-free: trace it to an old document, a bad split or a search without a real match, and fix each one."
 goal: "Find out why retrieval led to a wrong answer by checking the passages first, and fix old documents, bad splits and searches without a match."
 requires: [agentic-retrieval]
+youtube: uTdps5dfB5k
+youtubeLength: "2:53"
 api: ["split_sections", "hybrid_search"]
 aliases: [retrieval-failures]
 tags: [rag, troubleshooting, allergens, retrieval]

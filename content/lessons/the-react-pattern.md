@@ -6,6 +6,8 @@ kind: concept
 summary: "ReAct (reason, act, observe) is the research idea behind agent loops. See what the paper showed and where its three parts live today."
 goal: "Explain the ReAct pattern and what its paper found, and match thoughts, actions and observations to the parts of a modern agent loop."
 requires: [the-agent-loop, model-choice, planning]
+youtube: P7jDpA4R6VI
+youtubeLength: "2:45"
 tags: [react, reasoning, research, tool-use]
 related: [planning, self-correction, the-agent-loop, model-choice]
 ---

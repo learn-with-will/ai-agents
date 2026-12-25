@@ -1,0 +1,187 @@
+1
+00:00:00,200 --> 00:00:02,425
+Why does an agent go in circles?
+
+2
+00:00:03,175 --> 00:00:06,338
+Going in circles can mean repeating the same call,
+
+3
+00:00:06,338 --> 00:00:09,375
+never finishing, or overthinking a simple order.
+
+4
+00:00:10,075 --> 00:00:13,100
+Imagine a customer who asks for an oat latte.
+
+5
+00:00:13,450 --> 00:00:15,401
+Nothing comes back for a long time,
+
+6
+00:00:15,401 --> 00:00:18,300
+and then they read that a member of staff will help.
+
+7
+00:00:19,000 --> 00:00:20,975
+The log shows what happened.
+
+8
+00:00:21,325 --> 00:00:24,463
+The agent checked the stock, got back the word "error",
+
+9
+00:00:24,463 --> 00:00:28,000
+and made the same call again until it ran into the step limit.
+
+10
+00:00:28,700 --> 00:00:30,423
+We caused this one ourselves,
+
+11
+00:00:30,423 --> 00:00:33,452
+with a tool that always answers "error" and a small
+
+12
+00:00:33,452 --> 00:00:36,600
+stand-in for the model that keeps repeating its call.
+
+13
+00:00:37,300 --> 00:00:42,597
+A real model with the same broken tool tried three tools and then stopped by itself,
+
+14
+00:00:42,597 --> 00:00:44,300
+but you can't rely on that.
+
+15
+00:00:45,000 --> 00:00:50,550
+Other agents never finish, because the plan keeps growing or one step is never done.
+
+16
+00:00:50,900 --> 00:00:53,775
+And some take ages over a simple order.
+
+17
+00:00:54,475 --> 00:00:56,200
+So where does it come from?
+
+18
+00:00:56,950 --> 00:00:59,925
+Often from a result that says nothing useful.
+
+19
+00:01:00,275 --> 00:01:03,121
+"Error" could mean that the item doesn't exist,
+
+20
+00:01:03,121 --> 00:01:05,725
+the system is down, or the input was wrong.
+
+21
+00:01:06,425 --> 00:01:10,500
+So trying again is a reasonable guess, and here it's the wrong one.
+
+22
+00:01:10,850 --> 00:01:14,575
+The real tool would have said that oat latte isn't on the menu.
+
+23
+00:01:15,275 --> 00:01:17,650
+Instructions can trap it as well.
+
+24
+00:01:18,000 --> 00:01:20,774
+If it may only answer when every step is done,
+
+25
+00:01:20,774 --> 00:01:23,125
+and one step can't be done, it's stuck.
+
+26
+00:01:23,825 --> 00:01:25,796
+Or it does more than the job needs,
+
+27
+00:01:25,796 --> 00:01:28,160
+because a high reasoning effort can lead a
+
+28
+00:01:28,160 --> 00:01:30,750
+model to check things that nobody asked about.
+
+29
+00:01:31,450 --> 00:01:35,525
+Fix the results first, so they say what happened and what to do next.
+
+30
+00:01:35,875 --> 00:01:37,024
+In the last chapter,
+
+31
+00:01:37,024 --> 00:01:40,875
+listing the menu in the error helped the model find the right name.
+
+32
+00:01:41,575 --> 00:01:46,475
+Then stop repeats in your code, with a small guard that counts identical calls.
+
+33
+00:01:46,825 --> 00:01:50,400
+After the second one, the guard answers instead of the tool.
+
+34
+00:01:51,100 --> 00:01:53,186
+It says that the answer won't change,
+
+35
+00:01:53,186 --> 00:01:56,400
+so the model should use what it has or tell the customer.
+
+36
+00:01:56,750 --> 00:01:59,325
+That was enough to make our stand-in stop.
+
+37
+00:02:00,025 --> 00:02:02,275
+That doesn't suit every tool, though.
+
+38
+00:02:02,625 --> 00:02:07,300
+Asking about a delivery three times can be right, because the answer may change.
+
+39
+00:02:08,000 --> 00:02:10,300
+Next, give the agent a way out.
+
+40
+00:02:10,650 --> 00:02:14,681
+If a step can't be done after two tries, it should mark it as blocked,
+
+41
+00:02:14,681 --> 00:02:17,100
+tell the customer what it found, and stop.
+
+42
+00:02:17,800 --> 00:02:20,375
+For simple jobs, lower the effort.
+
+43
+00:02:20,725 --> 00:02:25,400
+And keep the step limit, because it turns an endless run into a hand-over.
+
+44
+00:02:26,100 --> 00:02:28,400
+So why does an agent go in circles?
+
+45
+00:02:29,150 --> 00:02:31,613
+Usually because a result told it nothing,
+
+46
+00:02:31,613 --> 00:02:36,300
+its instructions gave it no way out, or it tried too hard on something simple.
+
+47
+00:02:37,000 --> 00:02:41,575
+Next, chapter thirteen looks at workflows, where your code sets the steps.

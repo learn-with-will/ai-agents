@@ -6,6 +6,8 @@ kind: task
 summary: "Split a job with fixed steps into several model calls, with checks in code between them: the café's weekly newsletter as a chain."
 goal: "Build a chain in which each model call does one easier job, check each result in code, and retry once or stop when a check fails."
 requires: [workflows-and-agents, structured-outputs]
+youtube: 1zOyJZNELko
+youtubeLength: "2:27"
 api: ["complete()", "parse()"]
 tags: [workflows, prompt-chaining, gates, newsletter]
 related: [workflows-and-agents, routing, evaluator-optimizer, self-correction]

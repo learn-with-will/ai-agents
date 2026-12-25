@@ -6,6 +6,8 @@ kind: task
 summary: "Give the assistant a search tool: the model decides when to search, writes its own query, and answers only from the passages it finds."
 goal: "Add a document search tool to the café's agent, write rules that tie answers to the passages, and decide when your code should search instead."
 requires: [hybrid-search, the-agent-loop]
+youtube: Sgz6xM7DlX8
+youtubeLength: "2:42"
 api: ["search_cafe_docs"]
 aliases: [rag-as-an-agent-tool]
 tags: [rag, agents, tool-use, retrieval]

@@ -6,6 +6,8 @@ kind: task
 summary: "Let an agent check its work against something real, such as code that recalculates a quote, instead of asking it whether it is sure."
 goal: "Give an agent a tool that checks a quote in code, make it fix what the check reports, and limit how often it tries again."
 requires: [planning, tool-schemas, loop-limits]
+youtube: fOGj1Dz7nBg
+youtubeLength: "2:41"
 api: ["check_quote"]
 aliases: [reflection-and-self-critique, error-correction-loops]
 tags: [self-correction, verification, reflection, catering]

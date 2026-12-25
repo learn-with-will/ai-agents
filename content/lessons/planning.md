@@ -6,6 +6,8 @@ kind: task
 summary: "Have an agent write a plan with a tool, tick off the steps as it works, and keep the plan where you and your staff can see it."
 goal: "Give an agent a plan tool, make it plan before it acts and update the plan as it goes, and decide which jobs need a plan at all."
 requires: [the-agent-loop, tool-schemas, loop-limits]
+youtube: EU99CofezHE
+youtubeLength: "2:30"
 api: ["update_plan"]
 aliases: [plan-and-solve, task-state-tracking]
 tags: [planning, agent-loop, tools, catering]

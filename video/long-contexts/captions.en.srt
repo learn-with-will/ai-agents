@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,625
+If it fits, why not keep everything?
+
+2
+00:00:03,375 --> 00:00:06,775
+Because long contexts have a cost that isn't on the bill.
+
+3
+00:00:07,475 --> 00:00:10,125
+Picture a very long text about a café.
+
+4
+00:00:10,475 --> 00:00:15,325
+Day after day, it serves its usual customers and nothing special happens.
+
+5
+00:00:16,025 --> 00:00:20,325
+Then, somewhere in the middle, a parrot named Olaf knocks over the milk.
+
+6
+00:00:20,675 --> 00:00:23,475
+And now you ask a model which day that was.
+
+7
+00:00:24,175 --> 00:00:27,850
+In 2023, researchers tried something like that.
+
+8
+00:00:28,200 --> 00:00:31,189
+They gave models a question and several documents,
+
+9
+00:00:31,189 --> 00:00:33,400
+and only one of them held the answer.
+
+10
+00:00:34,100 --> 00:00:36,550
+Then they moved that document around.
+
+11
+00:00:36,900 --> 00:00:39,534
+The models did best when it came first or last,
+
+12
+00:00:39,534 --> 00:00:42,000
+and clearly worse when it was in the middle.
+
+13
+00:00:42,700 --> 00:00:46,900
+Those models are old now, and newer ones handle long texts better.
+
+14
+00:00:47,250 --> 00:00:49,425
+But the problem hasn't gone away.
+
+15
+00:00:50,125 --> 00:00:54,934
+An article from Anthropic in 2025 says that as the text gets longer,
+
+16
+00:00:54,934 --> 00:00:57,975
+models get worse at recalling what's in it.
+
+17
+00:00:58,675 --> 00:01:03,925
+It calls that context rot, and it says every model has it, some more than others.
+
+18
+00:01:04,275 --> 00:01:06,600
+What it doesn't give you is a safe size.
+
+19
+00:01:07,300 --> 00:01:11,475
+You might think a window of a million tokens has room for everything.
+
+20
+00:01:11,825 --> 00:01:15,725
+It does tell you what fits, but not what the model will use well.
+
+21
+00:01:16,425 --> 00:01:19,900
+So what's in the café's context on a busy afternoon?
+
+22
+00:01:20,650 --> 00:01:25,025
+The instructions and what the current customer has said are worth keeping.
+
+23
+00:01:25,725 --> 00:01:30,975
+But there's also the full menu from an hour ago, and tools the assistant never uses.
+
+24
+00:01:31,325 --> 00:01:33,900
+And the biggest pile is old stock checks.
+
+25
+00:01:34,600 --> 00:01:37,025
+Those stock checks are wrong by now, too.
+
+26
+00:01:37,375 --> 00:01:41,700
+Twelve croissants left is out of date as soon as somebody buys one.
+
+27
+00:01:42,400 --> 00:01:46,950
+So the aim is to keep the smallest set of things that still gets the job done.
+
+28
+00:01:47,300 --> 00:01:49,300
+Three habits help with that.
+
+29
+00:01:50,000 --> 00:01:52,425
+One is to load things when they're needed.
+
+30
+00:01:52,775 --> 00:01:57,550
+The assistant can call a tool for the menu instead of carrying it around all day.
+
+31
+00:01:58,250 --> 00:02:00,575
+Another is to drop what's finished.
+
+32
+00:02:00,925 --> 00:02:03,441
+A new customer gets a new conversation,
+
+33
+00:02:03,441 --> 00:02:06,925
+and in a long one, a summary can replace the old part.
+
+34
+00:02:07,625 --> 00:02:11,543
+And if something has to last, write it down in a file or a database,
+
+35
+00:02:11,543 --> 00:02:13,675
+so it can come back when it's needed.
+
+36
+00:02:14,375 --> 00:02:16,125
+So what about the parrot?
+
+37
+00:02:16,875 --> 00:02:19,852
+We hid him in texts of up to four hundred days,
+
+38
+00:02:19,852 --> 00:02:22,575
+and the model we used found him every time.
+
+39
+00:02:23,275 --> 00:02:25,450
+But a parrot is easy to spot.
+
+40
+00:02:25,800 --> 00:02:29,211
+An agent's facts look much more like the text around them,
+
+41
+00:02:29,211 --> 00:02:31,975
+so test yours with your own long conversations.
+
+42
+00:02:32,675 --> 00:02:35,300
+So if it fits, why not keep everything?
+
+43
+00:02:36,050 --> 00:02:38,120
+Because the more a model has to read,
+
+44
+00:02:38,120 --> 00:02:40,750
+the more easily it can miss the thing you need.
+
+45
+00:02:41,450 --> 00:02:45,200
+Next, we'll shorten a long conversation without breaking it.
