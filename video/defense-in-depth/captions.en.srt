@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,750
+Is one safeguard enough for an agent?
+
+2
+00:00:03,500 --> 00:00:07,725
+Any safeguard can fail, and that's the reason for defense in depth.
+
+3
+00:00:08,425 --> 00:00:11,775
+The café's agents already have plenty of safeguards.
+
+4
+00:00:12,125 --> 00:00:14,402
+There are step limits, checked orders,
+
+5
+00:00:14,402 --> 00:00:19,075
+a screen for reviews and a check on links, and each was added for one problem.
+
+6
+00:00:19,775 --> 00:00:21,359
+But while they're just a pile,
+
+7
+00:00:21,359 --> 00:00:24,950
+it's hard to see what's covered twice and what isn't covered at all.
+
+8
+00:00:25,650 --> 00:00:29,546
+Defense in depth means having several independent protections,
+
+9
+00:00:29,546 --> 00:00:32,500
+so a problem that gets past one meets the next.
+
+10
+00:00:33,200 --> 00:00:37,675
+So let's put them in order, by following a customer's message through the café.
+
+11
+00:00:38,025 --> 00:00:40,475
+There are four places where you can check it.
+
+12
+00:00:41,175 --> 00:00:45,850
+The first is the input, where you ask whether somebody's trying to steer the agent.
+
+13
+00:00:46,200 --> 00:00:50,550
+A small model screens the reviews, and outside text gets a label.
+
+14
+00:00:51,250 --> 00:00:55,375
+That takes some work off the other layers, but it will always miss something.
+
+15
+00:00:56,075 --> 00:00:59,575
+So the second place is the agent's tools and permissions.
+
+16
+00:00:59,925 --> 00:01:02,125
+What's the worst this agent could do?
+
+17
+00:01:02,875 --> 00:01:05,725
+You decide that, whatever the model believes.
+
+18
+00:01:06,425 --> 00:01:10,750
+You choose its tools, how much it may order and how many steps it may take.
+
+19
+00:01:11,100 --> 00:01:15,150
+Even a model that's been fooled can't use a tool it doesn't have.
+
+20
+00:01:15,850 --> 00:01:17,700
+Then comes the output.
+
+21
+00:01:18,050 --> 00:01:22,591
+Before an order takes effect, your code compares it with the menu and the stock,
+
+22
+00:01:22,591 --> 00:01:24,350
+and works out the total itself.
+
+23
+00:01:25,050 --> 00:01:28,152
+It also stops any reply with an unknown link in it,
+
+24
+00:01:28,152 --> 00:01:30,525
+and it never asks what the model meant.
+
+25
+00:01:31,225 --> 00:01:33,400
+The fourth place is monitoring.
+
+26
+00:01:33,750 --> 00:01:38,075
+You record every step, so you can find out what the other layers let through.
+
+27
+00:01:38,775 --> 00:01:40,509
+With your safeguards in order,
+
+28
+00:01:40,509 --> 00:01:45,250
+you can check them against published lists of the most important risks for agents.
+
+29
+00:01:45,950 --> 00:01:47,800
+Take prompt injection.
+
+30
+00:01:48,150 --> 00:01:51,457
+The café has a screen, few tools and a check on replies,
+
+31
+00:01:51,457 --> 00:01:54,350
+so if the screen fails, there are still two more.
+
+32
+00:01:55,050 --> 00:01:58,950
+Every risk should have at least two protections, in different places.
+
+33
+00:01:59,300 --> 00:02:02,500
+When a risk has only one, you know where to add the next.
+
+34
+00:02:03,200 --> 00:02:06,975
+You might think that screening every message makes the rest overkill.
+
+35
+00:02:07,325 --> 00:02:10,825
+But the other layers are there for the day when the screen is wrong.
+
+36
+00:02:11,525 --> 00:02:15,625
+Say you want the assistant to text customers when their order's ready.
+
+37
+00:02:15,975 --> 00:02:19,200
+What's the worst it could send, and to how many people?
+
+38
+00:02:19,900 --> 00:02:23,393
+Go through all four places again whenever you add a tool,
+
+39
+00:02:23,393 --> 00:02:26,150
+because every new one changes the worst case.
+
+40
+00:02:26,850 --> 00:02:29,525
+So is one safeguard enough for an agent?
+
+41
+00:02:30,275 --> 00:02:32,475
+No, because each one can fail.
+
+42
+00:02:32,825 --> 00:02:37,275
+Check what comes in, what the agent may do, what goes out and what happened.
+
+43
+00:02:37,975 --> 00:02:40,675
+Next, you'll limit what each agent can do.

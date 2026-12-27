@@ -1,0 +1,183 @@
+1
+00:00:00,200 --> 00:00:03,425
+Can an agent research suppliers and place orders?
+
+2
+00:00:04,175 --> 00:00:05,714
+That's the final project,
+
+3
+00:00:05,714 --> 00:00:09,900
+a supplier research agent that has to ask before it orders anything.
+
+4
+00:00:10,600 --> 00:00:12,575
+Here's what the owner asks.
+
+5
+00:00:12,925 --> 00:00:16,279
+Which suppliers sell oat milk to cafés, at what price,
+
+6
+00:00:16,279 --> 00:00:18,825
+and with what minimum order and delivery?
+
+7
+00:00:19,525 --> 00:00:22,346
+After that, it should ask for a trial order of
+
+8
+00:00:22,346 --> 00:00:25,350
+twenty-four cartons from a supplier called OatCo.
+
+9
+00:00:26,050 --> 00:00:31,033
+That's harder than it sounds, because nobody at the café controls those web pages,
+
+10
+00:00:31,033 --> 00:00:34,800
+one of them contains an attack, and the last step costs money.
+
+11
+00:00:35,500 --> 00:00:38,354
+So you'll need most of what track three covered,
+
+12
+00:00:38,354 --> 00:00:42,575
+from search and untrusted pages to approval, traces and checked quotes.
+
+13
+00:00:43,275 --> 00:00:45,600
+The agent does get a tool for ordering,
+
+14
+00:00:45,600 --> 00:00:49,475
+but every order stops at a gate until a member of staff says yes.
+
+15
+00:00:50,175 --> 00:00:53,750
+And even after that yes, nothing goes out by itself.
+
+16
+00:00:54,100 --> 00:00:57,425
+The order lands in an outbox, and the staff send it.
+
+17
+00:00:58,125 --> 00:01:03,150
+While the agent works, your code records every step and which pages it really read.
+
+18
+00:01:03,850 --> 00:01:07,800
+The agent writes its report freely, so it may contain mistakes.
+
+19
+00:01:08,150 --> 00:01:11,106
+That's why a second request writes the facts again,
+
+20
+00:01:11,106 --> 00:01:13,250
+from the pages alone and with quotes.
+
+21
+00:01:13,950 --> 00:01:17,900
+Then your code takes out every statement whose quote isn't on the page.
+
+22
+00:01:18,250 --> 00:01:22,175
+It also warns you when there are fewer than three different sources.
+
+23
+00:01:22,875 --> 00:01:26,150
+When we ran it, the agent read two supplier pages.
+
+24
+00:01:26,500 --> 00:01:30,425
+It saw a third supplier too, but only in the preview of a search.
+
+25
+00:01:31,125 --> 00:01:33,143
+So this run fails our first test,
+
+26
+00:01:33,143 --> 00:01:36,750
+which asks for at least three pages, and the check said so.
+
+27
+00:01:37,450 --> 00:01:40,350
+The agent's own report also had a mistake.
+
+28
+00:01:40,700 --> 00:01:44,195
+It listed the minimum order for Greenfields Foods as missing,
+
+29
+00:01:44,195 --> 00:01:46,200
+when the page says there isn't one.
+
+30
+00:01:46,900 --> 00:01:48,766
+The checked report has that right,
+
+31
+00:01:48,766 --> 00:01:52,225
+because it only holds statements whose quotes are on the pages.
+
+32
+00:01:52,925 --> 00:01:55,094
+And the trial order waited for a yes,
+
+33
+00:01:55,094 --> 00:01:58,200
+so now it sits in the outbox with the right quantity.
+
+34
+00:01:58,900 --> 00:02:02,375
+You might think that all these protections make the agent safe.
+
+35
+00:02:02,725 --> 00:02:04,932
+But each of them only lowers a risk,
+
+36
+00:02:04,932 --> 00:02:07,875
+which is why the order still waits for a person.
+
+37
+00:02:08,575 --> 00:02:12,186
+Now let the staff say no, or take a price away from a page,
+
+38
+00:02:12,186 --> 00:02:13,900
+and see what the agent does.
+
+39
+00:02:14,250 --> 00:02:17,050
+Every failure you find is a new test case.
+
+40
+00:02:17,750 --> 00:02:21,225
+So can an agent research suppliers and place orders?
+
+41
+00:02:21,975 --> 00:02:24,703
+It can do the research and propose the order,
+
+42
+00:02:24,703 --> 00:02:28,400
+while code checks the facts and a person decides about money.
+
+43
+00:02:29,100 --> 00:02:31,025
+That's the end of the course.
+
+44
+00:02:31,375 --> 00:02:35,375
+You've built three agents, and none of them depends on one provider.
+
+45
+00:02:36,075 --> 00:02:40,134
+For your own project, start with the simplest version that could work,
+
+46
+00:02:40,134 --> 00:02:43,150
+and write down ten real cases before you improve it.

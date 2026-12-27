@@ -6,6 +6,8 @@ kind: build
 summary: "The final project: an agent that researches suppliers with any model, backs every fact with a checked quote, and asks before it orders."
 goal: "Build a research agent with untrusted pages, an approval, tracing and checked quotes, and judge a run by what it did."
 requires: [citations, human-approval, injection-defenses, traces]
+youtube: I86wGWAuhAo
+youtubeLength: "2:43"
 aliases: [hardening-the-research-agent]
 tags: [project, research, safety, citations]
 related: [research-agents, citations, human-approval, project-order-assistant-eval]

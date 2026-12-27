@@ -1,0 +1,187 @@
+1
+00:00:00,200 --> 00:00:02,400
+How does an agent do research?
+
+2
+00:00:03,150 --> 00:00:05,771
+Research agents search, read what they find,
+
+3
+00:00:05,771 --> 00:00:08,750
+and then go looking for whatever is still missing.
+
+4
+00:00:09,450 --> 00:00:12,888
+The café's oat-milk supplier has just raised its prices,
+
+5
+00:00:12,888 --> 00:00:15,650
+so the owner wants to know who else sells it.
+
+6
+00:00:16,350 --> 00:00:19,325
+The café's own documents can't help with that.
+
+7
+00:00:19,675 --> 00:00:23,550
+Somebody has to go out on the web and read what the suppliers say.
+
+8
+00:00:24,250 --> 00:00:25,979
+And one search won't be enough,
+
+9
+00:00:25,979 --> 00:00:29,325
+because what you do next depends on what the last page said.
+
+10
+00:00:29,675 --> 00:00:32,000
+That's why it's a job for an agent.
+
+11
+00:00:32,700 --> 00:00:34,750
+The agent starts with a plan.
+
+12
+00:00:35,100 --> 00:00:39,650
+For every supplier, it needs the price, the minimum order and the delivery.
+
+13
+00:00:40,350 --> 00:00:44,211
+Then it searches with a few words and opens the promising pages,
+
+14
+00:00:44,211 --> 00:00:46,925
+because a preview only shows the first words.
+
+15
+00:00:47,625 --> 00:00:50,300
+What turns this into research is the next step,
+
+16
+00:00:50,300 --> 00:00:53,715
+when the agent looks at what it has and asks what's missing,
+
+17
+00:00:53,715 --> 00:00:55,650
+like a supplier with no price yet.
+
+18
+00:00:56,350 --> 00:00:58,800
+So it searches again for exactly that.
+
+19
+00:00:59,150 --> 00:01:00,561
+Then it writes the answer,
+
+20
+00:01:00,561 --> 00:01:04,250
+with a source for each fact and a list of whatever it couldn't find.
+
+21
+00:01:04,950 --> 00:01:08,013
+The search itself can come from your model's provider,
+
+22
+00:01:08,013 --> 00:01:10,850
+or from a search service that your own tool calls.
+
+23
+00:01:11,550 --> 00:01:14,570
+This lesson uses a small practice web instead,
+
+24
+00:01:14,570 --> 00:01:18,575
+with five made-up pages, so that anybody can run it for free.
+
+25
+00:01:19,275 --> 00:01:23,475
+One of those pages contains an attack, as you'd find on the real web.
+
+26
+00:01:23,825 --> 00:01:28,450
+So whatever comes back is marked as untrusted before the model sees it.
+
+27
+00:01:29,150 --> 00:01:31,157
+There's always another page, though,
+
+28
+00:01:31,157 --> 00:01:34,000
+so decide what the end looks like before you start.
+
+29
+00:01:34,700 --> 00:01:38,350
+Here, that means three suppliers, each with those three facts.
+
+30
+00:01:38,700 --> 00:01:41,793
+And in case it never gets there, limit the searches,
+
+31
+00:01:41,793 --> 00:01:43,875
+the steps, the time and the tokens.
+
+32
+00:01:44,575 --> 00:01:47,775
+You might think that more searching gives a better answer.
+
+33
+00:01:48,125 --> 00:01:50,244
+But every page fills the context,
+
+34
+00:01:50,244 --> 00:01:53,775
+and after a while the agent reads the same facts again.
+
+35
+00:01:54,475 --> 00:01:56,896
+When we ran it, the agent read two pages,
+
+36
+00:01:56,896 --> 00:02:00,675
+then searched again with other words and found a third supplier.
+
+37
+00:02:01,375 --> 00:02:06,150
+Its answer covered all three, and it said plainly that one price was missing.
+
+38
+00:02:06,850 --> 00:02:09,275
+The page with the attack never came up.
+
+39
+00:02:09,625 --> 00:02:12,659
+So we asked for the ten best oat milks five times,
+
+40
+00:02:12,659 --> 00:02:15,450
+and in four of those runs the agent opened it.
+
+41
+00:02:16,150 --> 00:02:18,150
+It never obeyed that page.
+
+42
+00:02:18,500 --> 00:02:22,511
+But one answer did pass on its claim that a supplier had closed,
+
+43
+00:02:22,511 --> 00:02:27,275
+so our rule about untrusted text made the attack weaker without removing it.
+
+44
+00:02:27,975 --> 00:02:30,325
+So how does an agent do research?
+
+45
+00:02:31,075 --> 00:02:34,294
+It searches, reads, finds the gaps and searches again,
+
+46
+00:02:34,294 --> 00:02:37,275
+until it reaches a goal you can check, or a limit.
+
+47
+00:02:37,975 --> 00:02:41,125
+In the next lesson, you'll tie each fact to its source.

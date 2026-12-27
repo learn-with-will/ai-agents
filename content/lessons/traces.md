@@ -6,6 +6,8 @@ kind: task
 summary: "Record every step of an agent's run as a trace with OpenTelemetry: one span for the task, one for each model request and one for each tool call."
 goal: "Record an agent's model requests and tool calls as spans without changing its loop, and read the trace of one run."
 requires: [the-agent-loop, project-order-assistant, long-term-memory]
+youtube: FPJJ5SNIJRc
+youtubeLength: "2:39"
 api: ["start_as_current_span", "TracedModel", "traced"]
 aliases: [why-agents-need-tracing, structured-trace-anatomy]
 tags: [observability, tracing, opentelemetry, debugging]

@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,575
+Can one model call check another?
+
+2
+00:00:03,325 --> 00:00:05,655
+That's the evaluator-optimizer pattern,
+
+3
+00:00:05,655 --> 00:00:10,075
+where one call writes something and a second one looks for problems in it.
+
+4
+00:00:10,775 --> 00:00:15,075
+Say your café gets a bad review from someone whose latte was cold.
+
+5
+00:00:15,425 --> 00:00:18,400
+Nobody said sorry, so they're never coming back.
+
+6
+00:00:19,100 --> 00:00:20,850
+A good reply is short.
+
+7
+00:00:21,200 --> 00:00:24,762
+It apologizes, names what went wrong and offers to talk,
+
+8
+00:00:24,762 --> 00:00:27,625
+but it doesn't promise anybody a free coffee.
+
+9
+00:00:28,325 --> 00:00:31,875
+Your code can check the length, because it can count the words.
+
+10
+00:00:32,225 --> 00:00:36,150
+It can't tell whether the reply names this customer's real problem.
+
+11
+00:00:36,850 --> 00:00:40,950
+A second model call can tell, as long as you say what it should look for.
+
+12
+00:00:41,650 --> 00:00:45,250
+So the writer drafts a reply, and the evaluator checks it.
+
+13
+00:00:45,600 --> 00:00:50,375
+If it finds a problem, its feedback goes back to the writer, who tries again.
+
+14
+00:00:51,075 --> 00:00:53,600
+The evaluator needs clear criteria.
+
+15
+00:00:53,950 --> 00:00:56,191
+If you ask it whether a reply is good,
+
+16
+00:00:56,191 --> 00:01:00,025
+the answer will be vague, and the writer can't do much with that.
+
+17
+00:01:00,725 --> 00:01:02,925
+So ask about things it can find.
+
+18
+00:01:03,275 --> 00:01:05,200
+Does the reply say sorry?
+
+19
+00:01:05,950 --> 00:01:07,850
+Does it name what went wrong?
+
+20
+00:01:08,600 --> 00:01:10,750
+Does it offer anything for free?
+
+21
+00:01:11,450 --> 00:01:15,336
+Your code turns the answers into a list of advice for the writer,
+
+22
+00:01:15,336 --> 00:01:18,325
+and when that list is empty, the reply has passed.
+
+23
+00:01:19,025 --> 00:01:22,050
+One check stays in your code, and that's the length.
+
+24
+00:01:22,400 --> 00:01:26,075
+Counting words is something code does better than a model.
+
+25
+00:01:26,775 --> 00:01:30,650
+And you need a limit, because two calls can disagree forever.
+
+26
+00:01:31,000 --> 00:01:36,275
+After three rounds, the loop ends, and the owner reads the reply before it's posted.
+
+27
+00:01:36,975 --> 00:01:40,250
+When we tried it, we tested the evaluator first.
+
+28
+00:01:40,600 --> 00:01:45,225
+We gave it a bad reply that said, "Please come back, your next coffee is on us!"
+
+29
+00:01:45,925 --> 00:01:48,000
+It found all three problems.
+
+30
+00:01:48,350 --> 00:01:51,069
+There was no apology, nothing about what went wrong,
+
+31
+00:01:51,069 --> 00:01:53,475
+and the free coffee shouldn't have been there.
+
+32
+00:01:54,175 --> 00:01:58,100
+Then the writer had its turn, and its first draft passed at once.
+
+33
+00:01:58,450 --> 00:02:00,875
+So the loop was over after one round.
+
+34
+00:02:01,575 --> 00:02:05,400
+You might think it's pointless when the same model checks what it wrote.
+
+35
+00:02:05,750 --> 00:02:10,150
+In the last chapter, a model that got nothing new to go on did badly.
+
+36
+00:02:10,850 --> 00:02:16,275
+Here, the second call gets criteria and a single job, which is to look for problems.
+
+37
+00:02:16,625 --> 00:02:19,775
+That makes the difference, although it can still miss some.
+
+38
+00:02:20,475 --> 00:02:23,420
+A made-up promise could get through, for example,
+
+39
+00:02:23,420 --> 00:02:26,125
+because none of our criteria asks about that.
+
+40
+00:02:26,475 --> 00:02:29,150
+If it matters to you, add a criterion.
+
+41
+00:02:29,850 --> 00:02:34,300
+Every round costs two calls, so keep this pattern for texts that matter.
+
+42
+00:02:35,000 --> 00:02:37,525
+So can one model call check another?
+
+43
+00:02:38,275 --> 00:02:41,925
+Yes, if the criteria are clear and the rounds are limited.
+
+44
+00:02:42,275 --> 00:02:44,925
+Whatever doesn't pass goes to a person.
+
+45
+00:02:45,625 --> 00:02:49,675
+Next, chapter fourteen looks at several agents working together.

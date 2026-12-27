@@ -6,6 +6,8 @@ kind: concept
 summary: "Code that an agent writes should run where it can't do harm: what a sandbox limits, how to start one yourself, and what providers offer."
 goal: "Explain what a sandbox limits, compare a container of your own with a provider's sandbox, and choose the network access for each."
 requires: [built-in-tools, least-privilege]
+youtube: ms3QSNWWJcU
+youtubeLength: "2:36"
 aliases: [sandboxing-side-effects]
 tags: [security, sandbox, code-execution, containers]
 related: [least-privilege, built-in-tools, managed-agents, data-exfiltration]

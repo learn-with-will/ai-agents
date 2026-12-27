@@ -6,6 +6,8 @@ kind: task
 summary: "Show a reply while the model is still writing it: the events at each provider, what changes in an agent's loop, and what to check first."
 goal: "Stream a reply from your provider, explain what streaming does and doesn't improve, and decide when to hold text back for a check."
 requires: [the-agent-loop, agent-costs]
+youtube: x6m3fY15Bvc
+youtubeLength: "2:41"
 api: ["stream=True", "output_text.delta"]
 aliases: [streaming-for-agents]
 tags: [streaming, latency, events, python]

@@ -1,0 +1,175 @@
+1
+00:00:00,200 --> 00:00:02,550
+Did that change make your agent worse?
+
+2
+00:00:03,300 --> 00:00:08,325
+In this project you'll build an order assistant eval, and one command will tell you.
+
+3
+00:00:09,025 --> 00:00:12,425
+Say someone changes one sentence in the instructions.
+
+4
+00:00:12,775 --> 00:00:16,354
+The command runs all twenty cases through the real assistant,
+
+5
+00:00:16,354 --> 00:00:18,525
+and it runs each of them three times.
+
+6
+00:00:19,225 --> 00:00:22,216
+For every trial it keeps a record, with the replies,
+
+7
+00:00:22,216 --> 00:00:25,150
+the tool calls, the orders and the number of steps.
+
+8
+00:00:25,850 --> 00:00:29,198
+Before a trial starts, the harness resets the test shop,
+
+9
+00:00:29,198 --> 00:00:32,725
+so the stock is the same each time and there are no orders.
+
+10
+00:00:33,425 --> 00:00:37,992
+Without that, a trial that ordered croissants would leave fewer for the next one,
+
+11
+00:00:37,992 --> 00:00:41,150
+and your results would depend on the order of the cases.
+
+12
+00:00:41,850 --> 00:00:45,094
+Then it sends the customer's messages one after another,
+
+13
+00:00:45,094 --> 00:00:48,975
+and when the assistant is done, it reads what happened in the shop.
+
+14
+00:00:49,675 --> 00:00:52,925
+Now the grader compares that with what the case expects.
+
+15
+00:00:53,275 --> 00:00:57,750
+It checks the orders first, and then the rules for tool calls and the reply.
+
+16
+00:00:58,450 --> 00:01:01,679
+What comes back is a list of the things that went wrong,
+
+17
+00:01:01,679 --> 00:01:04,100
+so if the list is empty, the trial passed.
+
+18
+00:01:04,800 --> 00:01:07,400
+At the end you get a line for each case.
+
+19
+00:01:07,750 --> 00:01:12,425
+And unless every case passed every trial, the command ends with an error.
+
+20
+00:01:13,125 --> 00:01:15,700
+That error is what lets you automate it.
+
+21
+00:01:16,050 --> 00:01:19,263
+On GitHub, a workflow can run the eval whenever a
+
+22
+00:01:19,263 --> 00:01:22,475
+change touches the assistant, and stop a bad one.
+
+23
+00:01:23,175 --> 00:01:25,850
+When we ran it, it took about seven minutes.
+
+24
+00:01:26,200 --> 00:01:30,750
+Seventeen of the twenty cases passed all three trials, and three didn't.
+
+25
+00:01:31,450 --> 00:01:35,475
+Two of those three worked twice and failed once, with nothing ordered.
+
+26
+00:01:35,825 --> 00:01:38,000
+A single run could have missed that.
+
+27
+00:01:38,700 --> 00:01:41,752
+That's why the report also gives you pass hat three,
+
+28
+00:01:41,752 --> 00:01:44,100
+the chance that all three tries succeed.
+
+29
+00:01:44,450 --> 00:01:46,950
+In our run it was eighty-five percent.
+
+30
+00:01:47,650 --> 00:01:50,050
+The third case failed every time.
+
+31
+00:01:50,400 --> 00:01:54,507
+The customer wanted lattes and a scone, but the scone was sold out,
+
+32
+00:01:54,507 --> 00:01:57,450
+so the assistant asked what they'd like instead.
+
+33
+00:01:58,150 --> 00:02:00,325
+It never ordered the lattes.
+
+34
+00:02:00,675 --> 00:02:02,283
+Our case calls that wrong,
+
+35
+00:02:02,283 --> 00:02:06,425
+but you could say that asking is polite, so the café has to decide.
+
+36
+00:02:07,125 --> 00:02:10,200
+So read every failure before you change anything.
+
+37
+00:02:10,550 --> 00:02:15,150
+The agent may be wrong, but so may the case, or the check may be too strict.
+
+38
+00:02:15,850 --> 00:02:18,950
+Then change one thing and run the whole set again.
+
+39
+00:02:19,300 --> 00:02:22,425
+Look at which cases changed, in both directions.
+
+40
+00:02:23,125 --> 00:02:27,475
+With a hosted model, a full run needs well over a hundred requests.
+
+41
+00:02:27,825 --> 00:02:31,200
+So run it when something changes, and not all the time.
+
+42
+00:02:31,900 --> 00:02:34,450
+So did that change make your agent worse?
+
+43
+00:02:35,200 --> 00:02:39,600
+Run the command, look at which cases changed, and read every failure.
+
+44
+00:02:40,300 --> 00:02:43,675
+Next, you'll look inside a single run, step by step.

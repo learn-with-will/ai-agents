@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,125
+Where did the agent get that?
+
+2
+00:00:02,875 --> 00:00:04,677
+Citations are there to tell you,
+
+3
+00:00:04,677 --> 00:00:08,900
+because they link each statement to the place in a source that supports it.
+
+4
+00:00:09,600 --> 00:00:13,527
+A customer asks whether the croissant is safe with a nut allergy,
+
+5
+00:00:13,527 --> 00:00:16,850
+and the assistant finds the allergen sheet and answers.
+
+6
+00:00:17,550 --> 00:00:21,450
+But did it read the line about the croissant or the one about the scone?
+
+7
+00:00:22,200 --> 00:00:25,650
+If you can't see where a statement comes from, you can't check it.
+
+8
+00:00:26,350 --> 00:00:28,975
+So ask the model for more than the answer.
+
+9
+00:00:29,325 --> 00:00:31,668
+You want each statement together with its
+
+10
+00:00:31,668 --> 00:00:34,125
+source and the exact words that support it.
+
+11
+00:00:34,825 --> 00:00:39,443
+Structured outputs give that a fixed form, so for every fact you get a statement,
+
+12
+00:00:39,443 --> 00:00:42,750
+the name of its source, and a quote that's copied exactly.
+
+13
+00:00:43,450 --> 00:00:47,525
+The form also needs a place for whatever the sources don't answer.
+
+14
+00:00:47,875 --> 00:00:51,700
+Without one, the model is more likely to fill the gap itself.
+
+15
+00:00:52,400 --> 00:00:54,309
+This works with every provider,
+
+16
+00:00:54,309 --> 00:00:59,175
+and the source can be one of the café's documents, a web page or a saved email.
+
+17
+00:00:59,875 --> 00:01:02,557
+Still, the model copies those quotes itself,
+
+18
+00:01:02,557 --> 00:01:05,300
+so it can make mistakes, or even make one up.
+
+19
+00:01:05,650 --> 00:01:08,825
+Your code can find out, because it has the source too.
+
+20
+00:01:09,525 --> 00:01:13,824
+Line breaks and capital letters may differ, but the words have to match,
+
+21
+00:01:13,824 --> 00:01:16,750
+and a statement without a real quote is left out.
+
+22
+00:01:17,450 --> 00:01:21,175
+What code can't tell is whether the quote supports the statement.
+
+23
+00:01:21,525 --> 00:01:23,955
+If the model says the croissant is safe,
+
+24
+00:01:23,955 --> 00:01:27,175
+and adds a real quote about almonds, that would pass.
+
+25
+00:01:27,875 --> 00:01:32,675
+For that you need a person, or a judge like the one you met in the chapter on evals.
+
+26
+00:01:33,375 --> 00:01:36,000
+We tried it with that customer's question.
+
+27
+00:01:36,350 --> 00:01:38,426
+The statement about nuts held up,
+
+28
+00:01:38,426 --> 00:01:42,075
+with a real quote saying the new bakery also uses almonds.
+
+29
+00:01:42,775 --> 00:01:46,000
+We'd asked for the price as well, and that went badly.
+
+30
+00:01:46,350 --> 00:01:48,581
+The price isn't on the allergen sheet,
+
+31
+00:01:48,581 --> 00:01:51,400
+so the model should have listed it as not found.
+
+32
+00:01:52,100 --> 00:01:55,650
+Instead it wrote a sentence of its own and called it a quote.
+
+33
+00:01:56,000 --> 00:02:00,500
+The check found no such words in the sources, so that statement was left out.
+
+34
+00:02:01,200 --> 00:02:04,000
+Some providers can add citations for you.
+
+35
+00:02:04,350 --> 00:02:07,802
+That's more convenient, but each one does it differently,
+
+36
+00:02:07,802 --> 00:02:09,800
+and some combinations don't work.
+
+37
+00:02:10,500 --> 00:02:15,175
+Even then, a citation only shows where a statement is supposed to come from.
+
+38
+00:02:15,525 --> 00:02:17,875
+So open some of them and compare.
+
+39
+00:02:18,575 --> 00:02:22,850
+And when a citation turns out to be wrong, take the statement out with it.
+
+40
+00:02:23,550 --> 00:02:25,550
+So where did the agent get that?
+
+41
+00:02:26,300 --> 00:02:29,100
+Have it give you the source and the exact words.
+
+42
+00:02:29,450 --> 00:02:34,000
+Code can check that they're really there, and a person can judge whether they fit.
+
+43
+00:02:34,700 --> 00:02:37,825
+Next, a project brings the whole course together.

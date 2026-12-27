@@ -6,6 +6,8 @@ kind: task
 summary: "Build one helper for sales questions with four frameworks, see what each brings and which models it accepts, and decide if you need one."
 goal: "Build a small agent with a framework, compare four of them, and decide what a framework gives you and what it costs."
 requires: [agent-platforms, least-privilege]
+youtube: YhH-jfgqIwM
+youtubeLength: "2:42"
 api: ["Agent", "LlmAgent", "StateGraph"]
 tags: [deployment, frameworks, langgraph, agents-sdk, adk]
 related: [agent-platforms, managed-agents, least-privilege, human-approval]

@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,600
+Why pay to read the same text twice?
+
+2
+00:00:03,350 --> 00:00:08,550
+With prompt caching, the provider reuses work it has already done, at a lower price.
+
+3
+00:00:09,250 --> 00:00:12,853
+Every step of the café's assistant sends the instructions,
+
+4
+00:00:12,853 --> 00:00:15,525
+the tools and the whole conversation again.
+
+5
+00:00:15,875 --> 00:00:19,150
+You can't avoid that, because the model keeps nothing.
+
+6
+00:00:19,850 --> 00:00:24,062
+But the provider has just processed most of that text for the request before,
+
+7
+00:00:24,062 --> 00:00:26,250
+so it doesn't have to do the work twice.
+
+8
+00:00:26,950 --> 00:00:28,491
+To find what it can reuse,
+
+9
+00:00:28,491 --> 00:00:32,700
+the cache compares a new request with the earlier ones, from the start.
+
+10
+00:00:33,400 --> 00:00:37,750
+As long as the beginning is exactly the same, it comes from the cache.
+
+11
+00:00:38,100 --> 00:00:41,176
+At the first difference, normal processing begins,
+
+12
+00:00:41,176 --> 00:00:43,575
+and everything after it counts in full.
+
+13
+00:00:44,275 --> 00:00:49,000
+That suits an agent, because each of its requests begins with the previous one,
+
+14
+00:00:49,000 --> 00:00:50,675
+so most of it can be reused.
+
+15
+00:00:51,375 --> 00:00:53,469
+Some providers do this by themselves,
+
+16
+00:00:53,469 --> 00:00:57,600
+and with others you mark the point up to which the text should be reused.
+
+17
+00:00:58,300 --> 00:01:00,450
+There's a minimum length as well.
+
+18
+00:01:00,800 --> 00:01:03,355
+A request that's shorter than that isn't cached,
+
+19
+00:01:03,355 --> 00:01:05,325
+and you don't get a message about it.
+
+20
+00:01:06,025 --> 00:01:08,327
+And the entries disappear after a while,
+
+21
+00:01:08,327 --> 00:01:12,125
+so don't expect to save anything on requests that are hours apart.
+
+22
+00:01:12,825 --> 00:01:17,500
+You can see the effect for free on your own computer, in time instead of money.
+
+23
+00:01:17,850 --> 00:01:22,750
+We sent a long text to a local model, and it took five point seven seconds.
+
+24
+00:01:23,450 --> 00:01:26,431
+When we sent a request with the same beginning again,
+
+25
+00:01:26,431 --> 00:01:29,525
+it only took two seconds, so about a third of the time.
+
+26
+00:01:30,225 --> 00:01:33,550
+Then we added one line at the top, with the time on it.
+
+27
+00:01:33,900 --> 00:01:38,875
+Now everything after it had to be read again, and that took five point nine seconds.
+
+28
+00:01:39,575 --> 00:01:42,800
+So anything that changes near the start breaks the cache.
+
+29
+00:01:43,150 --> 00:01:47,750
+The time does that, and so does a customer's name at the top of the instructions.
+
+30
+00:01:48,450 --> 00:01:50,801
+A different list of tools breaks it too,
+
+31
+00:01:50,801 --> 00:01:54,150
+or the same tools in another order, or a different model.
+
+32
+00:01:54,850 --> 00:01:58,201
+That's why you put the parts that never change first:
+
+33
+00:01:58,201 --> 00:02:00,350
+tools, instructions and documents.
+
+34
+00:02:00,700 --> 00:02:03,125
+Whatever changes goes to the end.
+
+35
+00:02:03,825 --> 00:02:05,966
+If the model needs to know the time,
+
+36
+00:02:05,966 --> 00:02:09,475
+add it to the latest message, where nothing comes after it.
+
+37
+00:02:10,175 --> 00:02:12,675
+You might think it works once you've set it up.
+
+38
+00:02:13,025 --> 00:02:15,434
+Better check, because each reply tells you
+
+39
+00:02:15,434 --> 00:02:17,900
+how many of its tokens came from the cache.
+
+40
+00:02:18,600 --> 00:02:21,521
+If your second request reports zero cached tokens,
+
+41
+00:02:21,521 --> 00:02:24,150
+look for something that changes at the start.
+
+42
+00:02:24,850 --> 00:02:27,325
+So why pay to read the same text twice?
+
+43
+00:02:28,075 --> 00:02:30,540
+Keep the start of your requests unchanged,
+
+44
+00:02:30,540 --> 00:02:33,650
+and that part costs a small part of the normal price.
+
+45
+00:02:34,350 --> 00:02:37,500
+Next, you'll look at other ways to lower the cost.

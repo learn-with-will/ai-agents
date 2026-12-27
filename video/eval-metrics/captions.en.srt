@@ -1,0 +1,183 @@
+1
+00:00:00,200 --> 00:00:02,975
+Is an agent that usually works good enough?
+
+2
+00:00:03,725 --> 00:00:07,900
+Eval metrics put a number on “usually”, so that you can decide.
+
+3
+00:00:08,600 --> 00:00:12,375
+The café runs its twenty cases once, and nineteen pass.
+
+4
+00:00:12,725 --> 00:00:16,150
+Then it runs them again, and this time only eighteen do.
+
+5
+00:00:16,850 --> 00:00:18,775
+So did the agent get worse?
+
+6
+00:00:19,525 --> 00:00:20,964
+You can't tell from that,
+
+7
+00:00:20,964 --> 00:00:25,050
+because the agent takes a different way each time, and the runs differ.
+
+8
+00:00:25,750 --> 00:00:28,475
+The number to start with is the success rate.
+
+9
+00:00:28,825 --> 00:00:31,700
+It's the share of trials that passed every check.
+
+10
+00:00:32,400 --> 00:00:35,127
+Report it for each case as well as in total,
+
+11
+00:00:35,127 --> 00:00:39,775
+because ninety-three percent hides the fact that one case fails every time.
+
+12
+00:00:40,475 --> 00:00:43,575
+A few more numbers show how the agent got there.
+
+13
+00:00:43,925 --> 00:00:46,548
+Steps can reveal that it goes in circles,
+
+14
+00:00:46,548 --> 00:00:50,450
+tokens that runs get expensive, and time that customers wait.
+
+15
+00:00:51,150 --> 00:00:54,575
+Say a task used to need three steps and now needs eight.
+
+16
+00:00:54,925 --> 00:00:59,175
+The agent still passes, but it's become slower and more expensive.
+
+17
+00:00:59,875 --> 00:01:03,775
+Now run each case several times, and a new question comes up.
+
+18
+00:01:04,125 --> 00:01:08,175
+Is it enough to be right once, or does it have to be right every time?
+
+19
+00:01:08,875 --> 00:01:11,275
+The first number is called pass at three.
+
+20
+00:01:11,625 --> 00:01:14,850
+It's the chance that at least one of three tries succeeds.
+
+21
+00:01:15,550 --> 00:01:19,304
+That suits work where a person picks the best of several drafts,
+
+22
+00:01:19,304 --> 00:01:21,650
+because one good draft is all they need.
+
+23
+00:01:22,350 --> 00:01:24,675
+But a customer has no such choice.
+
+24
+00:01:25,025 --> 00:01:29,025
+Each one gets a single try, and the next customer gets another.
+
+25
+00:01:29,725 --> 00:01:33,625
+So for customers there's a second number, called pass hat three.
+
+26
+00:01:33,975 --> 00:01:36,650
+It's the chance that all three tries succeed.
+
+27
+00:01:37,350 --> 00:01:39,000
+And it's much stricter.
+
+28
+00:01:39,350 --> 00:01:42,237
+If a case works seventy-five percent of the time,
+
+29
+00:01:42,237 --> 00:01:46,775
+you'll see three successes in a row only about forty-two percent of the time.
+
+30
+00:01:47,475 --> 00:01:50,925
+You can see the difference with four trials where one fails.
+
+31
+00:01:51,275 --> 00:01:55,475
+Pass at three still says a hundred percent, as if nothing had happened.
+
+32
+00:01:56,175 --> 00:01:59,050
+Pass hat three falls to twenty-five percent.
+
+33
+00:01:59,400 --> 00:02:02,175
+For the order assistant, that's the honest one.
+
+34
+00:02:02,875 --> 00:02:06,750
+You might think it's reliable because it passed every case once.
+
+35
+00:02:07,100 --> 00:02:12,550
+But researchers found that even the best agents of 2024 were inconsistent.
+
+36
+00:02:13,250 --> 00:02:14,464
+In their shop tasks,
+
+37
+00:02:14,464 --> 00:02:19,075
+the chance of succeeding eight times in a row was below twenty-five percent.
+
+38
+00:02:19,775 --> 00:02:22,225
+Be careful with small samples, though.
+
+39
+00:02:22,575 --> 00:02:24,820
+If you only run three trials a case,
+
+40
+00:02:24,820 --> 00:02:28,625
+going from ninety-three percent to ninety may just be chance.
+
+41
+00:02:29,325 --> 00:02:32,975
+So look at which cases changed, and run those more often.
+
+42
+00:02:33,325 --> 00:02:37,200
+One that always passed and now fails twice is a clear signal.
+
+43
+00:02:37,900 --> 00:02:40,800
+So is an agent that usually works good enough?
+
+44
+00:02:41,550 --> 00:02:44,600
+It can be, if a person picks the best result.
+
+45
+00:02:44,950 --> 00:02:48,000
+For customers, every try has to succeed.
+
+46
+00:02:48,700 --> 00:02:51,350
+Next, you'll judge the things that code can't.

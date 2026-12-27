@@ -6,6 +6,8 @@ kind: build
 summary: "Put Track 2 together: an agent that plans a catering order, reads the café's notes and proposes a quote that code prices and checks."
 goal: "Build the café's catering agent from planning, retrieval, structured outputs and checks in code, and keep its supplier order a draft."
 requires: [planning, agentic-retrieval, output-validation, self-correction]
+youtube: ZO3eBAP8TL0
+youtubeLength: "2:44"
 tags: [project, planning, retrieval, structured-outputs]
 related: [planning, agentic-retrieval, output-validation, human-approval]
 ---

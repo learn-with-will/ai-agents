@@ -6,6 +6,8 @@ kind: build
 summary: "Build one command that runs 20 cases through the order assistant several times, checks orders and rules, and fails when something got worse."
 goal: "Build and run an eval for the order assistant that resets the shop, checks outcomes and tool calls, and reports how reliable it is."
 requires: [test-sets, eval-metrics, llm-as-a-judge, project-order-assistant]
+youtube: AX8j2vyFrkA
+youtubeLength: "2:44"
 tags: [project, evals, regression, ci]
 related: [agent-evals, test-sets, eval-metrics, llm-as-a-judge]
 ---

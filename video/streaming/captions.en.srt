@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,575
+Why do a few seconds feel so long?
+
+2
+00:00:03,325 --> 00:00:07,175
+Because nothing happens while you wait, and streaming changes that.
+
+3
+00:00:07,875 --> 00:00:11,125
+A customer asks the café's assistant a question.
+
+4
+00:00:11,475 --> 00:00:15,950
+Then they look at an empty chat window until the whole reply has been written.
+
+5
+00:00:16,650 --> 00:00:19,672
+With streaming, you receive the reply piece by piece,
+
+6
+00:00:19,672 --> 00:00:21,725
+while the model is still writing it.
+
+7
+00:00:22,425 --> 00:00:26,025
+The reply doesn't finish any sooner, and it costs the same.
+
+8
+00:00:26,375 --> 00:00:30,200
+But the first words appear early, so people can start to read.
+
+9
+00:00:30,900 --> 00:00:33,725
+Your program no longer gets one reply.
+
+10
+00:00:34,075 --> 00:00:37,350
+It gets a series of small events: the reply has started,
+
+11
+00:00:37,350 --> 00:00:40,975
+here's a piece of text, here's another, and now it's finished.
+
+12
+00:00:41,675 --> 00:00:46,550
+Every provider has its own names for these events, but they all work in this way.
+
+13
+00:00:47,250 --> 00:00:50,050
+We tried it with a model on our own computer.
+
+14
+00:00:50,400 --> 00:00:53,642
+The first words arrived after four point one seconds,
+
+15
+00:00:53,642 --> 00:00:56,700
+and the reply was finished after five point three.
+
+16
+00:00:57,400 --> 00:00:59,850
+That's a long wait for the first word.
+
+17
+00:01:00,200 --> 00:01:03,224
+It's because this model reasons before it answers,
+
+18
+00:01:03,224 --> 00:01:05,825
+and our program doesn't show the reasoning.
+
+19
+00:01:06,525 --> 00:01:11,300
+So the wait for the first word depends mostly on how long the model thinks.
+
+20
+00:01:11,650 --> 00:01:14,575
+Lower the reasoning effort, and measure it again.
+
+21
+00:01:15,275 --> 00:01:17,275
+Now put this into an agent.
+
+22
+00:01:17,625 --> 00:01:22,350
+It sends several requests for one answer, and most of them end in a tool call.
+
+23
+00:01:23,050 --> 00:01:25,029
+Tool calls arrive in pieces too,
+
+24
+00:01:25,029 --> 00:01:28,925
+and the loop needs the complete reply before it can run a tool.
+
+25
+00:01:29,275 --> 00:01:31,650
+So for the loop, nothing changes.
+
+26
+00:01:32,350 --> 00:01:35,440
+You show the text as it arrives, wait for the end,
+
+27
+00:01:35,440 --> 00:01:37,850
+and then continue with the whole reply.
+
+28
+00:01:38,550 --> 00:01:41,300
+While a tool runs, there's nothing to stream.
+
+29
+00:01:41,650 --> 00:01:44,588
+A short status line, such as "Checking the stock",
+
+30
+00:01:44,588 --> 00:01:47,350
+tells the customer that something is happening.
+
+31
+00:01:48,050 --> 00:01:52,200
+For a lookup that takes long, this often helps more than streaming does.
+
+32
+00:01:52,900 --> 00:01:54,224
+There's a risk as well,
+
+33
+00:01:54,224 --> 00:01:58,425
+because once a customer has read a piece of text, you can't take it back.
+
+34
+00:01:59,125 --> 00:02:03,075
+Your safety checks look at the whole reply before anyone sees it.
+
+35
+00:02:03,425 --> 00:02:06,425
+That isn't possible if you show each word at once.
+
+36
+00:02:07,125 --> 00:02:10,043
+You can hold the text back until the check has passed,
+
+37
+00:02:10,043 --> 00:02:13,825
+or check it piece by piece and accept that something may slip through.
+
+38
+00:02:14,525 --> 00:02:17,379
+For the café's order chat, the replies are short,
+
+39
+00:02:17,379 --> 00:02:20,350
+so a check before showing them is the safer choice.
+
+40
+00:02:21,050 --> 00:02:23,536
+A stream can also break off in the middle,
+
+41
+00:02:23,536 --> 00:02:27,325
+so wait for the last event before you treat a reply as finished.
+
+42
+00:02:28,025 --> 00:02:30,550
+So why do a few seconds feel so long?
+
+43
+00:02:31,300 --> 00:02:34,699
+People see nothing, so show them the text as it's written,
+
+44
+00:02:34,699 --> 00:02:36,750
+or a status line while a tool runs.
+
+45
+00:02:37,450 --> 00:02:40,900
+Next, you'll bring the café's agents into daily use.

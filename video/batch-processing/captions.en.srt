@@ -1,0 +1,163 @@
+1
+00:00:00,200 --> 00:00:02,200
+Why pay for speed you don't need?
+
+2
+00:00:02,950 --> 00:00:05,920
+With batch processing, you send work that can wait,
+
+3
+00:00:05,920 --> 00:00:07,900
+and you pay half the normal price.
+
+4
+00:00:08,600 --> 00:00:13,468
+Every night, the café wants a one-line summary of each of yesterday's reviews,
+
+5
+00:00:13,468 --> 00:00:17,400
+and a label that says whether it's positive, mixed or negative.
+
+6
+00:00:18,100 --> 00:00:21,425
+Nobody sits there and watches these requests run.
+
+7
+00:00:21,775 --> 00:00:25,250
+But at the normal price, the café still pays for speed.
+
+8
+00:00:25,950 --> 00:00:27,825
+That's what a batch is for.
+
+9
+00:00:28,175 --> 00:00:30,202
+You hand over many requests at once,
+
+10
+00:00:30,202 --> 00:00:33,750
+the provider works through them within a day, and you pay half.
+
+11
+00:00:34,450 --> 00:00:38,115
+The hosted providers aim to finish within twenty-four hours,
+
+12
+00:00:38,115 --> 00:00:40,375
+and often it's much faster than that.
+
+13
+00:00:41,075 --> 00:00:43,987
+For the reviews, you can pick a small model as well,
+
+14
+00:00:43,987 --> 00:00:46,675
+because the job is easy and there's a lot of it.
+
+15
+00:00:47,375 --> 00:00:49,500
+The steps are the same everywhere.
+
+16
+00:00:49,850 --> 00:00:54,375
+You put your requests into one list, and you give each of them a name of its own.
+
+17
+00:00:55,075 --> 00:00:59,500
+You send the list, and then you ask from time to time whether the job is done.
+
+18
+00:00:59,850 --> 00:01:01,925
+Every five minutes is enough.
+
+19
+00:01:02,625 --> 00:01:05,475
+A real program doesn't even have to wait.
+
+20
+00:01:05,825 --> 00:01:09,050
+It could go away and check once in the morning instead.
+
+21
+00:01:09,750 --> 00:01:12,500
+When the job is done, you collect the results.
+
+22
+00:01:12,850 --> 00:01:16,105
+With some providers they arrive in any order, though,
+
+23
+00:01:16,105 --> 00:01:19,175
+so the first answer may belong to the last review.
+
+24
+00:01:19,875 --> 00:01:21,800
+That's what the names are for.
+
+25
+00:01:22,150 --> 00:01:25,076
+You match each answer to its question by its name,
+
+26
+00:01:25,076 --> 00:01:27,300
+and never by its position in the list.
+
+27
+00:01:28,000 --> 00:01:31,475
+You might think that a finished job means every request worked.
+
+28
+00:01:31,825 --> 00:01:35,625
+But a job can finish while single requests in it have failed.
+
+29
+00:01:36,325 --> 00:01:39,750
+So look at each result, and send the failed ones again.
+
+30
+00:01:40,450 --> 00:01:44,052
+Summaries, labels and translations all fit into a batch,
+
+31
+00:01:44,052 --> 00:01:47,075
+and so does a model that judges your test runs.
+
+32
+00:01:47,425 --> 00:01:50,925
+None of those requests needs the answer to another one.
+
+33
+00:01:51,625 --> 00:01:56,425
+An agent is different, because its next step depends on the last tool result.
+
+34
+00:01:56,775 --> 00:01:59,800
+So you can't put a whole agent run into one batch.
+
+35
+00:02:00,500 --> 00:02:02,325
+A chat doesn't fit either.
+
+36
+00:02:02,675 --> 00:02:07,475
+Somebody is waiting for the answer, and "usually within an hour" isn't a promise.
+
+37
+00:02:08,175 --> 00:02:12,849
+So before you send something as a batch, check whether anybody is waiting for it,
+
+38
+00:02:12,849 --> 00:02:15,850
+and whether one request needs the result of another.
+
+39
+00:02:16,550 --> 00:02:18,650
+So why pay for speed you don't need?
+
+40
+00:02:19,400 --> 00:02:23,675
+If the work can wait, send it as a batch, and match the answers by name.
+
+41
+00:02:24,375 --> 00:02:26,850
+Next, you'll make waiting feel shorter.

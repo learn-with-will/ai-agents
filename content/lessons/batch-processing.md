@@ -6,6 +6,8 @@ kind: task
 summary: "Send work that nobody is waiting for as a batch at half price: submit many requests, wait, and match each answer to its question."
 goal: "Send the café's reviews as a batch to a provider, collect the answers by name, and decide which jobs suit a batch."
 requires: [agent-costs, cost-levers]
+youtube: TFdr2qdM4rI
+youtubeLength: "2:27"
 api: ["batches.create", "custom_id"]
 aliases: [batch-api-processing]
 tags: [cost, batches, reviews, python]

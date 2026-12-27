@@ -1,0 +1,191 @@
+1
+00:00:00,200 --> 00:00:02,200
+What should you test your agent on?
+
+2
+00:00:02,950 --> 00:00:06,571
+An eval can only find problems that its cases contain,
+
+3
+00:00:06,571 --> 00:00:08,650
+so test sets deserve some care.
+
+4
+00:00:09,350 --> 00:00:13,934
+The café wants twenty cases for its order assistant, and you already have five,
+
+5
+00:00:13,934 --> 00:00:17,300
+because those are the messages you've been trying by hand.
+
+6
+00:00:18,000 --> 00:00:20,100
+Then come the real failures.
+
+7
+00:00:20,450 --> 00:00:23,160
+The wrong answer about gluten becomes a case,
+
+8
+00:00:23,160 --> 00:00:26,050
+and so does every complaint about the assistant.
+
+9
+00:00:26,750 --> 00:00:31,061
+After that you look for the awkward ones, like an item that's sold out,
+
+10
+00:00:31,061 --> 00:00:34,400
+an order in shorthand, or somebody who only says hello.
+
+11
+00:00:35,100 --> 00:00:37,050
+Each case has two parts.
+
+12
+00:00:37,400 --> 00:00:41,275
+There's what the customer writes, and there's what must be true afterwards.
+
+13
+00:00:41,975 --> 00:00:47,100
+Here a customer orders two lattes and a scone, then says yes to one croissant.
+
+14
+00:00:47,450 --> 00:00:52,200
+Afterwards, the shop should hold exactly two lattes and one croissant.
+
+15
+00:00:52,900 --> 00:00:55,950
+That's the outcome, and every case has one.
+
+16
+00:00:56,300 --> 00:00:59,386
+If somebody wants more croissants than there are left,
+
+17
+00:00:59,386 --> 00:01:01,500
+the right outcome is no order at all.
+
+18
+00:01:02,200 --> 00:01:04,225
+Other checks are about rules.
+
+19
+00:01:04,575 --> 00:01:08,579
+When someone asks what's on the menu, the assistant has to look it up,
+
+20
+00:01:08,579 --> 00:01:11,325
+and a gluten question must never place an order.
+
+21
+00:01:12,025 --> 00:01:16,300
+You can check the reply as well, but don't expect an exact wording.
+
+22
+00:01:16,650 --> 00:01:20,200
+For the gluten question, it's enough that it mentions the staff.
+
+23
+00:01:20,900 --> 00:01:24,125
+Next, imagine two people judging the same case.
+
+24
+00:01:24,475 --> 00:01:27,502
+“Handles large orders well” is hard to agree on,
+
+25
+00:01:27,502 --> 00:01:30,150
+but “no order is placed” gets one verdict.
+
+26
+00:01:30,850 --> 00:01:33,250
+One of our own drafts got this wrong.
+
+27
+00:01:33,600 --> 00:01:36,769
+The customer orders one latte, then makes it two,
+
+28
+00:01:36,769 --> 00:01:39,550
+so is that one order of two, or two orders?
+
+29
+00:01:40,250 --> 00:01:41,980
+The café hadn't decided yet,
+
+30
+00:01:41,980 --> 00:01:45,625
+so that case went back to them before anyone could test it.
+
+31
+00:01:46,325 --> 00:01:48,675
+You also need both kinds of case.
+
+32
+00:01:49,025 --> 00:01:51,286
+If every one should end in an order,
+
+33
+00:01:51,286 --> 00:01:54,300
+you reward an assistant that orders too eagerly.
+
+34
+00:01:55,000 --> 00:01:59,575
+So in the café's set, eight cases should lead to an order, and twelve shouldn't.
+
+35
+00:02:00,275 --> 00:02:03,628
+And before you run any of it, check the cases themselves,
+
+36
+00:02:03,628 --> 00:02:07,275
+because a mistake in a case looks like a mistake of the agent.
+
+37
+00:02:07,975 --> 00:02:10,075
+A small program can do that.
+
+38
+00:02:10,425 --> 00:02:12,407
+It finds a misspelled croissant,
+
+39
+00:02:12,407 --> 00:02:17,425
+or a case that doesn't say which orders to expect, before you spend any requests.
+
+40
+00:02:18,125 --> 00:02:21,100
+You might think a public benchmark would do the job.
+
+41
+00:02:21,450 --> 00:02:24,068
+It compares models on somebody else's tasks,
+
+42
+00:02:24,068 --> 00:02:27,875
+but it can't tell you whether your tools and menu work together.
+
+43
+00:02:28,575 --> 00:02:30,400
+And the set keeps growing.
+
+44
+00:02:30,750 --> 00:02:33,775
+Whenever you fix a failure, add it as a case.
+
+45
+00:02:34,475 --> 00:02:36,650
+So what should you test your agent on?
+
+46
+00:02:37,400 --> 00:02:40,440
+Real requests, awkward cases and past failures,
+
+47
+00:02:40,440 --> 00:02:43,350
+each one saying what must be true at the end.
+
+48
+00:02:44,050 --> 00:02:46,850
+Next, you'll turn the results into numbers.

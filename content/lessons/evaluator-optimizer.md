@@ -6,6 +6,8 @@ kind: task
 summary: "One model call writes, another checks the text against clear criteria and sends it back with feedback, until it passes or a limit is reached."
 goal: "Build a writer and an evaluator for replies to bad reviews, repeat with the evaluator's feedback up to a limit, and add checks in code."
 requires: [prompt-chaining, self-correction]
+youtube: WZcPd4zg82U
+youtubeLength: "2:50"
 api: ["reply_to_review()"]
 tags: [workflows, evaluator-optimizer, reviews, feedback]
 related: [self-correction, prompt-chaining, llm-as-a-judge, agent-evals]

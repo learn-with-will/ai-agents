@@ -6,6 +6,8 @@ kind: task
 summary: "Sort each customer message with a small, fast model and send it to the prompt or agent made for that kind: orders, complaints, questions."
 goal: "Build a router that labels messages with a small model and a fixed list of labels, and sends each one to the function made for it."
 requires: [prompt-chaining, model-choice]
+youtube: ziX3v0tMWFg
+youtubeLength: "2:39"
 api: ["classify", "ROUTES"]
 aliases: [routing-and-classification]
 tags: [workflows, routing, classification, small-models]

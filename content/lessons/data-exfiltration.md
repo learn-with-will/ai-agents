@@ -6,6 +6,8 @@ kind: concept
 summary: "How an attacked agent leaks data: private data, untrusted content and a way out, and why taking away one of the three stops the leak."
 goal: "Name the three ingredients of a data leak through an agent, find them in the café's tools, and explain how a picture address can carry data."
 requires: [prompt-injection, long-term-memory]
+youtube: Sw6scy8se74
+youtubeLength: "2:43"
 aliases: [data-exfiltration-risks]
 tags: [security, prompt-injection, exfiltration, privacy]
 related: [prompt-injection, injection-defenses, least-privilege, sandboxes]

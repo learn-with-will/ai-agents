@@ -6,6 +6,8 @@ kind: concept
 summary: "Lower an agent's cost in a sensible order: first what costs no quality, then less reasoning or a smaller model, and measure every change."
 goal: "Put ways to save in order, tell which ones may cost quality, and test each change on the same tasks before you keep it."
 requires: [agent-costs, prompt-caching]
+youtube: RxsBic_6cZE
+youtubeLength: "2:43"
 aliases: [cost-reduction-levers, model-cascades-and-routing]
 tags: [cost, effort, models, caching]
 related: [prompt-caching, batch-processing, routing, multi-agent-systems]

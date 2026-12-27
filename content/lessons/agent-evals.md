@@ -6,6 +6,8 @@ kind: concept
 summary: "Why agents are hard to test, the words that evals use, and why you judge what an agent achieved before you judge how it got there."
 goal: "Explain why testing an agent differs from testing ordinary code, use the vocabulary of evals, and choose between checking outcome and path."
 requires: [project-order-assistant, agent-trade-offs]
+youtube: ASiUBtQY7Sg
+youtubeLength: "2:43"
 aliases: [why-agent-evals-are-hard]
 tags: [evals, testing, agents, quality]
 related: [test-sets, eval-metrics, llm-as-a-judge, project-order-assistant-eval]

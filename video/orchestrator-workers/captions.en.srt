@@ -1,0 +1,163 @@
+1
+00:00:00,200 --> 00:00:02,850
+What if every request has different parts?
+
+2
+00:00:03,600 --> 00:00:06,765
+There's a pattern for that, called orchestrator-workers,
+
+3
+00:00:06,765 --> 00:00:09,025
+where a model works out the parts first.
+
+4
+00:00:09,725 --> 00:00:14,525
+Say somebody asks your café for lunch for forty people, and ten of them are vegan.
+
+5
+00:00:14,875 --> 00:00:17,350
+For that, you need two kinds of mains.
+
+6
+00:00:18,050 --> 00:00:21,734
+Then the next request is a birthday lunch for twenty-five,
+
+7
+00:00:21,734 --> 00:00:25,100
+with six vegans, two children, and a cake if you can.
+
+8
+00:00:25,800 --> 00:00:28,396
+Now you also need something for the children,
+
+9
+00:00:28,396 --> 00:00:31,800
+and an answer about the cake, which isn't even on the menu.
+
+10
+00:00:32,500 --> 00:00:37,075
+So you can't write down the parts in advance, because each request brings its own.
+
+11
+00:00:37,425 --> 00:00:39,750
+But a model can write that list for you.
+
+12
+00:00:40,450 --> 00:00:42,275
+That's the orchestrator.
+
+13
+00:00:42,625 --> 00:00:46,100
+It reads the request, and it doesn't answer anything yet.
+
+14
+00:00:46,450 --> 00:00:48,975
+All it gives back is a list of tasks.
+
+15
+00:00:49,675 --> 00:00:53,325
+Your code checks that list before it spends any calls on it,
+
+16
+00:00:53,325 --> 00:00:56,975
+and refuses a plan with no tasks at all, or one with twenty.
+
+17
+00:00:57,675 --> 00:01:01,925
+Then each task goes to a worker, which is simply another model call.
+
+18
+00:01:02,275 --> 00:01:05,400
+A smaller model did that job in our version.
+
+19
+00:01:06,100 --> 00:01:09,800
+A worker sees its own task and the menu, and nothing else.
+
+20
+00:01:10,150 --> 00:01:14,625
+It never sees the customer's request, so the task has to be complete.
+
+21
+00:01:15,325 --> 00:01:19,692
+When the workers are done, a last call gets the request and all the results,
+
+22
+00:01:19,692 --> 00:01:21,875
+and writes one quote for the customer.
+
+23
+00:01:22,575 --> 00:01:27,225
+It's still a workflow, because your code runs the three stages in a fixed order.
+
+24
+00:01:27,575 --> 00:01:31,375
+An agent would also decide what to do after each result.
+
+25
+00:01:32,075 --> 00:01:36,475
+When we tried it with the birthday lunch, we got four tasks, and they overlapped.
+
+26
+00:01:36,825 --> 00:01:40,800
+The first one already had the vegans, the children and the cake in it.
+
+27
+00:01:41,500 --> 00:01:44,150
+So two workers planned the children's lunch.
+
+28
+00:01:44,500 --> 00:01:48,850
+One of them chose cheese sandwiches, and the other one chose vegan wraps.
+
+29
+00:01:49,550 --> 00:01:51,575
+It went the same way with the cake.
+
+30
+00:01:51,925 --> 00:01:55,091
+One worker listed it, another said there wasn't any,
+
+31
+00:01:55,091 --> 00:01:58,075
+and the final quote put both in without noticing.
+
+32
+00:01:58,775 --> 00:02:01,675
+You might think the workers would sort that out between them.
+
+33
+00:02:02,025 --> 00:02:06,725
+But they can't see each other, so it all depends on how well the job is divided.
+
+34
+00:02:07,425 --> 00:02:09,400
+Your code can help here too.
+
+35
+00:02:09,750 --> 00:02:13,696
+Let it check the final quote against the number of guests and the menu,
+
+36
+00:02:13,696 --> 00:02:15,475
+and let it calculate the totals.
+
+37
+00:02:16,175 --> 00:02:19,725
+This pattern costs at least two calls more than the work itself.
+
+38
+00:02:20,075 --> 00:02:23,825
+If the parts are the same every time, you already have your list.
+
+39
+00:02:24,525 --> 00:02:27,325
+So what if every request has different parts?
+
+40
+00:02:28,075 --> 00:02:33,150
+One call splits the job, workers do the parts, and a last call puts them together.
+
+41
+00:02:33,850 --> 00:02:37,275
+Next, we'll add a second model call that checks the first.

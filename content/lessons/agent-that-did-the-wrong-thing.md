@@ -6,6 +6,8 @@ kind: troubleshoot
 summary: "A customer asked for three teas and got five: read the trace back to the first wrong step, find its cause, fix it and keep it as a test."
 goal: "Find the first wrong step of a run in its trace, name the cause, fix it, and add the case to your tests."
 requires: [traces, tool-descriptions]
+youtube: "-S_BqcEOJlg"
+youtubeLength: "2:42"
 aliases: [debugging-agent-failures]
 tags: [observability, debugging, tracing, testing]
 related: [traces, production-monitoring, test-sets, tool-descriptions]

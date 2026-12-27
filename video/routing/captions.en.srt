@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,650
+How does each message reach the right place?
+
+2
+00:00:03,400 --> 00:00:08,225
+With routing, a first step sorts the message, and only then does somebody answer it.
+
+3
+00:00:08,925 --> 00:00:13,275
+Everything your café gets arrives through the same form on its website.
+
+4
+00:00:13,625 --> 00:00:17,025
+One person wants two flat whites for nine in the morning.
+
+5
+00:00:17,725 --> 00:00:21,400
+Another one had a cold latte, and nobody said sorry.
+
+6
+00:00:21,750 --> 00:00:25,550
+And somebody else would like to know if you're open on Boxing Day.
+
+7
+00:00:26,250 --> 00:00:29,400
+The order needs the order assistant with its tools.
+
+8
+00:00:29,750 --> 00:00:34,450
+The complaint needs an apology and no promises, and the question needs facts.
+
+9
+00:00:35,150 --> 00:00:37,450
+You could write one prompt for all three.
+
+10
+00:00:37,800 --> 00:00:40,907
+But it gets long, and each time you improve one part,
+
+11
+00:00:40,907 --> 00:00:42,900
+you risk making another one worse.
+
+12
+00:00:43,600 --> 00:00:46,150
+So let the first step do nothing but sort.
+
+13
+00:00:46,500 --> 00:00:48,300
+It puts a label on the message,
+
+14
+00:00:48,300 --> 00:00:52,075
+and your code sends it to the prompt or agent made for that kind.
+
+15
+00:00:52,775 --> 00:00:56,873
+Sorting is easy, and it has to happen for every single message,
+
+16
+00:00:56,873 --> 00:00:59,800
+so that's a good job for a small, fast model.
+
+17
+00:01:00,500 --> 00:01:05,325
+You give it a fixed list with four labels: order, complaint, question and other.
+
+18
+00:01:05,675 --> 00:01:08,625
+Structured outputs keep the model to those four.
+
+19
+00:01:09,325 --> 00:01:11,500
+Then say what each label means.
+
+20
+00:01:11,850 --> 00:01:14,932
+Without definitions, question and other would overlap,
+
+21
+00:01:14,932 --> 00:01:18,300
+and you'd get a different result from one time to the next.
+
+22
+00:01:19,000 --> 00:01:22,325
+In your code, every label leads to its own function.
+
+23
+00:01:22,675 --> 00:01:25,770
+For a complaint, that function calls a larger model,
+
+24
+00:01:25,770 --> 00:01:28,925
+because writing a good answer is harder than sorting.
+
+25
+00:01:29,625 --> 00:01:31,494
+And because the routes are separate,
+
+26
+00:01:31,494 --> 00:01:35,025
+you can work on the complaint prompt without touching anything else.
+
+27
+00:01:35,725 --> 00:01:39,234
+When we tried it, the flat whites were sorted as an order,
+
+28
+00:01:39,234 --> 00:01:43,650
+Boxing Day as a question, and a line of random letters ended up in other.
+
+29
+00:01:44,350 --> 00:01:48,700
+Then came a message that asked about gift cards and said the tea was cold.
+
+30
+00:01:49,050 --> 00:01:52,575
+It got the label question, so nobody would deal with the tea.
+
+31
+00:01:53,275 --> 00:01:55,400
+So plan for mixed messages.
+
+32
+00:01:55,750 --> 00:01:58,478
+You could allow several labels on one message,
+
+33
+00:01:58,478 --> 00:02:01,325
+or tell the router that a complaint always wins.
+
+34
+00:02:02,025 --> 00:02:05,400
+The complaint about the latte did reach the right place.
+
+35
+00:02:05,750 --> 00:02:08,964
+But the reply said the barista hadn't checked the temperature,
+
+36
+00:02:08,964 --> 00:02:10,675
+and the model couldn't know that.
+
+37
+00:02:11,375 --> 00:02:14,080
+That's fixed in one branch, with one more rule:
+
+38
+00:02:14,080 --> 00:02:16,325
+don't give reasons that you don't know.
+
+39
+00:02:17,025 --> 00:02:19,825
+You might think you always need a model for this.
+
+40
+00:02:20,175 --> 00:02:23,874
+But if the form has a menu that asks what the message is about,
+
+41
+00:02:23,874 --> 00:02:25,225
+plain code can sort it.
+
+42
+00:02:25,925 --> 00:02:28,525
+So how does each message reach the right place?
+
+43
+00:02:29,275 --> 00:02:32,778
+A small model gives it a label, your code picks the route,
+
+44
+00:02:32,778 --> 00:02:35,375
+and whatever fits nowhere goes to a person.
+
+45
+00:02:36,075 --> 00:02:39,025
+Next, we'll run several calls at the same time.

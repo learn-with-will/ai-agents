@@ -6,6 +6,8 @@ kind: concept
 summary: "Four ways to run an agent (your own loop, a runner, a framework, a hosted service), how to choose, and three ways to start one."
 goal: "Compare ways to run an agent by who runs the loop and the tools, and choose one, with a way to start it, for a certain job."
 requires: [agent-runners, sandboxes]
+youtube: "-vZkyfUILCw"
+youtubeLength: "2:39"
 aliases: [deployment-topologies]
 tags: [deployment, platforms, frameworks, hosting]
 related: [agent-frameworks, managed-agents, agent-runners, resilience]

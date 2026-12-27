@@ -6,6 +6,8 @@ kind: task
 summary: "Keep an agent working in the lunch rush: time limits, a cap on requests, a tested backup model, and tools that are safe to run twice."
 goal: "Set time limits, cap your own requests, add a backup model behind the same interface, and make the order tool safe to repeat."
 requires: [a-request-that-fails, loop-limits, parallel-tool-calls]
+youtube: JKwX0OA03NU
+youtubeLength: "2:35"
 api: ["ResilientModel", "run_once"]
 aliases: [agent-resilience, concurrency-and-rate-limits]
 tags: [deployment, errors, retries, fallback]

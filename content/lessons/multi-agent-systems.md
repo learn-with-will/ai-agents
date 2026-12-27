@@ -6,6 +6,8 @@ kind: concept
 summary: "Several agents, each with its own conversation: two common shapes, when splitting a job helps, what it costs, and when one agent is better."
 goal: "Explain what a multi-agent system is, name two ways to arrange one, and weigh its cost against what it gives for a certain job."
 requires: [orchestrator-workers, context-window]
+youtube: a9dwo4enrRw
+youtubeLength: "2:53"
 aliases: [why-multi-agent]
 tags: [multi-agent, subagents, architecture, cost]
 related: [subagents, agent-communication, agents-that-trip-over-each-other, orchestrator-workers]

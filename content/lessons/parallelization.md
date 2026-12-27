@@ -6,6 +6,8 @@ kind: task
 summary: "Run independent model calls at the same time: split a job into separate checks, or ask one question several ways and take the majority."
 goal: "Run several model calls at once with threads, combine their results in code, and choose between splitting the work and voting."
 requires: [routing, parallel-tool-calls]
+youtube: q1WrSRH62Mo
+youtubeLength: "2:40"
 api: ["ThreadPoolExecutor"]
 tags: [workflows, parallelization, voting, python]
 related: [routing, orchestrator-workers, parallel-tool-calls, llm-as-a-judge]

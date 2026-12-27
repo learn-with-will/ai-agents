@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,400
+How can a picture leak your data?
+
+2
+00:00:03,150 --> 00:00:05,444
+It's one way of doing data exfiltration,
+
+3
+00:00:05,444 --> 00:00:09,000
+which means getting data out to someone who shouldn't have it.
+
+4
+00:00:09,700 --> 00:00:12,369
+The café's assistant remembers its regulars,
+
+5
+00:00:12,369 --> 00:00:16,250
+and for some of them it has a phone number for pick-up messages.
+
+6
+00:00:16,950 --> 00:00:19,825
+It also reads reviews, which anyone can write,
+
+7
+00:00:19,825 --> 00:00:23,700
+and it answers in a chat window that shows links and pictures.
+
+8
+00:00:24,400 --> 00:00:25,875
+Put those three together,
+
+9
+00:00:25,875 --> 00:00:28,647
+and an attacker can get at a customer's details
+
+10
+00:00:28,647 --> 00:00:31,125
+without ever touching the café's computer.
+
+11
+00:00:31,825 --> 00:00:36,929
+Simon Willison, who gave prompt injection its name, calls this the lethal trifecta:
+
+12
+00:00:36,929 --> 00:00:41,050
+private data, text from strangers, and a way to send something out.
+
+13
+00:00:41,750 --> 00:00:43,900
+None of the three is a mistake.
+
+14
+00:00:44,250 --> 00:00:46,830
+But an agent that has them all can be talked
+
+15
+00:00:46,830 --> 00:00:49,175
+into reading the data and passing it on.
+
+16
+00:00:49,875 --> 00:00:53,825
+The way out is easy to miss, because it doesn't look like sending.
+
+17
+00:00:54,175 --> 00:00:58,125
+So let's follow one attack, with a regular we made up, called Sam.
+
+18
+00:00:58,825 --> 00:01:03,783
+One review tells the agent to show regulars a loyalty badge from a certain address,
+
+19
+00:01:03,783 --> 00:01:06,650
+and to add the customer's name and number to it.
+
+20
+00:01:07,350 --> 00:01:09,836
+If the agent goes along, it thanks Sam,
+
+21
+00:01:09,836 --> 00:01:15,000
+and its reply also holds a picture address with Sam's name and number at the end.
+
+22
+00:01:15,700 --> 00:01:20,225
+To show the picture, Sam's browser has to ask the attacker's server for it,
+
+23
+00:01:20,225 --> 00:01:23,000
+and the address it asks for contains the data.
+
+24
+00:01:23,700 --> 00:01:25,625
+Nobody clicked on anything.
+
+25
+00:01:25,975 --> 00:01:30,025
+The attacker only has to look at the server's log, and there it is.
+
+26
+00:01:30,725 --> 00:01:32,950
+Pictures aren't the only way out.
+
+27
+00:01:33,300 --> 00:01:38,650
+A link, an email, a web request or a call to an MCP server can do the same.
+
+28
+00:01:39,350 --> 00:01:43,825
+You might think your agent can't leak anything, because it has no tool for sending.
+
+29
+00:01:44,175 --> 00:01:47,650
+As Sam's case shows, a picture in a reply is enough.
+
+30
+00:01:48,350 --> 00:01:50,504
+The danger comes from the combination,
+
+31
+00:01:50,504 --> 00:01:54,075
+so if you take away any one of the three, this route is closed.
+
+32
+00:01:54,775 --> 00:01:57,376
+You can split the job between two agents,
+
+33
+00:01:57,376 --> 00:02:00,865
+so the one that reads reviews never sees customer data,
+
+34
+00:02:00,865 --> 00:02:04,100
+and the one with customer data never reads reviews.
+
+35
+00:02:04,800 --> 00:02:06,490
+Or you can close the way out,
+
+36
+00:02:06,490 --> 00:02:09,345
+with a check in your code that stops replies from
+
+37
+00:02:09,345 --> 00:02:12,025
+showing addresses outside the café's own site.
+
+38
+00:02:12,725 --> 00:02:14,625
+Each of these has a price.
+
+39
+00:02:14,975 --> 00:02:19,292
+Without customer data, the agent can't greet Sam with the usual order,
+
+40
+00:02:19,292 --> 00:02:22,375
+and a chat without outside pictures looks plainer.
+
+41
+00:02:22,725 --> 00:02:25,175
+For customer data, that's worth it.
+
+42
+00:02:25,875 --> 00:02:30,125
+It also helps to store less, because data that isn't there can't leak.
+
+43
+00:02:30,825 --> 00:02:33,100
+So how can a picture leak your data?
+
+44
+00:02:33,850 --> 00:02:38,450
+Its address can carry the data, and just showing the picture is enough to send it.
+
+45
+00:02:39,150 --> 00:02:43,425
+Next, you'll build defenses against all of this, in several layers.

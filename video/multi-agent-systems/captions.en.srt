@@ -1,0 +1,187 @@
+1
+00:00:00,200 --> 00:00:02,575
+When do several agents beat one?
+
+2
+00:00:03,325 --> 00:00:07,338
+It's worth asking before you build one of these multi-agent systems,
+
+3
+00:00:07,338 --> 00:00:09,050
+because they cost a lot more.
+
+4
+00:00:09,750 --> 00:00:12,525
+Say the café gets a big catering request.
+
+5
+00:00:12,875 --> 00:00:15,993
+To answer it, somebody needs the menu, the stock,
+
+6
+00:00:15,993 --> 00:00:19,875
+recipes and allergens, prices, and an order for the supplier.
+
+7
+00:00:20,575 --> 00:00:25,258
+One agent can do all that, but every result ends up in the same conversation,
+
+8
+00:00:25,258 --> 00:00:28,725
+and the details that matter get buried under stock lists.
+
+9
+00:00:29,425 --> 00:00:32,400
+So you could split the job between several agents.
+
+10
+00:00:32,750 --> 00:00:34,961
+Each one gets its own instructions,
+
+11
+00:00:34,961 --> 00:00:38,750
+tools and conversation, and they all work on the same order.
+
+12
+00:00:39,450 --> 00:00:41,925
+There are two common ways to arrange them.
+
+13
+00:00:42,275 --> 00:00:45,878
+In the first, one agent stays in charge as the manager,
+
+14
+00:00:45,878 --> 00:00:47,975
+and calls the others like tools.
+
+15
+00:00:48,675 --> 00:00:50,565
+The second is called a handoff,
+
+16
+00:00:50,565 --> 00:00:55,200
+where one agent passes the conversation to another, and that one takes over.
+
+17
+00:00:55,900 --> 00:00:57,400
+So what do you gain?
+
+18
+00:00:58,150 --> 00:01:02,645
+Well, a helper starts with an empty conversation that holds only its task,
+
+19
+00:01:02,645 --> 00:01:05,075
+and makes its own tool calls from there.
+
+20
+00:01:05,775 --> 00:01:08,400
+When it's done it sends back a short report.
+
+21
+00:01:08,750 --> 00:01:13,925
+The lead agent never sees the raw results, so its own conversation stays small.
+
+22
+00:01:14,625 --> 00:01:18,600
+Helpers can also work at the same time, and with different tools.
+
+23
+00:01:18,950 --> 00:01:23,000
+One that only reads documents can't place an order by mistake.
+
+24
+00:01:23,700 --> 00:01:25,575
+And it can work very well.
+
+25
+00:01:25,925 --> 00:01:29,744
+Anthropic wrote that a lead agent with several helpers beat a
+
+26
+00:01:29,744 --> 00:01:33,875
+single agent by ninety point two percent on its own research test.
+
+27
+00:01:34,575 --> 00:01:37,896
+Those were questions with many independent parts, though,
+
+28
+00:01:37,896 --> 00:01:41,800
+and the models of that time, so don't take the number as a promise.
+
+29
+00:01:42,500 --> 00:01:44,175
+It isn't cheap, either.
+
+30
+00:01:44,525 --> 00:01:50,008
+In the same company's data, agents used about four times as many tokens as a chat,
+
+31
+00:01:50,008 --> 00:01:52,950
+and multi-agent systems about fifteen times.
+
+32
+00:01:53,650 --> 00:01:55,475
+More can go wrong, too.
+
+33
+00:01:55,825 --> 00:01:58,704
+A study of more than sixteen hundred runs found
+
+34
+00:01:58,704 --> 00:02:01,950
+that the gains over simpler set-ups were often small.
+
+35
+00:02:02,650 --> 00:02:06,775
+You might think more agents give better results, but often they don't.
+
+36
+00:02:07,125 --> 00:02:11,775
+OpenAI's guide recommends getting the most out of a single agent first.
+
+37
+00:02:12,475 --> 00:02:16,663
+Then split it once that agent stops following complicated instructions,
+
+38
+00:02:16,663 --> 00:02:18,550
+or keeps picking the wrong tool.
+
+39
+00:02:19,250 --> 00:02:22,700
+To see whether a job would split well, write its parts down.
+
+40
+00:02:23,050 --> 00:02:26,600
+Could a helper do each one without asking about the others?
+
+41
+00:02:27,300 --> 00:02:32,300
+One customer's order fails that test, because every step depends on the last.
+
+42
+00:02:32,650 --> 00:02:35,725
+Catering, with many separate lookups, may pass.
+
+43
+00:02:36,425 --> 00:02:40,200
+And a nightly sales report needs no agent at all, just code.
+
+44
+00:02:40,900 --> 00:02:43,375
+So when do several agents beat one?
+
+45
+00:02:44,125 --> 00:02:47,171
+When the job has parts that don't depend on each other,
+
+46
+00:02:47,171 --> 00:02:49,275
+and one agent is struggling with them.
+
+47
+00:02:49,975 --> 00:02:52,850
+Next, we'll build the café's first subagent.

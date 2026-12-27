@@ -1,0 +1,195 @@
+1
+00:00:00,200 --> 00:00:02,675
+Can't we just use the cheapest model?
+
+2
+00:00:03,425 --> 00:00:05,764
+Perhaps, but there are other cost levers,
+
+3
+00:00:05,764 --> 00:00:08,275
+and some of them won't cost you any quality.
+
+4
+00:00:08,975 --> 00:00:12,625
+The café's owner asks that because they want a lower bill.
+
+5
+00:00:12,975 --> 00:00:15,017
+But if you start with a cheaper model,
+
+6
+00:00:15,017 --> 00:00:17,650
+you may give up quality that you could have kept.
+
+7
+00:00:18,350 --> 00:00:20,825
+So sort your options into two groups.
+
+8
+00:00:21,175 --> 00:00:25,850
+Begin with the ones that cost no quality, and leave the ones that might for later.
+
+9
+00:00:26,550 --> 00:00:28,875
+Caching belongs in the first group.
+
+10
+00:00:29,225 --> 00:00:31,992
+If the beginning of your requests stays the same,
+
+11
+00:00:31,992 --> 00:00:34,025
+the repeated part gets much cheaper.
+
+12
+00:00:34,725 --> 00:00:36,550
+You can also send less.
+
+13
+00:00:36,900 --> 00:00:38,266
+Shorter tool results,
+
+14
+00:00:38,266 --> 00:00:40,869
+fewer tools and a fresh conversation for
+
+15
+00:00:40,869 --> 00:00:43,863
+each customer all reduce what the model reads,
+
+16
+00:00:43,863 --> 00:00:46,075
+and often the answers improve too.
+
+17
+00:00:46,775 --> 00:00:49,775
+Some jobs don't need a model in the first place.
+
+18
+00:00:50,125 --> 00:00:54,500
+Adding up a total is arithmetic, and plain code does that for nothing.
+
+19
+00:00:55,200 --> 00:00:58,457
+If nobody is waiting for an answer, let the work wait,
+
+20
+00:00:58,457 --> 00:01:01,775
+because the hosted providers offer half price for that.
+
+21
+00:01:02,475 --> 00:01:04,500
+And set limits on your runs.
+
+22
+00:01:04,850 --> 00:01:06,528
+They don't make a run cheaper,
+
+23
+00:01:06,528 --> 00:01:10,500
+but a few endless runs can cost more than all the normal ones together.
+
+24
+00:01:11,200 --> 00:01:13,050
+Now for the second group.
+
+25
+00:01:13,400 --> 00:01:15,523
+You can lower the reasoning effort,
+
+26
+00:01:15,523 --> 00:01:19,223
+which saves money because reasoning counts as written tokens,
+
+27
+00:01:19,223 --> 00:01:21,225
+and those are the expensive ones.
+
+28
+00:01:21,925 --> 00:01:23,159
+In one of our tests,
+
+29
+00:01:23,159 --> 00:01:27,850
+a model answered a simple question with three tokens instead of two hundred.
+
+30
+00:01:28,200 --> 00:01:32,250
+On hard tasks, though, less reasoning can lead to wrong answers.
+
+31
+00:01:32,950 --> 00:01:35,250
+You can also use a smaller model.
+
+32
+00:01:35,600 --> 00:01:40,875
+Sorting messages is a good job for one, but planning a catering order may not be.
+
+33
+00:01:41,575 --> 00:01:46,428
+Or you mix the two, so the small model tries first, your code checks the result,
+
+34
+00:01:46,428 --> 00:01:49,825
+and only when that check fails do you ask the large one.
+
+35
+00:01:50,525 --> 00:01:53,275
+This saves money if the small model gets most
+
+36
+00:01:53,275 --> 00:01:56,025
+tasks right and the check finds its mistakes.
+
+37
+00:01:56,375 --> 00:01:58,200
+Otherwise you pay twice.
+
+38
+00:01:58,900 --> 00:02:01,575
+You might think a mix is always the cheapest.
+
+39
+00:02:01,925 --> 00:02:06,425
+But it's also more to test, so try one model with different settings first.
+
+40
+00:02:07,125 --> 00:02:11,600
+Whatever you try, run a fixed set of tasks before the change and after it.
+
+41
+00:02:11,950 --> 00:02:15,600
+Then compare the success rate and the cost per finished task.
+
+42
+00:02:16,300 --> 00:02:19,075
+Keep the change only if the quality holds.
+
+43
+00:02:19,425 --> 00:02:23,450
+And change one thing at a time, or you won't know what made the difference.
+
+44
+00:02:24,150 --> 00:02:26,334
+The tests are the wrong place to save,
+
+45
+00:02:26,334 --> 00:02:29,150
+because they show you when a saving went too far.
+
+46
+00:02:29,850 --> 00:02:32,425
+So can't we just use the cheapest model?
+
+47
+00:02:33,175 --> 00:02:35,865
+Take the savings that cost no quality first,
+
+48
+00:02:35,865 --> 00:02:39,350
+and then test whether a smaller model still does the job.
+
+49
+00:02:40,050 --> 00:02:43,200
+Next, you'll get that half price for work that can wait.

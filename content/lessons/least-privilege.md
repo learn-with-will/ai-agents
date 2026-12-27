@@ -6,6 +6,8 @@ kind: task
 summary: "Give each agent only the tools its job needs, enforce limits inside the tool's code, and use a separate, narrow key for each tool."
 goal: "Choose each agent's tools from its job, enforce a limit in the tool's code, and give each tool a key that allows only what it needs."
 requires: [defense-in-depth, project-order-assistant]
+youtube: LWQLdLrFiYc
+youtubeLength: "2:43"
 api: ["CHAT_TOOLS", "MAX_PER_ORDER"]
 aliases: [least-privilege-tooling]
 tags: [security, guardrails, tools, permissions]

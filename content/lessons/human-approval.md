@@ -6,6 +6,8 @@ kind: task
 summary: "Pause before risky actions: a gate in the café's code asks a person, runs the tool after a clear yes, and tells the model about a no."
 goal: "Add an approval gate to an agent for supplier orders, handle a yes and a no, and choose which actions need a person at all."
 requires: [least-privilege, project-catering-agent]
+youtube: fS2JxRYpOf0
+youtubeLength: "2:38"
 api: ["with_approval()", "RISKY"]
 aliases: [human-in-the-loop]
 tags: [security, guardrails, approval, human-in-the-loop]

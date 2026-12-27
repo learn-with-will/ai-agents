@@ -6,6 +6,8 @@ kind: troubleshoot
 summary: "Several agents do the same work twice, disagree, lose details or cost too much: find the cause and fix it with clear tasks, owners and limits."
 goal: "Recognize four common problems between agents, trace each to its cause, and fix it with clear tasks, one source per fact, and limits."
 requires: [subagents, agent-communication]
+youtube: _kxNU2G6rIo
+youtubeLength: "2:49"
 aliases: [multi-agent-failure-modes]
 tags: [multi-agent, debugging, subagents, cost]
 related: [subagents, agent-communication, multi-agent-systems, agent-costs]

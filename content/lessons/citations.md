@@ -6,6 +6,8 @@ kind: task
 summary: "Tie each statement to its source: ask for exact quotes in a fixed form, check them in code, and compare this with the providers' citations."
 goal: "Get an answer in which every statement has a source and a quote, and check in code that each quote is really in its source."
 requires: [research-agents, agentic-retrieval]
+youtube: 0cpmGXNc730
+youtubeLength: "2:38"
 api: ["CitedAnswer", "check_quotes"]
 aliases: [grounding-and-citation]
 tags: [citations, sources, research, structured-outputs]

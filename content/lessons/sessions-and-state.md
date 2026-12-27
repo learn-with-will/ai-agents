@@ -6,6 +6,8 @@ kind: task
 summary: "Save an agent's work after every step so that it can stop for an approval, survive a crash and continue later without ordering twice."
 goal: "Save and load a conversation with everything the model needs, pause for an approval, and continue without repeating an order."
 requires: [resilience, conversations]
+youtube: BbTg5rFcUDQ
+youtubeLength: "2:35"
 api: ["save()", "load()", "run_session()"]
 aliases: [state-persistence-and-sessions]
 tags: [deployment, sessions, state, approvals]

@@ -6,6 +6,8 @@ kind: concept
 summary: "Text that others wrote can carry instructions for your agent: direct and indirect prompt injection, a real test, and why no prompt fully stops it."
 goal: "Explain prompt injection, tell direct from indirect attacks, and show how a tool result can carry someone else's instructions to a model."
 requires: [the-agent-loop, agentic-retrieval]
+youtube: NsImjf7eVh8
+youtubeLength: "2:45"
 aliases: [prompt-injection-mechanics, direct-vs-indirect-injection]
 tags: [security, prompt-injection, agents, owasp]
 related: [data-exfiltration, injection-defenses, least-privilege, human-approval]

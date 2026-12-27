@@ -1,0 +1,155 @@
+1
+00:00:00,200 --> 00:00:02,400
+Where should code from an agent run?
+
+2
+00:00:03,150 --> 00:00:07,350
+Sandboxes are made for this, because in there it can't do much harm.
+
+3
+00:00:08,050 --> 00:00:13,100
+The café's owner wants to know which items sold best on rainy days last month.
+
+4
+00:00:13,800 --> 00:00:18,325
+An agent could write a short program that reads the sales files and counts.
+
+5
+00:00:18,675 --> 00:00:23,800
+That's powerful, but now a program nobody has read is running in the café's name.
+
+6
+00:00:24,500 --> 00:00:29,605
+If it runs on the office computer, a confused or attacked agent could delete files,
+
+7
+00:00:29,605 --> 00:00:32,250
+read your documents or send them somewhere.
+
+8
+00:00:32,950 --> 00:00:36,821
+So you give it a sandbox, which is a separate place to run code,
+
+9
+00:00:36,821 --> 00:00:40,450
+with its own files and little or no access to anything else.
+
+10
+00:00:41,150 --> 00:00:43,475
+The sandbox doesn't judge the code.
+
+11
+00:00:43,825 --> 00:00:46,325
+It just makes sure the code can't reach much.
+
+12
+00:00:47,025 --> 00:00:51,000
+It has its own files, so the code can't read or delete yours.
+
+13
+00:00:51,350 --> 00:00:53,481
+And it only lives for a short time,
+
+14
+00:00:53,481 --> 00:00:56,525
+which means nothing is left over for the next job.
+
+15
+00:00:57,225 --> 00:01:00,219
+Its memory and its running time are limited too,
+
+16
+00:01:00,219 --> 00:01:03,025
+so one program can't block the whole machine.
+
+17
+00:01:03,725 --> 00:01:07,775
+But the network matters most, because that's the way out for your data.
+
+18
+00:01:08,125 --> 00:01:11,700
+With little or no network, the code can't send it anywhere.
+
+19
+00:01:12,400 --> 00:01:16,350
+One way to get a sandbox is a container on your own computer.
+
+20
+00:01:16,700 --> 00:01:19,800
+It runs a program apart from the rest of the system.
+
+21
+00:01:20,500 --> 00:01:24,059
+With Docker, a single command starts one for a single job,
+
+22
+00:01:24,059 --> 00:01:27,250
+without a network, and deletes it when the job ends.
+
+23
+00:01:27,950 --> 00:01:31,113
+You share only the sales files and the program with it,
+
+24
+00:01:31,113 --> 00:01:33,125
+and it can't change either of them.
+
+25
+00:01:33,825 --> 00:01:36,825
+Containers still share the core of your system, though.
+
+26
+00:01:37,175 --> 00:01:39,501
+So for code from people you don't trust,
+
+27
+00:01:39,501 --> 00:01:42,700
+look for something stronger, such as a virtual machine.
+
+28
+00:01:43,400 --> 00:01:48,175
+The other way is to let the model provider run the code on its own servers.
+
+29
+00:01:48,525 --> 00:01:53,400
+Your computer never runs it, but the files you want analyzed have to go there.
+
+30
+00:01:54,100 --> 00:01:58,610
+And some hosted services leave the network open unless you say otherwise,
+
+31
+00:01:58,610 --> 00:02:00,525
+so set it yourself, every time.
+
+32
+00:02:01,225 --> 00:02:04,825
+You might think the agent only runs harmless calculations.
+
+33
+00:02:05,175 --> 00:02:09,575
+But it runs whatever it writes, and what it writes depends on what it has read.
+
+34
+00:02:10,275 --> 00:02:15,150
+So never put keys or passwords into the sandbox, because the code can read them.
+
+35
+00:02:15,850 --> 00:02:20,700
+And if the owner always asks the same three questions, just write three functions.
+
+36
+00:02:21,050 --> 00:02:23,450
+Then no unknown code runs at all.
+
+37
+00:02:24,150 --> 00:02:26,400
+So where should code from an agent run?
+
+38
+00:02:27,150 --> 00:02:32,100
+In a sandbox, where you limit its files, its network, its time and its memory.
+
+39
+00:02:32,800 --> 00:02:36,150
+Next, you'll put a person in front of risky actions.

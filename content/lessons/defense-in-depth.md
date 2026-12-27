@@ -6,6 +6,8 @@ kind: concept
 summary: "Put the café's safeguards in order: checks on input, tools and permissions, output and monitoring, and the known risks each of them answers."
 goal: "Name four places where an agent can be checked, sort the café's safeguards into them, and find what is missing for a new risk."
 requires: [injection-defenses, loop-limits, output-validation]
+youtube: cE6vaLvMsU0
+youtubeLength: "2:41"
 tags: [security, guardrails, owasp, architecture]
 related: [injection-defenses, least-privilege, sandboxes, human-approval]
 ---

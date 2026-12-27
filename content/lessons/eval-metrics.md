@@ -6,6 +6,8 @@ kind: concept
 summary: "The numbers an eval reports: success rate, steps and cost, and pass@k compared with pass^k for agents that have to be right every time."
 goal: "Choose numbers for an agent eval, calculate pass@k and pass^k from repeated trials, and explain why customers need the second one."
 requires: [test-sets, loop-limits]
+youtube: 5aMBnBxFuNs
+youtubeLength: "2:51"
 api: ["pass_at_k()", "pass_hat_k()"]
 aliases: [eval-metrics-for-agents]
 tags: [evals, metrics, reliability, pass-k]

@@ -6,6 +6,8 @@ kind: concept
 summary: "Change an agent safely: name every version, watch for retired models, test with evals, and give a new version to a few customers first."
 goal: "Say what makes a version of an agent, find out when a model will be retired, and release a change to a few customers with a way back."
 requires: [sessions-and-state, agent-evals]
+youtube: ejwE1ODz8hA
+youtubeLength: "2:40"
 aliases: [versioning-and-rollouts]
 tags: [deployment, versions, rollouts, models]
 related: [agent-evals, production-monitoring, managed-agents, model-choice]

@@ -1,0 +1,167 @@
+1
+00:00:00,200 --> 00:00:02,450
+Why is your agent's bill so high?
+
+2
+00:00:03,200 --> 00:00:07,900
+Agent costs grow with every step, and they grow faster than the number of steps.
+
+3
+00:00:08,600 --> 00:00:13,675
+After a month of chat orders, the café's bill for the model is higher than expected.
+
+4
+00:00:14,025 --> 00:00:17,925
+Every order is just a few requests, so where does the money go?
+
+5
+00:00:18,625 --> 00:00:21,325
+Hosted providers charge by the token.
+
+6
+00:00:21,675 --> 00:00:26,150
+They have one price for what the model reads, and a higher one for what it writes.
+
+7
+00:00:26,850 --> 00:00:29,375
+And if the model reasons before it answers,
+
+8
+00:00:29,375 --> 00:00:33,075
+that counts as written too, so you pay the higher price for it.
+
+9
+00:00:33,775 --> 00:00:35,650
+Now look at what gets read.
+
+10
+00:00:36,000 --> 00:00:40,725
+The first request holds the instructions, the tools and the customer's message.
+
+11
+00:00:41,425 --> 00:00:46,175
+The second one holds all of that again, plus the first tool call and its result.
+
+12
+00:00:46,525 --> 00:00:49,475
+And the tenth holds everything from the first nine.
+
+13
+00:00:50,175 --> 00:00:53,076
+So every step sends the whole conversation again,
+
+14
+00:00:53,076 --> 00:00:55,325
+and every time you pay for reading it.
+
+15
+00:00:56,025 --> 00:00:57,975
+Take some example numbers.
+
+16
+00:00:58,325 --> 00:01:02,900
+You start with three thousand tokens, and each step adds another five hundred.
+
+17
+00:01:03,600 --> 00:01:06,146
+A single step reads three thousand tokens,
+
+18
+00:01:06,146 --> 00:01:10,025
+and three steps together already read ten thousand five hundred.
+
+19
+00:01:10,725 --> 00:01:14,200
+With ten steps, you're at fifty-two thousand five hundred.
+
+20
+00:01:14,550 --> 00:01:18,350
+With thirty, it's three hundred and seven thousand five hundred.
+
+21
+00:01:19,050 --> 00:01:23,016
+So from three steps to thirty, the number of steps grows tenfold,
+
+22
+00:01:23,016 --> 00:01:25,700
+while the cost grows about twenty-six times.
+
+23
+00:01:26,400 --> 00:01:27,923
+Some of that can be saved,
+
+24
+00:01:27,923 --> 00:01:32,200
+because providers can reuse the part that repeats for a much lower price.
+
+25
+00:01:32,550 --> 00:01:34,500
+The next lesson shows how.
+
+26
+00:01:35,200 --> 00:01:37,125
+So which number should you watch?
+
+27
+00:01:37,875 --> 00:01:42,375
+The price of one request tells you little, because an order takes several of them.
+
+28
+00:01:43,075 --> 00:01:45,675
+Look at the cost of a finished task instead.
+
+29
+00:01:46,025 --> 00:01:48,104
+Take everything you spent on orders,
+
+30
+00:01:48,104 --> 00:01:50,875
+and divide it by the orders that were completed.
+
+31
+00:01:51,575 --> 00:01:55,850
+You might think that the model with the lowest price per token is the cheapest.
+
+32
+00:01:56,200 --> 00:02:00,325
+It is, if it finishes the same tasks with about as many tokens.
+
+33
+00:02:01,025 --> 00:02:05,464
+But one that needs twice as many steps, or fails and has to start again,
+
+34
+00:02:05,464 --> 00:02:08,300
+can cost more per order than an expensive one.
+
+35
+00:02:09,000 --> 00:02:12,525
+You can only find out by measuring both on your own tasks.
+
+36
+00:02:12,875 --> 00:02:17,475
+Your traces hold the tokens, and your evals tell you which tasks succeeded.
+
+37
+00:02:18,175 --> 00:02:21,363
+And because prices change, keep them all in one place,
+
+38
+00:02:21,363 --> 00:02:23,725
+together with the date you checked them.
+
+39
+00:02:24,425 --> 00:02:26,775
+So why is your agent's bill so high?
+
+40
+00:02:27,525 --> 00:02:30,226
+Every step reads the whole conversation again,
+
+41
+00:02:30,226 --> 00:02:32,575
+so watch what a finished task costs you.
+
+42
+00:02:33,275 --> 00:02:36,050
+Next, you'll make the repeated part cheaper.

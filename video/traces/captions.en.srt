@@ -1,0 +1,175 @@
+1
+00:00:00,200 --> 00:00:02,225
+What did your agent really do?
+
+2
+00:00:02,975 --> 00:00:08,100
+Its reply won't tell you, but traces will, because they keep a record of every step.
+
+3
+00:00:08,800 --> 00:00:11,652
+A customer complains that the order assistant
+
+4
+00:00:11,652 --> 00:00:14,250
+charged them for teas they never ordered.
+
+5
+00:00:14,600 --> 00:00:18,825
+And when you look at the reply, it seems fine: "Sure, three teas it is."
+
+6
+00:00:19,525 --> 00:00:23,400
+So which tools did it call, what did it send them, and what came back?
+
+7
+00:00:24,150 --> 00:00:27,600
+The reply doesn't say, and the conversation is gone.
+
+8
+00:00:28,300 --> 00:00:30,425
+To answer that, you need a trace.
+
+9
+00:00:30,775 --> 00:00:35,275
+That's the record of one task from start to finish, made of timed steps.
+
+10
+00:00:35,975 --> 00:00:38,375
+Each of those steps is called a span.
+
+11
+00:00:38,725 --> 00:00:43,175
+It has a start, an end and some details, such as which tool was called.
+
+12
+00:00:43,875 --> 00:00:48,550
+Spans can sit inside other spans, and an agent only needs three kinds.
+
+13
+00:00:48,900 --> 00:00:53,700
+The outer one covers the whole task, so you get one for each customer message.
+
+14
+00:00:54,400 --> 00:00:58,390
+Inside it, there's a span every time the model is asked something,
+
+15
+00:00:58,390 --> 00:01:01,050
+and another one every time a tool is called.
+
+16
+00:01:01,750 --> 00:01:05,050
+You don't have to touch the agent's loop to record all this.
+
+17
+00:01:05,400 --> 00:01:07,391
+You put a wrapper around the model,
+
+18
+00:01:07,391 --> 00:01:10,350
+and another around the function that runs the tools.
+
+19
+00:01:11,050 --> 00:01:15,525
+A wrapper opens a span, calls the original and closes the span again.
+
+20
+00:01:15,875 --> 00:01:17,975
+So the loop itself doesn't change.
+
+21
+00:01:18,675 --> 00:01:21,325
+The lesson does this with OpenTelemetry.
+
+22
+00:01:21,675 --> 00:01:25,458
+It's an open standard that many monitoring services can read,
+
+23
+00:01:25,458 --> 00:01:28,125
+so your code doesn't depend on one of them.
+
+24
+00:01:28,825 --> 00:01:32,200
+Let's try it with an order for two lattes and a scone.
+
+25
+00:01:32,550 --> 00:01:37,025
+The trace shows one task, with four requests and three tool calls inside.
+
+26
+00:01:37,725 --> 00:01:39,875
+Now you can follow what happened.
+
+27
+00:01:40,225 --> 00:01:42,193
+The assistant read the menu first,
+
+28
+00:01:42,193 --> 00:01:45,725
+then checked the lattes and found that there were forty left.
+
+29
+00:01:46,425 --> 00:01:48,925
+Then it checked the scone, and there were none.
+
+30
+00:01:49,275 --> 00:01:53,525
+So it asked the customer what to do, and that's why no order was placed.
+
+31
+00:01:54,225 --> 00:01:57,649
+You can also see how many tokens each request read and wrote,
+
+32
+00:01:57,649 --> 00:02:00,175
+and that the last one stopped with an answer.
+
+33
+00:02:00,875 --> 00:02:03,850
+You might think it's enough to record the model requests.
+
+34
+00:02:04,200 --> 00:02:07,500
+But in an agent, the tool calls tell half of the story.
+
+35
+00:02:08,200 --> 00:02:10,245
+Keep the span for the task as well,
+
+36
+00:02:10,245 --> 00:02:13,575
+because without it the other spans don't belong together.
+
+37
+00:02:14,275 --> 00:02:17,507
+Inputs and results can contain names and addresses,
+
+38
+00:02:17,507 --> 00:02:19,725
+so decide on purpose what you keep.
+
+39
+00:02:20,425 --> 00:02:24,469
+It also helps to read a few good traces before anything goes wrong,
+
+40
+00:02:24,469 --> 00:02:26,400
+so that you recognize a bad one.
+
+41
+00:02:27,100 --> 00:02:29,325
+So what did your agent really do?
+
+42
+00:02:30,075 --> 00:02:31,716
+Open the trace of that task,
+
+43
+00:02:31,716 --> 00:02:35,525
+and you can follow it from the first request to the final answer.
+
+44
+00:02:36,225 --> 00:02:39,000
+Next, you'll use a trace to find a mistake.

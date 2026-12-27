@@ -1,0 +1,167 @@
+1
+00:00:00,200 --> 00:00:02,775
+Who writes the report when your computer's off?
+
+2
+00:00:03,525 --> 00:00:07,650
+Managed agents can, because they run on a provider's servers.
+
+3
+00:00:08,350 --> 00:00:11,925
+The café's owner wants a sales report every evening.
+
+4
+00:00:12,275 --> 00:00:17,125
+So far, that means a computer of yours has to be on, with your code installed.
+
+5
+00:00:17,825 --> 00:00:21,150
+And if the office computer is off, there's no report.
+
+6
+00:00:21,850 --> 00:00:24,375
+So let a provider run the whole agent.
+
+7
+00:00:24,725 --> 00:00:29,800
+It brings the loop, the tools for files and programs, and a sandbox to work in.
+
+8
+00:00:30,500 --> 00:00:33,137
+Three providers offered this when we checked,
+
+9
+00:00:33,137 --> 00:00:38,000
+and all three services were still in a test phase, so expect the details to change.
+
+10
+00:00:38,700 --> 00:00:41,325
+They do share the same few ideas, though.
+
+11
+00:00:41,675 --> 00:00:43,613
+The first is the agent itself,
+
+12
+00:00:43,613 --> 00:00:47,100
+which means its model, its instructions and its tools.
+
+13
+00:00:47,800 --> 00:00:49,411
+It works in an environment,
+
+14
+00:00:49,411 --> 00:00:53,050
+and that's the sandbox with its files and its network access.
+
+15
+00:00:53,750 --> 00:00:58,150
+One run is called a session, and it can go on over several messages.
+
+16
+00:00:58,500 --> 00:01:02,125
+While the agent works, it reports what it's doing as events.
+
+17
+00:01:02,825 --> 00:01:05,625
+For our report, you hand over the day's sales.
+
+18
+00:01:05,975 --> 00:01:09,682
+The agent then writes a small program to add up the numbers,
+
+19
+00:01:09,682 --> 00:01:11,350
+and runs it in its sandbox.
+
+20
+00:01:12,050 --> 00:01:15,287
+These services can also start an agent at set times,
+
+21
+00:01:15,287 --> 00:01:18,400
+so the report no longer needs a computer of yours.
+
+22
+00:01:19,100 --> 00:01:21,927
+But it runs whether or not anybody is watching,
+
+23
+00:01:21,927 --> 00:01:25,175
+so give it a spending limit if the service allows one.
+
+24
+00:01:25,875 --> 00:01:31,025
+You pay for the tokens, as always, and an agent that works on its own can use many.
+
+25
+00:01:31,375 --> 00:01:35,525
+Some services also charge for the sandbox or for the running time.
+
+26
+00:01:36,225 --> 00:01:38,500
+Before you start, look at the data.
+
+27
+00:01:38,850 --> 00:01:42,180
+The conversation and the files are stored at the provider,
+
+28
+00:01:42,180 --> 00:01:45,050
+so find out for how long, and how you delete them.
+
+29
+00:01:45,750 --> 00:01:47,237
+Check the network as well,
+
+30
+00:01:47,237 --> 00:01:51,525
+because some sandboxes can reach the whole internet unless you change that.
+
+31
+00:01:51,875 --> 00:01:54,600
+And switch off the tools the job doesn't need.
+
+32
+00:01:55,300 --> 00:01:58,775
+An agent built for one service doesn't move to another.
+
+33
+00:01:59,125 --> 00:02:03,225
+So keep your instructions, tools and test cases in your own files.
+
+34
+00:02:03,925 --> 00:02:06,775
+Does the café need one for its report, then?
+
+35
+00:02:07,525 --> 00:02:12,125
+Probably not, because the numbers come from a file, and code can add them up.
+
+36
+00:02:12,825 --> 00:02:17,900
+A small script on any server can do that, and it calls a model once for the wording.
+
+37
+00:02:18,600 --> 00:02:21,872
+A hosted agent pays off when the job is open-ended,
+
+38
+00:02:21,872 --> 00:02:25,850
+takes long, and needs a place to work with files and programs.
+
+39
+00:02:26,550 --> 00:02:29,275
+So who writes the report when your computer's off?
+
+40
+00:02:30,025 --> 00:02:32,775
+For a simple one, a script on a server.
+
+41
+00:02:33,125 --> 00:02:36,800
+For long, open-ended work, an agent at a provider.
+
+42
+00:02:37,500 --> 00:02:41,200
+Next, you'll prepare the café's own agents for the lunch rush.

@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,475
+Do you need a framework for your agent?
+
+2
+00:00:03,225 --> 00:00:06,495
+Agent frameworks are libraries full of ready-made parts,
+
+3
+00:00:06,495 --> 00:00:10,350
+and they save you work, but they also ask for something in return.
+
+4
+00:00:11,050 --> 00:00:14,137
+The café's till saves one file of orders per day,
+
+5
+00:00:14,137 --> 00:00:19,050
+and the owner keeps asking things like, how many lattes did we sell on Monday?
+
+6
+00:00:19,750 --> 00:00:21,725
+You could use your own loop again.
+
+7
+00:00:22,075 --> 00:00:25,041
+But this time, let's see what a framework does for you,
+
+8
+00:00:25,041 --> 00:00:26,875
+and what you have to learn for it.
+
+9
+00:00:27,575 --> 00:00:29,852
+Inside the box is a loop like yours,
+
+10
+00:00:29,852 --> 00:00:33,900
+and with it come sessions, several agents, approval and tracing.
+
+11
+00:00:34,600 --> 00:00:38,700
+The helper needs tools first, and two ordinary functions are enough.
+
+12
+00:00:39,050 --> 00:00:41,568
+One lists the days that have a sales file,
+
+13
+00:00:41,568 --> 00:00:44,625
+and the other counts the portions sold of one item.
+
+14
+00:00:45,325 --> 00:00:48,200
+The model never adds up the numbers itself.
+
+15
+00:00:48,550 --> 00:00:51,650
+The function does that and hands back the result.
+
+16
+00:00:52,350 --> 00:00:55,113
+Now the same helper goes into four frameworks,
+
+17
+00:00:55,113 --> 00:00:57,575
+and each of them thinks in its own terms.
+
+18
+00:00:58,275 --> 00:01:03,070
+With the OpenAI Agents SDK, you describe the agent and give it its tools,
+
+19
+00:01:03,070 --> 00:01:04,975
+and the runner does the rest.
+
+20
+00:01:05,675 --> 00:01:10,547
+Google's framework is called ADK, and there every run belongs to a session,
+
+21
+00:01:10,547 --> 00:01:12,950
+which reports what happens as events.
+
+22
+00:01:13,650 --> 00:01:18,550
+The Claude Agent SDK already has its own tools for files and commands.
+
+23
+00:01:18,900 --> 00:01:22,775
+So ours aren't needed, but you take away the ones it shouldn't have.
+
+24
+00:01:23,475 --> 00:01:27,375
+In LangGraph, you draw the steps and the connections between them.
+
+25
+00:01:27,725 --> 00:01:32,400
+Our loop becomes two steps, think and act, with a decision after the first.
+
+26
+00:01:33,100 --> 00:01:37,925
+That takes more code, but you can see every step, and you can add your own anywhere.
+
+27
+00:01:38,625 --> 00:01:41,200
+They also differ in the models they accept.
+
+28
+00:01:41,550 --> 00:01:46,650
+Some work with many providers, often with fewer features, and some with only one.
+
+29
+00:01:47,350 --> 00:01:49,525
+We tried the LangGraph version.
+
+30
+00:01:49,875 --> 00:01:51,984
+It looked up which days have a file,
+
+31
+00:01:51,984 --> 00:01:55,850
+called the function that counts, and told us we'd sold two lattes.
+
+32
+00:01:56,550 --> 00:01:58,475
+So is all of that worth it?
+
+33
+00:01:59,225 --> 00:02:02,798
+A framework saves work when you need several of its parts,
+
+34
+00:02:02,798 --> 00:02:06,125
+for example saved conversations and approval together.
+
+35
+00:02:06,825 --> 00:02:11,375
+In return, you learn its terms and follow its updates, and when something breaks,
+
+36
+00:02:11,375 --> 00:02:15,475
+the mistake can be in your code, in the framework, or in how the two fit.
+
+37
+00:02:16,175 --> 00:02:19,275
+Don't assume that all tools are off until you allow them.
+
+38
+00:02:19,625 --> 00:02:22,775
+Read how your framework treats the ones it brings along.
+
+39
+00:02:23,475 --> 00:02:26,925
+And moving to another framework later means rewriting.
+
+40
+00:02:27,275 --> 00:02:31,750
+So keep your business rules in your own functions, because those can come with you.
+
+41
+00:02:32,450 --> 00:02:34,800
+So do you need a framework for your agent?
+
+42
+00:02:35,550 --> 00:02:38,625
+Start without one, and add it when you need its parts.
+
+43
+00:02:39,325 --> 00:02:42,275
+Next, you'll leave the whole agent to a provider.

@@ -6,6 +6,8 @@ kind: concept
 summary: "Why each step of an agent costs more than the one before, how to turn tokens into money, and why to watch the cost of a finished task."
 goal: "Explain why an agent's cost grows with every step, calculate the price of a run from its tokens, and compare models by finished task."
 requires: [agent-trade-offs, context-window]
+youtube: QscUmPsNRbg
+youtubeLength: "2:36"
 api: ["cost()", "run_cost()"]
 aliases: [agent-economics, cost-per-task-metric]
 tags: [cost, tokens, pricing, agents]

@@ -6,6 +6,8 @@ kind: task
 summary: "Let the provider reuse the unchanged beginning of each request: how caching works at each provider, how to check it, and what breaks it."
 goal: "Explain what a provider can reuse between requests, arrange a request so that caching works, and check it in the reply."
 requires: [agent-costs]
+youtube: rkwKWYbghRw
+youtubeLength: "2:38"
 api: ["cached_tokens", "cache_control"]
 aliases: [prompt-caching-mechanics]
 tags: [cost, caching, latency, tokens]

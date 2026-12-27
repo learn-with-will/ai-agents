@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,400
+How do you know your agent is healthy?
+
+2
+00:00:03,150 --> 00:00:07,302
+With production monitoring, you watch a few numbers over all of its runs,
+
+3
+00:00:07,302 --> 00:00:09,350
+so that you notice when they change.
+
+4
+00:00:10,050 --> 00:00:14,279
+The café's order assistant now serves a few hundred customers a day,
+
+5
+00:00:14,279 --> 00:00:17,450
+and most of its problems never lead to a complaint.
+
+6
+00:00:18,150 --> 00:00:22,375
+Someone who reads "please ask the staff" for the third time just leaves.
+
+7
+00:00:22,725 --> 00:00:27,400
+And if every order suddenly needs one more step, you only notice it on the bill.
+
+8
+00:00:28,100 --> 00:00:29,800
+So what should you watch?
+
+9
+00:00:30,550 --> 00:00:32,874
+Start with the tasks that weren't finished,
+
+10
+00:00:32,874 --> 00:00:36,225
+because more of those means more customers who don't get help.
+
+11
+00:00:36,925 --> 00:00:40,668
+If the requests per task climb, the agent is taking detours,
+
+12
+00:00:40,668 --> 00:00:43,850
+and if the tokens per task climb, your costs go up.
+
+13
+00:00:44,550 --> 00:00:48,124
+The slowest tasks show you where customers wait too long,
+
+14
+00:00:48,124 --> 00:00:52,450
+and failed tool calls tell you that a tool is broken or used wrongly.
+
+15
+00:00:53,150 --> 00:00:57,325
+You can calculate all five numbers from the traces you already have.
+
+16
+00:00:58,025 --> 00:01:00,611
+For a test, we sent five customers to the
+
+17
+00:01:00,611 --> 00:01:03,575
+assistant and allowed it only three steps each.
+
+18
+00:01:04,275 --> 00:01:06,750
+Two of those five tasks didn't finish.
+
+19
+00:01:07,100 --> 00:01:10,500
+The number can't tell you why, but it does tell you where to look.
+
+20
+00:01:11,200 --> 00:01:14,602
+In both, the agent used its three steps to read the menu,
+
+21
+00:01:14,602 --> 00:01:16,750
+check the stock and place the order.
+
+22
+00:01:17,450 --> 00:01:19,825
+No step was left for the reply.
+
+23
+00:01:20,175 --> 00:01:21,837
+So the order was in the till,
+
+24
+00:01:21,837 --> 00:01:25,275
+but the customer was told that a member of staff would help.
+
+25
+00:01:25,975 --> 00:01:29,185
+Numbers don't show that the assistant has become rude,
+
+26
+00:01:29,185 --> 00:01:32,395
+so somebody has to read a few conversations at random,
+
+27
+00:01:32,395 --> 00:01:34,475
+and every one that wasn't finished.
+
+28
+00:01:35,175 --> 00:01:38,175
+You might think that a finished task is a correct one.
+
+29
+00:01:38,525 --> 00:01:43,350
+But a confident wrong answer counts as finished too, so you still need your evals.
+
+30
+00:01:44,050 --> 00:01:48,600
+To read conversations, you have to store them, and they contain what people wrote.
+
+31
+00:01:48,950 --> 00:01:53,025
+So keep the numbers for every run, and the texts only for a sample.
+
+32
+00:01:53,725 --> 00:01:58,450
+Delete the texts after a time that you've set, and let only a few people see them.
+
+33
+00:01:58,800 --> 00:02:02,850
+Don't put names or email addresses into a task's ID either.
+
+34
+00:02:03,550 --> 00:02:05,300
+Then there are alerts.
+
+35
+00:02:05,650 --> 00:02:10,875
+One unfinished task isn't news, but twice as many as usual within an hour is.
+
+36
+00:02:11,575 --> 00:02:15,573
+So set alerts on rates, compare them with the same time last week,
+
+37
+00:02:15,573 --> 00:02:17,875
+and send them to somebody who can act.
+
+38
+00:02:18,575 --> 00:02:23,350
+And when a number suddenly jumps, the most common reason is a change that you made.
+
+39
+00:02:23,700 --> 00:02:26,725
+So record the agent's version with every task.
+
+40
+00:02:27,425 --> 00:02:29,775
+So how do you know your agent is healthy?
+
+41
+00:02:30,525 --> 00:02:32,952
+You watch a few numbers over all the runs,
+
+42
+00:02:32,952 --> 00:02:35,725
+and you read some of the conversations yourself.
+
+43
+00:02:36,425 --> 00:02:39,050
+Next, you'll take a closer look at the bill.

@@ -6,6 +6,8 @@ kind: concept
 summary: "Four ways agents pass on work and information (results, handoffs, shared state, structured messages), and what the A2A protocol is for."
 goal: "Compare four ways agents share information, choose one for a job at the café, and say how the A2A protocol differs from MCP."
 requires: [subagents, structured-outputs]
+youtube: veLzIjeCk_I
+youtubeLength: "2:46"
 aliases: [agent-communication-protocols]
 tags: [multi-agent, handoff, shared-state, a2a]
 related: [subagents, agents-that-trip-over-each-other, the-model-context-protocol, structured-outputs]

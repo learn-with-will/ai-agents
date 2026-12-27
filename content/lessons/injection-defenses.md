@@ -6,6 +6,8 @@ kind: task
 summary: "Build the café's review agent with five layers of defense: labelled data, a clear rule, a screen, few tools and a check on every reply."
 goal: "Defend an agent against indirect prompt injection with five layers in code, and test it with an attack before it meets a real one."
 requires: [prompt-injection, data-exfiltration, structured-outputs]
+youtube: u9wbyAIydng
+youtubeLength: "2:43"
 api: ["wrap_untrusted", "looks_injected", "safe_reply"]
 aliases: [injection-mitigation-layers]
 tags: [security, prompt-injection, defenses, python]

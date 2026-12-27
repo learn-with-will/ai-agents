@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,375
+How do you change an agent safely?
+
+2
+00:00:03,125 --> 00:00:07,975
+With versions and rollouts, because even a small change can have large effects.
+
+3
+00:00:08,675 --> 00:00:13,049
+The café's owner wants the assistant to offer a pastry with every coffee,
+
+4
+00:00:13,049 --> 00:00:15,925
+and that's one new sentence in the instructions.
+
+5
+00:00:16,625 --> 00:00:19,154
+But the assistant could also start pushing
+
+6
+00:00:19,154 --> 00:00:22,225
+pastries on people who said they'd like just a tea.
+
+7
+00:00:22,575 --> 00:00:24,825
+You can't see that by reading the change.
+
+8
+00:00:25,525 --> 00:00:28,753
+So you need to know which version a customer talked to,
+
+9
+00:00:28,753 --> 00:00:32,450
+test a change before everybody gets it, and be able to go back.
+
+10
+00:00:33,150 --> 00:00:35,734
+An agent's behavior comes from its model,
+
+11
+00:00:35,734 --> 00:00:39,200
+its instructions, its tools, and your code around them.
+
+12
+00:00:39,900 --> 00:00:42,900
+If any of them changes, you have a new version.
+
+13
+00:00:43,250 --> 00:00:47,975
+Give it a name, and record that name with every trace and every saved session.
+
+14
+00:00:48,675 --> 00:00:51,100
+The model can also change without you.
+
+15
+00:00:51,450 --> 00:00:55,400
+Providers retire old ones, and then requests to them fail.
+
+16
+00:00:56,100 --> 00:01:00,081
+They announce the dates in advance, so put a reminder in your calendar,
+
+17
+00:01:00,081 --> 00:01:03,725
+for example every three months, and look at your provider's page.
+
+18
+00:01:04,425 --> 00:01:07,150
+Once you have a new version, test it first.
+
+19
+00:01:07,500 --> 00:01:10,453
+Run your evals on it, and compare the successes,
+
+20
+00:01:10,453 --> 00:01:12,975
+the failed cases, the steps and the cost.
+
+21
+00:01:13,675 --> 00:01:17,100
+And don't expect a new model to be better at everything.
+
+22
+00:01:17,450 --> 00:01:21,700
+It may solve harder tasks and ignore a rule that the old one followed.
+
+23
+00:01:22,400 --> 00:01:25,365
+If it passes, give it to a few customers first,
+
+24
+00:01:25,365 --> 00:01:27,700
+and to everyone only if it does well.
+
+25
+00:01:28,050 --> 00:01:30,200
+That's called a canary release.
+
+26
+00:01:30,900 --> 00:01:34,336
+In our example, one customer in ten gets the new version,
+
+27
+00:01:34,336 --> 00:01:37,350
+and the other customers stay with the current one.
+
+28
+00:01:38,050 --> 00:01:41,150
+The customer's number decides which one they get.
+
+29
+00:01:41,500 --> 00:01:44,332
+So the same person always gets the same version,
+
+30
+00:01:44,332 --> 00:01:47,400
+and nothing changes in the middle of a conversation.
+
+31
+00:01:48,100 --> 00:01:50,673
+We tried it with a thousand made-up customers,
+
+32
+00:01:50,673 --> 00:01:53,750
+and a hundred and fourteen of them got the new version.
+
+33
+00:01:54,450 --> 00:01:57,100
+Now compare the two groups, but don't hurry.
+
+34
+00:01:57,450 --> 00:02:00,769
+With so few people, small differences can be chance,
+
+35
+00:02:00,769 --> 00:02:03,450
+so wait until enough of them have used it.
+
+36
+00:02:04,150 --> 00:02:08,225
+If the new version does as well or better, raise its share in steps.
+
+37
+00:02:08,575 --> 00:02:11,725
+If it doesn't, set the share to zero, and you're back.
+
+38
+00:02:12,425 --> 00:02:16,170
+Conversations that started with the old version should end with it,
+
+39
+00:02:16,170 --> 00:02:18,350
+so don't delete that version too early.
+
+40
+00:02:19,050 --> 00:02:21,875
+It also helps to change one thing at a time.
+
+41
+00:02:22,225 --> 00:02:25,449
+So don't switch the model and the instructions together,
+
+42
+00:02:25,449 --> 00:02:27,925
+and never edit the running system directly.
+
+43
+00:02:28,625 --> 00:02:30,925
+So how do you change an agent safely?
+
+44
+00:02:31,675 --> 00:02:36,575
+Name the version, test it, give it to a few customers, and keep the way back open.
+
+45
+00:02:37,275 --> 00:02:40,300
+Next, you'll build the last agent of this course.

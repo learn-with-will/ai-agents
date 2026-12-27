@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,525
+Who runs your agent when you go home?
+
+2
+00:00:03,275 --> 00:00:06,925
+That's what you decide when you choose between agent platforms.
+
+3
+00:00:07,625 --> 00:00:11,750
+The café has several agents by now, and the owner wants two more.
+
+4
+00:00:12,100 --> 00:00:14,221
+One answers questions about sales,
+
+5
+00:00:14,221 --> 00:00:19,150
+and the other writes a report every evening, even when nobody's computer is on.
+
+6
+00:00:19,850 --> 00:00:22,450
+Each of them needs something that runs its loop,
+
+7
+00:00:22,450 --> 00:00:25,700
+something that runs its tools, and something that starts it.
+
+8
+00:00:26,400 --> 00:00:28,430
+There are four ways to run an agent,
+
+9
+00:00:28,430 --> 00:00:31,925
+and the big difference is how much of that work you hand over.
+
+10
+00:00:32,625 --> 00:00:36,450
+The first is to write the loop yourself, as you've done in this course.
+
+11
+00:00:36,800 --> 00:00:39,750
+Then you see every step, and you control it too.
+
+12
+00:00:40,450 --> 00:00:42,775
+A runner saves you from writing it.
+
+13
+00:00:43,125 --> 00:00:46,405
+The loop comes in a package and runs inside your program,
+
+14
+00:00:46,405 --> 00:00:48,650
+while the tools are still yours to run.
+
+15
+00:00:49,350 --> 00:00:53,265
+A framework puts more around that loop, such as several agents,
+
+16
+00:00:53,265 --> 00:00:55,875
+saved conversations, approval and tracing.
+
+17
+00:00:56,575 --> 00:01:00,828
+And with a hosted service, the provider runs the whole agent for you,
+
+18
+00:01:00,828 --> 00:01:03,725
+including a sandbox for its files and programs.
+
+19
+00:01:04,425 --> 00:01:06,175
+Which one should you take?
+
+20
+00:01:06,925 --> 00:01:11,100
+Start with the simplest that does the job, and then ask a few questions.
+
+21
+00:01:11,800 --> 00:01:15,217
+If you need control over single steps, say for an approval,
+
+22
+00:01:15,217 --> 00:01:18,750
+you want your own loop, or a framework that has that feature.
+
+23
+00:01:19,450 --> 00:01:22,040
+If you may want to change the provider later,
+
+24
+00:01:22,040 --> 00:01:25,550
+be careful with a hosted service, because it ties you to one.
+
+25
+00:01:26,250 --> 00:01:28,125
+And ask where your data may be,
+
+26
+00:01:28,125 --> 00:01:32,600
+since a hosted service stores the conversations and files at the provider.
+
+27
+00:01:33,300 --> 00:01:36,649
+At the café, the order assistant keeps its own loop,
+
+28
+00:01:36,649 --> 00:01:39,096
+the sales questions go to a framework,
+
+29
+00:01:39,096 --> 00:01:43,025
+and long jobs with files and programs go to a hosted service.
+
+30
+00:01:43,725 --> 00:01:46,125
+Then something has to start the agent.
+
+31
+00:01:46,475 --> 00:01:51,325
+Often that's a customer who writes and waits, so the answer has to come quickly.
+
+32
+00:01:52,025 --> 00:01:54,450
+A catering quote may take minutes, though.
+
+33
+00:01:54,800 --> 00:01:59,200
+So you put that request into a queue, tell the customer the quote will follow,
+
+34
+00:01:59,200 --> 00:02:01,400
+and let a separate program do the work.
+
+35
+00:02:02,100 --> 00:02:04,521
+And the sales report starts on a schedule,
+
+36
+00:02:04,521 --> 00:02:08,325
+because a server can start it every evening without anybody there.
+
+37
+00:02:09,025 --> 00:02:12,375
+You might think a bigger platform makes a smarter agent.
+
+38
+00:02:12,725 --> 00:02:14,567
+But the model does the thinking,
+
+39
+00:02:14,567 --> 00:02:17,675
+and your tools and instructions decide what it can do.
+
+40
+00:02:18,375 --> 00:02:21,709
+Before you choose a product, write down who runs the loop,
+
+41
+00:02:21,709 --> 00:02:25,675
+who runs the tools, what starts it, and where its data may be stored.
+
+42
+00:02:26,375 --> 00:02:28,825
+So who runs your agent when you go home?
+
+43
+00:02:29,575 --> 00:02:31,181
+You do, with your own loop,
+
+44
+00:02:31,181 --> 00:02:35,225
+or a package does it inside your program, or a provider does it all.
+
+45
+00:02:35,925 --> 00:02:39,275
+Next, you'll build the sales helper with four frameworks.

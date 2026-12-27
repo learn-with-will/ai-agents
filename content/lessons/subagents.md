@@ -6,6 +6,8 @@ kind: task
 summary: "Hand a task to a helper agent with its own conversation: a delegate tool, a clear task, limits, and a short report back."
 goal: "Give the café's lead agent a tool that runs a subagent with its own conversation, tools and limits, and returns only a short report."
 requires: [multi-agent-systems, loop-limits]
+youtube: sveByVT1M3Y
+youtubeLength: "2:41"
 api: ["delegate", "run_loop()"]
 aliases: [subagent-delegation]
 tags: [multi-agent, subagents, delegation, python]

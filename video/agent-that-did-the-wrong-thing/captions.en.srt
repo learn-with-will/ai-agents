@@ -1,0 +1,171 @@
+1
+00:00:00,200 --> 00:00:02,075
+Where did your agent go wrong?
+
+2
+00:00:02,825 --> 00:00:05,980
+Debugging an agent means finding its first wrong step,
+
+3
+00:00:05,980 --> 00:00:08,375
+and the trace can show you where that is.
+
+4
+00:00:09,075 --> 00:00:13,983
+A customer asks the café's assistant for two teas, and then changes their mind:
+
+5
+00:00:13,983 --> 00:00:17,275
+"Actually, make that three." The replies sound right.
+
+6
+00:00:17,975 --> 00:00:22,925
+But at the counter, the till shows two orders, one for two teas and one for three.
+
+7
+00:00:23,275 --> 00:00:25,075
+That makes five teas.
+
+8
+00:00:25,775 --> 00:00:30,825
+And the system didn't warn anybody, because nothing crashed and no error was logged.
+
+9
+00:00:31,525 --> 00:00:35,097
+So you start from the wrong result and go back through the trace,
+
+10
+00:00:35,097 --> 00:00:37,625
+until you reach the first step that was wrong.
+
+11
+00:00:38,325 --> 00:00:40,700
+Here, the first message went fine.
+
+12
+00:00:41,050 --> 00:00:45,325
+The assistant checked the stock once and placed one order for two teas.
+
+13
+00:00:46,025 --> 00:00:50,100
+For the second message, it placed an order again, this time for three.
+
+14
+00:00:50,450 --> 00:00:53,646
+That adds a new order and leaves the first one alone,
+
+15
+00:00:53,646 --> 00:00:55,575
+so this is the first wrong step.
+
+16
+00:00:56,275 --> 00:01:01,150
+Now ask why the model made that call, and go through the possible causes in order.
+
+17
+00:01:01,500 --> 00:01:04,500
+Did the instructions say what to do in this case?
+
+18
+00:01:05,200 --> 00:01:08,600
+Did the tool's description say what the tool really does?
+
+19
+00:01:09,350 --> 00:01:14,400
+Did an earlier result mislead the model, or did a search return the wrong passage?
+
+20
+00:01:15,100 --> 00:01:18,400
+Only when all of that was clear should you blame the model.
+
+21
+00:01:18,750 --> 00:01:22,400
+It's a tempting answer, because then the fault lies elsewhere.
+
+22
+00:01:23,100 --> 00:01:26,713
+In our case, the instructions said nothing about corrections,
+
+23
+00:01:26,713 --> 00:01:30,800
+and the description never mentioned that every call adds a new order.
+
+24
+00:01:31,500 --> 00:01:34,208
+There wasn't a tool for changing an order either,
+
+25
+00:01:34,208 --> 00:01:36,750
+so the model had no way to do the right thing.
+
+26
+00:01:37,450 --> 00:01:39,300
+So that's what we fixed.
+
+27
+00:01:39,650 --> 00:01:42,872
+The description now says that each call adds an order,
+
+28
+00:01:42,872 --> 00:01:45,975
+and a second tool changes one that's already placed.
+
+29
+00:01:46,675 --> 00:01:49,375
+Then we played the same conversation again.
+
+30
+00:01:49,725 --> 00:01:54,650
+The assistant changed its first order, and the shop had one order for three teas.
+
+31
+00:01:55,350 --> 00:01:58,958
+One good run isn't proof, so we ran it five more times,
+
+32
+00:01:58,958 --> 00:02:01,975
+and the shop ended with three teas every time.
+
+33
+00:02:02,675 --> 00:02:06,150
+One conversation can hide more than one mistake, though.
+
+34
+00:02:06,500 --> 00:02:11,575
+With the old tools, the model sometimes confirmed an order that it had never placed.
+
+35
+00:02:12,275 --> 00:02:14,791
+Your code knows whether an order was placed,
+
+36
+00:02:14,791 --> 00:02:18,450
+so it can stop a reply that says "ordered" when there isn't one.
+
+37
+00:02:19,150 --> 00:02:24,250
+Now keep the conversation as a test, with three teas as the expected outcome.
+
+38
+00:02:24,600 --> 00:02:26,029
+And run the whole suite,
+
+39
+00:02:26,029 --> 00:02:29,600
+because a new tool can change how the model uses the others.
+
+40
+00:02:30,300 --> 00:02:32,325
+So where did your agent go wrong?
+
+41
+00:02:33,075 --> 00:02:35,774
+Follow the trace back to the first wrong step,
+
+42
+00:02:35,774 --> 00:02:38,650
+and ask why it was taken before you fix anything.
+
+43
+00:02:39,350 --> 00:02:41,800
+Next, you'll watch many runs at once.

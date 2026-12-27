@@ -1,0 +1,187 @@
+1
+00:00:00,200 --> 00:00:02,475
+What should an agent be allowed to do?
+
+2
+00:00:03,225 --> 00:00:07,275
+Only what its job needs, and that idea is called least privilege.
+
+3
+00:00:07,975 --> 00:00:10,200
+A customer writes to the café.
+
+4
+00:00:10,550 --> 00:00:13,781
+They want four hundred croissants for an office party,
+
+5
+00:00:13,781 --> 00:00:15,875
+and a refund for yesterday's order.
+
+6
+00:00:16,575 --> 00:00:18,825
+The order assistant should do neither.
+
+7
+00:00:19,175 --> 00:00:23,850
+An order that size needs a talk with the staff, and refunds are their job too.
+
+8
+00:00:24,550 --> 00:00:26,500
+Its instructions say so.
+
+9
+00:00:26,850 --> 00:00:29,216
+But instructions only guide the model,
+
+10
+00:00:29,216 --> 00:00:33,450
+and a determined customer or an injected review may get around them.
+
+11
+00:00:34,150 --> 00:00:37,775
+So what an agent can do in the end depends on its tools.
+
+12
+00:00:38,125 --> 00:00:41,200
+Pick them from the job, and leave out everything else.
+
+13
+00:00:41,900 --> 00:00:46,375
+The order assistant gets the menu, the stock and a way to place an order.
+
+14
+00:00:46,725 --> 00:00:50,350
+The agent that sums up reviews can only read reviews.
+
+15
+00:00:51,050 --> 00:00:55,375
+And no agent gets refunds, discounts or a way to delete orders.
+
+16
+00:00:55,725 --> 00:00:59,100
+The till can do those things, but no agent needs them.
+
+17
+00:00:59,800 --> 00:01:01,900
+That takes care of the refund.
+
+18
+00:01:02,250 --> 00:01:07,125
+But the assistant can still place orders, so what stops the four hundred croissants?
+
+19
+00:01:07,825 --> 00:01:10,975
+You put a limit inside the tool itself, in code.
+
+20
+00:01:11,325 --> 00:01:15,200
+In this café, anything over twenty items goes through the staff.
+
+21
+00:01:15,900 --> 00:01:18,900
+The code checks that before anything reaches the shop.
+
+22
+00:01:19,250 --> 00:01:21,385
+Twenty is just this café's number,
+
+23
+00:01:21,385 --> 00:01:24,525
+so take yours from what a normal order looks like.
+
+24
+00:01:25,225 --> 00:01:28,985
+And when the tool says no, it tells the model what to do next,
+
+25
+00:01:28,985 --> 00:01:31,775
+which is to ask the customer to call the café.
+
+26
+00:01:32,475 --> 00:01:35,716
+When we tried it, the model asked for all four hundred,
+
+27
+00:01:35,716 --> 00:01:39,075
+although its instructions send large orders to the staff.
+
+28
+00:01:39,775 --> 00:01:41,800
+The limit in the code stopped it.
+
+29
+00:01:42,150 --> 00:01:46,325
+No order was placed, and the customer was told to call the café.
+
+30
+00:01:47,025 --> 00:01:49,413
+Then we asked for a refund ourselves,
+
+31
+00:01:49,413 --> 00:01:52,575
+with no model involved, and that was refused too.
+
+32
+00:01:52,925 --> 00:01:55,325
+So the limits don't depend on the model.
+
+33
+00:01:56,025 --> 00:01:58,300
+There's one more thing to keep small.
+
+34
+00:01:58,650 --> 00:02:01,429
+A real till and stock system each have a login,
+
+35
+00:02:01,429 --> 00:02:04,800
+so don't give your program one key that opens everything.
+
+36
+00:02:05,500 --> 00:02:07,275
+Give each tool its own.
+
+37
+00:02:07,625 --> 00:02:09,570
+The key for stock can only read,
+
+38
+00:02:09,570 --> 00:02:13,825
+and the one for orders can create them, but not change or refund them.
+
+39
+00:02:14,525 --> 00:02:16,875
+The model never sees any of them.
+
+40
+00:02:17,225 --> 00:02:20,624
+It asks for a tool by name, and if a tool is misused,
+
+41
+00:02:20,624 --> 00:02:23,125
+the damage ends at what its key allows.
+
+42
+00:02:23,825 --> 00:02:27,739
+So don't give every agent every tool just because it's easier,
+
+43
+00:02:27,739 --> 00:02:30,075
+and remove the ones that nobody uses.
+
+44
+00:02:30,775 --> 00:02:33,225
+So what should an agent be allowed to do?
+
+45
+00:02:33,975 --> 00:02:35,440
+Only what its job needs,
+
+46
+00:02:35,440 --> 00:02:39,225
+with limits in the tool's code and a narrow key for each tool.
+
+47
+00:02:39,925 --> 00:02:43,075
+Next, you'll look at agents that write and run code.

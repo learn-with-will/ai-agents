@@ -6,6 +6,8 @@ kind: task
 summary: "Let a provider run the loop and the sandbox: hosted agents from OpenAI, Google and Anthropic, what they cost, and what to check first."
 goal: "Explain what a hosted agent takes off your hands, start one at a provider, and decide whether a job needs it."
 requires: [agent-platforms, agent-frameworks]
+youtube: LA-2rrNNftg
+youtubeLength: "2:41"
 api: ["agents.sessions.create", "environment"]
 tags: [deployment, hosted-agents, sessions, schedules]
 related: [agent-platforms, agent-frameworks, sessions-and-state, agent-costs]

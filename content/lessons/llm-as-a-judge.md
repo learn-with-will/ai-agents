@@ -6,6 +6,8 @@ kind: task
 summary: "Let a model grade what code can't, such as the tone of a reply: write a clear rubric, know the judge's biases, and compare it with a person."
 goal: "Write a rubric and a judge that gives reasons and a verdict, name three biases, and measure how often the judge agrees with a person."
 requires: [eval-metrics, structured-outputs]
+youtube: 4qjgzEBWAuM
+youtubeLength: "2:45"
 api: ["judge()", "Verdict"]
 tags: [evals, llm-as-a-judge, rubric, calibration]
 related: [eval-metrics, project-order-assistant-eval, evaluator-optimizer, structured-outputs]

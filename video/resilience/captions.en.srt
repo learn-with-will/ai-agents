@@ -1,0 +1,175 @@
+1
+00:00:00,200 --> 00:00:02,675
+What if the model fails at lunchtime?
+
+2
+00:00:03,425 --> 00:00:04,789
+You can prepare for that,
+
+3
+00:00:04,789 --> 00:00:07,190
+and resilience is the word for an agent that
+
+4
+00:00:07,190 --> 00:00:09,700
+keeps working when something around it breaks.
+
+5
+00:00:10,400 --> 00:00:13,904
+Twelve customers order between twelve and quarter past,
+
+6
+00:00:13,904 --> 00:00:16,325
+and each order sends several requests.
+
+7
+00:00:17,025 --> 00:00:22,157
+In that rush, the provider answers "overloaded", the café reaches its own limit,
+
+8
+00:00:22,157 --> 00:00:25,750
+and a lost connection makes the program repeat an order.
+
+9
+00:00:26,450 --> 00:00:28,841
+The agent should keep working where it can,
+
+10
+00:00:28,841 --> 00:00:31,900
+and where it can't, it should fail in a controlled way.
+
+11
+00:00:32,600 --> 00:00:34,375
+Start with the time limit.
+
+12
+00:00:34,725 --> 00:00:37,982
+Some packages wait up to ten minutes before they give up,
+
+13
+00:00:37,982 --> 00:00:40,725
+and a customer won't wait that long for a latte.
+
+14
+00:00:41,425 --> 00:00:46,100
+So when you create the client, set your own time limit and the number of retries.
+
+15
+00:00:46,800 --> 00:00:49,925
+Just don't write another loop around it that tries again.
+
+16
+00:00:50,275 --> 00:00:54,575
+The package already does that, and two such loops multiply the attempts.
+
+17
+00:00:55,275 --> 00:00:57,622
+You can also cause the trouble yourself,
+
+18
+00:00:57,622 --> 00:01:00,850
+if twelve agents all send a request at the same moment.
+
+19
+00:01:01,550 --> 00:01:03,575
+A semaphore helps with that.
+
+20
+00:01:03,925 --> 00:01:08,175
+It lets a fixed number of requests through and makes the others wait a moment.
+
+21
+00:01:08,875 --> 00:01:12,775
+And if the model still doesn't answer, another one can take over.
+
+22
+00:01:13,125 --> 00:01:15,725
+That second choice is called a fallback.
+
+23
+00:01:16,425 --> 00:01:20,764
+It's easy to add here, because all our models share the same interface,
+
+24
+00:01:20,764 --> 00:01:23,575
+so the backup is just another model behind it.
+
+25
+00:01:24,275 --> 00:01:26,550
+It won't fix our own mistakes, though.
+
+26
+00:01:26,900 --> 00:01:31,600
+With a wrong key or a bad request, the program raises the error at once.
+
+27
+00:01:32,300 --> 00:01:36,023
+And once a conversation has started, it stays with its model,
+
+28
+00:01:36,023 --> 00:01:39,075
+because it can't move to another provider halfway.
+
+29
+00:01:39,775 --> 00:01:44,525
+Do test your backup before you need it, or your worst day becomes the first test.
+
+30
+00:01:45,225 --> 00:01:48,350
+We tried it with a first model that doesn't exist.
+
+31
+00:01:48,700 --> 00:01:52,644
+The program gave up on it, the backup took an order for two teas,
+
+32
+00:01:52,644 --> 00:01:54,950
+and the customer noticed only a delay.
+
+33
+00:01:55,650 --> 00:01:57,800
+Then there's the lost connection.
+
+34
+00:01:58,150 --> 00:02:00,096
+A step may run again after it,
+
+35
+00:02:00,096 --> 00:02:03,600
+and if that step is an order, the customer pays twice.
+
+36
+00:02:04,300 --> 00:02:06,675
+But every tool call has an ID.
+
+37
+00:02:07,025 --> 00:02:09,458
+If you remember the result for each one,
+
+38
+00:02:09,458 --> 00:02:12,925
+a repeated call gets the old result and does nothing new.
+
+39
+00:02:13,625 --> 00:02:17,430
+And if no model answers at all, tell the customer what to do,
+
+40
+00:02:17,430 --> 00:02:19,675
+for example to order at the counter.
+
+41
+00:02:20,375 --> 00:02:23,025
+So what if the model fails at lunchtime?
+
+42
+00:02:23,775 --> 00:02:27,625
+Your time limit ends the wait, a tested backup can take over,
+
+43
+00:02:27,625 --> 00:02:30,150
+and a repeated call doesn't order again.
+
+44
+00:02:30,850 --> 00:02:34,525
+Next, you'll let an agent continue after an interruption.

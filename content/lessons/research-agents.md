@@ -6,6 +6,8 @@ kind: concept
 summary: "An agent that searches, reads, finds gaps and searches again: where its search comes from, how to treat web pages, and when it should stop."
 goal: "Describe the steps of a research agent, give it tools for searching and reading with any model, and define when it is done."
 requires: [built-in-tools, agentic-retrieval, loop-limits]
+youtube: Di6OLROW5dQ
+youtubeLength: "2:41"
 api: ["search_web", "read_page"]
 aliases: [research-agent-architecture, iterative-evidence-gathering]
 tags: [research, web-search, agents]

@@ -1,0 +1,183 @@
+1
+00:00:00,200 --> 00:00:02,525
+Can an agent quote lunch for forty?
+
+2
+00:00:03,275 --> 00:00:07,318
+In this project you'll build a catering agent that prepares the quote,
+
+3
+00:00:07,318 --> 00:00:09,050
+while your code does the sums.
+
+4
+00:00:09,750 --> 00:00:11,425
+Here is the request.
+
+5
+00:00:11,775 --> 00:00:14,957
+It's lunch for forty on Friday, ten of them vegan,
+
+6
+00:00:14,957 --> 00:00:18,075
+with a main and a lemonade each, delivery please.
+
+7
+00:00:18,775 --> 00:00:23,750
+That took the owner an hour with the catering menu, the stock list and a calculator.
+
+8
+00:00:24,450 --> 00:00:27,350
+You already have most of it from earlier lessons.
+
+9
+00:00:27,700 --> 00:00:29,446
+There's the search, the planner,
+
+10
+00:00:29,446 --> 00:00:32,775
+the loop and the quote check, and one new file joins them up.
+
+11
+00:00:33,475 --> 00:00:37,800
+First, the agent reads the café's catering notes and writes a plan.
+
+12
+00:00:38,150 --> 00:00:42,075
+Then it checks the menu and Friday's stock, and proposes a quote.
+
+13
+00:00:42,775 --> 00:00:44,140
+It can read and plan,
+
+14
+00:00:44,140 --> 00:00:48,300
+but it has no tool that orders anything or writes to a supplier.
+
+15
+00:00:49,000 --> 00:00:52,075
+A second request turns its answer into data.
+
+16
+00:00:52,425 --> 00:00:57,209
+That one starts a new conversation with only the customer's request and the answer,
+
+17
+00:00:57,209 --> 00:00:59,975
+which is cheaper than sending the whole history.
+
+18
+00:01:00,675 --> 00:01:03,401
+The data has no field for prices or a total,
+
+19
+00:01:03,401 --> 00:01:06,375
+because the model doesn't get to calculate them.
+
+20
+00:01:07,075 --> 00:01:09,050
+That's a job for your code.
+
+21
+00:01:09,400 --> 00:01:13,725
+It adds up the prices, finds what's short, and runs the check on the quote.
+
+22
+00:01:14,425 --> 00:01:18,575
+If something is short, the code saves a draft order for the supplier.
+
+23
+00:01:18,925 --> 00:01:22,625
+Nothing is sent, because the owner has to approve it first.
+
+24
+00:01:23,325 --> 00:01:27,032
+When we ran it, the agent searched the notes, checked the stock,
+
+25
+00:01:27,032 --> 00:01:30,450
+and found that only six vegan wraps can be ready on Friday.
+
+26
+00:01:31,150 --> 00:01:36,311
+The quote has ten wraps, thirty chicken sandwiches and forty lemonades,
+
+27
+00:01:36,311 --> 00:01:39,000
+and the code adds that up to €345.00.
+
+28
+00:01:39,700 --> 00:01:41,450
+The check reports the shortage,
+
+29
+00:01:41,450 --> 00:01:44,950
+and the four missing wraps go into the draft for the supplier.
+
+30
+00:01:45,650 --> 00:01:49,300
+The run passes, but a person should still read the answer.
+
+31
+00:01:49,650 --> 00:01:54,450
+The agent wrote that delivery is confirmed, and nobody has confirmed anything.
+
+32
+00:01:55,150 --> 00:01:57,675
+The café's notes only say that it delivers
+
+33
+00:01:57,675 --> 00:02:00,380
+to groups of this size within two kilometres,
+
+34
+00:02:00,380 --> 00:02:02,725
+and nobody asked where the customer is.
+
+35
+00:02:03,425 --> 00:02:07,029
+In an earlier version, the model wrote the item its own way,
+
+36
+00:02:07,029 --> 00:02:11,475
+the check knew no such item, and it reported a quote with no mains at all.
+
+37
+00:02:12,175 --> 00:02:14,910
+Now the data only accepts the names on the list,
+
+38
+00:02:14,910 --> 00:02:17,475
+and the quote comes back with the right ones.
+
+39
+00:02:18,175 --> 00:02:21,425
+Then try two requests that shouldn't get a normal quote.
+
+40
+00:02:21,775 --> 00:02:24,728
+Lunch for five tomorrow is too small and too late,
+
+41
+00:02:24,728 --> 00:02:27,800
+and forty vegans need far more wraps than there are.
+
+42
+00:02:28,500 --> 00:02:30,975
+So can an agent quote lunch for forty?
+
+43
+00:02:31,725 --> 00:02:34,363
+Yes, as long as the agent only proposes,
+
+44
+00:02:34,363 --> 00:02:37,925
+your code calculates and checks, and a person decides.
+
+45
+00:02:38,625 --> 00:02:40,600
+That's the end of track two.
+
+46
+00:02:40,950 --> 00:02:44,025
+Next come messages that try to trick your agents.

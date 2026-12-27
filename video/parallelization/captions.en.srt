@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:02,650
+Can three checks run at the same time?
+
+2
+00:00:03,400 --> 00:00:05,708
+That's what parallelization is about:
+
+3
+00:00:05,708 --> 00:00:09,825
+several model calls at once, and code that combines their results.
+
+4
+00:00:10,525 --> 00:00:13,125
+Say somebody writes a review of your café.
+
+5
+00:00:13,475 --> 00:00:17,699
+The scones were lovely, but the waiter laughed when they asked about nuts,
+
+6
+00:00:17,699 --> 00:00:19,925
+and they had a reaction after the cake.
+
+7
+00:00:20,625 --> 00:00:25,153
+You check every review for three things: whether it mentions an allergic reaction,
+
+8
+00:00:25,153 --> 00:00:29,625
+whether it complains about the staff, and whether it says anything about hygiene.
+
+9
+00:00:30,325 --> 00:00:33,175
+You could put all three questions in one prompt.
+
+10
+00:00:33,525 --> 00:00:37,625
+That can work, but then a single answer has to get everything right.
+
+11
+00:00:38,325 --> 00:00:40,600
+Or you could make three separate calls,
+
+12
+00:00:40,600 --> 00:00:43,400
+one after another, and wait three times as long.
+
+13
+00:00:44,100 --> 00:00:46,625
+But these checks don't depend on each other.
+
+14
+00:00:46,975 --> 00:00:51,700
+None of them has to wait for another one to finish, so they can all start together.
+
+15
+00:00:52,400 --> 00:00:55,520
+Your code sends each question in a request of its own,
+
+16
+00:00:55,520 --> 00:00:59,275
+and while one call waits for its answer, the others can go ahead.
+
+17
+00:00:59,975 --> 00:01:03,375
+The answers come back in the same order as the questions.
+
+18
+00:01:03,725 --> 00:01:06,279
+So your code can put the names back on them,
+
+19
+00:01:06,279 --> 00:01:08,600
+and it has a yes or a no for each check.
+
+20
+00:01:09,300 --> 00:01:13,177
+Splitting a job into different checks like this is called sectioning,
+
+21
+00:01:13,177 --> 00:01:15,650
+and it's one of two ways to use the pattern.
+
+22
+00:01:16,350 --> 00:01:18,200
+The other one is voting.
+
+23
+00:01:18,550 --> 00:01:20,479
+You ask one question three ways,
+
+24
+00:01:20,479 --> 00:01:25,000
+for example whether the owner should reply today, and the majority decides.
+
+25
+00:01:25,700 --> 00:01:27,920
+The wording has to change each time,
+
+26
+00:01:27,920 --> 00:01:33,100
+because a model that gets the identical question three times tends to repeat itself.
+
+27
+00:01:33,800 --> 00:01:36,725
+Your code counts the votes, and you choose the rule.
+
+28
+00:01:37,075 --> 00:01:42,125
+A majority is fine for a reply, but for allergies you might act on a single yes.
+
+29
+00:01:42,825 --> 00:01:45,133
+When we ran the three checks on that review,
+
+30
+00:01:45,133 --> 00:01:48,124
+they found the allergy and the complaint about the staff,
+
+31
+00:01:48,124 --> 00:01:49,750
+and they were right about both.
+
+32
+00:01:50,450 --> 00:01:52,050
+But look at the times.
+
+33
+00:01:52,400 --> 00:01:56,012
+One after another, the calls took twelve point four seconds,
+
+34
+00:01:56,012 --> 00:01:58,600
+and together they took sixteen point three.
+
+35
+00:01:59,300 --> 00:02:01,300
+So we saved no time at all.
+
+36
+00:02:01,650 --> 00:02:05,521
+The model was running on our own computer with one graphics card,
+
+37
+00:02:05,521 --> 00:02:07,725
+and it handled one request at a time.
+
+38
+00:02:08,425 --> 00:02:10,825
+With a hosted model, it's different.
+
+39
+00:02:11,175 --> 00:02:15,575
+There, calls that run together take about as long as the slowest one.
+
+40
+00:02:16,275 --> 00:02:20,825
+Every call still counts toward your rate limit, so cap how many run at once.
+
+41
+00:02:21,175 --> 00:02:25,600
+And compare first, because one call might give you the same quality as three.
+
+42
+00:02:26,300 --> 00:02:28,925
+So can three checks run at the same time?
+
+43
+00:02:29,675 --> 00:02:32,550
+Yes, if none of them needs another's answer.
+
+44
+00:02:32,900 --> 00:02:36,075
+How much time you save depends on where the model runs.
+
+45
+00:02:36,775 --> 00:02:39,900
+Next, we'll let a model decide what the parts are.

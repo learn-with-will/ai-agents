@@ -6,6 +6,8 @@ kind: task
 summary: "Write the café's test cases from real requests, edge cases and past failures, say what must be true at the end, and check the set with code."
 goal: "Write test cases with clear expectations, balance those that should and shouldn't lead to an order, and check the set before running it."
 requires: [agent-evals]
+youtube: KkhkIUdRLXc
+youtubeLength: "2:47"
 api: ["order_cases.json", "check_cases()"]
 aliases: [eval-benchmarks-and-testsets]
 tags: [evals, test-cases, benchmarks, json]

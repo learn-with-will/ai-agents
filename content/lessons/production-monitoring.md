@@ -6,6 +6,8 @@ kind: concept
 summary: "Watch an agent in daily use: unfinished tasks, requests, cost and time, calculated from traces, plus a sample of conversations and privacy rules."
 goal: "Choose the numbers that show whether an agent is healthy, calculate them from traces, and decide what to store and when to raise an alert."
 requires: [traces, agent-that-did-the-wrong-thing]
+youtube: Wu5_2RG4im8
+youtubeLength: "2:39"
 aliases: [production-telemetry]
 tags: [observability, monitoring, privacy, alerts]
 related: [traces, agent-evals, agent-costs, resilience]

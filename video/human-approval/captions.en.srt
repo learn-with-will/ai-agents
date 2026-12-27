@@ -1,0 +1,159 @@
+1
+00:00:00,200 --> 00:00:02,850
+When should an agent ask a person first?
+
+2
+00:00:03,600 --> 00:00:08,725
+That's what human approval is about, and asking every single time isn't the answer.
+
+3
+00:00:09,425 --> 00:00:14,700
+The café's catering agent writes drafts of supplier orders, but it never sends them.
+
+4
+00:00:15,400 --> 00:00:20,175
+Now the owner wants it to send them, as long as somebody on the staff agrees first.
+
+5
+00:00:20,875 --> 00:00:23,350
+You could ask them to approve everything.
+
+6
+00:00:23,700 --> 00:00:26,600
+But then people soon click yes without reading.
+
+7
+00:00:27,300 --> 00:00:30,175
+So ask only where a mistake would be expensive.
+
+8
+00:00:30,525 --> 00:00:32,760
+That's before the agent spends money,
+
+9
+00:00:32,760 --> 00:00:36,625
+sends messages to people or does something that can't be undone.
+
+10
+00:00:37,325 --> 00:00:40,197
+It doesn't have to ask before it reads the menu,
+
+11
+00:00:40,197 --> 00:00:42,650
+searches the documents or writes a draft.
+
+12
+00:00:43,350 --> 00:00:47,300
+And a tool that no agent needs shouldn't be there in the first place.
+
+13
+00:00:47,650 --> 00:00:50,600
+Approval is for tools that are needed and risky.
+
+14
+00:00:51,300 --> 00:00:55,450
+To build this, you put a gate between the model's request and your code.
+
+15
+00:00:55,800 --> 00:00:59,575
+When the tool is risky, the gate stops and asks a person.
+
+16
+00:01:00,275 --> 00:01:04,375
+That person sees the real inputs, not a summary the model wrote.
+
+17
+00:01:04,725 --> 00:01:08,500
+After all, it could be the right supplier with the wrong quantity.
+
+18
+00:01:09,200 --> 00:01:11,525
+Only a clear yes runs the tool.
+
+19
+00:01:11,875 --> 00:01:15,700
+Silence counts as no, and so does an answer that isn't clear.
+
+20
+00:01:16,400 --> 00:01:19,525
+A no goes back to the model as a tool result.
+
+21
+00:01:19,875 --> 00:01:24,250
+That way the conversation carries on, and the model knows what happened.
+
+22
+00:01:24,950 --> 00:01:27,550
+The result also says don't try again.
+
+23
+00:01:27,900 --> 00:01:32,800
+Otherwise the agent may keep rephrasing its request until somebody gives in.
+
+24
+00:01:33,500 --> 00:01:37,725
+We tried it with an order for four vegan wraps and a hundred lemonades.
+
+25
+00:01:38,075 --> 00:01:42,200
+Prepared answers stood in for the staff, a yes first and then a no.
+
+26
+00:01:42,900 --> 00:01:44,975
+The first request got the yes.
+
+27
+00:01:45,325 --> 00:01:49,200
+But its inputs were wrong, so the tool only returned an error.
+
+28
+00:01:49,900 --> 00:01:55,200
+So the model asked again, properly this time, and the answer was no to both items.
+
+29
+00:01:55,550 --> 00:01:57,275
+Nothing was ordered.
+
+30
+00:01:57,975 --> 00:02:01,150
+That first yes counted for exactly one call.
+
+31
+00:02:01,500 --> 00:02:03,975
+The corrected requests needed a new one.
+
+32
+00:02:04,675 --> 00:02:08,275
+On a server, the owner may not answer until tomorrow.
+
+33
+00:02:08,625 --> 00:02:12,383
+So the agent saves the conversation and the open request,
+
+34
+00:02:12,383 --> 00:02:15,350
+stops, and continues when the answer arrives.
+
+35
+00:02:16,050 --> 00:02:19,775
+Agent SDKs have this built in, under different names.
+
+36
+00:02:20,125 --> 00:02:23,520
+Just check how yours treats tools you've allowed in advance,
+
+37
+00:02:23,520 --> 00:02:25,500
+because it usually won't ask again.
+
+38
+00:02:26,200 --> 00:02:28,850
+So when should an agent ask a person first?
+
+39
+00:02:29,600 --> 00:02:34,450
+Before it spends money, reaches other people or does something that can't be undone.
+
+40
+00:02:35,150 --> 00:02:38,000
+Next, you'll ask how you know that the agent works.

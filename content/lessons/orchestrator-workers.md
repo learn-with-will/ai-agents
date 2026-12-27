@@ -6,6 +6,8 @@ kind: task
 summary: "Let one model call split a request into tasks, give each task to a worker call, and combine the results into one answer."
 goal: "Build an orchestrator that turns a catering request into tasks, run a worker for each task, and combine the results into one quote."
 requires: [parallelization, task-decomposition]
+youtube: JLtvUI17VEI
+youtubeLength: "2:37"
 api: ["parse()", "complete()"]
 tags: [workflows, orchestrator-workers, catering, decomposition]
 related: [parallelization, task-decomposition, subagents, project-catering-agent]
